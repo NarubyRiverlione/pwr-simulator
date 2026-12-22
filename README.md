@@ -1,12 +1,17 @@
 # PWR Simulator
 
-A browser simulator of a pressurised water reactor. The first version (MVP) simulates the reactor only.
+A browser simulator of a pressurised water reactor. The first version (MVP) simulates the reactor with its primary loop and a simple steam generator.
 
 Status: planning. There is no code yet.
 
+## Milestones
+
+1. **MVP:** the core, the primary loop and a simple steam generator, with three presets: cold shutdown, hot standby and critical.
+2. **Boron:** boron concentration in the coolant, borate and dilute.
+
 ## Open questions
 
-- Where a session starts and what the goal is. A PWR is normally heated by its main pumps before it is made critical, so "from cold to critical" does not carry over from the RBMK plan.
+- What the goal of a session is.
 - Which PWR, and where its core constants come from.
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms

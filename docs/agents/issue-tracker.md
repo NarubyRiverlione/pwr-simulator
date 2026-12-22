@@ -16,3 +16,7 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Frontier query**: the map's open sub-issues without an open blocker (`issue_dependencies_summary.blocked_by` is 0) and without an assignee; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: comment the answer, close the issue, then append a gist and link to the map's Decisions so far.
+
+## Pull requests as a triage surface
+
+**PRs as a request surface: no.**
