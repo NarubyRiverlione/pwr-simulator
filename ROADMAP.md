@@ -18,11 +18,11 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#8](https://github.com/NarubyRiverlione/pwr-simulator/issues/8) Protections, alarms and damage limits
+Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#8](https://github.com/NarubyRiverlione/pwr-simulator/issues/8) Protections, alarms and damage limits | M1 MVP | wayfinder:grilling |  |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |
+| 1 | [#8](https://github.com/NarubyRiverlione/pwr-simulator/issues/8) Protections, alarms and damage limits | M1 MVP | wayfinder:grilling | NarubyRiverlione |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |
 | 2 | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) Engine commands and snapshots | M1 MVP | wayfinder:grilling |  | [#8](https://github.com/NarubyRiverlione/pwr-simulator/issues/8) | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) |
 | 3 | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) Operator board layout | M1 MVP | wayfinder:prototype |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |  |
 | 4 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
