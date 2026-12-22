@@ -18,9 +18,9 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) Operator board layout
+Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) Operator board layout | M1 MVP | wayfinder:prototype |  |  |  |
+| 1 | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) Operator board layout | M1 MVP | wayfinder:prototype | NarubyRiverlione |  |  |
 | 2 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
