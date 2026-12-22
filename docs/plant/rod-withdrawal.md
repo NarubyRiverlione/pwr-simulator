@@ -1,0 +1,35 @@
+# Withdrawing the rods
+
+The preferred way to withdraw the rods: the shutdown banks first, fully, then the control banks in the rod sequence.
+
+## Shutdown banks
+
+They are withdrawn fully before the control banks start, and stay out until the reactor is shut down.
+
+## Control banks: the rod sequence
+
+With the sequence selected, one lever drives all the control banks in the order A, B, C, D. The next bank joins when the one before is at 56 % withdrawn, and both move together until the first is fully out. The operator does not switch banks.
+
+| Lever held "out" | A            | B            | C            | D            |
+| ---------------- | ------------ | ------------ | ------------ | ------------ |
+| A moves alone    | 0 → 56 %     | 0 %          | 0 %          | 0 %          |
+| A and B          | 56 → 100 %   | 0 → 44 %     | 0 %          | 0 %          |
+| B alone          | 100 %        | 44 → 56 %    | 0 %          | 0 %          |
+| B and C          | 100 %        | 56 → 100 %   | 0 → 44 %     | 0 %          |
+| C alone          | 100 %        | 100 %        | 44 → 56 %    | 0 %          |
+| C and D          | 100 %        | 100 %        | 56 → 100 %   | 0 → 44 %     |
+| D alone          | 100 %        | 100 %        | 100 %        | 44 → 100 %   |
+
+Holding "in" runs the same pattern backwards.
+
+A bank does little at the start and end of its travel. The overlap lets the next bank take over while the one before fades out.
+
+## On the board
+
+- Positions are shown in percent withdrawn. The real plant counts 228 steps per bank; the overlap is 100 steps.
+- The board presents the sequence as the preferred way to withdraw.
+- An LCD in the style of `../steamboiler` shows the next group to withdraw in the preferred order. It only advises.
+- Nothing is selected automatically: no preset selects the sequence, a bank or a group, and the LCD never changes the selection.
+- The operator stays free to move a single bank or rod group. Using the sequence is not enforced: nothing is blocked for leaving it.
+
+The overlap, step count and order are those of a Westinghouse four-loop plant (`docs/research/reference-plant.md` on branch `research/reference-plant`).
