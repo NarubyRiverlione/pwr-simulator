@@ -1,0 +1,29 @@
+---
+name: roadmap
+description: Regenerate ROADMAP.md and report drift. Use after an issue is created, closed, claimed or relabelled, after a blocked-by link or milestone changes, or when the user asks to update the roadmap.
+---
+
+# Roadmap
+
+GitHub is the source of truth; `ROADMAP.md` is generated from it. To change the roadmap, change the issue or milestone, then regenerate.
+
+## 1. Regenerate
+
+`node scripts/roadmap.ts`
+
+## 2. Check drift
+
+Report each of these, or that there is none. Fix one only when the user asks.
+
+- An open issue without a milestone.
+- A milestone whose tickets are all closed while the milestone is open.
+- A closed ticket without a milestone that belongs to one (`gh issue list --state closed --json number,title,milestone`).
+- A difference between the numbered list under `## Milestones` in `README.md` and the GitHub milestones: README item `n` is the milestone titled `M<n> <name>`.
+
+## 3. Commit
+
+If `git diff ROADMAP.md` shows more than the `_Updated` date, or the file is new, commit that file alone:
+
+`git add ROADMAP.md && git commit -m "roadmap: regenerate" -- ROADMAP.md`
+
+Otherwise run `git restore ROADMAP.md`. Then report the drift and the `Next:` line.
