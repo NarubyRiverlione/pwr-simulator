@@ -2,7 +2,9 @@
 
 A browser simulator of a pressurised water reactor. The first version (MVP) simulates the reactor with its primary loop and a simple steam generator.
 
-Status: planning. There is no code yet.
+Status: app scaffold in place; the engine and the board are not built yet.
+
+Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
 
 The reference plant is Sizewell B, with gaps in its public data filled from comparable Westinghouse plants.
 

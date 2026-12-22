@@ -1,9 +1,12 @@
 # PWR Simulator
 
-Planning phase: decisions, no code apart from tooling in `scripts/`. Browser only.
+Browser only. The app scaffold is in place (#17); the engine and the board are built ticket by ticket.
 
-- **Stack** (planned, as in `../steamboiler`): pnpm, Node 24+, React, TypeScript, Vite, Vitest, the same eslint and prettier setup.
-- **Layout** (planned): app at the repo root, with `src/`, `sim/` (headless `tsx` runner), `scripts/` (tooling) and `docs/{adr,agents,dev,plant,research}`. The engine lives in `src/engine/`, without React (ADR 0001).
+- **Stack** (as in `../steamboiler`): pnpm, Node 24+, React, TypeScript, Vite, Vitest, the same eslint and prettier setup.
+- **Layout**: app at the repo root, with `src/` (`engine/` without React, `board/` the operator board), `sim/` (headless `tsx` runner, golden and edge scenarios), `scripts/` (tooling) and `docs/{adr,agents,dev,plant,research}`. A lint rule stops `src/engine/` importing React or the board (ADR 0001).
+- **Commands**: `pnpm dev`, `build`, `lint` (fixes) / `lint:ci`, `test` (with 90 % coverage threshold), `test:unit`, `test:ui`, `test:sim:golden`, `test:sim:edge`, `sim`, `roadmap`.
+- **Assumed values**: values marked (A) in the spec carry an `(A)` comment in code; only those may be tuned.
+- **Comments**: file-level doc block at the top only, single-line comments elsewhere.
 
 - **Scope**: the MVP is the primary loop and a simple steam generator (`docs/adr/0002`), with its own physics. It is independent of `../steamboiler` and `../ReactorSim` (the RBMK plan).
 
