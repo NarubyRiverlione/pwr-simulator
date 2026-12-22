@@ -1,6 +1,6 @@
 # Protections follow a Westinghouse plant, and a session ends where the model stops being true
 
-Scrams, their setpoints and the hand-operated startup blocks follow a Westinghouse four-loop plant (`docs/research/reference-plant.md` on branch `research/reference-plant`; the full list is in issue #8). Level scrams are left out because the pressurizer and steam generator levels are automatic. Three things are deliberately different:
+Scrams, their setpoints and the hand-operated startup blocks follow a Westinghouse four-loop plant (`docs/research/reference-plant.md`; the full list is in issue #8). Level scrams are left out because the pressurizer and steam generator levels are automatic. Three things are deliberately different:
 
 - A short reactor period blocks rod withdrawal at 30 s and scrams at 15 s. A real plant trips on how fast flux changes; period is what the operator reads here.
 - Rod withdrawal is blocked below 288 °C average coolant temperature, shutdown banks included, because without boron control the moderator coefficient of a cold core is positive. A scram during heat-up therefore inserts nothing.
