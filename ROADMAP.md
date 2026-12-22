@@ -18,10 +18,10 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#12](https://github.com/NarubyRiverlione/pwr-simulator/issues/12) Headless scenarios that show the MVP works
+Next: [#13](https://github.com/NarubyRiverlione/pwr-simulator/issues/13) Rods per bank and group in the reference plant
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#12](https://github.com/NarubyRiverlione/pwr-simulator/issues/12) Headless scenarios that show the MVP works | M1 MVP | wayfinder:grilling |  |  |  |
+| 1 | [#12](https://github.com/NarubyRiverlione/pwr-simulator/issues/12) Headless scenarios that show the MVP works | M1 MVP | wayfinder:grilling | NarubyRiverlione |  |  |
 | 2 | [#13](https://github.com/NarubyRiverlione/pwr-simulator/issues/13) Rods per bank and group in the reference plant | M1 MVP | wayfinder:research |  |  |  |
 | 3 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
