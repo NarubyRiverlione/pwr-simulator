@@ -14,6 +14,13 @@ Browser only. The app scaffold is in place (#17); the engine and the board are b
 
 `ROADMAP.md` is generated from GitHub. After creating, closing, claiming or relabelling an issue, or changing a blocked-by link or milestone, run the `roadmap` skill. A new ticket gets its milestone at creation.
 
+## Branches
+
+- **`dev`**: where work lands. Start from `origin/dev` and merge back into it without a pull request. Before pushing, rebase on the latest `origin/dev`, then run `pnpm lint:ci`, `pnpm test`, the sim golden and edge tests and `pnpm build`; push only when all pass. Never force-push.
+- **Closing tickets**: `Closes #n` only works on the default branch, so after the push to `dev`, close the ticket with `gh issue close <n>`.
+- **`main`**: the default branch. It changes only through a pull request from `dev`, when the owner asks for it.
+- **Roadmap**: regenerate and commit `ROADMAP.md` on `dev`. A ticket worker leaves it to the coordinator.
+
 ## Agent skills
 
 ### Issue tracker
