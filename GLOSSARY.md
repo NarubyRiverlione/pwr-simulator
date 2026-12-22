@@ -43,6 +43,9 @@ A set of control rods moved to steer the reactor.
 **Rod group**:
 Part of a bank; its rods move together.
 
+**Rod sequence**:
+The fixed order and overlap in which the control banks are withdrawn and inserted.
+
 **Secondary side**:
 The water and steam side of the steam generator: feedwater in, steam out.
 
@@ -78,6 +81,9 @@ The operator's sign that an alarm has been seen; it silences the horn and change
 
 **Margin to boiling**:
 How far the coolant leaving the core is below the temperature at which it would boil.
+
+**Event log**:
+The time-stamped record of what happened in a session.
 
 **Session**:
 One run of the plant, from a preset until the operator leaves or a physical limit is exceeded.
