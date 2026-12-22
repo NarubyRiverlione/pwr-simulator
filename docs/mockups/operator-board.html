@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- MOCKUP of the operator board layout (issue #10): header plus pages #overview, #reactor, #primary. Only the layout counts. Every value, setpoint and behaviour here is fake and the rods per bank are unverified; take those from docs/adr/ and docs/research. -->
+<!-- MOCKUP of the operator board layout (issue #10): header plus pages #overview, #reactor, #primary. Only the layout counts. Every value, setpoint and behaviour here is fake the rods per bank and group follow docs/research/rod-banks.md (branch research/rod-banks); take real values from docs/adr/ and docs/research. -->
 <html lang="en"><head><meta charset="utf-8"><title>PWR operator board — mockup</title>
 <style>
 /* fonts: OFL, copied from ../steamboiler */
@@ -56,9 +56,9 @@ button:active{transform:translateY(1px)}
 <div id="head"></div><div id="board"></div><div class="log" id="log"></div>
 <div class="tag">MOCKUP · layout only, fake values</div>
 <script>
-const BANKS=[["SA",[4,4]],["SB",[4,4]],["SC",[2,2]],["SD",[2,2]],["SE",[2,2]],["A",[2,2]],["B",[4,4]],["C",[4,4]],["D",[3,2]]];
-const WORTH={SA:466,SB:466,SC:466,SD:466,SE:468,A:548,B:1171,C:1203,D:788}, CTRL=["A","B","C","D"];
-const pos={}; const preset=()=>{for(const[b]of BANKS)pos[b]=["SA","SB","SC","SD","SE","A","B"].includes(b)?[228,228]:b==="C"?[70,70]:[0,0]};
+const BANKS=[["SA",[4,4]],["SB",[4,4]],["SC",[4]],["SD",[4]],["SE",[4]],["A",[2,2]],["B",[4,4]],["C",[4,4]],["D",[2,3]]];
+const WORTH={SA:666,SB:666,SC:333,SD:333,SE:334,A:548,B:1171,C:1203,D:788}, CTRL=["A","B","C","D"];
+const pos={}; const preset=()=>{for(const[b,gs]of BANKS)pos[b]=gs.map(()=>["SA","SB","SC","SD","SE","A","B"].includes(b)?228:b==="C"?70:0)};
 preset();
 const S={sel:"SEQ",lever:0,speed:1,t:0,power:1e-5,pumps:[1,1,1,1],rhr:0,pc:1,blocks:{src:1,int:0,pr:0},scrammed:0,tavg:292,press:155,period:Infinity,rho:0,alarms:{},log:[],logOpen:false,folded:false};
 const say=m=>{S.log.unshift(clock()+"  "+m);S.log.length=Math.min(S.log.length,200)};
@@ -77,10 +77,10 @@ function move(dir,dt){
     let k=order.findIndex(b=>pos[b].some(p=>p!==end)); if(k<0)return;
     const moving=[order[k]];
     while(order[k+1]&&pos[order[k]].every(p=>dir>0?p>=128:p<=100))moving.push(order[++k]);
-    moving.forEach(b=>{go(b,0);go(b,1)});
-  }else{const[b,g]=S.sel.split(":");(g===undefined?[0,1]:[+g]).forEach(i=>go(b,i))}
+    moving.forEach(b=>pos[b].forEach((p,i)=>go(b,i)));
+  }else{const[b,g]=S.sel.split(":");(g===undefined?[...pos[b].keys()]:[+g]).forEach(i=>go(b,i))}
 }
-function inserted(){let w=0;for(const[b]of BANKS)for(const p of pos[b]){const z=1-p/228;w+=WORTH[b]/2*(z-Math.sin(2*Math.PI*z)/(2*Math.PI))}return w}
+function inserted(){let w=0;for(const[b,gs]of BANKS){const all=gs.reduce((a,n)=>a+n,0);pos[b].forEach((p,i)=>{const z=1-p/228;w+=WORTH[b]*gs[i]/all*(z-Math.sin(2*Math.PI*z)/(2*Math.PI))})}return w}
 const REF=(()=>inserted())();
 function tick(dtReal){
   for(let n=0;n<Math.max(1,S.speed);n++){ if(!S.speed&&n===0){}
@@ -100,13 +100,13 @@ function tick(dtReal){
   for(const k in ALARMS){const a=S.alarms[k]||"off"; if(c[k]&&(a==="off"||a==="cleared")){S.alarms[k]="new";say("ALARM "+ALARMS[k])}else if(!c[k]&&a==="new")S.alarms[k]="cleared";else if(!c[k]&&a==="ack")S.alarms[k]="off"}
   paint();
 }
-function scram(how){if(S.scrammed)return;S.scrammed=1;for(const b in pos)pos[b]=[0,0];say("SCRAM ("+how+")")}
+function scram(how){if(S.scrammed)return;S.scrammed=1;for(const b in pos)pos[b].fill(0);say("SCRAM ("+how+")")}
 const ACT={
   sel:v=>S.sel=v, speed:v=>S.speed=+v, pump:v=>{S.pumps[v]^=1;say("RCP "+(+v+1)+(S.pumps[v]?" start":" stop"))},
   rhr:()=>{if(S.press<30||S.rhr){S.rhr^=1;say("RHR "+(S.rhr?"on":"off"))}else say("RHR blocked: pressure above 30 bar")},
   pc:()=>{S.pc^=1;say("Pressure control "+(S.pc?"on":"off"))}, block:v=>{S.blocks[v]^=1;say("Scram block "+v+" "+(S.blocks[v]?"set":"removed"))},
   scram:()=>scram("manual"), reset:()=>{if(S.scrammed){S.scrammed=0;say("Scram reset")}}, ack:()=>{for(const k in S.alarms)S.alarms[k]=S.alarms[k]==="new"?"ack":S.alarms[k]==="cleared"?"off":S.alarms[k]},
-  log:()=>S.logOpen=!S.logOpen, fold:()=>{S.folded=!S.folded;head.innerHTML=header()}, go:v=>location.hash=v, preset:v=>{preset();Object.assign(S,{speed:0,t:0,scrammed:0,alarms:{},log:[],lever:0,period:Infinity,rho:0,rhr:v==="cold"?1:0,pumps:v==="cold"?[0,0,0,0]:[1,1,1,1],tavg:v==="cold"?50:292,press:v==="cold"?25:155,power:v==="crit"?1e-5:1e-7});if(v!=="crit")for(const b in pos)pos[b]=[0,0];say("Preset "+v)}
+  log:()=>S.logOpen=!S.logOpen, fold:()=>{S.folded=!S.folded;head.innerHTML=header()}, go:v=>location.hash=v, preset:v=>{preset();Object.assign(S,{speed:0,t:0,scrammed:0,alarms:{},log:[],lever:0,period:Infinity,rho:0,rhr:v==="cold"?1:0,pumps:v==="cold"?[0,0,0,0]:[1,1,1,1],tavg:v==="cold"?50:292,press:v==="cold"?25:155,power:v==="crit"?1e-5:1e-7});if(v!=="crit")for(const b in pos)pos[b].fill(0);say("Preset "+v)}
 };
 
 const btn=(a,v,label,cls="")=>`<button class="${cls}" data-a="${a}" data-v="${v}">${label}</button>`;
