@@ -1,0 +1,35 @@
+# Headless scenarios and plant bands say when the MVP works
+
+**Golden path**, run through commands and snapshots only, by a scripted operator who reacts to what it reads:
+
+| Scenario | Shows |
+|---|---|
+| Hold each preset for 1 hour | nothing drifts, no alarm |
+| Heat up, cold shutdown to hot standby | pumps, RHR, pressure programme |
+| Approach to critical from hot standby | rod worths, source level, period |
+| Raise power, critical to full power | startup blocks, temperature feedback |
+| Scram from full power and restart | decay heat, reset |
+
+**Edge:** continuous rod withdrawal (block, then scram), a pump lost at power, pressure control switched off, withdrawal tried while cold, RHR switched on while too hot. The three session-ending limits get unit tests, because the protections should stop an operator from reaching them.
+
+The bands are loose enough for a believable plant and tight enough to catch a broken model:
+
+| Check | Target |
+|---|---|
+| Full power: coolant average | 309 ± 2 °C |
+| Full power: hot leg / cold leg | 325 ± 4 / 290 ± 4 °C |
+| Full power: steam pressure | 70 ± 1 bar |
+| Full power: average fuel temperature | 850 ± 50 °C |
+| Cold, all rods in | −3100 ± 200 pcm |
+| Hot standby, all rods in | −4200 ± 200 pcm |
+| Critical preset: bank C | step 70 ± 10 |
+| Heat-up on pump heat | 14 ± 3 hours |
+| 1 hour after a full-power scram: decay heat | 1.3 ± 0.3 % |
+
+**When a check fails:** only values marked as assumed may be tuned. Sourced values stay, nothing is added to speed a process up, and a band is widened only by the owner's decision.
+
+**In every scenario:** no invalid numbers, pressure and temperatures within physical range, energy balance closing within 1 %, the same result at every playback speed. One extra test checks that the fastest rod withdrawal stays well short of prompt critical.
+
+**Recorded runs:** each golden run's main values over time are committed and compared with a tolerance.
+
+**Done:** every golden and edge scenario passes, and the owner has played through from cold shutdown to full power on the board.

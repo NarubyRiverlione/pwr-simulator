@@ -137,6 +137,14 @@ The part of the reactor panel that shows how far each rod group is withdrawn.
 **Annunciator**:
 The row of alarm lamps shown on every page.
 
+### Testing
+
+**Scenario**:
+A scripted run of the plant without a screen, with checks on what happens.
+
+**Golden path**:
+The scenarios of normal operation, from cold shutdown to full power and back to a scram.
+
 ### Boundary
 
 **Engine**:
