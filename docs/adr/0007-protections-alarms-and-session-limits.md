@@ -4,6 +4,7 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 
 - A short reactor period blocks rod withdrawal at 30 s and scrams at 15 s. A real plant trips on how fast flux changes; period is what the operator reads here.
 - Rod withdrawal is blocked below 288 °C average coolant temperature, shutdown banks included, because without boron control the moderator coefficient of a cold core is positive. A scram during heat-up therefore inserts nothing.
+- No control bank can be withdrawn until all shutdown banks are fully out. It is a hard rule with no alarm: a status LCD on the board says why.
 - One scram reset, possible once all rods are in, with no separate relatching.
 
 Relief and safety valves act on their own and never stick.

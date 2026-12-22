@@ -9,3 +9,5 @@ A session starts from one of three presets. The temperatures and pressures are t
 The steam generator pressure rises with its temperature during heat-up, with no steam leaving, and once it reaches working pressure it is held by removing steam: 76 bar at no load, falling in a straight line to 70 bar at full power (ADR 0006). A secondary side that is always at working pressure would heat a cold primary loop by itself; one that removes exactly the core power would leave the coolant temperature with nothing to settle against. The heat for heating up comes from the reactor coolant pumps.
 
 Boron is not in the MVP. It is the first milestone after it, so until then reactivity comes from the rods, coolant and fuel temperature feedback, and a fixed core value that boron later replaces.
+
+The app opens in cold shutdown.

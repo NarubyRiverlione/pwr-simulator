@@ -4,7 +4,7 @@ The preferred way to withdraw the rods: the shutdown banks first, fully, then th
 
 ## Shutdown banks
 
-They are withdrawn fully before the control banks start, and stay out until the reactor is shut down.
+They are withdrawn fully before the control banks start, and stay out until the reactor is shut down. This is a hard rule: no control bank or group can be withdrawn unless all shutdown banks are fully out. Insertion is never blocked.
 
 ## Control banks: the rod sequence
 
@@ -29,7 +29,8 @@ A bank does little at the start and end of its travel. The overlap lets the next
 - Positions are shown in percent withdrawn. The real plant counts 228 steps per bank; the overlap is 100 steps.
 - The board presents the sequence as the preferred way to withdraw.
 - An LCD in the style of `../steamboiler` shows the next group to withdraw in the preferred order. It only advises.
+- A general status LCD says why withdrawal is blocked or a command was refused.
 - Nothing is selected automatically: no preset selects the sequence, a bank or a group, and the LCD never changes the selection.
-- The operator stays free to move a single bank or rod group. Using the sequence is not enforced: nothing is blocked for leaving it.
+- The operator stays free to move a single bank or rod group. Using the sequence is not enforced: nothing is blocked for leaving it. Only the shutdown bank rule above is.
 
 The overlap, step count and order are those of a Westinghouse four-loop plant (`docs/research/reference-plant.md` on branch `research/reference-plant`).
