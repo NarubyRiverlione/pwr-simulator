@@ -18,11 +18,11 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#7](https://github.com/NarubyRiverlione/pwr-simulator/issues/7) Primary loop, pressurizer and steam generator model
+Next: [#8](https://github.com/NarubyRiverlione/pwr-simulator/issues/8) Protections, alarms and damage limits
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#7](https://github.com/NarubyRiverlione/pwr-simulator/issues/7) Primary loop, pressurizer and steam generator model | M1 MVP | wayfinder:grilling |  |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |
+| 1 | [#7](https://github.com/NarubyRiverlione/pwr-simulator/issues/7) Primary loop, pressurizer and steam generator model | M1 MVP | wayfinder:grilling | NarubyRiverlione |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |
 | 2 | [#8](https://github.com/NarubyRiverlione/pwr-simulator/issues/8) Protections, alarms and damage limits | M1 MVP | wayfinder:grilling |  |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |
 | 3 | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) Engine commands and snapshots | M1 MVP | wayfinder:grilling |  | [#7](https://github.com/NarubyRiverlione/pwr-simulator/issues/7) [#8](https://github.com/NarubyRiverlione/pwr-simulator/issues/8) | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) |
 | 4 | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) Operator board layout | M1 MVP | wayfinder:prototype |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |  |
