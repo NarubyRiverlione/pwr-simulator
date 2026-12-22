@@ -33,4 +33,4 @@ A bank does little at the start and end of its travel. The overlap lets the next
 - Nothing is selected automatically: no preset selects the sequence, a bank or a group, and the LCD never changes the selection.
 - The operator stays free to move a single bank or rod group. Using the sequence is not enforced: nothing is blocked for leaving it. Only the shutdown bank rule above is.
 
-The overlap, step count and order are those of a Westinghouse four-loop plant (`docs/research/reference-plant.md` on branch `research/reference-plant`).
+The overlap, step count and order are those of a Westinghouse four-loop plant (`docs/research/reference-plant.md`).
