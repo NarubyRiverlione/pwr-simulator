@@ -64,6 +64,24 @@ What supplies neutrons so a subcritical core still has a level to measure.
 The automatic or manual insertion of all control rods.
 _Avoid_: Trip (for the insertion itself)
 
+**Scram block**:
+The operator's switching off of one startup scram while raising power.
+
+**Withdrawal block**:
+A condition under which rods can be inserted but not withdrawn.
+
+**Alarm**:
+A warning the operator has to acknowledge.
+
+**Acknowledge**:
+The operator's sign that an alarm has been seen; it silences the horn and changes nothing in the plant.
+
+**Margin to boiling**:
+How far the coolant leaving the core is below the temperature at which it would boil.
+
+**Session**:
+One run of the plant, from a preset until the operator leaves or a physical limit is exceeded.
+
 **Critical**:
 The chain reaction sustains itself at a steady power.
 
