@@ -1,0 +1,9 @@
+# The primary loop is one lumped, liquid-only loop with a two-region pressurizer
+
+The four loops are one: the core's average temperature (ADR 0005), a hot leg, a steam generator and a cold leg, with the legs delayed so a temperature change takes about 10 s to go round at full flow. Each running reactor coolant pump adds a quarter of the flow and about 3.5 MW of heat; flow reaches half in about 10 s after a trip, about 4 % natural circulation remains with all pumps off, and fuel-to-coolant and steam generator heat transfer drop with flow. The coolant stays liquid: no boiling in the core or loop, and no leaks or pipe breaks.
+
+The pressurizer holds steam and water apart, so they can differ in temperature and a surge gives a real pressure spike for spray and relief valves to act on. One shared saturation temperature is simpler but damps those spikes away. It always has a steam bubble: a real plant often starts full of water, which needs a second model and a bubble-drawing procedure. Its level is held automatically, and it loses a little heat to its surroundings, so pressure sags when pressure control is off.
+
+With pressure control on, the setpoint follows a programme: 25 bar while residual heat removal is in service, then rising with coolant temperature to 155 bar. Residual heat removal holds the coolant at 50 °C up to about 30 MW (assumed, no source) and can only be switched on below 30 bar and 177 °C. The pumps need at least 25 bar to start.
+
+The steam generator is one water mass at boiling temperature. No steam leaves until working pressure; then steam and feedwater match automatically, and the pressure falls in a straight line from 76 bar at no load to 70 bar at full power. Held at 76 bar, the coolant average at full power would be about 315 °C instead of the reference plant's 309 °C.

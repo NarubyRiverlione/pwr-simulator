@@ -20,6 +20,12 @@ The vessel that sets the pressure of the primary loop.
 A pump that circulates the coolant through the primary loop.
 _Avoid_: Main pump
 
+**Steam bubble**:
+The steam above the water in the pressurizer, which cushions and sets the pressure.
+
+**Natural circulation**:
+Coolant flow driven by temperature differences alone, with the pumps off.
+
 **Steam generator**:
 The heat exchanger where the primary loop boils the water of the secondary side.
 _Avoid_: Boiler
