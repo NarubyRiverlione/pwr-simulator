@@ -123,6 +123,20 @@ The preset with a cold, subcritical reactor and the pumps off.
 **Hot standby**:
 The preset at working temperature and pressure with all rods in.
 
+### Board
+
+**Panel**:
+One page of the operator board, with the instruments and controls of one part of the plant.
+
+**Overview**:
+The page with the plant diagram, from which each panel opens.
+
+**Core display**:
+The part of the reactor panel that shows how far each rod group is withdrawn.
+
+**Annunciator**:
+The row of alarm lamps shown on every page.
+
 ### Boundary
 
 **Engine**:
