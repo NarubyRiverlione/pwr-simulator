@@ -18,10 +18,10 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) Engine commands and snapshots
+Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) Engine commands and snapshots | M1 MVP | wayfinder:grilling |  |  | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) |
+| 1 | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) Engine commands and snapshots | M1 MVP | wayfinder:grilling | NarubyRiverlione |  | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) |
 | 2 | [#10](https://github.com/NarubyRiverlione/pwr-simulator/issues/10) Operator board layout | M1 MVP | wayfinder:prototype |  | [#9](https://github.com/NarubyRiverlione/pwr-simulator/issues/9) |  |
 | 3 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
