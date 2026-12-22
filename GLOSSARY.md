@@ -43,6 +43,15 @@ The water and steam side of the steam generator: feedwater in, steam out.
 **Reactor power**:
 The heat the core produces.
 
+**Decay heat**:
+The heat the fuel keeps producing after the chain reaction has stopped.
+
+**Neutron level**:
+How many neutrons are in the core, from shutdown to full power.
+
+**Neutron source**:
+What supplies neutrons so a subcritical core still has a level to measure.
+
 ### Operation
 
 **Scram**:
@@ -71,6 +80,9 @@ _Avoid_: Fuel coefficient
 **Reactor period**:
 The time in which reactor power changes by a factor of e.
 _Avoid_: Startup rate
+
+**Playback speed**:
+How many seconds of plant time pass in one real second.
 
 **Preset**:
 A plant state a session can start from.
