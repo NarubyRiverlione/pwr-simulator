@@ -1,0 +1,11 @@
+# Without boron, a fixed excess stands in for it
+
+Boron holds down about twice the reactivity of all the rod banks, so leaving it out of the MVP without a replacement would leave the rods unable to shut the reactor down. The core therefore has a fixed excess of +1800 pcm, counted from hot (292 °C), zero power, all rods out. It stands for a fixed concentration of about 825 ppm, and the moderator coefficient follows that concentration, not 0 ppm. The excess is a tuning choice, sized so that full power is still reachable; the boron milestone replaces it.
+
+Each bank has its own worth, because a single-point core cannot work one out: control banks D, C, B and A are worth 788, 1203, 1171 and 548 pcm, and the shutdown banks 2332 pcm together. A bank's inserted worth is `W × (z − sin(2πz) / 2π)`, with `z` the inserted fraction and `W` its worth. The values come from the BEAVRS benchmark, a similar core and not Sizewell B; sources are in `docs/research/reference-plant.md` (branch `research/reference-plant`). The reasoning and the state-by-state balance are in issue #5.
+
+## Consequences
+
+- With all rods in, the core is subcritical cold (about −3100 pcm) and hot (about −4200 pcm).
+- Below about 200 °C the moderator coefficient is positive: warming the coolant raises reactivity. Whether rod withdrawal is blocked until the coolant is hot is decided with the protections (#8).
+- A worth per bank holds only for the fixed bank order and overlap.

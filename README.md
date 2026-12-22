@@ -4,15 +4,15 @@ A browser simulator of a pressurised water reactor. The first version (MVP) simu
 
 Status: planning. There is no code yet.
 
+The reference plant is Sizewell B, with gaps in its public data filled from comparable Westinghouse plants.
+
 ## Milestones
 
 1. **MVP:** the core, the primary loop and a simple steam generator, with three presets: cold shutdown, hot standby and critical.
 2. **Boron:** boron concentration in the coolant, borate and dilute.
+3. **Xenon:** xenon and samarium poisoning of the core.
 
-## Open questions
-
-- What the goal of a session is.
-- Which PWR, and where its core constants come from.
+Later, order not set: cooling down from hot standby to cold shutdown.
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms
 - [docs/adr/](docs/adr/): decisions

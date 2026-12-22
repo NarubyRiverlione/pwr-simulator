@@ -24,6 +24,19 @@ _Avoid_: Main pump
 The heat exchanger where the primary loop boils the water of the secondary side.
 _Avoid_: Boiler
 
+**Residual heat removal**:
+The system that cools a shut-down, depressurised reactor.
+_Avoid_: Cooling
+
+**Shutdown bank**:
+A set of control rods that is fully withdrawn before startup and otherwise drops in to shut the reactor down.
+
+**Control bank**:
+A set of control rods moved to steer the reactor.
+
+**Rod group**:
+Part of a bank; its rods move together.
+
 **Secondary side**:
 The water and steam side of the steam generator: feedwater in, steam out.
 
@@ -41,6 +54,23 @@ The chain reaction sustains itself at a steady power.
 
 **Subcritical**:
 The chain reaction dies out without a neutron source.
+
+**Reactivity**:
+How far the chain reaction is from critical: positive when power rises, negative when it falls.
+
+**pcm**:
+The unit of reactivity: one hundred-thousandth.
+
+**Moderator coefficient**:
+The change in reactivity for each degree the coolant warms.
+
+**Doppler**:
+The loss of reactivity as the fuel gets hotter.
+_Avoid_: Fuel coefficient
+
+**Reactor period**:
+The time in which reactor power changes by a factor of e.
+_Avoid_: Startup rate
 
 **Preset**:
 A plant state a session can start from.
