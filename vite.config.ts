@@ -1,0 +1,37 @@
+import { configDefaults, defineConfig } from "vitest/config"
+import react from "@vitejs/plugin-react"
+
+const UI_TESTS: string[] = ["src/App.test.tsx", "src/board/**/*.test.tsx"]
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    // Long headless scenarios exceed vitest's 5s default under coverage instrumentation
+    testTimeout: 30_000,
+    // Count every source file, not only the ones a test happens to import
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}", "sim/**/*.ts", "scripts/**/*.ts"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/main.tsx", "scripts/roadmap.ts", "sim/run.ts"],
+      // Target 90 % (issue #17)
+      thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
+    },
+    // Test layers: unit is everything outside the scenario directories and the board
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.{ts,tsx}", "sim/**/*.test.ts", "scripts/**/*.test.ts"],
+          exclude: [...configDefaults.exclude, ...UI_TESTS, "sim/golden/**", "sim/edge/**"],
+        },
+      },
+      // Board components (jsdom): a snapshot goes in, commands come out, no physics
+      { extends: true, test: { name: "ui", environment: "jsdom", globals: true, include: UI_TESTS } },
+      // Scripted runs through commands and snapshots, compared with recorded runs
+      { extends: true, test: { name: "golden", include: ["sim/golden/**/*.test.ts"] } },
+      { extends: true, test: { name: "edge", include: ["sim/edge/**/*.test.ts"] } },
+    ],
+  },
+})
