@@ -8,7 +8,7 @@ Research for [issue 13](https://github.com/NarubyRiverlione/pwr-simulator/issues
 
 **Not every bank has two groups.** SC, SD and SE are single groups of four. Bank D splits unevenly, 2 and 3.
 
-These are SNUPPS figures. No source naming Sizewell B's banks was found, so using them for Sizewell B rests on its SNUPPS design basis (see [reference-plant.md](reference-plant.md) on branch `research/reference-plant`). The total of 53 does not prove it: see "Two layouts give 53".
+These are SNUPPS figures. No source naming Sizewell B's banks was found, so using them for Sizewell B rests on its SNUPPS design basis (see [reference-plant.md](reference-plant.md)). The total of 53 does not prove it: see "Two layouts give 53".
 
 ## Table
 
