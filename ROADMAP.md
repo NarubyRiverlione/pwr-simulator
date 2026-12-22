@@ -18,13 +18,13 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#16](https://github.com/NarubyRiverlione/pwr-simulator/issues/16) Bring the research documents onto main
+Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) Spec: PWR MVP | M1 MVP | — |  |  |  |
-| 2 | [#16](https://github.com/NarubyRiverlione/pwr-simulator/issues/16) Bring the research documents onto main | M1 MVP | ready-for-agent |  |  | [#19](https://github.com/NarubyRiverlione/pwr-simulator/issues/19) [#20](https://github.com/NarubyRiverlione/pwr-simulator/issues/20) |
-| 3 | [#17](https://github.com/NarubyRiverlione/pwr-simulator/issues/17) App scaffold | M1 MVP | ready-for-agent |  |  | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) [#18](https://github.com/NarubyRiverlione/pwr-simulator/issues/18) [#19](https://github.com/NarubyRiverlione/pwr-simulator/issues/19) |
+| 2 | [#16](https://github.com/NarubyRiverlione/pwr-simulator/issues/16) Bring the research documents onto main | M1 MVP | ready-for-agent | NarubyRiverlione |  | [#19](https://github.com/NarubyRiverlione/pwr-simulator/issues/19) [#20](https://github.com/NarubyRiverlione/pwr-simulator/issues/20) |
+| 3 | [#17](https://github.com/NarubyRiverlione/pwr-simulator/issues/17) App scaffold | M1 MVP | ready-for-agent | NarubyRiverlione |  | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) [#18](https://github.com/NarubyRiverlione/pwr-simulator/issues/18) [#19](https://github.com/NarubyRiverlione/pwr-simulator/issues/19) |
 | 4 | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) Publish to GitHub Pages with the steamboiler workflows | M1 MVP | needs-triage |  | [#17](https://github.com/NarubyRiverlione/pwr-simulator/issues/17) |  |
 | 5 | [#18](https://github.com/NarubyRiverlione/pwr-simulator/issues/18) Clock, presets and page shell | M1 MVP | ready-for-agent |  | [#17](https://github.com/NarubyRiverlione/pwr-simulator/issues/17) | [#20](https://github.com/NarubyRiverlione/pwr-simulator/issues/20) [#23](https://github.com/NarubyRiverlione/pwr-simulator/issues/23) |
 | 6 | [#19](https://github.com/NarubyRiverlione/pwr-simulator/issues/19) Water and steam properties | M1 MVP | ready-for-agent |  | [#16](https://github.com/NarubyRiverlione/pwr-simulator/issues/16) [#17](https://github.com/NarubyRiverlione/pwr-simulator/issues/17) | [#23](https://github.com/NarubyRiverlione/pwr-simulator/issues/23) |
