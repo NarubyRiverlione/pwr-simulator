@@ -83,7 +83,7 @@ function* play(
   scenario: Scenario,
   engine: Engine,
   speed?: PlaybackSpeed,
-  observe?: Observe,
+  observe: Observe = () => undefined,
 ): Generator<Snapshot, void> {
   let steps = 0
   const clock = createClock({
@@ -102,7 +102,7 @@ function* play(
   send({ type: "loadPreset", preset: scenario.preset })
   let start = engine.snapshot()
   let now = start
-  observe?.(now, 0)
+  observe(now, 0)
   yield now
   for (let second = 0; second < scenario.seconds; second++) {
     loaded = false
@@ -120,7 +120,7 @@ function* play(
       }
     }
     now = engine.snapshot()
-    observe?.(now, second + 1)
+    observe(now, second + 1)
     check(start, now)
     yield now
   }

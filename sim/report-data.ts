@@ -201,6 +201,14 @@ function moved(kept: readonly number[], row: readonly number[], step: readonly n
 
 const sameFlags = (a: Sample, b: Sample) => a.watched.every((flag, i) => flag === b.watched[i])
 
+// Whether the second shows something that the last kept one does not
+const changed = (
+  kept: Sample,
+  now: Sample,
+  rows: readonly [readonly number[], readonly number[]],
+  step: readonly number[],
+) => moved(rows[0], rows[1], step) || !sameFlags(kept, now)
+
 // Keeps a second where a value or a setpoint changes, with the one before it so that a jump stays a jump
 export function thin(samples: readonly Sample[]): Sample[] {
   if (samples.length === 0) return []
@@ -211,11 +219,10 @@ export function thin(samples: readonly Sample[]): Sample[] {
   const keep = new Set([0, samples.length - 1])
   let last = 0
   for (let i = 1; i < samples.length; i++) {
-    const changed =
-      moved(rows[last] as number[], rows[i] as number[], step) ||
-      !sameFlags(samples[last] as Sample, samples[i] as Sample)
-    if (!changed && i - last < gap) continue
-    if (changed) keep.add(i - 1)
+    const pair = [rows[last] as number[], rows[i] as number[]] as const
+    const jumped = changed(samples[last] as Sample, samples[i] as Sample, pair, step)
+    if (!jumped && i - last < gap) continue
+    if (jumped) keep.add(i - 1)
     keep.add(i)
     last = i
   }
