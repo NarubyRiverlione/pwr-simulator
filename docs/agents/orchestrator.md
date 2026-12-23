@@ -7,7 +7,7 @@ How a coordinator session sends tickets to the devboxes and lands their work. Lo
 - The coordinator runs on the laptop, in Orca. The workers run Claude on two paired Orca servers: `DevBox` and `devbox-02`. Use the servers (`--on`), not the SSH targets with nearly the same names.
 - Look up the server and repo ids with `orca host list --json` and `orca project setups --environment <id> --json`. The repo id differs per server.
 - One ticket per box at a time.
-- The laptop's checkout belongs to the owner. The coordinator works on `dev` in its own worktree and never switches branches, pulls or commits in the owner's folder.
+- The laptop's checkout belongs to the owner. The coordinator never switches branches, pulls or commits there. It works in its own worktree with a detached head (`git worktree add --detach <path> origin/dev`) and pushes with `git push origin HEAD:dev`: a worktree on `dev` itself would stop the owner from switching to it.
 
 ## Per ticket
 
