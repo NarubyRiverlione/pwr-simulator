@@ -12,9 +12,12 @@ The questions from #18 to #34 are in [#35](https://github.com/NarubyRiverlione/p
 
 ## To check per ticket
 
-Nothing at the moment.
+### #36 Land the owner's test branch
+
+- Check: decay heat reads "0 %" after loading cold shutdown.
+- Good to know: in the CRAP report, `step` and `move` in `src/engine/rods/drive.ts` (18 and 10) and `send` in `src/engine/engine.ts` (17) are above the threshold of 6 through complexity alone; they are fully tested. `block` in `drive.ts` is just above it (6.04).
 
 ## Not tested yet
 
-- One continuous run from cold shutdown to full power: each scenario starts from its own preset.
+- One continuous run from cold shutdown to full power: each scenario starts from its own preset ([#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38)).
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30.

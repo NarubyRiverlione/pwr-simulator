@@ -16,7 +16,7 @@ How a coordinator session sends tickets to the devboxes and lands their work. Lo
 3. **Start**: `git fetch` on the box, then `orca orchestration worker-start --on <server> --worktree new-child --repo id:<repo id> --base-branch origin/dev --name issue-<n>-<slug> --agent claude --setup run --spec-file <file>`. Always pass `--base-branch`: the boxes' own checkouts are on an old `main`. Check that the worktree is on the expected commit.
 4. **Claim**: assign the ticket to the owner and run the `roadmap` skill.
 5. **Wait**: end the turn; Orca wakes the coordinator. Answer a worker's question when the spec, an ADR or the ticket settles it, otherwise ask the owner. A criterion is never lowered to close a ticket.
-6. **Verify**: read the diff, above all changed tests, tolerances and recorded runs, and run every check on `dev`. Confirm that the ticket is closed, its criteria are ticked and it has the `needs-validation` label.
+6. **Verify**: read the diff, above all changed tests, tolerances and recorded runs, and run the checks under Branches in `CLAUDE.md` on `dev`. Confirm that the ticket is closed, its criteria are ticked and it has the `needs-validation` label.
 7. **Record**: put the worker's Check, Questions and Good to know lists in `docs/validation.md`, and run the `roadmap` skill.
 8. **Report** to the owner in a few lines, then pick again.
 
