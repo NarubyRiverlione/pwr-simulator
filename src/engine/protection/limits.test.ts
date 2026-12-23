@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest"
+import type { AlarmId } from "./alarms.ts"
+import type { Gauge, Limit } from "./limits.ts"
+import { createProtection } from "./protection.ts"
+import type { Readings, ScramId } from "./scrams.ts"
+
+// At power and working pressure, with nothing past a setpoint
+const calm: Readings = {
+  countRate: 100,
+  period: null,
+  power: 20,
+  coolantAverage: 300,
+  pressure: 155,
+  flow: 100,
+  marginToBoiling: 50,
+  valveOpen: false,
+}
+const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
+
+// What the protections do with these readings, after a first step on the calm ones
+function seen(changes: Partial<Readings>, blocked = BLOCKED, before: Partial<Readings> = {}) {
+  const protection = createProtection(blocked, () => undefined)
+  protection.update({ ...calm, ...before }, false)
+  const readings = { ...calm, ...before, ...changes }
+  protection.update(readings, false)
+  const { scram, alarms, limits } = protection.snapshot(readings)
+  return { scram, alarms: alarms.map(({ id }) => id).filter((id) => id !== "scram"), limits }
+}
+
+describe("pressure, flow and margin setpoints", () => {
+  it.each<[Partial<Readings>, string | null, AlarmId[]]>([
+    [{ pressure: 150 }, null, []],
+    [{ pressure: 149.9 }, null, ["pressure-low"]],
+    [{ pressure: 129.6 }, null, ["pressure-low"]],
+    [{ pressure: 129.5 }, "pressurizer pressure low", ["pressure-low"]],
+    [{ pressure: 160 }, null, []],
+    [{ pressure: 160.1 }, null, ["pressure-high"]],
+    [{ pressure: 165.5 }, null, ["pressure-high"]],
+    [{ pressure: 165.6 }, "pressurizer pressure high", ["pressure-high"]],
+    [{ flow: 95 }, null, []],
+    [{ flow: 94.9 }, null, ["flow-low"]],
+    [{ flow: 90 }, null, ["flow-low"]],
+    [{ flow: 89.9 }, "coolant flow low", ["flow-low"]],
+    [{ marginToBoiling: 15 }, null, []],
+    [{ marginToBoiling: 14.9 }, null, ["margin-low"]],
+    [{ marginToBoiling: 8 }, null, ["margin-low"]],
+    [{ marginToBoiling: 7.9 }, "margin to boiling low", ["margin-low"]],
+  ])("at %j", (changes, scram, alarms) => {
+    expect(seen(changes)).toMatchObject({ scram, alarms })
+  })
+
+  it("leaves the low pressure scram and both flow protections alone at 10 % power and below", () => {
+    for (const changes of [{ flow: 4 }, { pressure: 100 }])
+      expect(seen({ ...changes, power: 10 }, BLOCKED).scram).toBeNull()
+    expect(seen({ flow: 4, power: 10 }).alarms).toEqual([])
+  })
+
+  it("watches high pressure and margin without power", () => {
+    expect(seen({ pressure: 166, power: 0 }).scram).toBe("pressurizer pressure high")
+    expect(seen({ marginToBoiling: 5, power: 0 }).scram).toBe("margin to boiling low")
+  })
+
+  it("has no low pressure alarm before working pressure, and keeps it after", () => {
+    const cold = { pressure: 26, power: 0 }
+    expect(seen({}, BLOCKED, cold).alarms).toEqual([])
+    expect(seen({ pressure: 140 }, BLOCKED, cold).alarms).toEqual([])
+    // Once there, a later fall is alarmed
+    const protection = createProtection([], () => undefined)
+    for (const pressure of [26, 155, 100]) protection.update({ ...calm, ...cold, pressure }, false)
+    expect(protection.snapshot({ ...calm, ...cold, pressure: 100 }).alarms).toEqual([
+      { id: "pressure-low", state: "new" },
+    ])
+  })
+})
+
+// The alarm or scram each gauge limit stands for
+const WARNS: Readonly<
+  Record<Gauge, Partial<Record<Limit["level"], (result: ReturnType<typeof seen>) => boolean>>>
+> = {
+  power: {
+    alarm: ({ alarms }) => alarms.includes("power-high"),
+    scram: ({ scram }) => scram !== null,
+  },
+  countRate: { scram: ({ scram }) => scram === "source range high" },
+  coolantAverage: {},
+  pressure: {
+    alarm: ({ alarms }) => alarms.some((id) => id.startsWith("pressure")),
+    scram: ({ scram }) => scram?.startsWith("pressurizer") === true,
+  },
+  flow: { alarm: ({ alarms }) => alarms.includes("flow-low"), scram: ({ scram }) => scram !== null },
+  marginToBoiling: {
+    alarm: ({ alarms }) => alarms.includes("margin-low"),
+    scram: ({ scram }) => scram !== null,
+  },
+}
+
+describe("gauge bands and setpoints", () => {
+  // Nothing blocked, so that every limit is watched; the other readings stay calm
+  const { limits } = seen({}, [], { power: 10.1 })
+
+  it("covers every gauge with a setpoint", () => {
+    expect(new Set(limits.map(({ gauge }) => gauge))).toEqual(new Set(Object.keys(WARNS)))
+  })
+
+  it.each(limits)("$gauge $level $side $at warns past the band edge and not before it", (limit) => {
+    const { gauge, level, side, at } = limit
+    const warns = WARNS[gauge][level]
+    // The coolant cold alarm comes on a withdrawal, which is tried in protection.test.ts
+    if (warns === undefined) return
+    const step = (side === "above" ? 1 : -1) * at * 1e-6
+    const past = (value: number) => warns(seen({ [gauge]: value }, [], { power: 10.1 }))
+    expect(past(at + step)).toBe(true)
+    // A limit further on may share the alarm check, never one before it
+    expect(past(at - step)).toBe(limits.some((other) => sameAndNearer(limit, other)))
+  })
+
+  it("drops the band of a scram that is blocked or not watched", () => {
+    const at = (changes: Partial<Readings>, blocked: readonly ScramId[]) =>
+      seen(changes, blocked).limits.map((limit) => `${limit.gauge} ${limit.level} ${limit.at}`)
+    expect(at({}, BLOCKED)).not.toContain("power scram 25")
+    expect(at({}, [])).toContain("countRate scram 100000")
+    expect(at({ power: 5 }, BLOCKED)).not.toContain("flow scram 90")
+  })
+})
+
+function sameAndNearer(limit: Limit, other: Limit) {
+  const nearer = limit.side === "above" ? other.at < limit.at : other.at > limit.at
+  return nearer && other.gauge === limit.gauge && other.level === limit.level && other.side === limit.side
+}

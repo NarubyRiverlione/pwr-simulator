@@ -79,6 +79,11 @@ describe("Reactor panel", () => {
     expect(names.map((name) => screen.getByRole("status", { name }).textContent)).toEqual(shown)
   })
 
+  it("reads decay heat", () => {
+    render(<Board snapshot={{ ...snapshot, decayHeat: 1.3 }} send={send} />)
+    expect(screen.getByRole("status", { name: "Decay heat" }).textContent).toBe("1.3 %")
+  })
+
   const pressed = (name: string) => button(name).getAttribute("aria-pressed") === "true"
   const disabled = (name: string) => button(name).matches(":disabled")
 

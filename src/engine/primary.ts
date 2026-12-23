@@ -19,7 +19,7 @@ import type { PlantState } from "./presets.ts"
 import { pressureSetpoint } from "./pressureControl.ts"
 import { createPressurizer } from "./pressurizer.ts"
 import type { PressurizerReadout } from "./pressurizer.ts"
-import { atTemperature } from "./saturation.ts"
+import { atPressure, atTemperature } from "./saturation.ts"
 import { createSteamGenerator, steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
@@ -40,6 +40,8 @@ export type PrimaryReadout = Pick<
     readonly pressureSetpoint: number
     // Coolant flow in percent of full flow
     readonly flow: number
+    // K the coolant leaving the core is below the boiling temperature at the primary pressure
+    readonly marginToBoiling: number
     readonly residualHeatRemovalBlocked: boolean
     // MW at the last step
     readonly heat: Heat
@@ -66,6 +68,9 @@ export function createPrimaryLoop(start: PlantState) {
   const pressurizer = createPressurizer(start.pressure, start.coolantAverage)
   let mass = loopMass(start.coolantAverage)
 
+  // The saturation table ends where the water data does, so no pressure or temperature can make this fail
+  const marginToBoiling = () => atPressure(pressurizer.pressure()).temperature - loop.core
+
   return {
     // Takes the MW the core produces
     step: (dt: number, core: number) => {
@@ -76,7 +81,7 @@ export function createPrimaryLoop(start: PlantState) {
         core,
         pumps: pumpHeat,
         residualHeatRemoval: residualHeatRemoval
-          ? residualHeatRemovalPower(pumpHeat, coolant, loopCapacity(loop, pressure))
+          ? residualHeatRemovalPower(core + pumpHeat, coolant, loopCapacity(loop, pressure))
           : 0,
         steamGenerator: steamGeneratorConductance(loop.flow) * (coolant - steamGenerator.temperature()),
       }
@@ -123,6 +128,8 @@ export function createPrimaryLoop(start: PlantState) {
       return null
     },
     coolant: () => coolantAverage(loop),
+    flow: () => loop.flow * 100,
+    marginToBoiling,
     fuel: () => loop.fuel,
     running: (pump: number) => pumps[pump] === true,
     inService: () => residualHeatRemoval,
@@ -146,6 +153,7 @@ export function createPrimaryLoop(start: PlantState) {
         residualHeatRemovalBlocked:
           !residualHeatRemoval && residualHeatRemovalBlock(vessel.pressure, coolantAverage(loop)) !== null,
         flow: loop.flow * 100,
+        marginToBoiling: marginToBoiling(),
         heat,
         energy,
       }

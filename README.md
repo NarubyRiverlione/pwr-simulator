@@ -18,3 +18,4 @@ Later, order not set: cooling down from hot standby to cold shutdown.
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms
 - [docs/adr/](docs/adr/): decisions
+- [docs/validation.md](docs/validation.md): what the owner still has to check and decide

@@ -13,7 +13,11 @@ export function formatPlantTime(seconds: number): string {
 
 // Small values in powers of ten, as power runs over many decades
 export function formatPower(percent: number): string {
-  return `${Math.abs(percent) < 0.001 ? percent.toExponential(1) : percent >= 100 ? percent.toFixed(0) : percent.toPrecision(2)} %`
+  const size = Math.abs(percent)
+  // From 99.5 two significant digits would give 1.0e+2
+  const digits =
+    size < 0.001 ? percent.toExponential(1) : size >= 99.5 ? percent.toFixed(0) : percent.toPrecision(2)
+  return `${digits} %`
 }
 
 export function formatCountRate(perSecond: number): string {

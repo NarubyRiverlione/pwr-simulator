@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: Regenerate ROADMAP.md and report drift. Use after an issue is created, closed, claimed or relabelled, after a blocked-by link or milestone changes, or when the user asks to update the roadmap.
+description: Regenerate ROADMAP.md and report drift. Use after an issue is created, closed, claimed or relabelled (`needs-validation` included), after a blocked-by link or milestone changes, or when the user asks to update the roadmap.
 ---
 
 # Roadmap
@@ -18,6 +18,7 @@ Report each of these, or that there is none. Fix one only when the user asks.
 - An open issue without a milestone.
 - A milestone whose tickets are all closed while the milestone is open.
 - A closed ticket without a milestone that belongs to one (`gh issue list --state closed --json number,title,milestone`).
+- A ticket under "Needs validation" without a section in `docs/validation.md`, or a section whose ticket no longer has the label.
 - A difference between the numbered list under `## Milestones` in `README.md` and the GitHub milestones: README item `n` is the milestone titled `M<n> <name>`.
 
 ## 3. Commit

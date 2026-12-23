@@ -318,7 +318,16 @@ describe("relief or safety valve alarm", () => {
   it("comes on while a valve is open, and follows the alarm life cycle", () => {
     const came: boolean[] = []
     const protection = createProtection([], () => undefined)
-    const calm = { countRate: 100, period: null, power: 0.00001, coolantAverage: 292, valveOpen: false }
+    const calm = {
+      countRate: 100,
+      period: null,
+      power: 0.00001,
+      coolantAverage: 292,
+      pressure: 155,
+      flow: 100,
+      marginToBoiling: 50,
+      valveOpen: false,
+    }
     const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
     came.push(protection.update({ ...calm, valveOpen: true }, false))
     expect(state()).toEqual([[VALVE_ALARM, "new"]])

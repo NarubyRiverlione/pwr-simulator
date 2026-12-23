@@ -1,8 +1,9 @@
 /**
- * The core: neutron level, reactivity, reactor period and the source range count rate. It reads rod positions
- * and temperatures from the plant; the loop takes its power as heat into the fuel.
+ * The core: neutron level, reactivity, reactor period, source range count rate and decay heat. It reads rod positions
+ * and temperatures from the plant; the loop takes its heat, from fission and from decay, into the fuel.
  */
 import type { PlantState } from "../presets.ts"
+import { createDecayHeat, DECAY_SHARE } from "./decayHeat.ts"
 import { advance, climb, critical, subcritical } from "./kinetics.ts"
 import { reactivity } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
@@ -19,8 +20,10 @@ const STEADY_PERIOD = 3600
 const PCM = 1e-5
 
 export type CoreSnapshot = {
-  // Reactor power in percent of full power
+  // Reactor power: the neutron level in percent of full power, which the protections also act on
   readonly power: number
+  // Heat from decay in percent of full power, part of what the fuel receives
+  readonly decayHeat: number
   // Source range count rate in counts/s
   readonly countRate: number
   // In pcm
@@ -36,18 +39,21 @@ export function createCore(initial: PlantState) {
   let neutrons = level > 0 ? critical(level, pcm * PCM) : subcritical(pcm * PCM)
   // Seconds for the level to change by a factor of e
   let period = level > 0 ? level / climb(level, pcm * PCM) : Number.POSITIVE_INFINITY
+  const decay = createDecayHeat()
 
   return {
-    // MW the core produces
-    heat: () => neutrons.level * FULL_POWER_MW,
+    // MW the core produces: after a long run at a level, fission and decay together are that level of full power
+    heat: () => (neutrons.level * (1 - DECAY_SHARE) + decay.heat()) * FULL_POWER_MW,
     step: (conditions: Conditions, seconds: number) => {
       pcm = reactivity(conditions)
       const before = neutrons.level
       neutrons = advance(neutrons, pcm * PCM, seconds)
       period = seconds / Math.log(neutrons.level / before)
+      decay.step(neutrons.level, seconds)
     },
     snapshot: (): CoreSnapshot => ({
       power: neutrons.level * 100,
+      decayHeat: decay.heat() * 100,
       countRate: neutrons.level * COUNTS_AT_FULL_POWER,
       reactivity: pcm,
       period: Math.abs(period) <= STEADY_PERIOD ? period : null,

@@ -1,7 +1,9 @@
 /**
- * The scrams and their startup blocks (ADR 0007). A later scram is added as an entry in SCRAMS; a later startup
- * block as a `blockAbovePower` on its entry.
+ * The scrams and their startup blocks (ADR 0007). A later scram is added as an entry in SCRAMS with its setpoint in
+ * limits.ts; a later startup block as a `blockAbovePower` on its entry.
  */
+import { exceeded } from "./limits.ts"
+import type { Arming, LimitId } from "./limits.ts"
 
 // What the protections read from the plant
 export type Readings = {
@@ -9,33 +11,42 @@ export type Readings = {
   readonly countRate: number
   // Reactor period in seconds, null is infinite
   readonly period: number | null
-  // Reactor power in percent of full power
+  // Reactor power from the neutron level, in percent of full power; decay heat is not in it
   readonly power: number
   // Average coolant temperature in °C
   readonly coolantAverage: number
+  // Primary pressure in bar
+  readonly pressure: number
+  // Coolant flow in percent of full flow
+  readonly flow: number
+  // K the coolant leaving the core is below boiling
+  readonly marginToBoiling: number
   // A relief or safety valve is open
   readonly valveOpen: boolean
 }
 
 export type ScramId =
-  "source-range" | "intermediate-range" | "power-range-low" | "power-range-high" | "short-period"
+  | "source-range"
+  | "intermediate-range"
+  | "power-range-low"
+  | "power-range-high"
+  | "short-period"
+  | "pressure-low"
+  | "pressure-high"
+  | "flow-low"
+  | "margin-low"
 
 export type Scram = {
   readonly id: ScramId
   readonly name: string
-  readonly trips: (readings: Readings) => boolean
+  readonly trips: (readings: Readings, arming: Arming) => boolean
   // With a startup block: it can be blocked above this power in percent, and comes back below it
   readonly blockAbovePower?: number
 }
 
-// counts/s
-const SOURCE_RANGE_HIGH = 1e5
 // Percent power above which the source range can be blocked (A)
 const SOURCE_RANGE_BLOCK_POWER = 0.0001
-// Percent power of the two startup scrams and of the scram that always stands
-const STARTUP_HIGH = 25
-const POWER_RANGE_HIGH = 109
-// Percent power above which the two can be blocked
+// Percent power above which the two other startup scrams can be blocked
 const STARTUP_BLOCK_POWER = 10
 // Seconds
 const SCRAM_PERIOD = 15
@@ -44,35 +55,37 @@ const SCRAM_PERIOD = 15
 export const periodShorterThan = (period: number | null, seconds: number) =>
   period !== null && period > 0 && period < seconds
 
+const past = (limit: LimitId) => (readings: Readings, arming: Arming) => exceeded(limit, readings, arming)
+
 export const SCRAMS: readonly Scram[] = [
   {
     id: "source-range",
     name: "source range high",
-    trips: ({ countRate }) => countRate >= SOURCE_RANGE_HIGH,
+    trips: past("sourceRange"),
     blockAbovePower: SOURCE_RANGE_BLOCK_POWER,
   },
   {
     id: "intermediate-range",
     name: "intermediate range high",
-    trips: ({ power }) => power >= STARTUP_HIGH,
+    trips: past("intermediateRange"),
     blockAbovePower: STARTUP_BLOCK_POWER,
   },
   {
     id: "power-range-low",
     name: "power range high, low setting",
-    trips: ({ power }) => power >= STARTUP_HIGH,
+    trips: past("powerRangeLow"),
     blockAbovePower: STARTUP_BLOCK_POWER,
   },
-  {
-    id: "power-range-high",
-    name: "power range high",
-    trips: ({ power }) => power >= POWER_RANGE_HIGH,
-  },
+  { id: "power-range-high", name: "power range high", trips: past("powerRangeHigh") },
   {
     id: "short-period",
     name: "short period",
     trips: ({ period }) => periodShorterThan(period, SCRAM_PERIOD),
   },
+  { id: "pressure-low", name: "pressurizer pressure low", trips: past("pressureLowScram") },
+  { id: "pressure-high", name: "pressurizer pressure high", trips: past("pressureHighScram") },
+  { id: "flow-low", name: "coolant flow low", trips: past("flowLowScram") },
+  { id: "margin-low", name: "margin to boiling low", trips: past("marginLowScram") },
 ]
 
 // The scrams the operator can block during startup

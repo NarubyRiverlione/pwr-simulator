@@ -4,13 +4,16 @@
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
+import { Scale } from "./Scale.tsx"
 
 export function PressurizerReadings({ snapshot }: { snapshot: Snapshot }) {
   return (
     <section aria-label="Pressure" className="plate">
       <h2>Pressure</h2>
       <dl>
-        <Reading name="Primary pressure" value={snapshot.pressure.toFixed(1)} unit="bar" />
+        <Reading name="Primary pressure" value={snapshot.pressure.toFixed(1)} unit="bar">
+          <Scale gauge="pressure" value={snapshot.pressure} limits={snapshot.limits} />
+        </Reading>
         <Reading name="Pressure setpoint" value={snapshot.pressureSetpoint.toFixed(1)} unit="bar" />
         <Reading name="Pressurizer level" value={snapshot.pressurizerLevel.toFixed(0)} unit="%" />
         <Reading name="Heater power" value={snapshot.heaters.toFixed(0)} unit="kW" />
