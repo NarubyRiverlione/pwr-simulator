@@ -43,6 +43,14 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Good to know: letting go of the rod lever after the end, or leaving the reactor page with the latch on, puts the refusal on the status LCD.
 - Good to know: cold shutdown with pressure control and residual heat removal off also ends by boiling, at 50 °C after about 24 h, with the pressure down to 0.12 bar. That is physically odd for a primary loop.
 
+### #14 Publish to GitHub Pages
+
+- To publish: commit the new `public/favicon.ico` (otherwise the old one ships), set Settings → Pages → Source to "GitHub Actions", then merge `dev` into `main` through a pull request.
+- Check: the first workflow run under Actions. It has never run; only its steps have been run by hand.
+- Check: the board and the favicon at https://narubyriverlione.github.io/pwr-simulator/.
+- Good to know: `pnpm dev` and `pnpm preview` now serve the app under `/pwr-simulator/`.
+- Good to know: `CLAUDE.md` lists `docs/dev/`, which does not exist.
+
 ## Not tested yet
 
 - One continuous run from cold shutdown to full power: each scenario starts from its own preset ([#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38)).
