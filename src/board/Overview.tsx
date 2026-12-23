@@ -9,12 +9,18 @@ import type { Part } from "./alarmParts.ts"
 import { formatPower } from "./format.ts"
 import type { Page } from "./pages.ts"
 
-// A value on its own small display; clicks pass through to the part underneath
-function Value({ x, y, width = 180, children }: { x: number; y: number; width?: number; children: string }) {
+// A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
+function Value(props: { x: number; y: number; width?: number; name?: string; children: string }) {
+  const { x, y, width = 180, name, children } = props
   return (
-    <g className="value">
-      <rect x={x} y={y} width={width} height={24} rx={3} />
-      <text x={x + 8} y={y + 17}>
+    <g className="value" role="group" aria-label={name}>
+      {name && (
+        <text className="label" x={x} y={y - 5}>
+          {name}
+        </text>
+      )}
+      <rect x={x} y={y} width={width} height={26} rx={2} />
+      <text className="readout" x={x + 8} y={y + 19}>
         {children}
       </text>
     </g>
@@ -59,14 +65,18 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={108} y={270} width={214}>{`Power: ${formatPower(snapshot.power)}`}</Value>
-      <Value x={108} y={315} width={214}>{`Fuel: ${snapshot.fuel.toFixed(0)} °C`}</Value>
-      <Value x={108} y={360} width={214}>{`Coolant average: ${snapshot.coolantAverage.toFixed(0)} °C`}</Value>
-      <Value
-        x={108}
-        y={405}
-        width={214}
-      >{`Margin to boiling: ${snapshot.marginToBoiling.toFixed(0)} K`}</Value>
+      <Value x={125} y={262} name="Power">
+        {formatPower(snapshot.power)}
+      </Value>
+      <Value x={125} y={317} name="Fuel">
+        {`${snapshot.fuel.toFixed(0)} °C`}
+      </Value>
+      <Value x={125} y={372} name="Coolant average">
+        {`${snapshot.coolantAverage.toFixed(0)} °C`}
+      </Value>
+      <Value x={125} y={427} name="Margin to boiling">
+        {`${snapshot.marginToBoiling.toFixed(0)} K`}
+      </Value>
       {lamp("reactor", "Reactor", 305, 205)}
 
       {link(
@@ -79,12 +89,20 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={620} y={60} width={235}>{`Primary pressure: ${snapshot.pressure.toFixed(0)} bar`}</Value>
-      <Value x={620} y={100} width={235}>{`Level: ${snapshot.pressurizerLevel.toFixed(0)} %`}</Value>
+      <Value x={620} y={55} name="Primary pressure">
+        {`${snapshot.pressure.toFixed(0)} bar`}
+      </Value>
+      <Value x={620} y={110} name="Pressurizer level">
+        {`${snapshot.pressurizerLevel.toFixed(0)} %`}
+      </Value>
       {lamp("pressurizer", "Pressurizer", 590, 50)}
 
-      <Value x={345} y={140} width={160}>{`Hot leg: ${snapshot.hotLeg.toFixed(0)} °C`}</Value>
-      <Value x={345} y={455} width={160}>{`Cold leg: ${snapshot.coldLeg.toFixed(0)} °C`}</Value>
+      <Value x={345} y={150} width={160} name="Hot leg">
+        {`${snapshot.hotLeg.toFixed(0)} °C`}
+      </Value>
+      <Value x={345} y={472} width={160} name="Cold leg">
+        {`${snapshot.coldLeg.toFixed(0)} °C`}
+      </Value>
 
       {link(
         "primary",
@@ -99,7 +117,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={385} y={345} width={150}>
+      <Value x={385} y={344} width={150}>
         {snapshot.residualHeatRemoval ? "In service" : "Out of service"}
       </Value>
       {lamp("residualHeatRemoval", "Residual heat removal", 535, 305)}
@@ -123,8 +141,12 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={595} y={510} width={215}>{`Pumps running: ${running} of ${snapshot.pumps.length}`}</Value>
-      <Value x={595} y={545} width={215}>{`Coolant flow: ${snapshot.flow.toFixed(0)} %`}</Value>
+      <Value x={525} y={528} width={160} name="Pumps running">
+        {`${running} of ${snapshot.pumps.length}`}
+      </Value>
+      <Value x={715} y={528} width={160} name="Coolant flow">
+        {`${snapshot.flow.toFixed(0)} %`}
+      </Value>
       {lamp("pumps", "Reactor coolant pumps", 795, 410)}
 
       <rect className="body" x={880} y={140} width={150} height={340} rx={60} />
@@ -135,8 +157,12 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         generator
       </text>
       {lamp("steamGenerator", "Steam generator", 1005, 160)}
-      <Value x={1060} y={200} width={220}>{`Steam pressure: ${snapshot.steamPressure.toFixed(1)} bar`}</Value>
-      <Value x={1060} y={240} width={220}>{`Steam flow: ${snapshot.steamFlow.toFixed(0)} kg/s`}</Value>
+      <Value x={1060} y={200} name="Steam pressure">
+        {`${snapshot.steamPressure.toFixed(1)} bar`}
+      </Value>
+      <Value x={1060} y={255} name="Steam flow">
+        {`${snapshot.steamFlow.toFixed(0)} kg/s`}
+      </Value>
     </svg>
   )
 }

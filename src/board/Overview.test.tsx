@@ -38,22 +38,22 @@ describe("overview diagram", () => {
 
   it("shows live values of the plant", () => {
     show()
-    for (const text of [
-      "Power: 100 %",
-      "Margin to boiling: 20 K",
-      "Fuel: 851 °C",
-      "Coolant average: 309 °C",
-      "Hot leg: 325 °C",
-      "Cold leg: 290 °C",
-      "Primary pressure: 155 bar",
-      "Level: 25 %",
-      "Pumps running: 3 of 4",
-      "Coolant flow: 100 %",
-      "Out of service",
-      "Steam pressure: 70.0 bar",
-      "Steam flow: 1890 kg/s",
-    ])
-      expect(screen.getByText(text)).toBeTruthy()
+    for (const [name, value] of [
+      ["Power", "100 %"],
+      ["Margin to boiling", "20 K"],
+      ["Fuel", "851 °C"],
+      ["Coolant average", "309 °C"],
+      ["Hot leg", "325 °C"],
+      ["Cold leg", "290 °C"],
+      ["Primary pressure", "155 bar"],
+      ["Pressurizer level", "25 %"],
+      ["Pumps running", "3 of 4"],
+      ["Coolant flow", "100 %"],
+      ["Steam pressure", "70.0 bar"],
+      ["Steam flow", "1890 kg/s"],
+    ] as const)
+      expect(screen.getByRole("group", { name }).textContent).toBe(`${name}${value}`)
+    expect(screen.getByText("Out of service")).toBeTruthy()
     cleanup()
     show({ residualHeatRemoval: true })
     expect(screen.getByText("In service")).toBeTruthy()

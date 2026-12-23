@@ -7,6 +7,7 @@ Browser only. The app scaffold is in place (#17); the engine and the board are b
 - **Commands**: `pnpm dev`, `build`, `lint` (fixes) / `lint:ci`, `test` (with 90 % coverage threshold), `test:unit`, `test:ui`, `test:sim:golden`, `test:sim:edge`, `sim <name>` (run a scenario and write its report), `sim:serve`, `sim:view <name>`, `roadmap`, `crap` (CRAP report on `src/`, or on the files given).
 - **Assumed values**: values marked (A) in the spec carry an `(A)` comment in code; only those may be tuned.
 - **Comments**: file-level doc block at the top only, single-line comments elsewhere.
+- **Readouts**: the default style for every value on the board is the LCD of the reactor panel: the name above, the value and its unit on a green LCD (`Reading` and `.lcd`; `.mimic .value` on the overview diagram). A panel adds the gauge scale where the value has one.
 
 - **Scope**: the MVP is the primary loop and a simple steam generator (`docs/adr/0002`), with its own physics. It is independent of `../steamboiler` and `../ReactorSim` (the RBMK plan).
 

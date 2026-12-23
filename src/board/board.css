@@ -455,15 +455,22 @@ button.scram {
 
 .mimic .value {
   pointer-events: none;
-  font-family: monospace;
+}
+
+.mimic .value .label {
+  font-size: 15px;
 }
 
 .mimic .value rect {
-  fill: #1d2a1d;
+  fill: #9db36b;
+  stroke: #555;
+  stroke-width: 2;
 }
 
-.mimic .value text {
-  fill: #9dffa0;
+.mimic .value .readout {
+  fill: #1d2a12;
+  font-family: monospace;
+  font-size: 17px;
 }
 
 .pump {

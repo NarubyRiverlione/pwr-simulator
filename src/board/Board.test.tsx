@@ -107,7 +107,7 @@ describe("Overview", () => {
   it("shows the steam pressure and steam flow", () => {
     window.location.hash = ""
     render(<Board snapshot={{ ...snapshot, steamPressure: 75.97, steamFlow: 7.8 }} send={send} />)
-    expect(screen.getByText("Steam pressure: 76.0 bar")).toBeTruthy()
-    expect(screen.getByText("Steam flow: 8 kg/s")).toBeTruthy()
+    expect(screen.getByRole("group", { name: "Steam pressure" }).textContent).toBe("Steam pressure76.0 bar")
+    expect(screen.getByRole("group", { name: "Steam flow" }).textContent).toBe("Steam flow8 kg/s")
   })
 })
