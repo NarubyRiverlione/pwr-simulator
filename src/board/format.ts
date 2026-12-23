@@ -13,6 +13,7 @@ export function formatPlantTime(seconds: number): string {
 
 // Small values in powers of ten, as power runs over many decades
 export function formatPower(percent: number): string {
+  if (percent === 0) return "0 %"
   const size = Math.abs(percent)
   // From 99.5 two significant digits would give 1.0e+2
   const digits =

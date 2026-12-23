@@ -12,6 +12,8 @@ const SHUTDOWN = ["SA", "SB", "SC", "SD", "SE"] as const
 const SELECTIONS = ["sequence", "A", "B", "C", "D", ...SHUTDOWN] as const
 // Long enough for any bank to travel the whole way, and for the block to hold the reactor long after
 const SECONDS = 900
+// The same on the fast rod speed, where a bank needs half a minute at most
+const FAST_SECONDS = 120
 
 // Holds the lever for so long, then scrams with it still held. Every step is checked, and the highest reactivity
 // reached is returned, the rod drop included
@@ -67,6 +69,35 @@ describe("edge: the fastest rod withdrawal", () => {
         expect(Object.values(dropped.end.rods).flat()).toEqual(Array(15).fill(0))
       })
     })
+  })
+
+  describe.each(["critical", "hot-standby"] satisfies PresetId[])(
+    "on the fast rod speed from %s",
+    (preset) => {
+      // With the source range blocked, only the period protection is left
+      it.each(SELECTIONS)("stays well short of prompt critical holding %s", (selection) => {
+        const engine = createEngine(preset)
+        engine.send({ type: "setRodSpeed", fast: true })
+        let highest = engine.snapshot().reactivity
+        const first =
+          preset === "hot-standby" && !(SHUTDOWN as readonly string[]).includes(selection) ? SHUTDOWN : []
+        for (const bank of first) highest = Math.max(highest, hold(engine, bank, 40, true).highest)
+        const run = hold(engine, selection, FAST_SECONDS, true)
+        const dropped = drop(engine)
+        expect(engine.snapshot().fastRods).toBe(true)
+        expect(Math.max(highest, run.highest, dropped.highest)).toBeLessThan(LIMIT)
+        expect(Object.values(dropped.end.rods).flat()).toEqual(Array(15).fill(0))
+      })
+    },
+  )
+
+  it("is scrammed on a short period on the fast rod speed, which normal speed cannot reach", () => {
+    const engine = createEngine("critical")
+    engine.send({ type: "setRodSpeed", fast: true })
+    const { end } = hold(engine, "sequence", FAST_SECONDS, true)
+    expect(end.scram).toBe("short period")
+    expect(end.log.map((entry) => entry.text)).toContain("SCRAM: short period")
+    expect(Object.values(end.rods).flat()).toEqual(Array(15).fill(0))
   })
 
   it("reaches the period block, the scram and the whole rod drop with the sequence", () => {
