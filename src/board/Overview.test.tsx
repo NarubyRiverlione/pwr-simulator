@@ -15,6 +15,7 @@ const snapshot: Snapshot = {
   pressure: 155.1,
   pressurizerLevel: 25.2,
   flow: 100,
+  marginToBoiling: 19.6,
   pumps: [true, true, true, false],
   residualHeatRemoval: false,
   steamPressure: 70.04,
@@ -39,6 +40,7 @@ describe("overview diagram", () => {
     show()
     for (const text of [
       "Power: 100 %",
+      "Margin to boiling: 20 K",
       "Fuel: 851 °C",
       "Coolant average: 309 °C",
       "Hot leg: 325 °C",
@@ -86,6 +88,10 @@ describe("overview diagram", () => {
     ["coolant-cold", "Reactor"],
     ["power-high", "Reactor"],
     ["relief-or-safety-valve-open", "Pressurizer"],
+    ["margin-low", "Reactor"],
+    ["pressure-low", "Pressurizer"],
+    ["pressure-high", "Pressurizer"],
+    ["flow-low", "Reactor coolant pumps"],
   ] as const)("lights the lamp of the alarm %s on the %s only", (id, part) => {
     for (const state of ["new", "acknowledged", "cleared"] as const) {
       show({ alarms: alarms([id, state]) })
@@ -99,6 +105,7 @@ describe("overview diagram", () => {
     show({ alarms: alarms(...ALARMS.map(({ id }): [AlarmId, AlarmState] => [id, "new"])) })
     expect(lamp("Reactor", "new")).toBe(true)
     expect(lamp("Pressurizer", "new")).toBe(true)
+    expect(lamp("Reactor coolant pumps", "new")).toBe(true)
   })
 
   it("shows the most urgent of a part's alarms", () => {

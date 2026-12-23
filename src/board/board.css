@@ -115,7 +115,40 @@ aside {
   background: #ffd23f;
 }
 
+.scale {
+  position: relative;
+  min-width: 10rem;
+  max-width: 24rem;
+  height: 10px;
+  margin-top: 3px;
+  border: 1px solid #555;
+  background: #6fae5a;
+}
+
+.scale span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.scale .band-alarm {
+  background: #ffd23f;
+}
+
+.scale .band-scram {
+  background: #c0291c;
+}
+
+.scale .needle {
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: #111;
+}
+
 .readings {
+  flex-wrap: wrap;
   display: flex;
   gap: 12px;
   margin-bottom: 12px;
@@ -146,6 +179,7 @@ button.scram {
 .annunciator ul {
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-wrap: wrap;
   gap: 4px;
   margin: 0;

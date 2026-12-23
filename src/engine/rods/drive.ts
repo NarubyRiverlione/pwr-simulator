@@ -3,7 +3,8 @@
  * (ADR 0007, 0008) and the rod drop of a scram. Insertion is never blocked. Nothing is selected until the operator selects it.
  */
 import type { PlantState } from "../presets.ts"
-import { COLD_BLOCK_CELSIUS, coldBlocks, shortPeriodBlocks } from "../protection/protection.ts"
+import { LIMITS } from "../protection/limits.ts"
+import { coldBlocks, shortPeriodBlocks } from "../protection/protection.ts"
 import {
   CLUSTERS,
   CONTROL_SPEED,
@@ -25,7 +26,7 @@ export type RodSelection = string
 // Units a dropping rod falls in one engine step: full travel in 2.4 s (A)
 const DROP_SPEED = TRAVEL / 24
 
-export const COLD_BLOCK = `WITHDRAWAL BLOCKED: COOLANT BELOW ${COLD_BLOCK_CELSIUS} °C`
+export const COLD_BLOCK = `WITHDRAWAL BLOCKED: COOLANT BELOW ${LIMITS.coolantCold.at} °C`
 export const SHUTDOWN_BLOCK = "CONTROL BANKS BLOCKED: SHUTDOWN BANKS NOT OUT"
 export const PERIOD_BLOCK = "WITHDRAWAL BLOCKED: PERIOD SHORT"
 export const SCRAM_BLOCK = "WITHDRAWAL BLOCKED: SCRAM NOT RESET"

@@ -6,6 +6,7 @@ import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
 import { PressurizerSection } from "./PressurizerSection.tsx"
 import { Reading } from "./Reading.tsx"
+import { Scale } from "./Scale.tsx"
 
 export function PrimaryLoopPanel({
   snapshot,
@@ -54,10 +55,17 @@ export function PrimaryLoopPanel({
       <section aria-label="Coolant">
         <h2>Coolant</h2>
         <dl>
-          <Reading name="Coolant flow" value={snapshot.flow.toFixed(0)} unit="%" />
+          <Reading name="Coolant flow" value={snapshot.flow.toFixed(0)} unit="%">
+            <Scale gauge="flow" value={snapshot.flow} limits={snapshot.limits} />
+          </Reading>
           <Reading name="Hot leg" value={snapshot.hotLeg.toFixed(1)} unit="°C" />
           <Reading name="Cold leg" value={snapshot.coldLeg.toFixed(1)} unit="°C" />
-          <Reading name="Coolant average" value={snapshot.coolantAverage.toFixed(1)} unit="°C" />
+          <Reading name="Coolant average" value={snapshot.coolantAverage.toFixed(1)} unit="°C">
+            <Scale gauge="coolantAverage" value={snapshot.coolantAverage} limits={snapshot.limits} />
+          </Reading>
+          <Reading name="Margin to boiling" value={snapshot.marginToBoiling.toFixed(1)} unit="K">
+            <Scale gauge="marginToBoiling" value={snapshot.marginToBoiling} limits={snapshot.limits} />
+          </Reading>
           <Reading name="Fuel temperature" value={snapshot.fuel.toFixed(1)} unit="°C" />
         </dl>
       </section>

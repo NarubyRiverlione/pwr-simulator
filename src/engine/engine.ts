@@ -145,6 +145,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   const readings = (): Readings => ({
     ...core.snapshot(),
     coolantAverage: primary.coolant(),
+    pressure: primary.pressure(),
+    flow: primary.flow(),
+    marginToBoiling: primary.marginToBoiling(),
     valveOpen: primary.valveOpen(),
   })
 

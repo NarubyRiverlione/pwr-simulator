@@ -32,8 +32,6 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       {shape}
     </a>
   )
-  // formatPower turns 99.6 into 1.0e+2, so from 10 % the overview shows whole percent
-  const power = snapshot.power >= 10 ? `${snapshot.power.toFixed(0)} %` : formatPower(snapshot.power)
   const running = snapshot.pumps.filter(Boolean).length
   return (
     <svg className="mimic" viewBox="0 0 1300 620">
@@ -61,9 +59,14 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={108} y={270} width={214}>{`Power: ${power}`}</Value>
+      <Value x={108} y={270} width={214}>{`Power: ${formatPower(snapshot.power)}`}</Value>
       <Value x={108} y={315} width={214}>{`Fuel: ${snapshot.fuel.toFixed(0)} °C`}</Value>
       <Value x={108} y={360} width={214}>{`Coolant average: ${snapshot.coolantAverage.toFixed(0)} °C`}</Value>
+      <Value
+        x={108}
+        y={405}
+        width={214}
+      >{`Margin to boiling: ${snapshot.marginToBoiling.toFixed(0)} K`}</Value>
       {lamp("reactor", "Reactor", 305, 205)}
 
       {link(

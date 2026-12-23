@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest"
 import { createProtection } from "./protection.ts"
 import type { Readings } from "./scrams.ts"
 
-const calm: Readings = { countRate: 100, period: null, power: 0.00001, coolantAverage: 292, valveOpen: false }
+const calm: Readings = {
+  countRate: 100,
+  period: null,
+  power: 0.00001,
+  coolantAverage: 292,
+  pressure: 155,
+  flow: 100,
+  marginToBoiling: 50,
+  valveOpen: false,
+}
 
 // No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly
 describe("short period scram", () => {
