@@ -33,6 +33,10 @@ GitHub Issues through `gh`. See `docs/agents/issue-tracker.md`.
 
 The five default labels, each named as its role. See `docs/agents/triage-labels.md`.
 
+### Orchestration
+
+Sending tickets to the devboxes and landing their work. See `docs/agents/orchestrator.md`.
+
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
