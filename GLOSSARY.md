@@ -50,7 +50,7 @@ The fixed order and overlap in which the control banks are withdrawn and inserte
 The water and steam side of the steam generator: feedwater in, steam out.
 
 **Reactor power**:
-The heat the core produces.
+The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
 
 **Decay heat**:
 The heat the fuel keeps producing after the chain reaction has stopped.

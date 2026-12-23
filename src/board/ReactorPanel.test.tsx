@@ -75,6 +75,11 @@ describe("Reactor panel", () => {
     expect(names.map((name) => screen.getByRole("status", { name }).textContent)).toEqual(shown)
   })
 
+  it("reads decay heat", () => {
+    render(<Board snapshot={{ ...snapshot, decayHeat: 1.3 }} send={send} />)
+    expect(screen.getByRole("status", { name: "Decay heat" }).textContent).toBe("1.3 %")
+  })
+
   it("selects the sequence, a bank or a group", () => {
     render(<Board snapshot={snapshot} send={send} />)
     expect(button("B1").getAttribute("aria-pressed")).toBe("true")

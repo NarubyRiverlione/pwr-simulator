@@ -231,10 +231,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     speed: () => speed,
     snapshot: () => {
       const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
-      const own = { status, plantTime: plantTime(), speed, preset, log }
+      const own = { status, plantTime: plantTime(), speed, preset }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       // The protections give the alarms their life cycle, so theirs come last
-      return structuredClone({ ...plant, ...equipment, ...protection.snapshot(readings()), ...own })
+      const state = structuredClone({ ...plant, ...equipment, ...protection.snapshot(readings()), ...own })
+      // The log grows with the session and its entries are flat: copying them one by one is far quicker
+      return { ...state, log: log.map((entry) => ({ ...entry })) }
     },
   }
 }

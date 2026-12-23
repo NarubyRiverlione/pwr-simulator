@@ -11,7 +11,7 @@ export type Readings = {
   readonly countRate: number
   // Reactor period in seconds, null is infinite
   readonly period: number | null
-  // Reactor power in percent of full power
+  // Reactor power from the neutron level, in percent of full power; decay heat is not in it
   readonly power: number
   // Average coolant temperature in °C
   readonly coolantAverage: number

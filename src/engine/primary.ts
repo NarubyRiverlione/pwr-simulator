@@ -81,7 +81,7 @@ export function createPrimaryLoop(start: PlantState) {
         core,
         pumps: pumpHeat,
         residualHeatRemoval: residualHeatRemoval
-          ? residualHeatRemovalPower(pumpHeat, coolant, loopCapacity(loop, pressure))
+          ? residualHeatRemovalPower(core + pumpHeat, coolant, loopCapacity(loop, pressure))
           : 0,
         steamGenerator: steamGeneratorConductance(loop.flow) * (coolant - steamGenerator.temperature()),
       }

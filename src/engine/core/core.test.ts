@@ -108,7 +108,10 @@ describe("core power", () => {
     expect(low.power).toBeGreaterThan(1)
     expect(low.period).toBeNull()
     expect(Math.abs(low.reactivity)).toBeLessThan(1)
-    expect(low.heat.core).toBeCloseTo(34.11 * low.power, 1)
+    // Decay heat has not built up to its share yet, so the fuel receives less than the neutron level says
+    expect(low.heat.core).toBeCloseTo(34.11 * (0.93708 * low.power + low.decayHeat), 1)
+    expect(low.decayHeat).toBeGreaterThan(0)
+    expect(low.heat.core).toBeLessThan(34.11 * low.power)
     expect(low.fuel).toBeGreaterThan(low.coolantAverage + 4 * low.power)
     const { added, removed, stored } = low.energy
     expect(added - removed - stored).toBeCloseTo(0, -1)
