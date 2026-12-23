@@ -1,33 +1,13 @@
 import { describe, expect, it } from "vitest"
-import type { Command, CommandResult, Snapshot } from "../../src/engine/index.ts"
 import { compareRecorded } from "../recorded.ts"
 import { runScenario } from "../scenario.ts"
+import { SCENARIOS } from "../scenarios.ts"
 
 const STARTUP = ["intermediate-range", "power-range-low"] as const
 
-// A scripted operator who keeps nothing of its own: the runner replays the scenario at every speed.
-// Blocks the startup scrams once it may, then holds a small reactivity that shrinks towards full power.
-function operate(snapshot: Snapshot, send: (command: Command) => CommandResult) {
-  for (const scram of STARTUP)
-    if (snapshot.blockableScrams.includes(scram) && !snapshot.blockedScrams.includes(scram))
-      send({ type: "blockScram", scram, on: true })
-  if (snapshot.rodSelection !== "sequence") send({ type: "selectRods", selection: "sequence" })
-
-  // pcm the operator aims for: three per percent still to go, at most 40
-  const target = Math.min(3 * (100 - snapshot.power), 40)
-  const rising = snapshot.period !== null && snapshot.period > 0 && snapshot.period < 100
-  let wanted: "in" | "out" | null = null
-  if (snapshot.reactivity < target - 1 && snapshot.power < 99.5 && !rising) wanted = "out"
-  else if (snapshot.reactivity > target + 5 || snapshot.power > 100.5) wanted = "in"
-
-  if (wanted === null) {
-    if (snapshot.lever !== null) send({ type: "releaseRods" })
-  } else if (snapshot.lever !== wanted) send({ type: "moveRods", direction: wanted })
-}
-
 describe("golden: raise power from critical to full power", () => {
   it("reaches full power without an alarm or a scram", () => {
-    const { final, samples } = runScenario({ preset: "critical", seconds: 3600, operate })
+    const { final, samples } = runScenario(SCENARIOS["raise-power"])
 
     expect(final.scram).toBeNull()
     expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toEqual([])

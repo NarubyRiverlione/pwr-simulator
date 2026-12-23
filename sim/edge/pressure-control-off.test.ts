@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest"
 import type { CommandResult, Snapshot } from "../../src/engine/index.ts"
 import { runScenario } from "../scenario.ts"
+import { SCENARIOS } from "../scenarios.ts"
 
 const REASON = "Pump 1 start refused: pressure below 25 bar"
 
 describe("edge: pressure control switched off", () => {
   it("sags until a pump start is refused, and recovers when switched on again", () => {
-    // The operator keeps no state of its own: the runner replays the scenario at every speed
     const seen: { result?: CommandResult; sagged?: Snapshot } = {}
+    const scenario = SCENARIOS["pressure-control-off"]
     const { final } = runScenario({
-      preset: "cold-shutdown",
-      seconds: 2 * 3600,
+      ...scenario,
       operate: (snapshot, send) => {
-        if (snapshot.plantTime === 0) send({ type: "switchPressureControl", on: false })
-        if (snapshot.plantTime === 3600) {
-          seen.sagged = snapshot
-          seen.result = send({ type: "switchPump", pump: 0, on: true })
-          send({ type: "switchPressureControl", on: true })
-        }
+        if (snapshot.plantTime === 3600) seen.sagged = snapshot
+        scenario.operate?.(snapshot, (command) => {
+          const result = send(command)
+          if (command.type === "switchPump") seen.result = result
+          return result
+        })
       },
     })
     expect(seen.sagged).toMatchObject({ pressureControl: false, heaters: 0 })
@@ -29,14 +29,7 @@ describe("edge: pressure control switched off", () => {
   })
 
   it("starts a pump from the cold shutdown preset with control on", () => {
-    const { final } = runScenario({
-      preset: "cold-shutdown",
-      seconds: 3600,
-      operate: (snapshot, send) => {
-        if (snapshot.plantTime === 1800)
-          for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: true })
-      },
-    })
+    const { final } = runScenario(SCENARIOS["pump-start"])
     expect(final.pumps).toEqual([true, true, true, true])
   })
 })

@@ -13,7 +13,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}", "sim/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/main.tsx", "scripts/roadmap.ts", "sim/run.ts"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/main.tsx", "scripts/roadmap.ts", "sim/{run,serve,view}.ts"],
       // Target 90 % (issue #17)
       thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
     },

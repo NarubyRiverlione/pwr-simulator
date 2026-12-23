@@ -1,10 +1,9 @@
 /**
- * Headless runner for one preset, without a screen.
- * Usage: pnpm sim [preset] [seconds]
+ * Runs a named scenario without a screen and writes its report.
+ * Usage: pnpm sim <name>
  */
-import type { PresetId } from "../src/engine/index.ts"
-import { runScenario } from "./scenario.ts"
+import { simulate } from "./write-report.ts"
 
-const [preset = "cold-shutdown", seconds = "60"] = process.argv.slice(2)
-
-console.log(JSON.stringify(runScenario({ preset: preset as PresetId, seconds: Number(seconds) }).final))
+const { code, lines } = simulate(process.argv[2])
+for (const line of lines) console.log(line)
+process.exitCode = code

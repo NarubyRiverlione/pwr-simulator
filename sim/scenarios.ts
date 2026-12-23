@@ -1,0 +1,124 @@
+/**
+ * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
+ * `pnpm sim <name>` draws them (ADR 0009).
+ */
+import {
+  approach,
+  heatUp,
+  loseAndRestorePressureControl,
+  losePump,
+  raise,
+  scramAndRestart,
+  startPumps,
+  swapPreset,
+  tryResidualHeatRemovalTooHot,
+  withdrawCold,
+  withdrawContinuously,
+} from "./operators.ts"
+import type { Scenario } from "./scenario.ts"
+
+export type NamedScenario = Scenario & { readonly name: string; readonly description: string }
+
+const HOUR = 3600
+
+// The slowest decay heat group takes days to build up: after 48 h at power the hour-after figure is within its band
+export const SCRAM_AT = 48 * HOUR
+// The operator resets as soon as the rods are in, and waits for the decay heat check before pulling again
+export const RESTART_AFTER = HOUR
+export const END_AFTER = RESTART_AFTER + 0.75 * HOUR
+// The shorter run that compares the playback speeds: long enough to reach full power and hold it
+export const SHORT_SCRAM_AT = 3 * HOUR
+// Plant time at which pump 1 is lost
+export const PUMP_LOST_AT = HOUR
+
+const named = (name: string, description: string, scenario: Scenario): NamedScenario => ({
+  name,
+  description,
+  ...scenario,
+})
+
+export const SCENARIOS = {
+  "hold-cold-shutdown": named("hold-cold-shutdown", "Golden: hold cold shutdown for 1 hour", {
+    preset: "cold-shutdown",
+    seconds: HOUR,
+  }),
+  "hold-hot-standby": named("hold-hot-standby", "Golden: hold hot standby for 1 hour", {
+    preset: "hot-standby",
+    seconds: HOUR,
+  }),
+  "hold-critical": named("hold-critical", "Golden: hold critical for 1 hour", {
+    preset: "critical",
+    seconds: HOUR,
+  }),
+  "heat-up": named("heat-up", "Golden: heat up from cold shutdown to hot standby on pump heat", {
+    preset: "cold-shutdown",
+    seconds: 14.5 * HOUR,
+    operate: heatUp,
+  }),
+  "approach-to-critical": named("approach-to-critical", "Golden: approach to critical from hot standby", {
+    preset: "hot-standby",
+    seconds: 2700,
+    operate: approach,
+  }),
+  "raise-power": named("raise-power", "Golden: raise power from critical to full power", {
+    preset: "critical",
+    seconds: HOUR,
+    operate: raise,
+  }),
+  "scram-restart": named("scram-restart", "Golden: 48 hours at full power, scram and restart", {
+    preset: "critical",
+    seconds: SCRAM_AT + END_AFTER,
+    operate: scramAndRestart(SCRAM_AT, RESTART_AFTER),
+    compareSpeeds: false,
+  }),
+  "scram-restart-short": named("scram-restart-short", "Golden: 3 hours to full power, scram and restart", {
+    preset: "critical",
+    seconds: SHORT_SCRAM_AT + END_AFTER,
+    operate: scramAndRestart(SHORT_SCRAM_AT, RESTART_AFTER),
+  }),
+  "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
+    preset: "cold-shutdown",
+    seconds: 60,
+    operate: withdrawCold,
+  }),
+  "continuous-withdrawal": named("continuous-withdrawal", "Edge: rods withdrawn until block and scram", {
+    preset: "hot-standby",
+    seconds: 2100,
+    operate: withdrawContinuously,
+  }),
+  "preset-changes": named("preset-changes", "Edge: another preset loaded during a run", {
+    preset: "cold-shutdown",
+    seconds: 600,
+    operate: swapPreset,
+  }),
+  "pressure-control-off": named("pressure-control-off", "Edge: pressure control switched off and on", {
+    preset: "cold-shutdown",
+    seconds: 2 * HOUR,
+    operate: loseAndRestorePressureControl,
+  }),
+  "pump-start": named("pump-start", "Edge: all pumps started from cold shutdown", {
+    preset: "cold-shutdown",
+    seconds: HOUR,
+    operate: startPumps,
+  }),
+  "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
+    preset: "critical",
+    seconds: PUMP_LOST_AT + 900,
+    operate: losePump(PUMP_LOST_AT),
+  }),
+  "rhr-too-hot": named("rhr-too-hot", "Edge: residual heat removal switched on while too hot", {
+    preset: "cold-shutdown",
+    seconds: 7.5 * HOUR,
+    operate: tryResidualHeatRemovalTooHot,
+  }),
+} satisfies Record<string, NamedScenario>
+
+export type ScenarioName = keyof typeof SCENARIOS
+
+export const findScenario = (name: string): NamedScenario | undefined =>
+  Object.hasOwn(SCENARIOS, name) ? SCENARIOS[name as ScenarioName] : undefined
+
+export const scenarioList = () =>
+  Object.values(SCENARIOS)
+    .map(({ name, description }) => `  ${name} — ${description}`)
+    .join("\n")

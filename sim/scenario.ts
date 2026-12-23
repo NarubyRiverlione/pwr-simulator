@@ -75,8 +75,16 @@ function plantOf({ speed: _speed, log, ...plant }: Snapshot) {
   return { ...plant, log: log.filter((entry) => entry.kind !== "playback") }
 }
 
+// Sees each second of the direct run before it is checked, so that a failing one is seen too
+export type Observe = (snapshot: Snapshot, second: number) => void
+
 // Without a speed the engine is stepped directly, otherwise through the clock. It yields the snapshot of each second
-function* play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed): Generator<Snapshot, void> {
+function* play(
+  scenario: Scenario,
+  engine: Engine,
+  speed?: PlaybackSpeed,
+  observe?: Observe,
+): Generator<Snapshot, void> {
   let steps = 0
   const clock = createClock({
     ...engine,
@@ -94,6 +102,7 @@ function* play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed): Gener
   send({ type: "loadPreset", preset: scenario.preset })
   let start = engine.snapshot()
   let now = start
+  observe?.(now, 0)
   yield now
   for (let second = 0; second < scenario.seconds; second++) {
     loaded = false
@@ -111,6 +120,7 @@ function* play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed): Gener
       }
     }
     now = engine.snapshot()
+    observe?.(now, second + 1)
     check(start, now)
     yield now
   }
@@ -118,8 +128,12 @@ function* play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed): Gener
 
 // The playback speeds run in step with the direct run, so that no snapshots have to be kept to compare them.
 // The log only grows, so it is compared whole when it has grown and at the end, and otherwise not again
-export function runScenario(scenario: Scenario, makeEngine: () => Engine = createEngine): Run {
-  const direct = play(scenario, makeEngine())
+export function runScenario(
+  scenario: Scenario,
+  makeEngine: () => Engine = createEngine,
+  observe?: Observe,
+): Run {
+  const direct = play(scenario, makeEngine(), undefined, observe)
   const speeds = scenario.compareSpeeds === false ? [] : PLAYBACK_SPEEDS.filter((s) => s !== 0)
   const others = speeds.map((speed) => ({
     speed,
