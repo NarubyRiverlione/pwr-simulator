@@ -10,12 +10,6 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 are in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), each with a suggestion. New ones are listed here.
 
-- **Q34.2** `pnpm sim:view` without a name lists the scenarios; steamboiler runs a default one. Do you want a default?
-  - Suggestion: no, the list is more useful.
-- **Q34.3** The period graph has no setpoint lines: the 30 s withdrawal block and the 15 s scram are not in the engine's setpoint table (`limits.ts`). Move them there?
-  - Suggestion: yes, as a small ticket.
-- **Q34.4** On a slow machine the edge scenario `pressure-control-off` takes about 30 s, its time limit, and failed once on devbox-02. Make a ticket to speed it up?
-  - Suggestion: yes, together with `rhr-too-hot`, which takes 105 of its 120 s there.
 
 ## To check per ticket
 
