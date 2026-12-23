@@ -10,7 +10,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 25/30 | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) [#27](https://github.com/NarubyRiverlione/pwr-simulator/issues/27) [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) |
+| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 26/31 | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) |
 | [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ○ drafted | 0/1 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |
 | [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 
@@ -24,7 +24,7 @@ Next: [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of 
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) Publish to GitHub Pages with the steamboiler workflows | M1 MVP | needs-triage |  |  |  |
 | 2 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) Spec: PWR MVP | M1 MVP | — |  |  |  |
-| 3 | [#27](https://github.com/NarubyRiverlione/pwr-simulator/issues/27) Decay heat | M1 MVP | ready-for-agent | NarubyRiverlione |  | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) |
-| 4 | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session | M1 MVP | ready-for-agent |  |  | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) |
-| 5 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  | [#27](https://github.com/NarubyRiverlione/pwr-simulator/issues/27) [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) |  |
+| 3 | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session | M1 MVP | ready-for-agent |  |  | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) |
+| 4 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) |  |
+| 5 | [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) Scenario reports with graphs | M1 MVP | ready-for-agent |  |  |  |
 | 6 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
