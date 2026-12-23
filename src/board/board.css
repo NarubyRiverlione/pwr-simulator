@@ -245,6 +245,10 @@ aside {
   user-select: none;
 }
 
+.lever .latch {
+  padding: 4px 14px;
+}
+
 .lamp {
   display: inline-flex;
   gap: 5px;

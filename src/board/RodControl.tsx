@@ -1,6 +1,6 @@
 /**
- * Rod control: the next-group LCD, the rod sequence, the choice of a bank and then one of its groups, and the rod
- * lever. The lever works only with a complete selection. The sequence is shown as the preferred way to withdraw.
+ * Rod control: the next-group LCD, the rod sequence, the choice of a bank and then one of its groups, the rod
+ * switch and the rod lever. The lever works only with a complete selection. The sequence is shown as the preferred way to withdraw.
  */
 import { useState } from "react"
 import { CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "../engine/index.ts"
@@ -14,7 +14,7 @@ const NUMBERS = [0, 1]
 const groupsOf = (bank: Bank | null) => ROD_GROUPS.filter((group) => group.bank === bank)
 
 export function RodControl({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
-  const { rodSelection, nextGroup, lever } = snapshot
+  const { rodSelection, nextGroup, lever, fastRods, latching } = snapshot
   // A bank picked on the board that still needs its group; the engine knows nothing of it
   const [pending, setPending] = useState<Bank | null>(null)
 
@@ -72,7 +72,19 @@ export function RodControl({ snapshot, send }: { snapshot: Snapshot; send: (comm
           })}
         </div>
       </fieldset>
-      <RodLever lever={lever} send={send} disabled={pending !== null || rodSelection === null} />
+      <fieldset>
+        <legend>Rod speed</legend>
+        <div className="controls">
+          {button("Normal", !fastRods, () => send({ type: "setRodSpeed", fast: false }))}
+          {button("Fast", fastRods, () => send({ type: "setRodSpeed", fast: true }))}
+        </div>
+      </fieldset>
+      <RodLever
+        latching={latching}
+        lever={lever}
+        send={send}
+        disabled={pending !== null || rodSelection === null}
+      />
     </section>
   )
 }

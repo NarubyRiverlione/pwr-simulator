@@ -123,14 +123,52 @@ describe("Reactor panel", () => {
   it("has no group or lever to work before a selection", () => {
     render(<Board snapshot={{ ...snapshot, rodSelection: null }} send={send} />)
     expect([disabled("1"), disabled("2"), disabled("In"), disabled("Out")]).toEqual([true, true, true, true])
+    expect(disabled("Latch")).toBe(false)
   })
 
   it("says on the lever what to select while it cannot move", () => {
-    const tooltip = () => button("Out").closest("fieldset")?.title
+    const tooltip = () => button("Out").parentElement?.title
     render(<Board snapshot={snapshot} send={send} />)
     expect(tooltip()).toBe("")
     fireEvent.click(button("D"))
     expect(tooltip()).toContain("both a bank and a group")
+  })
+
+  it("switches the rod speed", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(["Normal", "Fast"].map(pressed)).toEqual([true, false])
+    fireEvent.click(button("Fast"))
+    cleanup()
+    render(<Board snapshot={{ ...snapshot, fastRods: true }} send={send} />)
+    expect(["Normal", "Fast"].map(pressed)).toEqual([false, true])
+    fireEvent.click(button("Normal"))
+    expect(sent()).toEqual([true, false].map((fast) => ({ type: "setRodSpeed", fast })))
+  })
+
+  it("turns the latch on and off with one button", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(pressed("Latch")).toBe(false)
+    fireEvent.click(button("Latch"))
+    cleanup()
+    render(<Board snapshot={{ ...snapshot, latching: true }} send={send} />)
+    expect(pressed("Latch")).toBe(true)
+    fireEvent.click(button("Latch"))
+    expect(sent().filter((command) => command.type === "setRodLatch")).toEqual(
+      [true, false].map((on) => ({ type: "setRodLatch", on })),
+    )
+  })
+
+  it.each([
+    ["the window loses focus", () => fireEvent.blur(window)],
+    ["another bank is picked", () => fireEvent.click(button("D"))],
+    ["the panel goes away", () => cleanup()],
+  ])("stops a latched lever when %s, not when it is let go", (_name, leave) => {
+    render(<Board snapshot={{ ...snapshot, latching: true }} send={send} />)
+    pointerDown(button("Out"))
+    fireEvent.pointerUp(button("Out"))
+    expect(sent()).toEqual([OUT, RELEASE])
+    leave()
+    expect(sent()).toContainEqual({ type: "stopRods" })
   })
 
   it("forgets a picked bank when a preset is loaded", () => {

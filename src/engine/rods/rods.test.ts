@@ -54,6 +54,7 @@ function bench(): Engine {
   const send = (command: Command) => {
     if (command.type === "selectRods") return drive.select(command.selection)
     if (command.type === "moveRods") return drive.move(command.direction, plant)
+    if (command.type === "setRodLatch") return drive.setLatching(command.on)
     return drive.release()
   }
   return { send, step: () => drive.step(plant), snapshot: drive.snapshot } as unknown as Engine
@@ -298,6 +299,100 @@ describe("moving groups", () => {
     expect(engine.snapshot().moving).toEqual(["SB1", "SB2"])
     run(engine, 5)
     expect(engine.snapshot().moving).toEqual([])
+  })
+})
+
+describe("rod speed", () => {
+  function percentAfter(fast: boolean, direction: "in" | "out" = "out") {
+    const engine = engineAt()
+    hold(engine, "SC", "out", 90)
+    const from = engine.snapshot().rods.SC[0] as number
+    engine.send({ type: "setRodSpeed", fast })
+    hold(engine, "SC", direction, 5)
+    return (engine.snapshot().rods.SC[0] as number) - from
+  }
+
+  it("moves the rods ten times as far on fast, both ways", () => {
+    expect(percentAfter(true)).toBeCloseTo(percentAfter(false) * 10, 6)
+    expect(percentAfter(true, "in")).toBeCloseTo(percentAfter(false, "in") * 10, 6)
+  })
+
+  it("is normal until switched, and again after loading a preset", () => {
+    const engine = engineAt()
+    expect(engine.snapshot().fastRods).toBe(false)
+    engine.send({ type: "setRodSpeed", fast: true })
+    engine.send({ type: "setRodSpeed", fast: true })
+    expect(engine.snapshot().fastRods).toBe(true)
+    expect(engine.snapshot().log.filter((entry) => entry.text === "Rod speed fast, 10×")).toHaveLength(1)
+    engine.send({ type: "loadPreset", preset: "hot-standby" })
+    expect(engine.snapshot().fastRods).toBe(false)
+  })
+})
+
+describe("latching lever", () => {
+  function latched(selection: string, direction: "in" | "out", engine = engineAt()) {
+    engine.send({ type: "setRodLatch", on: true })
+    engine.send({ type: "selectRods", selection })
+    engine.send({ type: "moveRods", direction })
+    engine.send({ type: "releaseRods" })
+    return engine
+  }
+  const at = (engine: Engine) => engine.snapshot().rods.SC[0] as number
+
+  it("keeps the rods moving after it is let go, until it is pressed again", () => {
+    const engine = latched("SC", "out")
+    run(engine, 5)
+    expect(engine.snapshot()).toMatchObject({ lever: "out", moving: ["SC"] })
+    engine.send({ type: "moveRods", direction: "out" })
+    const stopped = at(engine)
+    run(engine, 5)
+    expect(at(engine)).toBe(stopped)
+    expect(engine.snapshot().lever).toBeNull()
+  })
+
+  it.each([{ type: "stopRods" }, { type: "setRodLatch", on: false }] as const)(
+    "stops on $type",
+    (command) => {
+      const engine = latched("SC", "out")
+      engine.send(command)
+      expect(engine.snapshot()).toMatchObject({ lever: null, moving: [] })
+    },
+  )
+
+  it("lets go at the end of travel", () => {
+    const engine = latched("SC", "out", bench())
+    run(engine, FULL)
+    expect(at(engine)).toBe(100)
+    expect(engine.snapshot().lever).toBeNull()
+  })
+
+  it("lets go at a block, so the rods do not start again by themselves", () => {
+    let period: number | null = null
+    const plant = PRESETS["hot-standby"]
+    const drive = createRodDrive(plant.rods, () => undefined, {
+      scrammed: () => false,
+      period: () => period,
+      shortPeriodShown: () => false,
+    })
+    drive.setLatching(true)
+    drive.select("SC")
+    drive.move("out", plant)
+    drive.step(plant)
+    period = 10
+    drive.step(plant)
+    expect(drive.snapshot().lever).toBeNull()
+    expect(drive.pullingOut()).toBe(false)
+  })
+
+  it("is not latched when the withdrawal is refused", () => {
+    const engine = latched("A1", "out")
+    expect(engine.snapshot().lever).toBeNull()
+  })
+
+  it("springs back again after loading a preset", () => {
+    const engine = latched("SC", "out")
+    engine.send({ type: "loadPreset", preset: "hot-standby" })
+    expect(engine.snapshot().latching).toBe(false)
   })
 })
 

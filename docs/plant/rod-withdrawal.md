@@ -30,6 +30,8 @@ A bank does little at the start and end of its travel. The overlap lets the next
 - The board presents the sequence as the preferred way to withdraw.
 - The core display shows the shutdown and control banks apart, with a line per rod. While a rod group moves, the next dash on each of its rods blinks.
 - Rod control stands beside the core display: first pick a bank, then group 1 or 2. SC, SD and SE have one group, so the bank is enough.
+- A rod speed switch in rod control: normal is the real speed, fast moves the rods ten times as quickly at the same playback speed. Fast is a simulator convenience; a scram drop is not affected, and every preset starts on normal.
+- The lever springs back as on the real board. With the Latch button in rod control on, one press starts the rods and the next stops them. Latched rods also stop at a block, at the end of travel, on a new selection, and when the operator leaves the page or the window. Latch is a simulator convenience, and every preset starts with it off.
 - An LCD in the style of `../steamboiler`, in rod control, shows the next group to withdraw in the preferred order. It only advises.
 - A general status LCD says why withdrawal is blocked or a command was refused.
 - Nothing is selected automatically: no preset selects the sequence, a bank or a group, and the LCD never changes the selection.

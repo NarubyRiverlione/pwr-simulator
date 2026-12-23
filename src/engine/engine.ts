@@ -28,9 +28,13 @@ export type Command =
   | { readonly type: "setSpeed"; readonly speed: PlaybackSpeed }
   | { readonly type: "loadPreset"; readonly preset: PresetId }
   | { readonly type: "selectRods"; readonly selection: RodSelection }
-  // The lever is held until it is released
+  // The lever is held until it is released, or until it is pressed again when it latches
   | { readonly type: "moveRods"; readonly direction: Direction }
   | { readonly type: "releaseRods" }
+  | { readonly type: "setRodSpeed"; readonly fast: boolean }
+  | { readonly type: "setRodLatch"; readonly on: boolean }
+  // Stops the rods, latched or not
+  | { readonly type: "stopRods" }
   // Pumps are numbered from 0
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
@@ -195,11 +199,16 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
           return watched(rods.select(command.selection))
         case "moveRods":
           return watched(rods.move(command.direction, live()))
-        case "releaseRods": {
-          const result = rods.release()
+        case "releaseRods":
+        case "stopRods": {
+          const result = command.type === "stopRods" ? rods.stop() : rods.release()
           protect()
           return result
         }
+        case "setRodSpeed":
+          return noted(rods.setFast(command.fast))
+        case "setRodLatch":
+          return watched(rods.setLatching(command.on))
         case "scram":
           return watched(protection.manualScram())
         case "resetScram":
