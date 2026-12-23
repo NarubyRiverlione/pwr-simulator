@@ -28,7 +28,7 @@ Next: [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) Scenari
 | 4 | [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35) Decide the open validation questions | M1 MVP | ready-for-human |  |  | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) [#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38) |
 | 5 | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session | M1 MVP | ready-for-agent |  | [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35) | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) |
 | 6 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) |  |
-| 7 | [#37](https://github.com/NarubyRiverlione/pwr-simulator/issues/37) CRAP script and baseline | M1 MVP | ready-for-human |  |  |  |
+| 7 | [#37](https://github.com/NarubyRiverlione/pwr-simulator/issues/37) CRAP script, and every method at 6 or less | M1 MVP | ready-for-agent |  |  |  |
 | 8 | [#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38) Golden scenario from cold shutdown to full power | M1 MVP | ready-for-agent |  | [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35) |  |
 | 9 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
 
