@@ -1,5 +1,5 @@
 /**
- * The reactor panel: neutron readings, the core display beside rod control, and the protections on the desk.
+ * The reactor panel: neutron readings, and the core display between the protections and rod control.
  * Temperature gauges follow later.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -17,14 +17,12 @@ export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (co
         <NeutronReadings {...snapshot} />
       </div>
       <div className="core-row">
-        <div className="plate">
+        <Protections {...snapshot} send={send} />
+        <div className="plate core-plate">
           <h2>Core display</h2>
           <CoreDisplay rods={snapshot.rods} moving={moving} lever={snapshot.lever} />
         </div>
         <RodControl snapshot={snapshot} send={send} />
-      </div>
-      <div className="desk">
-        <Protections {...snapshot} send={send} />
       </div>
     </>
   )

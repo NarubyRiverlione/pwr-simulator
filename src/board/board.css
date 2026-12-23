@@ -178,8 +178,16 @@ aside {
   margin-bottom: 8px;
 }
 
-.core-row > :first-child {
+.core-plate {
   flex: 1;
+}
+
+.protections {
+  width: 17rem;
+}
+
+.protections legend::first-letter {
+  text-transform: uppercase;
 }
 
 .rod-control {
