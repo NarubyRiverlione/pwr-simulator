@@ -28,3 +28,22 @@ Next: [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of 
 | 4 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) |  |
 | 5 | [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) Scenario reports with graphs | M1 MVP | ready-for-agent |  |  |  |
 | 6 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
+
+## Needs validation
+
+Closed tickets the owner still has to check; they block nothing. What to check and the open questions are in [docs/validation.md](docs/validation.md).
+
+| Ticket | Milestone |
+| ------ | --------- |
+| [#18](https://github.com/NarubyRiverlione/pwr-simulator/issues/18) Clock, presets and page shell | M1 MVP |
+| [#19](https://github.com/NarubyRiverlione/pwr-simulator/issues/19) Water and steam properties | M1 MVP |
+| [#20](https://github.com/NarubyRiverlione/pwr-simulator/issues/20) Move the rods | M1 MVP |
+| [#21](https://github.com/NarubyRiverlione/pwr-simulator/issues/21) Subcritical core and critical preset | M1 MVP |
+| [#22](https://github.com/NarubyRiverlione/pwr-simulator/issues/22) Scram and alarms | M1 MVP |
+| [#23](https://github.com/NarubyRiverlione/pwr-simulator/issues/23) Pumps, coolant loop and residual heat removal | M1 MVP |
+| [#24](https://github.com/NarubyRiverlione/pwr-simulator/issues/24) Pressurizer | M1 MVP |
+| [#25](https://github.com/NarubyRiverlione/pwr-simulator/issues/25) Steam generator and heat-up | M1 MVP |
+| [#26](https://github.com/NarubyRiverlione/pwr-simulator/issues/26) Raise power to full power | M1 MVP |
+| [#27](https://github.com/NarubyRiverlione/pwr-simulator/issues/27) Decay heat | M1 MVP |
+| [#28](https://github.com/NarubyRiverlione/pwr-simulator/issues/28) Remaining protections and alarms | M1 MVP |
+| [#30](https://github.com/NarubyRiverlione/pwr-simulator/issues/30) Overview diagram | M1 MVP |

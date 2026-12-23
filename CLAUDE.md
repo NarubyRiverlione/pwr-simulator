@@ -17,7 +17,8 @@ Browser only. The app scaffold is in place (#17); the engine and the board are b
 ## Branches
 
 - **`dev`**: where work lands. Start from `origin/dev` and merge back into it without a pull request. Before pushing, rebase on the latest `origin/dev`, then run `pnpm lint:ci`, `pnpm test`, the sim golden and edge tests and `pnpm build`; push only when all pass. Never force-push.
-- **Closing tickets**: `Closes #n` only works on the default branch, so after the push to `dev`, close the ticket with `gh issue close <n>`.
+- **Closing tickets**: `Closes #n` only works on the default branch, so after the push to `dev`, close the ticket with `gh issue close <n>` and add the label `needs-validation`. It blocks nothing; the owner takes it off after checking.
+- **Validation**: `docs/validation.md` holds what the owner still has to check and decide. A ticket worker ends its report with three lists: Check, Questions, Good to know. The coordinator puts them in that file, and moves an answered question to the ADR, glossary, spec or a new ticket.
 - **`main`**: the default branch. It changes only through a pull request from `dev`, when the owner asks for it.
 - **Roadmap**: regenerate and commit `ROADMAP.md` on `dev`. A ticket worker leaves it to the coordinator.
 

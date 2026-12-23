@@ -1,5 +1,6 @@
 /**
- * Rewrites ROADMAP.md from the GitHub milestones, the open issues and their blocked-by links, read through `gh`.
+ * Rewrites ROADMAP.md from the GitHub milestones, the open issues and their blocked-by links, and the closed
+ * issues that still need validation, read through `gh`.
  * Usage: node scripts/roadmap.ts [ROADMAP.md]
  * No dependencies: plain Node runs it, so it needs no package.json.
  */
@@ -27,6 +28,8 @@ type Ticket = Issue & { blockedBy: number[] }
 
 // The map is the index over its tickets, never work to pick up.
 const MAP_LABEL = "wayfinder:map"
+// On a closed ticket: the work is on dev, but the owner still has to check it.
+const VALIDATION_LABEL = "needs-validation"
 const TRIAGE_LABELS = ["needs-triage", "needs-info", "ready-for-agent", "ready-for-human", "wontfix"]
 // Sorts milestones off the `M<n> <name>` pattern, and tickets without a milestone, after the rest.
 const LAST = 999
@@ -76,14 +79,20 @@ function milestoneStatus(m: Milestone): string {
   return "· not drafted"
 }
 
-function render(milestones: Milestone[], issues: Ticket[], repoUrl: string, date: string): string {
+function render(
+  milestones: Milestone[],
+  issues: Ticket[],
+  toValidate: Issue[],
+  repoUrl: string,
+  date: string,
+): string {
   const link = (n: number): string => `[#${String(n)}](${repoUrl}/issues/${String(n)})`
   const links = (ns: number[]): string =>
     [...ns]
       .sort((a, b) => a - b)
       .map(link)
       .join(" ")
-  const title = (t: Ticket): string => t.title.replaceAll("|", "\\|")
+  const title = (t: Issue): string => t.title.replaceAll("|", "\\|")
 
   const steps = [...milestones].sort((a, b) => stepOf(a.title) - stepOf(b.title) || a.number - b.number)
   const nextStep = steps.find((m) => m.state !== "closed")
@@ -130,6 +139,18 @@ function render(milestones: Milestone[], issues: Ticket[], repoUrl: string, date
     "| - | ------ | --------- | ------ | -------- | ---------- | -------- |",
     ...tickets.map(ticketRow),
     "",
+    "## Needs validation",
+    "",
+    "Closed tickets the owner still has to check; they block nothing. What to check and the open questions are in [docs/validation.md](docs/validation.md).",
+    "",
+    ...(toValidate.length > 0
+      ? [
+          "| Ticket | Milestone |",
+          "| ------ | --------- |",
+          ...toValidate.map((t) => `| ${link(t.number)} ${title(t)} | ${t.milestone?.title ?? "—"} |`),
+        ]
+      : ["Nothing to check."]),
+    "",
   ].join("\n")
 }
 
@@ -159,7 +180,20 @@ const tickets: Ticket[] = await Promise.all(
     return { ...issue, blockedBy: blockers.filter((b) => b.state === "open").map((b) => b.number) }
   }),
 )
+const toValidate = await gh<Issue[]>([
+  "issue",
+  "list",
+  "--state",
+  "closed",
+  "--label",
+  VALIDATION_LABEL,
+  "--limit",
+  "500",
+  "--json",
+  "number,title,labels,milestone,assignees",
+])
+toValidate.sort((a, b) => a.number - b.number)
 const milestones = await gh<Milestone[]>(["api", `repos/${nameWithOwner}/milestones?state=all&per_page=100`])
 
-await writeFile(out, render(milestones, tickets, url, new Date().toISOString().slice(0, 10)))
+await writeFile(out, render(milestones, tickets, toValidate, url, new Date().toISOString().slice(0, 10)))
 console.log(`Wrote ${out} (${String(tickets.length)} open issues)`)
