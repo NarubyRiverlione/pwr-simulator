@@ -34,6 +34,8 @@ export function createAlarms() {
   return {
     // Returns the alarms that are new because of this update
     update: (conditions: AlarmConditions): Alarm[] => {
+      // Most steps change nothing
+      if (ALARMS.every(({ id }) => (conditions[id] !== false) === standing.has(id))) return []
       const next = new Map(lit)
       const on = new Set<AlarmId>()
       const came: Alarm[] = []
