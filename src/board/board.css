@@ -34,7 +34,7 @@ main {
 
 header h1 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 
 .plate {
@@ -121,27 +121,6 @@ header h1 {
   margin: 0 0 8px;
 }
 
-.plate dl {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 6px 12px;
-  justify-content: center;
-  align-items: center;
-  margin: 0;
-}
-
-.plate dd {
-  min-width: 7rem;
-  margin: 0;
-  padding: 2px 8px;
-  border-radius: 3px;
-  background: #1d2a1d;
-  color: #9dffa0;
-  font-family: monospace;
-  font-size: 1.1rem;
-  text-align: right;
-}
-
 aside {
   position: fixed;
   right: 0;
@@ -170,6 +149,7 @@ aside {
   flex: 1 1 0;
   min-width: 20rem;
   min-height: 3rem;
+  padding-inline: 4px;
 }
 
 .core-row {

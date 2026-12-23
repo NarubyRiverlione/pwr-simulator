@@ -1,18 +1,18 @@
 /**
- * A named value with its unit, as part of a description list, with its gauge scale if it has one.
+ * A named value on an LCD, with its gauge scale if it has one. Readings sit together in a `readings` block.
  */
 import type { ReactNode } from "react"
 
-type Props = { name: string; value: string; unit: string; children?: ReactNode }
+type Props = { name: string; value: string; children?: ReactNode }
 
-export function Reading({ name, value, unit, children }: Props) {
+export function Reading({ name, value, children }: Props) {
   return (
-    <>
-      <dt>{name}</dt>
-      <dd aria-label={name}>
-        {value} {unit}
-        {children}
-      </dd>
-    </>
+    <div>
+      <div>{name}</div>
+      <output aria-label={name} className="lcd">
+        {value}
+      </output>
+      {children}
+    </div>
   )
 }

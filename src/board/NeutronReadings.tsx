@@ -4,6 +4,7 @@
  */
 import type { Gauge, Snapshot } from "../engine/index.ts"
 import { formatCountRate, formatPeriod, formatPower, formatReactivity } from "./format.ts"
+import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
 type Props = Pick<
@@ -42,13 +43,9 @@ export function NeutronReadings(snapshot: Props) {
       <h2>{title}</h2>
       <div className="readings">
         {rows.map(([name, value, gauge]) => (
-          <div key={name}>
-            <div>{name}</div>
-            <output aria-label={name} className="lcd">
-              {value}
-            </output>
+          <Reading key={name} name={name} value={value}>
             {gauge && <Scale gauge={gauge} value={snapshot[gauge]} limits={snapshot.limits} />}
-          </div>
+          </Reading>
         ))}
       </div>
     </section>

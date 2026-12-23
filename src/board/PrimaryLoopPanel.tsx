@@ -21,28 +21,28 @@ export function PrimaryLoopPanel({
         <PressurizerReadings snapshot={snapshot} />
         <section aria-label="Coolant" className="plate">
           <h2>Coolant</h2>
-          <dl>
-            <Reading name="Coolant flow" value={snapshot.flow.toFixed(0)} unit="%">
+          <div className="readings">
+            <Reading name="Coolant flow" value={`${snapshot.flow.toFixed(0)} %`}>
               <Scale gauge="flow" value={snapshot.flow} limits={snapshot.limits} />
             </Reading>
-            <Reading name="Hot leg" value={snapshot.hotLeg.toFixed(1)} unit="°C" />
-            <Reading name="Cold leg" value={snapshot.coldLeg.toFixed(1)} unit="°C" />
-            <Reading name="Coolant average" value={snapshot.coolantAverage.toFixed(1)} unit="°C">
+            <Reading name="Hot leg" value={`${snapshot.hotLeg.toFixed(1)} °C`} />
+            <Reading name="Cold leg" value={`${snapshot.coldLeg.toFixed(1)} °C`} />
+            <Reading name="Coolant average" value={`${snapshot.coolantAverage.toFixed(1)} °C`}>
               <Scale gauge="coolantAverage" value={snapshot.coolantAverage} limits={snapshot.limits} />
             </Reading>
-            <Reading name="Margin to boiling" value={snapshot.marginToBoiling.toFixed(1)} unit="K">
+            <Reading name="Margin to boiling" value={`${snapshot.marginToBoiling.toFixed(1)} K`}>
               <Scale gauge="marginToBoiling" value={snapshot.marginToBoiling} limits={snapshot.limits} />
             </Reading>
-            <Reading name="Fuel temperature" value={snapshot.fuel.toFixed(1)} unit="°C" />
-          </dl>
+            <Reading name="Fuel temperature" value={`${snapshot.fuel.toFixed(1)} °C`} />
+          </div>
         </section>
         <section aria-label="Energy" className="plate">
           <h2>Energy since the preset</h2>
-          <dl>
-            <Reading name="Heat added" value={(snapshot.energy.added / 1000).toFixed(1)} unit="GJ" />
-            <Reading name="Heat removed" value={(snapshot.energy.removed / 1000).toFixed(1)} unit="GJ" />
-            <Reading name="Heat stored" value={(snapshot.energy.stored / 1000).toFixed(1)} unit="GJ" />
-          </dl>
+          <div className="readings">
+            <Reading name="Heat added" value={`${(snapshot.energy.added / 1000).toFixed(1)} GJ`} />
+            <Reading name="Heat removed" value={`${(snapshot.energy.removed / 1000).toFixed(1)} GJ`} />
+            <Reading name="Heat stored" value={`${(snapshot.energy.stored / 1000).toFixed(1)} GJ`} />
+          </div>
         </section>
       </div>
       <div className="desk">

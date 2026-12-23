@@ -10,15 +10,15 @@ export function PressurizerReadings({ snapshot }: { snapshot: Snapshot }) {
   return (
     <section aria-label="Pressure" className="plate">
       <h2>Pressure</h2>
-      <dl>
-        <Reading name="Primary pressure" value={snapshot.pressure.toFixed(1)} unit="bar">
+      <div className="readings">
+        <Reading name="Primary pressure" value={`${snapshot.pressure.toFixed(1)} bar`}>
           <Scale gauge="pressure" value={snapshot.pressure} limits={snapshot.limits} />
         </Reading>
-        <Reading name="Pressure setpoint" value={snapshot.pressureSetpoint.toFixed(1)} unit="bar" />
-        <Reading name="Pressurizer level" value={snapshot.pressurizerLevel.toFixed(0)} unit="%" />
-        <Reading name="Heater power" value={snapshot.heaters.toFixed(0)} unit="kW" />
-        <Reading name="Spray" value={snapshot.spray.toFixed(0)} unit="%" />
-      </dl>
+        <Reading name="Pressure setpoint" value={`${snapshot.pressureSetpoint.toFixed(1)} bar`} />
+        <Reading name="Pressurizer level" value={`${snapshot.pressurizerLevel.toFixed(0)} %`} />
+        <Reading name="Heater power" value={`${snapshot.heaters.toFixed(0)} kW`} />
+        <Reading name="Spray" value={`${snapshot.spray.toFixed(0)} %`} />
+      </div>
     </section>
   )
 }
