@@ -1,6 +1,6 @@
 /**
  * The spring-back lever: rods move only while it is held. It lets go when the pointer or the key is released,
- * when the pointer is lost, when the window loses focus and when the lever leaves the page.
+ * when the pointer is lost, when the window loses focus, when the lever leaves the page and when it is disabled.
  */
 import { useCallback, useEffect, useRef } from "react"
 import type { KeyboardEvent, PointerEvent } from "react"
@@ -8,12 +8,17 @@ import type { Command, Direction } from "../engine/index.ts"
 
 const HOLD_KEYS = [" ", "Enter"]
 
+// SC, SD and SE have no group to pick, and the rod sequence needs neither
+const NEEDS_SELECTION = "Select both a bank and a group, or the rod sequence, before moving the rods"
+
 const DIRECTIONS = [
   ["in", "In"],
   ["out", "Out"],
 ] as const
 
-export function RodLever({ lever, send }: { lever: Direction | null; send: (command: Command) => void }) {
+type Props = { lever: Direction | null; send: (command: Command) => void; disabled: boolean }
+
+export function RodLever({ lever, send, disabled }: Props) {
   const held = useRef<boolean>(false)
 
   const hold = (direction: Direction) => {
@@ -27,6 +32,10 @@ export function RodLever({ lever, send }: { lever: Direction | null; send: (comm
   }, [send])
 
   useEffect(() => {
+    if (disabled) release()
+  }, [disabled, release])
+
+  useEffect(() => {
     window.addEventListener("blur", release)
     window.addEventListener("pointerup", release)
     return () => {
@@ -37,7 +46,7 @@ export function RodLever({ lever, send }: { lever: Direction | null; send: (comm
   }, [release])
 
   return (
-    <fieldset className="lever">
+    <fieldset className="lever" disabled={disabled} title={disabled ? NEEDS_SELECTION : undefined}>
       <legend>Rod lever</legend>
       <div className="controls">
         {DIRECTIONS.map(([direction, label]) => (

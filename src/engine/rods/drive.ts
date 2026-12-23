@@ -53,6 +53,8 @@ export type RodSnapshot = {
   readonly rodSelection: RodSelection | null
   // The direction the lever is held in, null when it has sprung back
   readonly lever: Direction | null
+  // Names of the rod groups that moved in the last engine step
+  readonly moving: readonly string[]
   readonly nextGroup: string
 }
 
@@ -73,6 +75,8 @@ export function createRodDrive(
   const positions: Positions = fromPercent(initial)
   let selection: RodSelection | null = null
   let lever: Direction | null = null
+
+  let moving: string[] = []
 
   // The lever is held on out, whether or not the rods may follow
   let pullingOut = false
@@ -101,6 +105,7 @@ export function createRodDrive(
       if (next === selection) return OK
       selection = next
       lever = null
+      moving = []
       pullingOut = false
       record(`Selected ${nameOf(next)}`)
       return OK
@@ -119,6 +124,7 @@ export function createRodDrive(
     },
     release: (): Result => {
       lever = null
+      moving = []
       pullingOut = false
       return OK
     },
@@ -126,9 +132,13 @@ export function createRodDrive(
     pullingOut: () => pullingOut,
     allIn,
     step: (plant: PlantState) => {
+      moving = []
       if (interlocks.scrammed()) {
         lever = null
         if (allIn()) return
+        moving = ROD_GROUPS.filter(({ bank, group }) => (positions[bank][group] as number) > 0).map(
+          ({ name }) => name,
+        )
         for (const groups of Object.values(positions))
           for (const [i, units] of groups.entries()) groups[i] = Math.max(0, units - DROP_SPEED)
         percent = toPercent(positions)
@@ -142,10 +152,12 @@ export function createRodDrive(
         selection === "sequence"
           ? sequenceBanks(positions, lever).flatMap((bank) => selected(bank))
           : selected(selection)
-      for (const { bank, group } of groups) {
+      for (const { bank, group, name } of groups) {
         const speed = isControlBank(bank) ? CONTROL_SPEED : SHUTDOWN_SPEED
-        const moved = (positions[bank][group] as number) + sign * speed
-        positions[bank][group] = Math.min(TRAVEL, Math.max(0, moved))
+        const from = positions[bank][group] as number
+        const to = Math.min(TRAVEL, Math.max(0, from + sign * speed))
+        if (to !== from) moving.push(name)
+        positions[bank][group] = to
       }
       percent = toPercent(positions)
     },
@@ -160,6 +172,7 @@ export function createRodDrive(
       rods: percent,
       rodSelection: selection,
       lever: interlocks.scrammed() ? null : lever,
+      moving,
       nextGroup: nextGroup(positions, lever === "in"),
     }),
   }

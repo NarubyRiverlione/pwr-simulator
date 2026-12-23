@@ -6,4 +6,4 @@ The operator picks the control bank sequence, one bank or one group and holds a 
 
 Alarm states and a time-stamped event log are in the engine, not the board, so headless tests see them and the end of a session is explained from the log. A snapshot is a complete read-only copy in display units, about ten a second, with the reason anything is blocked, so the board calculates no physics. A refused command changes nothing.
 
-The board presents the sequence as the preferred way to withdraw the rods and shows positions in percent withdrawn; single banks and groups stay free to use (`docs/plant/rod-withdrawal.md`).
+The board presents the sequence as the preferred way to withdraw the rods and shows positions in percent withdrawn; single groups stay free to use (`docs/plant/rod-withdrawal.md`).

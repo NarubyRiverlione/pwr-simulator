@@ -1,37 +1,71 @@
 /**
- * The core display: a lit column per rod group with its position, and the next-group LCD across the middle.
+ * The core display: the shutdown and control banks apart, with a segmented line per rod of each rod group and the
+ * group's position. While a group moves, the next dash on each of its rods blinks.
  */
-import { ROD_GROUPS } from "../engine/index.ts"
+import { CLUSTERS, CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
+
+const SECTIONS = [
+  ["Shutdown banks", SHUTDOWN_BANKS],
+  ["Control banks", CONTROL_BANKS],
+] as const
 
 // Never shows 100 % for rods that are not fully out
 const shown = (percent: number) => (percent < 100 ? Math.min(99, Math.round(percent)) : 100)
 
-export function CoreDisplay({ rods, nextGroup }: Pick<Snapshot, "rods" | "nextGroup">) {
+// A rod is a stack of dashes; the pitch matches .rod in board.css
+const DASHES = 40
+const DASH_PITCH = 6
+
+type Props = Pick<Snapshot, "rods" | "moving" | "lever">
+
+export function CoreDisplay({ rods, moving, lever }: Props) {
   return (
     <section aria-label="Core display" className="core-display">
-      {ROD_GROUPS.map(({ bank, group, name }) => {
-        const percent = rods[bank][group] as number
-        return (
-          <div key={name} className="rod-column">
-            <div>{name}</div>
-            <div
-              className="rod-slot"
-              role="meter"
-              aria-label={`${name} withdrawn`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={shown(percent)}
-            >
-              <div className="rod-lit" style={{ height: `${percent}%` }} />
-            </div>
-            <div>{shown(percent)} %</div>
+      {SECTIONS.map(([title, banks]) => (
+        <div key={title}>
+          <h3>{title}</h3>
+          <div className="banks">
+            {banks.map((bank) => (
+              <div key={bank} className="bank">
+                <div>{bank}</div>
+                <div className="groups">
+                  {ROD_GROUPS.filter((other) => other.bank === bank).map(({ group, name }) => {
+                    const percent = rods[bank][group] as number
+                    const lit = Math.floor((percent / 100) * DASHES)
+                    // Withdrawing, the next dash to light; inserting or dropping, the next to go dark
+                    const next = lever === "out" ? Math.min(lit, DASHES - 1) : Math.max(lit - 1, 0)
+                    return (
+                      <div key={name} className="rod-group">
+                        {/* A bank with one group needs no number */}
+                        <div className="group-number">{name === bank ? "\u00a0" : group + 1}</div>
+                        <div
+                          className="rods"
+                          role="meter"
+                          aria-label={`${name} withdrawn`}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={shown(percent)}
+                        >
+                          {Array.from({ length: CLUSTERS[bank][group] as number }, (_, rod) => (
+                            <div key={rod} className="rod">
+                              <div className="rod-lit" style={{ height: lit * DASH_PITCH }} />
+                              {moving.includes(name) && (
+                                <div className="rod-next" style={{ bottom: next * DASH_PITCH }} />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                        <div>{shown(percent)} %</div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
-        )
-      })}
-      <output aria-label="Next group" className="lcd next-group-lcd">
-        {nextGroup}
-      </output>
+        </div>
+      ))}
     </section>
   )
 }

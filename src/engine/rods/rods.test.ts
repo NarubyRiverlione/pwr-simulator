@@ -269,6 +269,38 @@ describe("next group advice", () => {
   })
 })
 
+describe("moving groups", () => {
+  function moveFor(engine: Engine, selection: string, direction: "in" | "out", seconds: number) {
+    engine.send({ type: "selectRods", selection })
+    engine.send({ type: "moveRods", direction })
+    run(engine, seconds)
+    return engine.snapshot().moving
+  }
+
+  it("names the groups that move and none once the lever is released", () => {
+    const engine = engineAt()
+    expect(moveFor(engine, "SA1", "out", 1)).toEqual(["SA1"])
+    engine.send({ type: "releaseRods" })
+    expect(engine.snapshot().moving).toEqual([])
+  })
+
+  it("is empty at the end of travel and when withdrawal is blocked", () => {
+    expect(moveFor(engineAt(), "SA", "in", 1)).toEqual([])
+    expect(moveFor(engineAt(), "A1", "out", 1)).toEqual([])
+    expect(moveFor(bench(), "SC", "out", FULL)).toEqual([])
+  })
+
+  it("names the rods dropping in a scram", () => {
+    const engine = engineAt()
+    hold(engine, "SB", "out", 30)
+    engine.send({ type: "scram" })
+    engine.step()
+    expect(engine.snapshot().moving).toEqual(["SB1", "SB2"])
+    run(engine, 5)
+    expect(engine.snapshot().moving).toEqual([])
+  })
+})
+
 describe("event log", () => {
   it("has one entry for one held lever movement", () => {
     const engine = engineAt()

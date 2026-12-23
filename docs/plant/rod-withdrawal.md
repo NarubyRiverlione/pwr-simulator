@@ -28,9 +28,11 @@ A bank does little at the start and end of its travel. The overlap lets the next
 
 - Positions are shown in percent withdrawn. The real plant counts 228 steps per bank; the overlap is 100 steps.
 - The board presents the sequence as the preferred way to withdraw.
-- An LCD in the style of `../steamboiler` shows the next group to withdraw in the preferred order. It only advises.
+- The core display shows the shutdown and control banks apart, with a line per rod. While a rod group moves, the next dash on each of its rods blinks.
+- Rod control stands beside the core display: first pick a bank, then group 1 or 2. SC, SD and SE have one group, so the bank is enough.
+- An LCD in the style of `../steamboiler`, in rod control, shows the next group to withdraw in the preferred order. It only advises.
 - A general status LCD says why withdrawal is blocked or a command was refused.
 - Nothing is selected automatically: no preset selects the sequence, a bank or a group, and the LCD never changes the selection.
-- The operator stays free to move a single bank or rod group. Using the sequence is not enforced: nothing is blocked for leaving it. Only the shutdown bank rule above is.
+- The operator stays free to move a single rod group. Using the sequence is not enforced: nothing is blocked for leaving it. Only the shutdown bank rule above is.
 
 The overlap, step count and order are those of a Westinghouse four-loop plant (`docs/research/reference-plant.md`).
