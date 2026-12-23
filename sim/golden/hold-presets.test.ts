@@ -19,6 +19,7 @@ describe("golden: hold each preset for 1 hour", () => {
       expect(sample.coolantAverage).toBeCloseTo(recorded[preset].coolantAverage, 3)
       expect(sample.pressure).toBeCloseTo(recorded[preset].pressure, 3)
       expect(sample.reactivity).toBeCloseTo(recorded[preset].reactivity, 1)
+      expect(sample.steamPressure).toBeCloseTo(samples[0]?.steamPressure as number, 6)
     }
     const tens = samples.filter((_, minute) => minute % 10 === 0)
     // Within 0.1 %, as the values span many decades

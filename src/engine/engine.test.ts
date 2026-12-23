@@ -29,12 +29,14 @@ describe("engine", () => {
 
   it.each([
     ["hot-standby", 0, 0],
-    ["critical", 100, 31.7],
+    ["critical", 100, 31.2],
   ] as const)("loads %s hot, at pressure, with the pumps running", (preset, shutdown, bankC) => {
     const engine = createEngine()
     engine.send({ type: "loadPreset", preset })
     const snapshot = engine.snapshot()
-    expect(snapshot).toMatchObject({ coolantAverage: 292, pressure: 155, residualHeatRemoval: false })
+    expect(snapshot).toMatchObject({ pressure: 155, residualHeatRemoval: false })
+    // As far above the steam generator's temperature as passes the pump heat on
+    expect(snapshot.coolantAverage).toBeCloseTo(291.5, 1)
     expect(snapshot.pumps).toEqual([true, true, true, true])
     expect(snapshot.rods.SA).toEqual([shutdown, shutdown])
     for (const group of snapshot.rods.C) expect(group).toBeCloseTo(bankC, 1)

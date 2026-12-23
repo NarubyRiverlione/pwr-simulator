@@ -37,6 +37,8 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
             </ul>
             <p>Coolant average: {snapshot.coolantAverage.toFixed(0)} °C</p>
             <p>Primary pressure: {snapshot.pressure.toFixed(0)} bar</p>
+            <p>Steam pressure: {snapshot.steamPressure.toFixed(1)} bar</p>
+            <p>Steam flow: {snapshot.steamFlow.toFixed(0)} kg/s</p>
           </>
         )}
         {page === "reactor" && <ReactorPanel snapshot={snapshot} send={send} />}

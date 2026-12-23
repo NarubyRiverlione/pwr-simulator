@@ -10,7 +10,7 @@ describe("edge: residual heat removal switched on while too hot", () => {
     const seen: { result?: CommandResult; coolant?: number; after?: Snapshot } = {}
     const { final } = runScenario({
       preset: "cold-shutdown",
-      seconds: 5 * 3600 + 600,
+      seconds: 7.5 * 3600,
       operate: (snapshot, send) => {
         if (snapshot.plantTime === 0) {
           for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: true })
@@ -31,6 +31,6 @@ describe("edge: residual heat removal switched on while too hot", () => {
     expect(final.coolantAverage).toBeGreaterThan(178)
     expect(final.heat.residualHeatRemoval).toBe(0)
     expect(final.alarms).toEqual([])
-    // Five plant hours at every speed take longer than the default limit when the whole suite runs
+    // Seven and a half plant hours at every speed take longer than the default limit when the whole suite runs
   }, 120_000)
 })

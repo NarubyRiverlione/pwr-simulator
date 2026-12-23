@@ -47,20 +47,51 @@ export type LoopState = Temperatures & {
   readonly flow: number
 }
 
-// Heat in MW: into the coolant from the pumps, out of it through the two sinks
+// Heat in MW: into the coolant from the pumps, out of it to the two sinks
 export type Heat = {
   readonly pumps: number
   readonly residualHeatRemoval: number
-  readonly heatSink: number
+  readonly steamGenerator: number
 }
 
 export function flowTarget(runningPumps: number): number {
   return Math.max(runningPumps / PUMP_COUNT, NATURAL_CIRCULATION)
 }
 
-export function loopAtRest(coolant: number, fuel: number, runningPumps: number): LoopState {
-  const at = { core: coolant, hot: coolant, tubes: coolant, cold: coolant, metal: coolant }
-  return { ...at, fuel, flow: flowTarget(runningPumps) }
+// Iterations that settle the temperatures round the loop, far more than needed
+const SETTLING = 100
+
+/**
+ * The loop at rest at a coolant average. With the steam generator taking the pump heat, the temperatures differ a
+ * little round the loop and in its metal; starting from that keeps a preset from drifting.
+ */
+export function loopAtRest(
+  coolant: number,
+  fuel: number,
+  runningPumps: number,
+  steamGenerator: number,
+  pressure: number,
+): LoopState {
+  const flow = flowTarget(runningPumps)
+  const water = coolantProperties(coolant, pressure)
+  const transport = (flow * FULL_FLOW * water.capacity) / water.mass
+  const heat = { core: 0, hot: 0, tubes: -steamGenerator, cold: runningPumps * PUMP_HEAT_MW }
+  const order = ["core", "hot", "tubes", "cold"] as const
+  const at = { core: coolant, hot: coolant, tubes: coolant, cold: coolant }
+  let metal = coolant
+  for (let i = 0; i < SETTLING; i++) {
+    for (const [index, name] of order.entries()) {
+      const upstream = at[order[(index + 3) % 4] as (typeof order)[number]]
+      const toMetal = (METAL_CAPACITY * SHARE[name]) / METAL_TIME_CONSTANT
+      at[name] = (transport * upstream + heat[name] + toMetal * metal) / (transport + toMetal)
+    }
+    metal = order.reduce((sum, name) => sum + SHARE[name] * at[name], 0)
+    // Only the differences are settled; the average stays where it was asked for
+    const shift = coolant - (at.core + at.cold) / 2
+    for (const name of order) at[name] += shift
+    metal += shift
+  }
+  return { ...at, metal, fuel, flow }
 }
 
 // The average of what enters and what leaves the core
@@ -73,7 +104,7 @@ export function fuelConductance(flow: number): number {
 }
 
 // Mass in kg and heat capacity in MJ/K of the coolant; past boiling, which ends a session, boiling point data is kept
-function coolant(temperature: number, pressure: number): { mass: number; capacity: number } {
+function coolantProperties(temperature: number, pressure: number): { mass: number; capacity: number } {
   const limit = Math.min(MAX_PROPERTY_TEMPERATURE, saturationTemperature(pressure) - 0.01)
   const { density, cp } = liquid(Math.min(temperature, limit), pressure) as State
   const mass = LOOP_VOLUME * density
@@ -82,7 +113,7 @@ function coolant(temperature: number, pressure: number): { mass: number; capacit
 
 // Heat in MJ/K of the loop with its metal, without the fuel
 export function loopCapacity(state: LoopState, pressure: number): number {
-  return coolant(coolantAverage(state), pressure).capacity + METAL_CAPACITY
+  return coolantProperties(coolantAverage(state), pressure).capacity + METAL_CAPACITY
 }
 
 // One explicit step; returns the new state and the change of stored heat in MJ
@@ -94,7 +125,7 @@ export function stepLoop(
   dt: number,
 ): { state: LoopState; stored: number } {
   const average = coolantAverage(state)
-  const { mass, capacity } = coolant(average, pressure)
+  const { mass, capacity } = coolantProperties(average, pressure)
   // One specific heat for the whole loop, so that moving coolant neither makes nor loses energy
   const specificHeat = capacity / mass
   const transport = state.flow * FULL_FLOW * specificHeat
@@ -109,10 +140,9 @@ export function stepLoop(
   }
   const core = node("core", state.cold, fromFuel)
   const hot = node("hot", state.core, 0)
-  const tubes = node("tubes", state.hot, 0)
-  // Residual heat removal returns its cooled water to the cold leg, where the pumps also are. The interim heat sink acts
-  // there too, so that taking out the pump heat leaves the temperatures exactly as they are
-  const cold = node("cold", state.tubes, heat.pumps - heat.residualHeatRemoval - heat.heatSink)
+  const tubes = node("tubes", state.hot, -heat.steamGenerator)
+  // Residual heat removal returns its cooled water to the cold leg, where the pumps also are
+  const cold = node("cold", state.tubes, heat.pumps - heat.residualHeatRemoval)
 
   const next: LoopState = {
     core: core.temperature,

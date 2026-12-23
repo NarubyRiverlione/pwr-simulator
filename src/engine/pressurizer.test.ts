@@ -43,7 +43,7 @@ const run = (engine: Engine, seconds: number) => {
 
 describe("pressure programme and control", () => {
   it("holds 26 bar up to 177 °C and then rises to 155 bar at working temperature", () => {
-    expect([50, 177, 234.5, 292, 320].map(pressureSetpoint)).toEqual([26, 26, 90.5, 155, 155])
+    expect([50, 177, 234, 291, 320].map(pressureSetpoint)).toEqual([26, 26, 90.5, 155, 155])
   })
 
   it("works the heaters and spray by their offsets from the setpoint", () => {
@@ -167,7 +167,7 @@ describe("pressurizer in the plant", () => {
   it("follows the programme through a heat-up without lifting a valve", () => {
     const engine = createEngine()
     heatUp(engine)
-    for (let half = 0; half < 20; half++) {
+    for (let half = 0; half < 30; half++) {
       const snapshot = run(engine, 1800)
       expect(Math.abs(snapshot.pressure - snapshot.pressureSetpoint)).toBeLessThan(3)
       expect(snapshot.alarms).toEqual([])

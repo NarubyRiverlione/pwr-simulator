@@ -35,11 +35,16 @@ const WORTHS = [
 // The S-curve: the worth held by rods this fraction inserted
 const inserted = (fraction: number) => fraction - Math.sin(2 * Math.PI * fraction) / (2 * Math.PI)
 
+// The last rods asked about: they stand still in most steps, and a moved set is a new object
+let last: { readonly rods: PlantState["rods"]; readonly worth: number } | undefined
+
 export function rodWorth(rods: PlantState["rods"]): number {
+  if (last?.rods === rods) return last.worth
   let total = 0
   for (const { bank, groups } of WORTHS)
     for (const [group, worth] of groups.entries())
       total += worth * inserted(1 - (rods[bank][group] as number) / 100)
+  last = { rods, worth: total }
   return total
 }
 

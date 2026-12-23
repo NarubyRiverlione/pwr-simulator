@@ -92,6 +92,9 @@ export function createRodDrive(
     return control && !shutdownBanksOut(positions) ? SHUTDOWN_BLOCK : undefined
   }
 
+  let percent = toPercent(positions)
+  const allIn = () => Object.values(positions).every((groups) => groups.every((units) => units === 0))
+
   return {
     select: (next: RodSelection): Result => {
       if (!isSelection(next)) return refuse(`No rods called ${next}`)
@@ -121,12 +124,14 @@ export function createRodDrive(
     },
     // Whether the operator is trying to withdraw
     pullingOut: () => pullingOut,
-    allIn: () => Object.values(positions).every((groups) => groups.every((units) => units === 0)),
+    allIn,
     step: (plant: PlantState) => {
       if (interlocks.scrammed()) {
         lever = null
+        if (allIn()) return
         for (const groups of Object.values(positions))
           for (const [i, units] of groups.entries()) groups[i] = Math.max(0, units - DROP_SPEED)
+        percent = toPercent(positions)
         return
       }
       if (lever === null || selection === null) return
@@ -142,14 +147,17 @@ export function createRodDrive(
         const moved = (positions[bank][group] as number) + sign * speed
         positions[bank][group] = Math.min(TRAVEL, Math.max(0, moved))
       }
+      percent = toPercent(positions)
     },
     // The withdrawal blocks that stand now, whatever is selected
     blocks: (plant: PlantState): string[] => [
       ...general(plant, interlocks.shortPeriodShown()),
       ...(shutdownBanksOut(positions) ? [] : [SHUTDOWN_BLOCK]),
     ],
+    // Rebuilt only when rods move, as every step asks for it
+    positions: () => percent,
     snapshot: (): RodSnapshot => ({
-      rods: toPercent(positions),
+      rods: percent,
       rodSelection: selection,
       lever: interlocks.scrammed() ? null : lever,
       nextGroup: nextGroup(positions, lever === "in"),

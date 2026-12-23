@@ -3,8 +3,10 @@
  */
 
 import { solveCritical } from "./core/critical.ts"
+import { PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
+import { steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
 
 export type PresetId = "cold-shutdown" | "hot-standby" | "critical"
 
@@ -67,9 +69,13 @@ const COMMON = {
   blockedScrams: [],
 }
 
+// The hot presets rest on the steam generator: as far above its working temperature as passes the pump heat on
+const PUMP_HEAT = PUMP_COUNT * PUMP_HEAT_MW
+const HOT_STANDBY_COOLANT = workingTemperature(PUMP_HEAT) + PUMP_HEAT / steamGeneratorConductance(1)
+
 const HOT = {
   ...COMMON,
-  ...atRest(292),
+  ...atRest(HOT_STANDBY_COOLANT),
   pressure: 155,
   pumps: [true, true, true, true],
   residualHeatRemoval: false,

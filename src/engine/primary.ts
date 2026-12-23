@@ -1,12 +1,12 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer and the energy totals. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator and the energy totals. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { activeAlarms } from "./alarms.ts"
-import { interimHeatSinkPower } from "./interimHeatSink.ts"
 import {
   coolantAverage,
+  flowTarget,
   LOOP_VOLUME,
   loopAtRest,
   loopCapacity,
@@ -20,6 +20,8 @@ import { pressureSetpoint } from "./pressureControl.ts"
 import { createPressurizer } from "./pressurizer.ts"
 import type { PressurizerReadout } from "./pressurizer.ts"
 import { atTemperature } from "./saturation.ts"
+import { createSteamGenerator, steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
+import type { SteamGeneratorReadout } from "./steamGenerator.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
 
 // bar
@@ -32,6 +34,7 @@ export type PrimaryReadout = Pick<
   "coolantAverage" | "hotLeg" | "coldLeg" | "fuel" | "pumps" | "residualHeatRemoval" | "energy" | "alarms"
 > &
   PressurizerReadout &
+  SteamGeneratorReadout &
   Pick<PlantState, "pressureControl"> & {
     // bar
     readonly pressureSetpoint: number
@@ -42,7 +45,7 @@ export type PrimaryReadout = Pick<
     readonly heat: Heat
   }
 
-const NO_HEAT: Heat = { pumps: 0, residualHeatRemoval: 0, heatSink: 0 }
+const NO_HEAT: Heat = { pumps: 0, residualHeatRemoval: 0, steamGenerator: 0 }
 
 // kg of coolant in the loop; its change is what surges into or out of the pressurizer
 const loopMass = (coolant: number) => LOOP_VOLUME * atTemperature(coolant).waterDensity
@@ -51,7 +54,12 @@ export function createPrimaryLoop(start: PlantState) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
   let residualHeatRemoval = start.residualHeatRemoval
-  let loop: LoopState = loopAtRest(start.coolantAverage, start.fuel, running())
+  // At rest the steam generator is as warm as the coolant, or held at working temperature with the pump heat arriving
+  const arriving = running() * PUMP_HEAT_MW
+  const boiling = Math.min(start.coolantAverage, workingTemperature(arriving))
+  const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
+  const steamGenerator = createSteamGenerator(boiling, atStart)
+  let loop: LoopState = loopAtRest(start.coolantAverage, start.fuel, running(), atStart, start.pressure)
   let energy = { ...start.energy }
   let heat = NO_HEAT
   let pressureControl = start.pressureControl
@@ -68,10 +76,11 @@ export function createPrimaryLoop(start: PlantState) {
         residualHeatRemoval: residualHeatRemoval
           ? residualHeatRemovalPower(pumpHeat, coolant, loopCapacity(loop, pressure))
           : 0,
-        heatSink: interimHeatSinkPower(pumpHeat, coolant),
+        steamGenerator: steamGeneratorConductance(loop.flow) * (coolant - steamGenerator.temperature()),
       }
       const { state, stored } = stepLoop(loop, heat, running(), pressure, dt)
       loop = state
+      const steamed = steamGenerator.step(heat.steamGenerator, dt)
       const average = coolantAverage(loop)
       const before = mass
       mass = loopMass(average)
@@ -86,11 +95,12 @@ export function createPrimaryLoop(start: PlantState) {
         },
         dt,
       )
-      // The pressurizer's share: heaters, heat loss, valve discharge and the water it exchanges with the loop
+      // The pressurizer's share: heaters, heat loss, valve discharge and the water it exchanges with the loop. The heat
+      // the steam generator takes leaves the loop's stored energy for its own, or leaves with steam
       energy = {
         added: energy.added + heat.pumps * dt + surged.added,
-        removed: energy.removed + (heat.residualHeatRemoval + heat.heatSink) * dt + surged.removed,
-        stored: energy.stored + stored + surged.stored,
+        removed: energy.removed + heat.residualHeatRemoval * dt + steamed.removed + surged.removed,
+        stored: energy.stored + stored + steamed.stored + surged.stored,
       }
     },
     switchPump: (pump: number, on: boolean): string | null => {
@@ -121,6 +131,7 @@ export function createPrimaryLoop(start: PlantState) {
       const vessel = pressurizer.readout()
       return {
         ...vessel,
+        ...steamGenerator.readout(),
         pressureControl,
         pressureSetpoint: pressureSetpoint(coolantAverage(loop)),
         alarms: activeAlarms(vessel),

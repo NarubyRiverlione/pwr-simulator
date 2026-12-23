@@ -35,15 +35,18 @@ const RANGES = {
   coldLeg: [20, 374],
   fuel: [20, 2800],
   pressure: [1, 221],
+  // Saturated at the lowest water temperature the engine covers
+  steamPressure: [0.02, 221],
 } as const
 
 // Energy balance closes within this fraction (spec)
 const ENERGY_TOLERANCE = 0.01
 
-function numbers(value: unknown): number[] {
-  if (typeof value === "number") return [value]
-  if (typeof value !== "object" || value === null) return []
-  return Object.values(value).flatMap(numbers)
+// Whether every number in it is finite; written without building lists, as it runs on every snapshot
+function finite(value: unknown): boolean {
+  if (typeof value === "number") return Number.isFinite(value)
+  if (typeof value !== "object" || value === null) return true
+  return Object.values(value).every(finite)
 }
 
 // Also used by scenarios that step the engine themselves
@@ -51,7 +54,7 @@ export function check(start: Snapshot, now: Snapshot): void {
   const fail = (what: string) => {
     throw new Error(`${what} at plant time ${now.plantTime} s`)
   }
-  if (!numbers(now).every(Number.isFinite)) fail("Invalid number")
+  if (!finite(now)) fail("Invalid number")
   // Beyond prompt critical the solver gives nonsense, huge or negative
   for (const name of ["power", "countRate"] as const) if (now[name] < 0) fail(`Negative ${name}`)
   for (const [name, [low, high]] of Object.entries(RANGES)) {
@@ -70,8 +73,14 @@ function plantOf({ speed: _speed, log, ...plant }: Snapshot) {
   return { ...plant, log: log.filter((entry) => entry.kind !== "playback") }
 }
 
-// Without a speed the engine is stepped directly, otherwise through the clock
-function play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed) {
+// Without a speed the engine is stepped directly, otherwise through the clock. Each second's snapshot is handed to
+// `seen` and then dropped, as a long run has too many to keep for every speed
+function play(
+  scenario: Scenario,
+  engine: Engine,
+  seen: (snapshot: Snapshot, second: number) => void,
+  speed?: PlaybackSpeed,
+): Snapshot {
   let steps = 0
   const clock = createClock({
     ...engine,
@@ -81,43 +90,50 @@ function play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed) {
     },
   })
   const stepsPerSecond = Math.round(1 / STEP_SECONDS)
-  const send = (command: Command) => engine.send(command)
+  let loaded = false
+  const send = (command: Command) => {
+    loaded ||= command.type === "loadPreset"
+    return engine.send(command)
+  }
   send({ type: "loadPreset", preset: scenario.preset })
   let start = engine.snapshot()
   let now = start
-  const trace = [now]
+  seen(now, 0)
   for (let second = 0; second < scenario.seconds; second++) {
+    loaded = false
     scenario.operate?.(now, send)
     // A newly loaded preset starts a new energy balance
-    const loaded = engine.snapshot()
-    if (loaded.plantTime === 0) start = loaded
+    if (loaded) start = engine.snapshot()
     if (speed === undefined) {
       for (let i = 0; i < stepsPerSecond; i++) engine.step()
     } else {
       // A scram or a new alarm drops the speed partway, so ask again until the whole second has passed
       const target = steps + stepsPerSecond
       while (steps < target) {
-        send({ type: "setSpeed", speed })
+        engine.send({ type: "setSpeed", speed })
         clock.advance(((target - steps) * STEP_SECONDS) / speed)
       }
     }
     now = engine.snapshot()
     check(start, now)
-    trace.push(now)
+    seen(now, second + 1)
   }
-  return trace
+  return now
 }
 
 export function runScenario(scenario: Scenario, makeEngine: () => Engine = createEngine): Run {
-  const reference = play(scenario, makeEngine())
-  const expected = reference.map(plantOf)
+  const expected: ReturnType<typeof plantOf>[] = []
+  const samples: Snapshot[] = []
+  const final = play(scenario, makeEngine(), (snapshot, second) => {
+    expected.push(plantOf(snapshot))
+    if (second % 60 === 0) samples.push(snapshot)
+  })
   for (const speed of PLAYBACK_SPEEDS.filter((s) => s !== 0)) {
-    const actual = play(scenario, makeEngine(), speed).map(plantOf)
-    const differs = expected.findIndex((plant, i) => !isDeepStrictEqual(plant, actual[i]))
-    if (differs >= 0) throw new Error(`Different result at ${speed}× after ${differs} s`)
+    const compare = (snapshot: Snapshot, second: number) => {
+      if (!isDeepStrictEqual(expected[second], plantOf(snapshot)))
+        throw new Error(`Different result at ${speed}× after ${second} s`)
+    }
+    play(scenario, makeEngine(), compare, speed)
   }
-  return {
-    final: reference[reference.length - 1] as Snapshot,
-    samples: reference.filter((_, second) => second % 60 === 0),
-  }
+  return { final, samples }
 }

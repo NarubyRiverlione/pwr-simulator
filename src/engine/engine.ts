@@ -222,7 +222,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       steps += 1
       rods.step(live())
       primary.step(STEP_SECONDS)
-      core.step({ ...live(), rods: rods.snapshot().rods }, STEP_SECONDS)
+      core.step({ ...live(), rods: rods.positions() }, STEP_SECONDS)
       protect()
     },
     speed: () => speed,

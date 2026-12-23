@@ -53,16 +53,16 @@ describe("pumps and flow", () => {
 
   it("heats the loop with its metal on pump heat, the fuel following", () => {
     const snapshot = run(heatingUp(), 3600)
-    // 50 GJ into about 1.9 GJ/K
-    expect(snapshot.coolantAverage).toBeGreaterThan(72)
-    expect(snapshot.coolantAverage).toBeLessThan(82)
+    // 50 GJ into about 2.8 GJ/K, the steam generator's water included
+    expect(snapshot.coolantAverage).toBeGreaterThan(64)
+    expect(snapshot.coolantAverage).toBeLessThan(72)
     expect(snapshot.hotLeg).toBeCloseTo(snapshot.coolantAverage, 0)
     expect(snapshot.fuel).toBeCloseTo(snapshot.coolantAverage, 0)
     expect(snapshot.fuel).toBeLessThan(snapshot.coolantAverage)
   })
 
   it("keeps running into the hot range as the pressure follows", () => {
-    const snapshot = run(heatingUp(), 8 * 3600)
+    const snapshot = run(heatingUp(), 11 * 3600)
     expect(snapshot.coolantAverage).toBeGreaterThan(224)
     expect(Number.isFinite(snapshot.hotLeg)).toBe(true)
   })
@@ -166,22 +166,8 @@ describe("rod withdrawal block", () => {
     const engine = heatingUp()
     engine.send({ type: "selectRods", selection: "SA" })
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: false, reason: COLD_BLOCK })
-    run(engine, 10 * 3600)
+    run(engine, 15 * 3600)
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: true })
     expect(engine.snapshot().status).not.toContain(COLD_BLOCK)
-  })
-})
-
-describe("interim heat sink", () => {
-  it.each(["hot-standby", "critical"] as const)("holds %s against the pump heat", (preset) => {
-    const snapshot = run(createEngine(preset), 3600)
-    expect(snapshot.coolantAverage).toBeCloseTo(292, 9)
-    expect(snapshot.heat.heatSink).toBe(14)
-    // The pump heat and the pressurizer heat loss
-    expect(snapshot.energy.removed).toBeCloseTo((14 + 0.2277) * 3600, 0)
-  })
-
-  it("does nothing while heating up", () => {
-    expect(run(heatingUp(), 3600).heat.heatSink).toBe(0)
   })
 })

@@ -8,7 +8,7 @@ export const COLD_SETPOINT = 26
 export const HOT_SETPOINT = 155
 // °C: the setpoint rises between these coolant temperatures, in a straight line (A)
 const RISE_FROM = 177
-const RISE_TO = 292
+const RISE_TO = 291
 
 // kW
 export const PROPORTIONAL_HEATERS = 414

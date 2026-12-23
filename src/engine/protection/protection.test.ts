@@ -160,6 +160,10 @@ describe("short period", () => {
     }
     expect(texts(engine).filter((text) => text.startsWith("Alarm: Short"))).toHaveLength(1)
     engine.send({ type: "releaseRods" })
+    // With the rods stopped the period may stay just short, so the operator puts them back a little
+    engine.send({ type: "moveRods", direction: "in" })
+    run(engine, 2)
+    engine.send({ type: "releaseRods" })
     until(engine, () => alarm(engine, "short-period") === undefined)
     expect(engine.snapshot().status).not.toContain(PERIOD)
     pull(engine, "sequence")

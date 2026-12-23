@@ -11,7 +11,8 @@ describe("edge: presets swapped during a run", () => {
           send({ type: "loadPreset", preset: "hot-standby" })
       },
     })
-    expect(final).toMatchObject({ preset: "hot-standby", coolantAverage: 292 })
+    expect(final).toMatchObject({ preset: "hot-standby" })
+    expect(final.coolantAverage).toBeCloseTo(291.5, 1)
     expect(final.plantTime).toBeCloseTo(300, 6)
   })
 })
