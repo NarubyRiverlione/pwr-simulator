@@ -18,11 +18,11 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session
+Next: [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) Publish to GitHub Pages with the steamboiler workflows
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) Publish to GitHub Pages with the steamboiler workflows | M1 MVP | needs-triage |  |  |  |
+| 1 | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) Publish to GitHub Pages with the steamboiler workflows | M1 MVP | ready-for-agent |  |  |  |
 | 2 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) Spec: PWR MVP | M1 MVP | — |  |  |  |
 | 3 | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session | M1 MVP | ready-for-agent |  |  | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) |
 | 4 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) |  |
