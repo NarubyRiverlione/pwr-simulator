@@ -1,0 +1,111 @@
+import { act, cleanup, render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { ALARMS, createEngine } from "../engine/index.ts"
+import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
+import { Board } from "./Board.tsx"
+
+const snapshot: Snapshot = {
+  ...createEngine().snapshot(),
+  alarms: [],
+  power: 99.6,
+  fuel: 851.2,
+  coolantAverage: 309.1,
+  hotLeg: 325.3,
+  coldLeg: 290.2,
+  pressure: 155.1,
+  pressurizerLevel: 25.2,
+  flow: 100,
+  pumps: [true, true, true, false],
+  residualHeatRemoval: false,
+  steamPressure: 70.04,
+  steamFlow: 1890.4,
+}
+
+const PARTS = ["Reactor", "Pressurizer", "Reactor coolant pumps", "Residual heat removal", "Steam generator"]
+
+const show = (overrides: Partial<Snapshot> = {}) =>
+  render(<Board snapshot={{ ...snapshot, ...overrides }} send={vi.fn()} />)
+const alarms = (...list: [AlarmId, AlarmState][]) => list.map(([id, state]) => ({ id, state }))
+const lamp = (part: string, state: string) =>
+  screen.queryByRole("img", { name: `${part} alarm: ${state}` }) !== null
+
+describe("overview diagram", () => {
+  beforeEach(() => {
+    window.location.hash = ""
+  })
+  afterEach(cleanup)
+
+  it("shows live values of the plant", () => {
+    show()
+    for (const text of [
+      "Power: 100 %",
+      "Fuel: 851 °C",
+      "Coolant average: 309 °C",
+      "Hot leg: 325 °C",
+      "Cold leg: 290 °C",
+      "Primary pressure: 155 bar",
+      "Level: 25 %",
+      "Pumps running: 3 of 4",
+      "Coolant flow: 100 %",
+      "Out of service",
+      "Steam pressure: 70.0 bar",
+      "Steam flow: 1890 kg/s",
+    ])
+      expect(screen.getByText(text)).toBeTruthy()
+    cleanup()
+    show({ residualHeatRemoval: true })
+    expect(screen.getByText("In service")).toBeTruthy()
+  })
+
+  it.each([
+    ["Reactor", "Reactor"],
+    ["Pressurizer", "Primary loop"],
+    ["Reactor coolant pumps", "Primary loop"],
+    ["Residual heat removal", "Primary loop"],
+  ])("opens a panel from the part %s", async (part, heading) => {
+    show()
+    // jsdom does not follow SVG links, so the test goes to the address the link holds
+    window.location.hash = screen.getByRole("link", { name: part }).getAttribute("href") ?? ""
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading)
+  })
+
+  it("opens nothing from the steam generator", () => {
+    show()
+    expect(screen.queryByRole("link", { name: /steam/i })).toBeNull()
+  })
+
+  it("has every lamp off without alarms", () => {
+    show()
+    for (const part of PARTS) expect(lamp(part, "off")).toBe(true)
+  })
+
+  it.each([
+    ["scram", "Reactor"],
+    ["short-period", "Reactor"],
+    ["coolant-cold", "Reactor"],
+    ["power-high", "Reactor"],
+    ["relief-or-safety-valve-open", "Pressurizer"],
+  ] as const)("lights the lamp of the alarm %s on the %s only", (id, part) => {
+    for (const state of ["new", "acknowledged", "cleared"] as const) {
+      show({ alarms: alarms([id, state]) })
+      expect(lamp(part, state)).toBe(true)
+      for (const other of PARTS.filter((name) => name !== part)) expect(lamp(other, "off")).toBe(true)
+      cleanup()
+    }
+  })
+
+  it("covers every alarm of the engine", () => {
+    show({ alarms: alarms(...ALARMS.map(({ id }): [AlarmId, AlarmState] => [id, "new"])) })
+    expect(lamp("Reactor", "new")).toBe(true)
+    expect(lamp("Pressurizer", "new")).toBe(true)
+  })
+
+  it("shows the most urgent of a part's alarms", () => {
+    show({ alarms: alarms(["scram", "acknowledged"], ["short-period", "cleared"]) })
+    expect(lamp("Reactor", "cleared")).toBe(true)
+    cleanup()
+    show({ alarms: alarms(["scram", "cleared"], ["short-period", "new"]) })
+    expect(lamp("Reactor", "new")).toBe(true)
+  })
+})

@@ -181,3 +181,98 @@ button.scram {
     background: #e8e4d4;
   }
 }
+
+.mimic {
+  width: 100%;
+  height: auto;
+  font-size: 14px;
+}
+
+.mimic .body {
+  fill: #c4c4c4;
+  stroke: #555;
+  stroke-width: 3;
+}
+
+.mimic .part:hover .body,
+.mimic .part:focus-visible .body {
+  stroke: #e0a800;
+  stroke-width: 6;
+}
+
+.mimic .name {
+  font-size: 15px;
+  font-weight: bold;
+  text-anchor: middle;
+}
+
+.pipe {
+  fill: none;
+  stroke-width: 14;
+}
+
+.pipe.hot {
+  stroke: #c4572b;
+}
+
+.pipe.cold {
+  stroke: #4b7fb0;
+}
+
+.pipe.branch {
+  stroke: #999;
+  stroke-width: 8;
+}
+
+.pipe.steam {
+  stroke: #888;
+}
+
+.mimic .value {
+  pointer-events: none;
+  font-family: monospace;
+}
+
+.mimic .value rect {
+  fill: #1d2a1d;
+}
+
+.mimic .value text {
+  fill: #9dffa0;
+}
+
+.pump {
+  fill: #777;
+  stroke: #333;
+}
+
+.pump.running {
+  fill: #34d058;
+}
+
+.part-lamp {
+  fill: #666;
+  stroke: #333;
+  stroke-width: 2;
+}
+
+.part-lamp.acknowledged {
+  fill: #ffc400;
+}
+
+.part-lamp.new {
+  animation: lamp-flash 0.4s steps(1) infinite;
+}
+
+.part-lamp.cleared {
+  animation: lamp-flash 1.6s steps(1) infinite;
+}
+
+@keyframes lamp-flash {
+  0% {
+    fill: #ffc400;
+  }
+  50% {
+    fill: #666;
+  }
+}
