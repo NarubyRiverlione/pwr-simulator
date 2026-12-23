@@ -8,7 +8,7 @@ body {
 header {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
   padding: 8px 12px;
   border-bottom: 2px solid #8a8a8a;
@@ -16,7 +16,6 @@ header {
 }
 
 header output[aria-label="Plant time"] {
-  margin-left: auto;
   padding: 2px 8px;
   background: #1d2a1d;
   color: #9dffa0;
@@ -30,11 +29,12 @@ button[aria-pressed="true"] {
 }
 
 main {
-  padding: 0 12px 12px;
+  padding: 8px 12px 12px;
 }
 
-h1 {
-  color: #eee;
+header h1 {
+  margin: 0;
+  font-size: 1.2rem;
 }
 
 .plate {
@@ -61,7 +61,7 @@ h1 {
   position: relative;
   flex: 1;
   min-height: 0;
-  margin-top: 12px;
+  margin-top: 4px;
 }
 
 /* The overview page is as high as the window; the diagram takes what the header leaves */
@@ -88,7 +88,6 @@ h1 {
   top: 8px;
   left: 12px;
   margin: 0;
-  color: #1a1a1a;
 }
 
 .wall,
@@ -166,8 +165,10 @@ aside {
   white-space: pre-line;
 }
 
+/* Takes what the rest of the first header row leaves, so a long message cannot push the row apart */
 .status-lcd {
-  min-width: 34rem;
+  flex: 1 1 0;
+  min-width: 20rem;
   min-height: 3rem;
 }
 
@@ -192,6 +193,18 @@ aside {
 
 .rod-control {
   width: 20rem;
+}
+
+/* The tallest column of the reactor panel, kept tight so the panel fits the window */
+.rod-control h2,
+.rod-control .next-group-lcd {
+  margin-bottom: 4px;
+}
+
+.rod-control fieldset {
+  margin-bottom: 4px;
+  padding-top: 2px;
+  padding-bottom: 4px;
 }
 
 .core-display {
@@ -283,13 +296,13 @@ aside {
 }
 
 .lever button {
-  padding: 16px 24px;
+  padding: 8px 24px;
   touch-action: none;
   user-select: none;
 }
 
 .lever .latch {
-  padding: 4px 14px;
+  padding: 2px 14px;
 }
 
 .lamp {

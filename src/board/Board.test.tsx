@@ -38,7 +38,6 @@ describe("Board", () => {
     expect(button("Cold shutdown").getAttribute("aria-pressed")).toBe("true")
     expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
     expect(button("Plant overview")).toBeTruthy()
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeTruthy()
   })
 
   it("sends playback speed and preset commands", () => {
@@ -65,7 +64,7 @@ describe("Board", () => {
     window.location.hash = "#primary"
     render(<Board snapshot={snapshot} send={send} />)
     expect(heading()).toBe("Primary loop")
-    expect(screen.getByRole("navigation").textContent).toBe("Overview › Primary loop")
+    expect(screen.getByRole("banner").contains(screen.getByRole("heading", { level: 1 }))).toBe(true)
     cleanup()
     window.location.hash = "#nowhere"
     render(<Board snapshot={snapshot} send={send} />)
