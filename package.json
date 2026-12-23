@@ -23,7 +23,7 @@
     "sim:serve": "tsx sim/serve.ts",
     "sim:view": "tsx sim/view.ts",
     "roadmap": "node scripts/roadmap.ts",
-    "crap": "npx --yes @barney-media/crap-typescript"
+    "crap": "vitest run --coverage && npx --yes @barney-media/crap-typescript"
   },
   "dependencies": {
     "react": "^19.3.1",
