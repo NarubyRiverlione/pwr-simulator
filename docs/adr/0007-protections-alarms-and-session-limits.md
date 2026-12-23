@@ -5,10 +5,18 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 - A short reactor period blocks rod withdrawal at 30 s and scrams at 15 s. A real plant trips on how fast flux changes; period is what the operator reads here.
 - Rod withdrawal is blocked below 288 °C average coolant temperature, shutdown banks included, because without boron control the moderator coefficient of a cold core is positive. A scram during heat-up therefore inserts nothing.
 - No control bank can be withdrawn until all shutdown banks are fully out. It is a hard rule with no alarm: a status LCD on the board says why.
-- One scram reset, possible once all rods are in, with no separate relatching.
+- One scram reset, possible once all rods are in and no scram condition is true, with no separate relatching.
 
 Relief and safety valves act on their own and never stick.
 
 The withdrawal block on a short period comes and goes about once a second while the lever is held against it, as the period lengthens when the rods stop. The block follows the period, but the status LCD and the alarm hold it until the lever is let go, so that it is one alarm and not a hundred. The coolant cold alarm likewise stands from the try until the lever is let go.
 
 A session ends when the coolant outlet reaches boiling, the average fuel temperature reaches 1400 °C (assumed, standing for the hottest spot melting) or primary pressure reaches 190 bar (general knowledge, not in the research). Boiling ends it at once, not by way of fuel temperature: the model keeps the coolant liquid (ADR 0006) and cannot show what happens next.
+
+A reset is refused while any scram condition that is armed and not blocked is true, not only the first cause, and the status LCD names it. Accepting it would scram again at once.
+
+The status LCD shows a withdrawal block for as long as it applies, so it is never blank in cold shutdown: the operator sees why before trying. A gauge shows a band only while its protection is active. Besides the gauges with a setpoint in the protections table, the reactor period has a scale: logarithmic from 5 s to 1000 s, with an infinite or negative period at the long end, as only a short positive period is a warning. Hot leg, cold leg, fuel temperature and level have none.
+
+The power scrams act on reactor power as the neutron level gives it (see the glossary), so they ignore decay heat, as the power range detectors of a real plant do.
+
+After a session ends, the pages, the event log, acknowledge and loading a preset still work, and every other command is refused. A panel across the middle of the board names the limit, the plant time and the value reached, shows the last ten log entries, oldest first, and offers to restart the preset or choose another. Folded away it leaves a one-line bar with the limit, so that a frozen board does not pass for a pause or a fault.
