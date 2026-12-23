@@ -1,21 +1,15 @@
 /**
- * The pressurizer on the primary loop panel: pressure, level, pressure control and the valve lamps.
+ * The pressurizer on the primary loop panel: its readings for the wall, and pressure control and the valve lamps for the desk.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
-export function PressurizerSection({
-  snapshot,
-  send,
-}: {
-  snapshot: Snapshot
-  send: (command: Command) => void
-}) {
+export function PressurizerReadings({ snapshot }: { snapshot: Snapshot }) {
   return (
-    <section aria-label="Pressurizer">
-      <h2>Pressurizer</h2>
+    <section aria-label="Pressure" className="plate">
+      <h2>Pressure</h2>
       <dl>
         <Reading name="Primary pressure" value={snapshot.pressure.toFixed(1)} unit="bar">
           <Scale gauge="pressure" value={snapshot.pressure} limits={snapshot.limits} />
@@ -25,14 +19,30 @@ export function PressurizerSection({
         <Reading name="Heater power" value={snapshot.heaters.toFixed(0)} unit="kW" />
         <Reading name="Spray" value={snapshot.spray.toFixed(0)} unit="%" />
       </dl>
-      <Lamp name="Pressure control lamp" lit={snapshot.pressureControl} state={["On", "Off"]} />
-      <button type="button" onClick={() => send({ type: "switchPressureControl", on: true })}>
-        Pressure control on
-      </button>
-      <button type="button" onClick={() => send({ type: "switchPressureControl", on: false })}>
-        Pressure control off
-      </button>
-      <p>
+    </section>
+  )
+}
+
+export function PressurizerControls({
+  snapshot,
+  send,
+}: {
+  snapshot: Snapshot
+  send: (command: Command) => void
+}) {
+  return (
+    <section aria-label="Pressurizer" className="plate">
+      <h2>Pressurizer</h2>
+      <div className="controls">
+        <Lamp name="Pressure control lamp" lit={snapshot.pressureControl} state={["On", "Off"]} />
+        <button type="button" onClick={() => send({ type: "switchPressureControl", on: true })}>
+          Pressure control on
+        </button>
+        <button type="button" onClick={() => send({ type: "switchPressureControl", on: false })}>
+          Pressure control off
+        </button>
+      </div>
+      <div className="controls">
         <Lamp
           name="Relief valve lamp"
           lit={snapshot.reliefValvesOpen}
@@ -43,7 +53,7 @@ export function PressurizerSection({
           lit={snapshot.safetyValvesOpen}
           state={["Safety valves open", "Safety valves shut"]}
         />
-      </p>
+      </div>
     </section>
   )
 }

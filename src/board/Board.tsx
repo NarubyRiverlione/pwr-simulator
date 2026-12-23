@@ -2,7 +2,7 @@
  * The operator board. It only reads snapshots and sends commands; it calculates no physics (ADR 0001).
  * The overview is the start page.
  */
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import type { Command, Snapshot } from "../engine/index.ts"
 import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
@@ -15,20 +15,34 @@ import "./board.css"
 export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   const page = usePage()
   const [logOpen, setLogOpen] = useState(false)
+  // Counts preset loads, so the reactor panel starts afresh and forgets a half-made selection
+  const [loads, setLoads] = useState(0)
+  const dispatch = useCallback(
+    (command: Command) => {
+      if (command.type === "loadPreset") setLoads((count) => count + 1)
+      send(command)
+    },
+    [send],
+  )
   return (
     <>
       <Header
         snapshot={snapshot}
-        send={send}
+        send={dispatch}
         page={page}
         logOpen={logOpen}
         toggleLog={() => setLogOpen(!logOpen)}
       />
       <main>
-        <h1>{PAGE_NAMES[page]}</h1>
+        {page !== "overview" && <h1>{PAGE_NAMES[page]}</h1>}
         {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
-        {page === "overview" && <Overview snapshot={snapshot} />}
-        {page === "reactor" && <ReactorPanel snapshot={snapshot} send={send} />}
+        {page === "overview" && (
+          <div className="plate overview">
+            <h1>{PAGE_NAMES[page]}</h1>
+            <Overview snapshot={snapshot} />
+          </div>
+        )}
+        {page === "reactor" && <ReactorPanel key={loads} snapshot={snapshot} send={send} />}
       </main>
       {logOpen && (
         <aside aria-label="Event log">

@@ -28,9 +28,13 @@ export type Command =
   | { readonly type: "setSpeed"; readonly speed: PlaybackSpeed }
   | { readonly type: "loadPreset"; readonly preset: PresetId }
   | { readonly type: "selectRods"; readonly selection: RodSelection }
-  // The lever is held until it is released
+  // The lever is held until it is released, or until it is pressed again when it latches
   | { readonly type: "moveRods"; readonly direction: Direction }
   | { readonly type: "releaseRods" }
+  | { readonly type: "setRodSpeed"; readonly fast: boolean }
+  | { readonly type: "setRodLatch"; readonly on: boolean }
+  // Stops the rods, latched or not
+  | { readonly type: "stopRods" }
   // Pumps are numbered from 0
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
@@ -77,12 +81,15 @@ const OK: CommandResult = { ok: true }
 
 const refuse = (reason: string): CommandResult => ({ ok: false, reason })
 
+// A session and every loaded preset start running, not paused (ADR 0008)
+const START_SPEED: PlaybackSpeed = 1
+
 export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let preset = initial
   let plant = PRESETS[initial]
   let primary = createPrimaryLoop(plant)
   let steps = 0
-  let speed: PlaybackSpeed = 0
+  let speed: PlaybackSpeed = START_SPEED
   let log: LogEntry[] = []
   let refusal: string | null = null
 
@@ -124,7 +131,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     plant = PRESETS[next]
     primary = createPrimaryLoop(plant)
     steps = 0
-    speed = 0
+    speed = START_SPEED
     log = []
     refusal = null
     protection = createProtections()
@@ -198,11 +205,16 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
           return watched(rods.select(command.selection))
         case "moveRods":
           return watched(rods.move(command.direction, live()))
-        case "releaseRods": {
-          const result = rods.release()
+        case "releaseRods":
+        case "stopRods": {
+          const result = command.type === "stopRods" ? rods.stop() : rods.release()
           protect()
           return result
         }
+        case "setRodSpeed":
+          return noted(rods.setFast(command.fast))
+        case "setRodLatch":
+          return watched(rods.setLatching(command.on))
         case "scram":
           return watched(protection.manualScram())
         case "resetScram":

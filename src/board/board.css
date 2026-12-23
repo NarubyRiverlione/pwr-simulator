@@ -1,5 +1,7 @@
 body {
   margin: 0;
+  background: #2b2e31;
+  color: #1a1a1a;
   font-family: sans-serif;
 }
 
@@ -28,7 +30,117 @@ button[aria-pressed="true"] {
 }
 
 main {
-  padding: 0 12px;
+  padding: 0 12px 12px;
+}
+
+h1 {
+  color: #eee;
+}
+
+.plate {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 2px solid #8a8a8a;
+  border-radius: 6px;
+  background: #d4d4d4;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.plate h2 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* The title lies over the diagram's empty corner, so it takes no row of its own */
+.plate.overview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+}
+
+/* The overview page is as high as the window; the diagram takes what the header leaves */
+#root:has(.overview) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+#root:has(.overview) main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.overview .mimic {
+  display: block;
+  height: 100%;
+}
+
+.overview h1 {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.wall,
+.desk {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.desk {
+  padding: 12px 10px;
+  border-top: 8px solid #6d7072;
+  border-radius: 4px 4px 16px 16px;
+  background: #9a9d9f;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.controls + .controls {
+  margin-top: 8px;
+}
+
+.plate fieldset {
+  margin: 0 0 8px;
+}
+
+.plate dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 12px;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
+.plate dd {
+  min-width: 7rem;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #1d2a1d;
+  color: #9dffa0;
+  font-family: monospace;
+  font-size: 1.1rem;
+  text-align: right;
 }
 
 aside {
@@ -59,42 +171,115 @@ aside {
   min-height: 3rem;
 }
 
-.core-display {
-  position: relative;
+.core-row {
   display: flex;
-  gap: 6px;
-  width: fit-content;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.core-plate {
+  flex: 1;
+}
+
+.protections {
+  width: 17rem;
+}
+
+.protections legend::first-letter {
+  text-transform: uppercase;
+}
+
+.rod-control {
+  width: 20rem;
+}
+
+.core-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
   padding: 8px;
+  border-radius: 5px;
   background: #222;
   color: #eee;
   font-family: monospace;
   text-align: center;
 }
 
-.rod-column {
-  width: 2.6rem;
+.core-display h3 {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
 }
 
-.rod-slot {
+.banks,
+.groups,
+.rods {
+  display: flex;
+  justify-content: center;
+}
+
+.banks {
+  gap: 5px;
+}
+
+.bank {
+  padding: 3px;
+  border: 1px solid #555;
+  border-radius: 4px;
+}
+
+.groups {
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.rod-group {
+  min-width: 2.4rem;
+}
+
+.rods {
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.rod {
+  position: relative;
   display: flex;
   flex-direction: column-reverse;
-  height: 16rem;
-  margin: 4px 0;
-  background: #444;
+  width: 6px;
+  height: 240px;
+  background: #111;
 }
 
 .rod-lit {
-  background: #ffd34d;
+  background: repeating-linear-gradient(0deg, #ffd34d 0 4px, #111 4px 6px);
+}
+
+.rod-next {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  animation: blink 0.8s steps(1) infinite;
+}
+
+@keyframes blink {
+  0% {
+    background: #ffd34d;
+  }
+  50% {
+    background: #111;
+  }
 }
 
 .next-group-lcd {
-  position: absolute;
-  top: 50%;
-  left: 8px;
-  right: 8px;
-  min-height: 1.6rem;
-  transform: translateY(-50%);
+  display: block;
+  min-height: 1.9rem;
+  margin-bottom: 8px;
   font-size: 1.2rem;
+  text-align: center;
 }
 
 .lever button {
@@ -103,16 +288,29 @@ aside {
   user-select: none;
 }
 
-.lamp {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 2px 8px;
-  border: 1px solid #555;
-  background: #ddd;
+.lever .latch {
+  padding: 4px 14px;
 }
 
-.lamp.lit {
-  background: #ffd23f;
+.lamp {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin: 0 8px;
+}
+
+.lamp::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1px solid #333;
+  border-radius: 50%;
+  background: #666;
+}
+
+.lamp.lit::before {
+  background: #ffc400;
+  box-shadow: 0 0 6px #ffc400;
 }
 
 .scale {
@@ -148,10 +346,10 @@ aside {
 }
 
 .readings {
-  flex-wrap: wrap;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 12px;
+  justify-content: center;
 }
 
 .readings .lcd {

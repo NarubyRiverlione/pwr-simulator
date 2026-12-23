@@ -46,13 +46,17 @@ describe("Reactor panel", () => {
     expect(screen.getByLabelText("Status").textContent).toBe("")
   })
 
-  it("has a column per rod group with its position and the next group", () => {
+  it("has a meter per rod group, a line per rod and the next group", () => {
     render(<Board snapshot={snapshot} send={send} />)
     expect(screen.getAllByRole("meter")).toHaveLength(15)
     expect(value("SA1 withdrawn")).toBe("100")
     expect(value("SA2 withdrawn")).toBe("99")
     expect(value("A1 withdrawn")).toBe("56")
     expect(value("SC withdrawn")).toBe("0")
+    expect(screen.getByRole("meter", { name: "D2 withdrawn" }).children).toHaveLength(3)
+    const group = (name: string) => screen.getByRole("meter", { name: `${name} withdrawn` }).parentElement
+    expect(group("D2")?.firstElementChild?.textContent).toBe("2")
+    expect(group("SC")?.firstElementChild?.textContent?.trim()).toBe("")
     expect(screen.getByLabelText("Next group").textContent).toBe("NEXT: SHUTDOWN BANKS")
   })
 
@@ -80,15 +84,134 @@ describe("Reactor panel", () => {
     expect(screen.getByRole("status", { name: "Decay heat" }).textContent).toBe("1.3 %")
   })
 
-  it("selects the sequence, a bank or a group", () => {
+  const pressed = (name: string) => button(name).getAttribute("aria-pressed") === "true"
+  const disabled = (name: string) => button(name).matches(":disabled")
+
+  it("shows the bank and group of the selection", () => {
     render(<Board snapshot={snapshot} send={send} />)
-    expect(button("B1").getAttribute("aria-pressed")).toBe("true")
-    expect(button("Rod sequence (preferred)").getAttribute("aria-pressed")).toBe("false")
-    for (const name of ["Rod sequence (preferred)", "SC", "D", "D2"]) fireEvent.click(button(name))
-    expect(sent()).toEqual(
-      ["sequence", "SC", "D", "D2"].map((selection) => ({ type: "selectRods", selection })),
+    expect(["B", "1", "2", "A", "Rod sequence (preferred)"].map(pressed)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ])
+    fireEvent.click(button("2"))
+    fireEvent.click(button("Rod sequence (preferred)"))
+    expect(sent()).toEqual(["B2", "sequence"].map((selection) => ({ type: "selectRods", selection })))
+  })
+
+  it("needs a group after picking a bank before the lever works", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.click(button("D"))
+    expect(["D", "B", "1", "2"].map(pressed)).toEqual([true, false, false, false])
+    expect([disabled("In"), disabled("Out")]).toEqual([true, true])
+    expect(sent()).toEqual([])
+    fireEvent.click(button("1"))
+    expect(sent()).toEqual([{ type: "selectRods", selection: "D1" }])
+  })
+
+  it("keeps the selection when its own bank is picked again", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.click(button("A"))
+    fireEvent.click(button("B"))
+    expect([pressed("1"), disabled("Out")]).toEqual([true, false])
+  })
+
+  it("selects a bank with one group at once", () => {
+    render(<Board snapshot={{ ...snapshot, rodSelection: "SC" }} send={send} />)
+    expect([pressed("SC"), disabled("1"), disabled("2"), disabled("Out")]).toEqual([true, true, true, false])
+    fireEvent.click(button("SD"))
+    expect(sent()).toEqual([{ type: "selectRods", selection: "SD" }])
+  })
+
+  it("has no group or lever to work before a selection", () => {
+    render(<Board snapshot={{ ...snapshot, rodSelection: null }} send={send} />)
+    expect([disabled("1"), disabled("2"), disabled("In"), disabled("Out")]).toEqual([true, true, true, true])
+    expect(disabled("Latch")).toBe(false)
+  })
+
+  it("says on the lever what to select while it cannot move", () => {
+    const tooltip = () => button("Out").parentElement?.title
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(tooltip()).toBe("")
+    fireEvent.click(button("D"))
+    expect(tooltip()).toContain("both a bank and a group")
+  })
+
+  it("switches the rod speed", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(["Normal", "Fast"].map(pressed)).toEqual([true, false])
+    fireEvent.click(button("Fast"))
+    cleanup()
+    render(<Board snapshot={{ ...snapshot, fastRods: true }} send={send} />)
+    expect(["Normal", "Fast"].map(pressed)).toEqual([false, true])
+    fireEvent.click(button("Normal"))
+    expect(sent()).toEqual([true, false].map((fast) => ({ type: "setRodSpeed", fast })))
+  })
+
+  it("turns the latch on and off with one button", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(pressed("Latch")).toBe(false)
+    fireEvent.click(button("Latch"))
+    cleanup()
+    render(<Board snapshot={{ ...snapshot, latching: true }} send={send} />)
+    expect(pressed("Latch")).toBe(true)
+    fireEvent.click(button("Latch"))
+    expect(sent().filter((command) => command.type === "setRodLatch")).toEqual(
+      [true, false].map((on) => ({ type: "setRodLatch", on })),
     )
-    expect(screen.queryByRole("button", { name: "SC1" })).toBeNull()
+  })
+
+  it.each([
+    ["the window loses focus", () => fireEvent.blur(window)],
+    ["another bank is picked", () => fireEvent.click(button("D"))],
+    ["the panel goes away", () => cleanup()],
+  ])("stops a latched lever when %s, not when it is let go", (_name, leave) => {
+    render(<Board snapshot={{ ...snapshot, latching: true }} send={send} />)
+    pointerDown(button("Out"))
+    fireEvent.pointerUp(button("Out"))
+    expect(sent()).toEqual([OUT, RELEASE])
+    leave()
+    expect(sent()).toContainEqual({ type: "stopRods" })
+  })
+
+  it("forgets a picked bank when a preset is loaded", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.click(button("D"))
+    fireEvent.click(button("Cold shutdown"))
+    expect([pressed("D"), pressed("B")]).toEqual([false, true])
+  })
+
+  it("lets go of a held lever when another bank is picked", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    pointerDown(button("Out"))
+    fireEvent.click(button("D"))
+    expect(sent()).toEqual([OUT, RELEASE])
+  })
+
+  // Where the blinking dash of a group's rods sits, counted in pixels from the bottom
+  const blinking = (name: string) =>
+    [
+      ...screen.getByRole("meter", { name: `${name} withdrawn` }).querySelectorAll<HTMLElement>(".rod-next"),
+    ].map((dash) => dash.style.bottom)
+
+  it.each([
+    ["the next dash to light when withdrawing", "out", 56.1, "132px"],
+    ["the top lit dash when inserting", "in", 56.1, "126px"],
+    ["the top lit dash when dropping", null, 100, "234px"],
+    ["the bottom dash when nearly in", "in", 1, "0px"],
+    ["the top dash when nearly out", "out", 99.9, "234px"],
+  ] as const)("blinks %s", (_name, lever, percent, bottom) => {
+    const rods = { ...snapshot.rods, B: [percent, 0] }
+    render(<Board snapshot={{ ...snapshot, rods, lever, moving: ["B1"], speed: 1 }} send={send} />)
+    expect(blinking("B1")).toEqual([bottom, bottom, bottom, bottom])
+    expect(blinking("B2")).toEqual([])
+  })
+
+  it("blinks nothing while paused", () => {
+    render(<Board snapshot={{ ...snapshot, moving: ["B1"], speed: 0 }} send={send} />)
+    expect(blinking("B1")).toEqual([])
   })
 
   it("shows the lever as the engine holds it", () => {

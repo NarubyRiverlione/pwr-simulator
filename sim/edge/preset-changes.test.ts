@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { runScenario } from "../scenario.ts"
 
 describe("edge: presets swapped during a run", () => {
-  it("starts over, paused, from each loaded preset", () => {
+  it("starts over from each loaded preset", () => {
     const { final } = runScenario({
       preset: "cold-shutdown",
       seconds: 600,

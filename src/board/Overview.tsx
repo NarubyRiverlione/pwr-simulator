@@ -34,7 +34,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
   )
   const running = snapshot.pumps.filter(Boolean).length
   return (
-    <svg className="mimic" viewBox="0 0 1300 620">
+    <svg className="mimic" viewBox="0 0 1300 580">
       <title>Plant diagram</title>
       <path className="pipe hot" d="M330 230 H880" />
       <path className="pipe cold" d="M880 440 H330" />

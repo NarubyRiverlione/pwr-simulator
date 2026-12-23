@@ -20,6 +20,9 @@ import type { Positions, RodGroup } from "./banks.ts"
 import { nextGroup, sequenceBanks } from "./sequence.ts"
 import type { Direction } from "./sequence.ts"
 
+// How much quicker the rods move on the fast setting, a simulator convenience the plant does not have
+export const FAST_FACTOR = 10
+
 // "sequence", a bank such as "B" or a rod group such as "B1"
 export type RodSelection = string
 
@@ -54,6 +57,11 @@ export type RodSnapshot = {
   readonly rodSelection: RodSelection | null
   // The direction the lever is held in, null when it has sprung back
   readonly lever: Direction | null
+  readonly fastRods: boolean
+  // The lever stays where it is put until it is pressed again
+  readonly latching: boolean
+  // Names of the rod groups that moved in the last engine step
+  readonly moving: readonly string[]
   readonly nextGroup: string
 }
 
@@ -75,6 +83,10 @@ export function createRodDrive(
   let selection: RodSelection | null = null
   let lever: Direction | null = null
 
+  let moving: string[] = []
+  let fast = false
+  let latching = false
+
   // The lever is held on out, whether or not the rods may follow
   let pullingOut = false
 
@@ -93,6 +105,13 @@ export function createRodDrive(
     return control && !shutdownBanksOut(positions) ? SHUTDOWN_BLOCK : undefined
   }
 
+  const stop = (): Result => {
+    lever = null
+    moving = []
+    pullingOut = false
+    return OK
+  }
+
   let percent = toPercent(positions)
   const allIn = () => Object.values(positions).every((groups) => groups.every((units) => units === 0))
 
@@ -102,13 +121,30 @@ export function createRodDrive(
       if (next === selection) return OK
       selection = next
       lever = null
+      moving = []
       pullingOut = false
       record(`Selected ${nameOf(next)}`)
       return OK
     },
+    // The lever's rods only; rods dropping in a scram fall as they fall
+    setFast: (on: boolean): Result => {
+      if (on === fast) return OK
+      fast = on
+      record(`Rod speed ${on ? `fast, ${FAST_FACTOR}×` : "normal"}`)
+      return OK
+    },
+    setLatching: (on: boolean): Result => {
+      if (on === latching) return OK
+      latching = on
+      record(`Rod lever ${on ? "latches" : "springs back"}`)
+      return stop()
+    },
+    stop,
     move: (direction: Direction, plant: PlantState): Result => {
       if (direction !== "in" && direction !== "out") return refuse(`No lever direction ${direction}`)
       if (selection === null) return refuse(NOTHING_SELECTED)
+      // Pressing a latched lever again stops the rods
+      if (latching && lever === direction) return stop()
       pullingOut = direction === "out"
       const reason = direction === "out" ? block(plant) : undefined
       if (reason !== undefined) return refuse(reason)
@@ -118,37 +154,50 @@ export function createRodDrive(
       record(`Rods ${direction}: ${nameOf(selection)}`)
       return OK
     },
+    // Letting go of a latched lever leaves it where it is
     release: (): Result => {
-      lever = null
-      pullingOut = false
+      if (!latching || lever === null) return stop()
+      pullingOut = lever === "out"
       return OK
     },
     // Whether the operator is trying to withdraw
     pullingOut: () => pullingOut,
     allIn,
     step: (plant: PlantState) => {
+      moving = []
       if (interlocks.scrammed()) {
         lever = null
         if (allIn()) return
+        moving = ROD_GROUPS.filter(({ bank, group }) => (positions[bank][group] as number) > 0).map(
+          ({ name }) => name,
+        )
         for (const groups of Object.values(positions))
           for (const [i, units] of groups.entries()) groups[i] = Math.max(0, units - DROP_SPEED)
         percent = toPercent(positions)
         return
       }
       if (lever === null || selection === null) return
-      // A block that appears while the lever is held stops the rods
-      if (lever === "out" && block(plant) !== undefined) return
+      // A block that appears while the lever is held stops the rods. A latched lever lets go, so that they never
+      // start again on their own
+      if (lever === "out" && block(plant) !== undefined) {
+        if (latching) stop()
+        return
+      }
       const sign = lever === "out" ? 1 : -1
       const groups =
         selection === "sequence"
           ? sequenceBanks(positions, lever).flatMap((bank) => selected(bank))
           : selected(selection)
-      for (const { bank, group } of groups) {
-        const speed = isControlBank(bank) ? CONTROL_SPEED : SHUTDOWN_SPEED
-        const moved = (positions[bank][group] as number) + sign * speed
-        positions[bank][group] = Math.min(TRAVEL, Math.max(0, moved))
+      for (const { bank, group, name } of groups) {
+        const speed = (isControlBank(bank) ? CONTROL_SPEED : SHUTDOWN_SPEED) * (fast ? FAST_FACTOR : 1)
+        const from = positions[bank][group] as number
+        const to = Math.min(TRAVEL, Math.max(0, from + sign * speed))
+        if (to !== from) moving.push(name)
+        positions[bank][group] = to
       }
       percent = toPercent(positions)
+      // At the end of travel there is nothing left to drive
+      if (latching && moving.length === 0) stop()
     },
     // The withdrawal blocks that stand now, whatever is selected
     blocks: (plant: PlantState): string[] => [
@@ -161,6 +210,9 @@ export function createRodDrive(
       rods: percent,
       rodSelection: selection,
       lever: interlocks.scrammed() ? null : lever,
+      fastRods: fast,
+      latching,
+      moving,
       nextGroup: nextGroup(positions, lever === "in"),
     }),
   }

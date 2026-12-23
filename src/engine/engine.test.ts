@@ -3,10 +3,10 @@ import { createEngine, STEP_SECONDS } from "./engine.ts"
 import type { Command } from "./engine.ts"
 
 describe("engine", () => {
-  it("opens paused in cold shutdown with an empty log", () => {
+  it("opens at 1× in cold shutdown with an empty log", () => {
     expect(createEngine().snapshot()).toMatchObject({
       preset: "cold-shutdown",
-      speed: 0,
+      speed: 1,
       plantTime: 0,
       log: [],
       alarms: [],
@@ -42,12 +42,12 @@ describe("engine", () => {
     for (const group of snapshot.rods.C) expect(group).toBeCloseTo(bankC, 1)
   })
 
-  it("replaces the plant, clears the log and pauses when a preset is loaded", () => {
+  it("replaces the plant, clears the log and returns to 1× when a preset is loaded", () => {
     const engine = createEngine()
     engine.send({ type: "setSpeed", speed: 60 })
     engine.step()
     engine.send({ type: "loadPreset", preset: "hot-standby" })
-    expect(engine.snapshot()).toMatchObject({ preset: "hot-standby", speed: 0, plantTime: 0, alarms: [] })
+    expect(engine.snapshot()).toMatchObject({ preset: "hot-standby", speed: 1, plantTime: 0, alarms: [] })
     expect(engine.snapshot().log).toEqual([{ time: 0, kind: "action", text: "Loaded preset: Hot standby" }])
   })
 
