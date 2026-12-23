@@ -59,7 +59,9 @@ function order(tickets: Ticket[]): Ticket[] {
     const pending = [...remaining.values()]
     const unblocked = pending.filter((t) => t.blockedBy.every((b) => !remaining.has(b)))
     // a dependency cycle leaves nothing unblocked: release the rest in rank order
-    const next = (unblocked.length > 0 ? unblocked : pending).reduce((best, t) => (rank(t) < rank(best) ? t : best))
+    const next = (unblocked.length > 0 ? unblocked : pending).reduce((best, t) =>
+      rank(t) < rank(best) ? t : best,
+    )
     remaining.delete(next.number)
     ordered.push(next)
   }
@@ -76,7 +78,11 @@ function milestoneStatus(m: Milestone): string {
 
 function render(milestones: Milestone[], issues: Ticket[], repoUrl: string, date: string): string {
   const link = (n: number): string => `[#${String(n)}](${repoUrl}/issues/${String(n)})`
-  const links = (ns: number[]): string => [...ns].sort((a, b) => a - b).map(link).join(" ")
+  const links = (ns: number[]): string =>
+    [...ns]
+      .sort((a, b) => a - b)
+      .map(link)
+      .join(" ")
   const title = (t: Ticket): string => t.title.replaceAll("|", "\\|")
 
   const steps = [...milestones].sort((a, b) => stepOf(a.title) - stepOf(b.title) || a.number - b.number)
@@ -92,7 +98,9 @@ function render(milestones: Milestone[], issues: Ticket[], repoUrl: string, date
   }
 
   const ticketRow = (t: Ticket, index: number): string => {
-    const unblocks = tickets.filter((other) => other.blockedBy.includes(t.number)).map((other) => other.number)
+    const unblocks = tickets
+      .filter((other) => other.blockedBy.includes(t.number))
+      .map((other) => other.number)
     const assignees = t.assignees.map((a) => a.login).join(", ")
     return `| ${String(index + 1)} | ${link(t.number)} ${title(t)} | ${t.milestone?.title ?? "—"} | ${statusOf(t)} | ${assignees} | ${links(t.blockedBy)} | ${links(unblocks)} |`
   }
