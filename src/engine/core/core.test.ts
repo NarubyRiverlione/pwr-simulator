@@ -94,6 +94,30 @@ describe("core with moving rods", () => {
   })
 })
 
+describe("core power", () => {
+  // Pulls the sequence for a while and lets the plant settle
+  function settle(engine: Engine, seconds: number) {
+    pull(engine, "sequence", seconds)
+    return run(engine, 3000)
+  }
+
+  it("heats the fuel, is counted in the energy balance, and settles where the rods put it", () => {
+    const engine = createEngine("critical")
+    const low = settle(engine, 6)
+    expect(low.scram).toBeNull()
+    expect(low.power).toBeGreaterThan(1)
+    expect(low.period).toBeNull()
+    expect(Math.abs(low.reactivity)).toBeLessThan(1)
+    expect(low.heat.core).toBeCloseTo(34.11 * low.power, 1)
+    expect(low.fuel).toBeGreaterThan(low.coolantAverage + 4 * low.power)
+    const { added, removed, stored } = low.energy
+    expect(added - removed - stored).toBeCloseTo(0, -1)
+    const high = settle(engine, 3)
+    expect(high.power).toBeGreaterThan(low.power + 1)
+    expect(Math.abs(high.reactivity)).toBeLessThan(1)
+  })
+})
+
 describe("temperature feedback", () => {
   const base = createEngine("hot-standby").snapshot()
   const at = (coolantAverage: number, fuel: number) => reactivity({ rods: base.rods, coolantAverage, fuel })

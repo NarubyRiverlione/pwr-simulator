@@ -133,6 +133,15 @@ describe("Reactor panel", () => {
     expect(sent()).toEqual([OUT, RELEASE])
   })
 
+  it.each([
+    ["intermediate-range", "Block intermediate range high"],
+    ["power-range-low", "Block power range high, low setting"],
+  ] as const)("sets the %s startup block", (scram, name) => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.click(button(name))
+    expect(sent()).toEqual([{ type: "blockScram", scram, on: true }])
+  })
+
   it("resets the scram and sets or removes the source range block", () => {
     render(<Board snapshot={snapshot} send={send} />)
     fireEvent.click(button("Reset scram"))
@@ -146,7 +155,8 @@ describe("Reactor panel", () => {
     render(<Board snapshot={{ ...snapshot, ...state }} send={send} />)
     expect(button("Block source range high").getAttribute("aria-pressed")).toBe("true")
     expect(screen.getByText("Scrammed").className).toContain("lit")
-    expect(screen.getByText("Block available").className).toContain("lit")
+    const lamps = screen.getAllByText("Block available").map((lamp) => lamp.className.includes("lit"))
+    expect(lamps).toEqual([true, false, false])
     fireEvent.click(button("Block source range high"))
     expect(sent()).toEqual([
       { type: "resetScram" },

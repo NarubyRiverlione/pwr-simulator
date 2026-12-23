@@ -141,12 +141,12 @@ describe("relief and safety valves", () => {
   it("raise an alarm only while open", () => {
     const loop = createPrimaryLoop({ ...PRESETS["hot-standby"], pressure: 163 })
     expect(loop.readout().alarms).toEqual([])
-    loop.step(0.1)
+    loop.step(0.1, 0)
     expect(loop.readout()).toMatchObject({
       reliefValvesOpen: true,
       alarms: [{ id: VALVE_ALARM, state: "new" }],
     })
-    for (let i = 0; i < 600; i++) loop.step(0.1)
+    for (let i = 0; i < 600; i++) loop.step(0.1, 0)
     expect(loop.readout()).toMatchObject({ reliefValvesOpen: false, alarms: [] })
   })
 })

@@ -45,16 +45,22 @@ describe("steam generator", () => {
     const engine = createEngine(preset)
     const start = engine.snapshot()
     const snapshot = run(engine, 3600)
-    expect(snapshot.coolantAverage).toBeCloseTo(start.coolantAverage, 6)
+    // The core's trace of heat at critical warms the plant by less than a thousandth of a degree
+    expect(snapshot.coolantAverage).toBeCloseTo(start.coolantAverage, preset === "critical" ? 3 : 6)
     expect(snapshot.coolantAverage).toBeCloseTo(291.5, 1)
     expect(snapshot.pressure).toBeCloseTo(155, 3)
     // Just below the no-load pressure of 76 bar, as 14 MW of pump heat arrives
     expect(snapshot.steamPressure).toBeCloseTo(75.975, 2)
-    expect(snapshot.heat.steamGenerator).toBeCloseTo(14, 6)
+    expect(snapshot.heat.pumps).toBe(14)
+    // With it what the core gives: nothing to speak of in hot standby, some tens of kW at critical
+    const { core } = snapshot.heat
+    expect(snapshot.heat.steamGenerator).toBeCloseTo(14 + core, 2)
     // 14 MW over the 1.78 MJ/kg from feedwater to steam
     expect(snapshot.steamFlow).toBeCloseTo(7.83, 1)
     // The pump heat leaves with the steam, the heaters' with the pressurizer heat loss
-    expect(snapshot.energy.removed).toBeCloseTo((14 + 0.2277) * 3600, 0)
+    // The core's share grew to its value now, so it lies between none and that for the whole hour
+    expect(snapshot.energy.removed).toBeGreaterThan((14 + 0.2277) * 3600 - 0.5)
+    expect(snapshot.energy.removed).toBeLessThan((14 + 0.2277 + core) * 3600 + 0.5)
     expect(balance(snapshot)).toBeCloseTo(0, 2)
   })
 

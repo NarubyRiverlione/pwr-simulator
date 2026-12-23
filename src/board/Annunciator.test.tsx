@@ -60,6 +60,7 @@ describe("Annunciator", () => {
       ["Short period, withdrawal blocked", "off"],
       ["Coolant cold, withdrawal blocked", "off"],
       ["Relief or safety valve open", "off"],
+      ["Power high", "off"],
     ])
     fireEvent.click(button("SCRAM"))
     fireEvent.click(button("Acknowledge"))
@@ -73,6 +74,7 @@ describe("Annunciator", () => {
       ["Short period, withdrawal blocked", "cleared"],
       ["Coolant cold, withdrawal blocked", "off"],
       ["Relief or safety valve open", "off"],
+      ["Power high", "off"],
     ])
   })
 
@@ -89,7 +91,7 @@ describe("Annunciator", () => {
       ["Active", active],
     ])
     fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(4)
+    expect(lamps()).toHaveLength(5)
   })
 
   it("sounds the horn while an alarm is new, folded or not", () => {

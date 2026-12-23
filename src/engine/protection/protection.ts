@@ -12,6 +12,8 @@ import type { Readings, Scram, ScramId } from "./scrams.ts"
 const BLOCK_PERIOD = 30
 // Average coolant temperature in °C below which no rods can be withdrawn
 export const COLD_BLOCK_CELSIUS = 288
+// The power high alarm comes on above this percent of full power
+const POWER_HIGH = 103 // (A)
 
 export const shortPeriodBlocks = (period: number | null) => periodShorterThan(period, BLOCK_PERIOD)
 
@@ -65,6 +67,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "short-period": shortPeriod,
       "coolant-cold": pullingOut && coldBlocks(readings.coolantAverage),
       [VALVE_ALARM]: readings.valveOpen,
+      "power-high": readings.power > POWER_HIGH,
     })
     // The scram has its own entry
     for (const { id } of came)

@@ -17,7 +17,8 @@ export type Readings = {
   readonly valveOpen: boolean
 }
 
-export type ScramId = "source-range" | "short-period"
+export type ScramId =
+  "source-range" | "intermediate-range" | "power-range-low" | "power-range-high" | "short-period"
 
 export type Scram = {
   readonly id: ScramId
@@ -31,6 +32,11 @@ export type Scram = {
 const SOURCE_RANGE_HIGH = 1e5
 // Percent power above which the source range can be blocked (A)
 const SOURCE_RANGE_BLOCK_POWER = 0.0001
+// Percent power of the two startup scrams and of the scram that always stands
+const STARTUP_HIGH = 25
+const POWER_RANGE_HIGH = 109
+// Percent power above which the two can be blocked
+const STARTUP_BLOCK_POWER = 10
 // Seconds
 const SCRAM_PERIOD = 15
 
@@ -44,6 +50,23 @@ export const SCRAMS: readonly Scram[] = [
     name: "source range high",
     trips: ({ countRate }) => countRate >= SOURCE_RANGE_HIGH,
     blockAbovePower: SOURCE_RANGE_BLOCK_POWER,
+  },
+  {
+    id: "intermediate-range",
+    name: "intermediate range high",
+    trips: ({ power }) => power >= STARTUP_HIGH,
+    blockAbovePower: STARTUP_BLOCK_POWER,
+  },
+  {
+    id: "power-range-low",
+    name: "power range high, low setting",
+    trips: ({ power }) => power >= STARTUP_HIGH,
+    blockAbovePower: STARTUP_BLOCK_POWER,
+  },
+  {
+    id: "power-range-high",
+    name: "power range high",
+    trips: ({ power }) => power >= POWER_RANGE_HIGH,
   },
   {
     id: "short-period",

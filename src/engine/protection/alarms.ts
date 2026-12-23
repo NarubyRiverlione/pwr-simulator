@@ -10,6 +10,7 @@ export const ALARMS = [
   { id: "short-period", name: "Short period, withdrawal blocked" },
   { id: "coolant-cold", name: "Coolant cold, withdrawal blocked" },
   { id: VALVE_ALARM, name: "Relief or safety valve open" },
+  { id: "power-high", name: "Power high" },
 ] as const
 
 export type AlarmId = (typeof ALARMS)[number]["id"]

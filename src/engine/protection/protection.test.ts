@@ -4,6 +4,7 @@ import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
 import type { Command, Engine, PlaybackSpeed } from "../engine.ts"
 import type { PresetId } from "../presets.ts"
+import type { ScramId } from "./scrams.ts"
 import { createProtection } from "./protection.ts"
 
 const PERIOD = "WITHDRAWAL BLOCKED: PERIOD SHORT"
@@ -160,14 +161,81 @@ describe("short period", () => {
     }
     expect(texts(engine).filter((text) => text.startsWith("Alarm: Short"))).toHaveLength(1)
     engine.send({ type: "releaseRods" })
-    // With the rods stopped the period may stay just short, so the operator puts them back a little
-    engine.send({ type: "moveRods", direction: "in" })
-    run(engine, 2)
-    engine.send({ type: "releaseRods" })
     until(engine, () => alarm(engine, "short-period") === undefined)
     expect(engine.snapshot().status).not.toContain(PERIOD)
     pull(engine, "sequence")
     until(engine, () => alarm(engine, "short-period") === "new")
+  })
+})
+
+// Raises power from the critical preset towards a percentage, holding a small reactivity, with these scrams blocked
+function raise(engine: Engine, to: number, blocks: readonly ScramId[], done: () => boolean) {
+  engine.send({ type: "selectRods", selection: "sequence" })
+  for (let second = 0; !done(); second++) {
+    expect(second).toBeLessThan(6000)
+    const { power, reactivity, period, blockableScrams, blockedScrams } = engine.snapshot()
+    for (const scram of blocks)
+      if (blockableScrams.includes(scram) && !blockedScrams.includes(scram))
+        engine.send({ type: "blockScram", scram, on: true })
+    const target = Math.min(3 * (to - power), 40)
+    const rising = period !== null && period > 0 && period < 100
+    if (reactivity < target - 1 && !rising) engine.send({ type: "moveRods", direction: "out" })
+    else if (reactivity > target + 5) engine.send({ type: "moveRods", direction: "in" })
+    else engine.send({ type: "releaseRods" })
+    run(engine, 1)
+  }
+}
+
+const BOTH: readonly ScramId[] = ["intermediate-range", "power-range-low"]
+
+describe("scrams and alarm on power", () => {
+  const scrammed = (engine: Engine) => () => engine.snapshot().scram !== null
+
+  it.each([
+    [[], "intermediate range high"],
+    [["intermediate-range"], "power range high, low setting"],
+  ] as const)("with %j blocked scrams at 25 %% on %s", (blocks, cause) => {
+    const engine = createEngine("critical")
+    raise(engine, 100, blocks, scrammed(engine))
+    expect(engine.snapshot().scram).toBe(cause)
+    // The rods have had at most a second to fall
+    expect(engine.snapshot().power).toBeLessThan(30)
+  })
+
+  it.each(BOTH)("refuses the %s block at 10 %% power and below", (scram) => {
+    expect(createEngine("critical").send({ type: "blockScram", scram, on: true })).toEqual({
+      ok: false,
+      reason: "Scram block refused: power not above 10 %",
+    })
+  })
+
+  it("lets power pass 25 % with both blocked, and brings the blocks back when power falls", () => {
+    const engine = createEngine("critical")
+    raise(engine, 50, BOTH, () => engine.snapshot().power > 45)
+    expect(engine.snapshot()).toMatchObject({ scram: null, alarms: [] })
+    expect(engine.snapshot().blockedScrams).toEqual(["source-range", ...BOTH])
+    engine.send({ type: "scram" })
+    until(engine, () => !engine.snapshot().blockedScrams.includes("intermediate-range"))
+    expect(engine.snapshot().power).toBeLessThanOrEqual(10)
+    expect(engine.snapshot().blockedScrams).toEqual(["source-range"])
+    expect(texts(engine)).toEqual(
+      expect.arrayContaining([
+        "Scram block removed, power low: intermediate range high",
+        "Scram block removed, power low: power range high, low setting",
+      ]),
+    )
+  })
+
+  it("alarms above 103 % and scrams at 109 % as rods keep coming out at power", () => {
+    const engine = createEngine("critical")
+    raise(engine, 100, BOTH, () => engine.snapshot().power > 99)
+    engine.send({ type: "moveRods", direction: "out" })
+    until(engine, () => alarm(engine, "power-high") === "new")
+    expect(engine.snapshot().power).toBeGreaterThan(103)
+    expect(engine.snapshot().scram).toBeNull()
+    until(engine, scrammed(engine))
+    expect(engine.snapshot().scram).toBe("power range high")
+    expect(texts(engine)).toContain("Alarm: Power high")
   })
 })
 

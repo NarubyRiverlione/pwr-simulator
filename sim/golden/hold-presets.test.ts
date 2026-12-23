@@ -15,11 +15,15 @@ describe("golden: hold each preset for 1 hour", () => {
     expect(final.plantTime).toBeCloseTo(3600, 6)
     expect(final.alarms).toEqual([])
     expect(samples).toHaveLength(61)
+    expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toEqual([])
     for (const sample of samples) {
       expect(sample.coolantAverage).toBeCloseTo(recorded[preset].coolantAverage, 3)
       expect(sample.pressure).toBeCloseTo(recorded[preset].pressure, 3)
       expect(sample.reactivity).toBeCloseTo(recorded[preset].reactivity, 1)
-      expect(sample.steamPressure).toBeCloseTo(samples[0]?.steamPressure as number, 6)
+      // At critical the core's few tens of kW, climbing on the source, warm the plant a trace
+      const digits = preset === "critical" ? 3 : 6
+      expect(sample.steamPressure).toBeCloseTo(samples[0]?.steamPressure as number, digits)
+      if (preset === "critical") expect(Math.abs(sample.reactivity)).toBeLessThanOrEqual(10)
     }
     const tens = samples.filter((_, minute) => minute % 10 === 0)
     // Within 0.1 %, as the values span many decades

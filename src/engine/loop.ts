@@ -47,8 +47,9 @@ export type LoopState = Temperatures & {
   readonly flow: number
 }
 
-// Heat in MW: into the coolant from the pumps, out of it to the two sinks
+// Heat in MW: from the core into the fuel and from the pumps into the coolant, out of it to the two sinks
 export type Heat = {
+  readonly core: number
   readonly pumps: number
   readonly residualHeatRemoval: number
   readonly steamGenerator: number
@@ -150,7 +151,7 @@ export function stepLoop(
     tubes: tubes.temperature,
     cold: cold.temperature,
     metal: state.metal + (dt * (core.toMetal + hot.toMetal + tubes.toMetal + cold.toMetal)) / METAL_CAPACITY,
-    fuel: state.fuel - (dt * fromFuel) / FUEL_CAPACITY,
+    fuel: state.fuel + (dt * (heat.core - fromFuel)) / FUEL_CAPACITY,
     flow:
       flowTarget(runningPumps) + (state.flow - flowTarget(runningPumps)) * Math.exp(-dt / FLOW_TIME_CONSTANT),
   }

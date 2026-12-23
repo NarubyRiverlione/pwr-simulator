@@ -1,11 +1,14 @@
 /**
  * The core: neutron level, reactivity, reactor period and the source range count rate. It reads rod positions
- * and temperatures from the plant and does not heat them.
+ * and temperatures from the plant; the loop takes its power as heat into the fuel.
  */
 import type { PlantState } from "../presets.ts"
 import { advance, climb, critical, subcritical } from "./kinetics.ts"
 import { reactivity } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
+
+// Thermal power at full power, MW
+export const FULL_POWER_MW = 3411
 
 // Source range counts/s at full power (A)
 const COUNTS_AT_FULL_POWER = 1e10
@@ -35,6 +38,8 @@ export function createCore(initial: PlantState) {
   let period = level > 0 ? level / climb(level, pcm * PCM) : Number.POSITIVE_INFINITY
 
   return {
+    // MW the core produces
+    heat: () => neutrons.level * FULL_POWER_MW,
     step: (conditions: Conditions, seconds: number) => {
       pcm = reactivity(conditions)
       const before = neutrons.level

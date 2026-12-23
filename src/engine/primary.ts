@@ -45,7 +45,7 @@ export type PrimaryReadout = Pick<
     readonly heat: Heat
   }
 
-const NO_HEAT: Heat = { pumps: 0, residualHeatRemoval: 0, steamGenerator: 0 }
+const NO_HEAT: Heat = { core: 0, pumps: 0, residualHeatRemoval: 0, steamGenerator: 0 }
 
 // kg of coolant in the loop; its change is what surges into or out of the pressurizer
 const loopMass = (coolant: number) => LOOP_VOLUME * atTemperature(coolant).waterDensity
@@ -67,11 +67,13 @@ export function createPrimaryLoop(start: PlantState) {
   let mass = loopMass(start.coolantAverage)
 
   return {
-    step: (dt: number) => {
+    // Takes the MW the core produces
+    step: (dt: number, core: number) => {
       const pressure = pressurizer.pressure()
       const coolant = coolantAverage(loop)
       const pumpHeat = running() * PUMP_HEAT_MW
       heat = {
+        core,
         pumps: pumpHeat,
         residualHeatRemoval: residualHeatRemoval
           ? residualHeatRemovalPower(pumpHeat, coolant, loopCapacity(loop, pressure))
@@ -98,7 +100,7 @@ export function createPrimaryLoop(start: PlantState) {
       // The pressurizer's share: heaters, heat loss, valve discharge and the water it exchanges with the loop. The heat
       // the steam generator takes leaves the loop's stored energy for its own, or leaves with steam
       energy = {
-        added: energy.added + heat.pumps * dt + surged.added,
+        added: energy.added + (heat.core + heat.pumps) * dt + surged.added,
         removed: energy.removed + heat.residualHeatRemoval * dt + steamed.removed + surged.removed,
         stored: energy.stored + stored + steamed.stored + surged.stored,
       }
