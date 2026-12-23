@@ -1,3 +1,4 @@
+export type { CoreSnapshot } from "./core/core.ts"
 export { createClock } from "./clock.ts"
 export type { Clock } from "./clock.ts"
 export { createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "./engine.ts"

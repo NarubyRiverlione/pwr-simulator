@@ -56,6 +56,25 @@ describe("Reactor panel", () => {
     expect(screen.getByLabelText("Next group").textContent).toBe("NEXT: SHUTDOWN BANKS")
   })
 
+  it.each([
+    [
+      { power: 100, countRate: 1e10, reactivity: -0.2, period: null },
+      ["100 %", "1.0e+10 counts/s", "0 pcm", "∞"],
+    ],
+    [
+      { power: 3.02e-7, countRate: 30.17, reactivity: -4242, period: -80.4 },
+      ["3.0e-7 %", "30 counts/s", "-4242 pcm", "-80 s"],
+    ],
+    [
+      { power: 0.0012, countRate: 1200, reactivity: 79.5, period: 29.9 },
+      ["0.0012 %", "1200 counts/s", "+80 pcm", "30 s"],
+    ],
+  ])("reads power, count rate, reactivity and period %#", (readings, shown) => {
+    render(<Board snapshot={{ ...snapshot, ...readings }} send={send} />)
+    const names = ["Reactor power", "Source range", "Reactivity", "Reactor period"]
+    expect(names.map((name) => screen.getByRole("status", { name }).textContent)).toEqual(shown)
+  })
+
   it("selects the sequence, a bank or a group", () => {
     render(<Board snapshot={snapshot} send={send} />)
     expect(button("B1").getAttribute("aria-pressed")).toBe("true")

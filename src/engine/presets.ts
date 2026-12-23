@@ -1,6 +1,8 @@
 /**
- * The three start presets (ADR 0003, spec: presets). The values are static for now; later tickets make them live.
+ * The three start presets (ADR 0003, spec: presets). These are the starting values of a session.
  */
+
+import { solveCritical } from "./core/critical.ts"
 
 export type PresetId = "cold-shutdown" | "hot-standby" | "critical"
 
@@ -82,6 +84,6 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     residualHeatRemoval: true,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
-  // Bank C is a fixed placeholder until the engine calculates it for zero reactivity
-  critical: { ...HOT, rods: rods(100, 100, 87, 32, 0), power: 0.001 },
+  // Bank C is solved for zero reactivity
+  critical: { ...HOT, rods: solveCritical({ ...HOT, rods: rods(100, 100, 87, 0, 0) }, "C"), power: 0.001 },
 }

@@ -5,7 +5,8 @@ import { runScenario } from "../scenario.ts"
 // Recorded main values over time, compared with a tolerance (spec: recorded runs)
 const recorded = JSON.parse(readFileSync(new URL("hold-presets.json", import.meta.url), "utf8")) as Record<
   "cold-shutdown" | "hot-standby" | "critical",
-  { coolantAverage: number; pressure: number; power: number }
+  // Power and count rate every ten minutes; at critical the source makes them climb
+  { coolantAverage: number; pressure: number; reactivity: number; power: number[]; countRate: number[] }
 >
 
 describe("golden: hold each preset for 1 hour", () => {
@@ -17,7 +18,12 @@ describe("golden: hold each preset for 1 hour", () => {
     for (const sample of samples) {
       expect(sample.coolantAverage).toBeCloseTo(recorded[preset].coolantAverage, 3)
       expect(sample.pressure).toBeCloseTo(recorded[preset].pressure, 3)
-      expect(sample.power).toBeCloseTo(recorded[preset].power, 6)
+      expect(sample.reactivity).toBeCloseTo(recorded[preset].reactivity, 1)
     }
+    const tens = samples.filter((_, minute) => minute % 10 === 0)
+    // Within 0.1 %, as the values span many decades
+    for (const key of ["power", "countRate"] as const)
+      for (const [i, sample] of tens.entries())
+        expect(sample[key] / (recorded[preset][key][i] as number)).toBeCloseTo(1, 3)
   })
 })

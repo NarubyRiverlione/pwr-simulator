@@ -10,3 +10,22 @@ export function formatPlantTime(seconds: number): string {
     .map((part) => String(part).padStart(2, "0"))
     .join(":")
 }
+
+// Small values in powers of ten, as power runs over many decades
+export function formatPower(percent: number): string {
+  return `${Math.abs(percent) < 0.001 ? percent.toExponential(1) : percent >= 100 ? percent.toFixed(0) : percent.toPrecision(2)} %`
+}
+
+export function formatCountRate(perSecond: number): string {
+  return `${Math.abs(perSecond) < 10_000 ? perSecond.toFixed(0) : perSecond.toExponential(1)} counts/s`
+}
+
+export function formatReactivity(pcm: number): string {
+  // Adding zero turns a rounded -0 into 0
+  const whole = Math.round(pcm) + 0
+  return `${whole > 0 ? "+" : ""}${whole} pcm`
+}
+
+export function formatPeriod(seconds: number | null): string {
+  return seconds === null ? "∞" : `${seconds.toFixed(0)} s`
+}

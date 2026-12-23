@@ -67,6 +67,7 @@ export function createPrimaryLoop(start: PlantState) {
       return null
     },
     coolant: () => coolantAverage(loop),
+    fuel: () => loop.fuel,
     running: (pump: number) => pumps[pump] === true,
     inService: () => residualHeatRemoval,
     readout: (pressure: number): PrimaryReadout => ({

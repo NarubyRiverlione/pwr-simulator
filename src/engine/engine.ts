@@ -1,8 +1,10 @@
 /**
  * The engine: a plain step of plant time behind commands and snapshots (ADR 0001, 0008).
- * No React and no knowledge of the board; a lint rule enforces that. The rod drive and the primary loop have their own
- * modules.
+ * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core and the primary loop have
+ * their own modules.
  */
+import { createCore } from "./core/core.ts"
+import type { CoreSnapshot } from "./core/core.ts"
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
@@ -42,7 +44,8 @@ export type LogEntry = {
 
 export type Snapshot = PlantState &
   RodSnapshot &
-  PrimaryReadout & {
+  PrimaryReadout &
+  CoreSnapshot & {
     // Why something is blocked or was refused; empty when there is nothing to report
     readonly status: readonly string[]
     // Plant time in seconds since the preset was loaded
@@ -83,6 +86,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
 
   const createRods = () => createRodDrive(plant.rods, (text) => record("action", text))
   let rods = createRods()
+  let core = createCore(plant)
 
   // The status shows why the last command was refused, until the next one is accepted
   const noted = (result: CommandResult): CommandResult => {
@@ -108,12 +112,13 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     log = []
     refusal = null
     rods = createRods()
+    core = createCore(plant)
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
     return OK
   }
 
   // The preset with the values that are live by now
-  const live = (): PlantState => ({ ...plant, coolantAverage: primary.coolant() })
+  const live = (): PlantState => ({ ...plant, coolantAverage: primary.coolant(), fuel: primary.fuel() })
 
   // Passes on what the equipment answered; only a change of state is logged
   const switched = (reason: string | null, changed: boolean, text: string): CommandResult => {
@@ -159,12 +164,14 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       steps += 1
       rods.step(live())
       primary.step(plant.pressure, STEP_SECONDS)
+      core.step({ ...live(), rods: rods.snapshot().rods }, STEP_SECONDS)
     },
     speed: () => speed,
     snapshot: () => {
       const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
       const own = { status, plantTime: plantTime(), speed, preset, log }
-      return structuredClone({ ...plant, ...primary.readout(plant.pressure), ...rods.snapshot(), ...own })
+      const readings = { ...primary.readout(plant.pressure), ...rods.snapshot(), ...core.snapshot() }
+      return structuredClone({ ...plant, ...readings, ...own })
     },
   }
 }

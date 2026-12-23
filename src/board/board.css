@@ -114,3 +114,15 @@ aside {
 .lamp.lit {
   background: #ffd23f;
 }
+
+.readings {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.readings .lcd {
+  display: block;
+  min-width: 10rem;
+  font-size: 1.2rem;
+}
