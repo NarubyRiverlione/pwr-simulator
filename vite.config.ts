@@ -5,6 +5,8 @@ const UI_TESTS: string[] = ["src/App.test.tsx", "src/board/**/*.test.tsx"]
 
 // https://vite.dev/config/
 export default defineConfig({
+  // The app is published to GitHub Pages under the repository name
+  base: "/pwr-simulator/",
   plugins: [react()],
   test: {
     // Long headless scenarios exceed vitest's 5s default under coverage instrumentation
