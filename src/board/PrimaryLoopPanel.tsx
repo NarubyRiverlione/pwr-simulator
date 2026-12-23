@@ -1,0 +1,89 @@
+/**
+ * The primary loop panel: pumps, flow, temperatures, residual heat removal and energy totals.
+ * Lamps show the state of the equipment from the snapshot, not the last command.
+ */
+import type { Command, Snapshot } from "../engine/index.ts"
+
+function Lamp({ name, lit, state }: { name: string; lit: boolean; state: [string, string] }) {
+  return (
+    <span role="status" aria-label={name} className={lit ? "lamp lit" : "lamp"}>
+      {state[lit ? 0 : 1]}
+    </span>
+  )
+}
+
+function Reading({ name, value, unit }: { name: string; value: string; unit: string }) {
+  return (
+    <>
+      <dt>{name}</dt>
+      <dd aria-label={name}>
+        {value} {unit}
+      </dd>
+    </>
+  )
+}
+
+export function PrimaryLoopPanel({
+  snapshot,
+  send,
+}: {
+  snapshot: Snapshot
+  send: (command: Command) => void
+}) {
+  return (
+    <>
+      <section aria-label="Reactor coolant pumps">
+        <h2>Reactor coolant pumps</h2>
+        {snapshot.pumps.map((running, pump) => (
+          <fieldset key={pump}>
+            <legend>Pump {pump + 1}</legend>
+            <Lamp name={`Pump ${pump + 1} lamp`} lit={running} state={["Running", "Off"]} />
+            <button type="button" onClick={() => send({ type: "switchPump", pump, on: true })}>
+              Start pump {pump + 1}
+            </button>
+            <button type="button" onClick={() => send({ type: "switchPump", pump, on: false })}>
+              Stop pump {pump + 1}
+            </button>
+          </fieldset>
+        ))}
+      </section>
+      <section aria-label="Residual heat removal">
+        <h2>Residual heat removal</h2>
+        <Lamp
+          name="RHR in service lamp"
+          lit={snapshot.residualHeatRemoval}
+          state={["In service", "Out of service"]}
+        />
+        <Lamp
+          name="RHR blocked lamp"
+          lit={snapshot.residualHeatRemovalBlocked}
+          state={["Blocked", "Not blocked"]}
+        />
+        <button type="button" onClick={() => send({ type: "switchResidualHeatRemoval", on: true })}>
+          RHR on
+        </button>
+        <button type="button" onClick={() => send({ type: "switchResidualHeatRemoval", on: false })}>
+          RHR off
+        </button>
+      </section>
+      <section aria-label="Coolant">
+        <h2>Coolant</h2>
+        <dl>
+          <Reading name="Coolant flow" value={snapshot.flow.toFixed(0)} unit="%" />
+          <Reading name="Hot leg" value={snapshot.hotLeg.toFixed(1)} unit="°C" />
+          <Reading name="Cold leg" value={snapshot.coldLeg.toFixed(1)} unit="°C" />
+          <Reading name="Coolant average" value={snapshot.coolantAverage.toFixed(1)} unit="°C" />
+          <Reading name="Fuel temperature" value={snapshot.fuel.toFixed(1)} unit="°C" />
+        </dl>
+      </section>
+      <section aria-label="Energy">
+        <h2>Energy since the preset</h2>
+        <dl>
+          <Reading name="Heat added" value={(snapshot.energy.added / 1000).toFixed(1)} unit="GJ" />
+          <Reading name="Heat removed" value={(snapshot.energy.removed / 1000).toFixed(1)} unit="GJ" />
+          <Reading name="Heat stored" value={(snapshot.energy.stored / 1000).toFixed(1)} unit="GJ" />
+        </dl>
+      </section>
+    </>
+  )
+}

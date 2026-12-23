@@ -8,6 +8,7 @@ import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
 import { PAGE_NAMES, PAGES, usePage } from "./pages.ts"
+import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
 import "./board.css"
 
 export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
@@ -24,6 +25,7 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
       />
       <main>
         <h1>{PAGE_NAMES[page]}</h1>
+        {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
         {page === "overview" && (
           <>
             <ul>

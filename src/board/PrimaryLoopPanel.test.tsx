@@ -1,0 +1,77 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { createEngine } from "../engine/index.ts"
+import type { Snapshot } from "../engine/index.ts"
+import { Board } from "./Board.tsx"
+
+const snapshot: Snapshot = {
+  ...createEngine().snapshot(),
+  pumps: [true, false, false, false],
+  flow: 25,
+  hotLeg: 61.2,
+  coldLeg: 60.1,
+  coolantAverage: 60.7,
+  fuel: 60.9,
+  residualHeatRemoval: true,
+  residualHeatRemovalBlocked: false,
+  energy: { added: 12_300, removed: 4500, stored: 7800 },
+}
+
+const send = vi.fn()
+const show = (overrides: Partial<Snapshot> = {}) =>
+  render(<Board snapshot={{ ...snapshot, ...overrides }} send={send} />)
+const text = (name: string) => screen.getByLabelText(name).textContent
+
+describe("primary loop panel", () => {
+  beforeEach(() => {
+    window.location.hash = "#primary"
+    send.mockClear()
+  })
+  afterEach(cleanup)
+
+  it("shows flow, temperatures and energy totals", () => {
+    show()
+    expect(text("Coolant flow")).toBe("25 %")
+    expect(text("Hot leg")).toBe("61.2 °C")
+    expect(text("Cold leg")).toBe("60.1 °C")
+    expect(text("Coolant average")).toBe("60.7 °C")
+    expect(text("Fuel temperature")).toBe("60.9 °C")
+    expect(text("Heat added")).toBe("12.3 GJ")
+    expect(text("Heat removed")).toBe("4.5 GJ")
+    expect(text("Heat stored")).toBe("7.8 GJ")
+  })
+
+  it("lights lamps from the state of the equipment", () => {
+    show()
+    expect(text("Pump 1 lamp")).toBe("Running")
+    expect(text("Pump 2 lamp")).toBe("Off")
+    expect(text("RHR in service lamp")).toBe("In service")
+    expect(text("RHR blocked lamp")).toBe("Not blocked")
+    cleanup()
+    show({ residualHeatRemoval: false, residualHeatRemovalBlocked: true })
+    expect(text("RHR in service lamp")).toBe("Out of service")
+    expect(text("RHR blocked lamp")).toBe("Blocked")
+  })
+
+  it("sends pump and residual heat removal commands without changing lamps itself", () => {
+    show()
+    for (const name of ["Start pump 2", "Stop pump 1", "RHR on", "RHR off"])
+      fireEvent.click(screen.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchPump", pump: 1, on: true },
+      { type: "switchPump", pump: 0, on: false },
+      { type: "switchResidualHeatRemoval", on: true },
+      { type: "switchResidualHeatRemoval", on: false },
+    ])
+    expect(text("Pump 2 lamp")).toBe("Off")
+  })
+
+  it.each(["", "#reactor", "#primary"])("has the status LCD on page '%s'", (address) => {
+    window.location.hash = address
+    show({ status: [] })
+    expect(text("Status")).toBe("")
+    cleanup()
+    show({ status: ["Residual heat removal refused: coolant not below 177 °C"] })
+    expect(text("Status")).toBe("Residual heat removal refused: coolant not below 177 °C")
+  })
+})

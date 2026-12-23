@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest"
+import { createEngine } from "./engine.ts"
+import type { Engine } from "./engine.ts"
+import { PRESETS } from "./presets.ts"
+import { createPrimaryLoop } from "./primary.ts"
+import { COLD_BLOCK } from "./rods/drive.ts"
+
+function run(engine: Engine, seconds: number) {
+  for (let i = 0; i < seconds * 10; i++) engine.step()
+  return engine.snapshot()
+}
+
+const pumps = (engine: Engine, on: boolean) => {
+  for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on })
+}
+
+// Cold shutdown with the pumps running and residual heat removal off
+function heatingUp() {
+  const engine = createEngine()
+  pumps(engine, true)
+  engine.send({ type: "switchResidualHeatRemoval", on: false })
+  return engine
+}
+
+describe("pumps and flow", () => {
+  it("adds a quarter of the flow and 3.5 MW for each pump", () => {
+    const engine = createEngine()
+    expect(engine.snapshot().flow).toBeCloseTo(4, 6)
+    for (const [pump, flow] of [25, 50, 75, 100].entries()) {
+      engine.send({ type: "switchPump", pump, on: true })
+      const snapshot = run(engine, 200)
+      expect(snapshot.flow).toBeCloseTo(flow, 3)
+      expect(snapshot.heat.pumps).toBeCloseTo(3.5 * (pump + 1), 9)
+    }
+  })
+
+  it("is at half flow about 10 s after a trip and ends at natural circulation", () => {
+    const engine = createEngine("hot-standby")
+    pumps(engine, false)
+    expect(run(engine, 10).flow).toBeCloseTo(50, 0)
+    expect(run(engine, 300).flow).toBeCloseTo(4, 3)
+  })
+
+  it("counts pump heat in the energy totals", () => {
+    const { energy } = run(heatingUp(), 3600)
+    expect(energy.added).toBeCloseTo(14 * 3600, 3)
+    expect(energy.removed).toBe(0)
+    expect(energy.stored / energy.added).toBeCloseTo(1, 6)
+  })
+
+  it("heats the loop with its metal on pump heat, the fuel following", () => {
+    const snapshot = run(heatingUp(), 3600)
+    // 50 GJ into about 1.9 GJ/K
+    expect(snapshot.coolantAverage).toBeGreaterThan(72)
+    expect(snapshot.coolantAverage).toBeLessThan(82)
+    expect(snapshot.hotLeg).toBeCloseTo(snapshot.coolantAverage, 0)
+    expect(snapshot.fuel).toBeCloseTo(snapshot.coolantAverage, 0)
+    expect(snapshot.fuel).toBeLessThan(snapshot.coolantAverage)
+  })
+
+  it("keeps running past boiling, which a later ticket ends", () => {
+    const snapshot = run(heatingUp(), 8 * 3600)
+    expect(snapshot.coolantAverage).toBeGreaterThan(224)
+    expect(Number.isFinite(snapshot.hotLeg)).toBe(true)
+  })
+
+  it("refuses a start below 25 bar", () => {
+    const low = { ...PRESETS["cold-shutdown"], pressure: 24.9 }
+    const loop = createPrimaryLoop(low)
+    expect(loop.switchPump(0, true, low.pressure)).toBe("Pump 1 start refused: pressure below 25 bar")
+    expect(loop.readout(low.pressure).pumps).toEqual([false, false, false, false])
+    expect(loop.switchPump(0, true, 25)).toBeNull()
+    // A running pump may be stopped at any pressure
+    expect(loop.switchPump(0, false, low.pressure)).toBeNull()
+  })
+
+  it("refuses a pump that does not exist and changes nothing", () => {
+    const engine = createEngine()
+    const { status: _, ...before } = engine.snapshot()
+    expect(engine.send({ type: "switchPump", pump: 4, on: true })).toMatchObject({ ok: false })
+    expect(engine.snapshot()).toMatchObject({ ...before })
+    expect(engine.snapshot().status).toContain("No reactor coolant pump 5")
+  })
+
+  it("logs only a change of state", () => {
+    const engine = createEngine()
+    engine.send({ type: "switchPump", pump: 0, on: true })
+    engine.send({ type: "switchPump", pump: 0, on: true })
+    engine.send({ type: "switchPump", pump: 0, on: false })
+    engine.send({ type: "switchResidualHeatRemoval", on: false })
+    engine.send({ type: "switchResidualHeatRemoval", on: false })
+    expect(engine.snapshot().log.map((entry) => entry.text)).toEqual([
+      "Started reactor coolant pump 1",
+      "Stopped reactor coolant pump 1",
+      "Residual heat removal off",
+    ])
+  })
+})
+
+describe("residual heat removal", () => {
+  it("holds 50 °C against the heat of the pumps", () => {
+    const engine = createEngine()
+    pumps(engine, true)
+    const snapshot = run(engine, 3 * 3600)
+    expect(snapshot.coolantAverage).toBeCloseTo(50, 1)
+    expect(snapshot.heat.residualHeatRemoval).toBeCloseTo(14, 1)
+    expect(snapshot.energy.added - snapshot.energy.removed).toBeCloseTo(snapshot.energy.stored, 3)
+  })
+
+  it.each([true, false])("cools a warm loop with at most 30 MW, pumps running: %s", (running) => {
+    const engine = heatingUp()
+    run(engine, 3600)
+    if (!running) pumps(engine, false)
+    engine.send({ type: "switchResidualHeatRemoval", on: true })
+    expect(run(engine, 60).heat.residualHeatRemoval).toBe(30)
+    const snapshot = run(engine, 4 * 3600)
+    expect(snapshot.coolantAverage).toBeCloseTo(50, 0)
+    expect(snapshot.hotLeg).toBeCloseTo(50, 0)
+  })
+
+  it("sends a change of temperature round the loop in seconds", () => {
+    const engine = heatingUp()
+    const before = run(engine, 3600)
+    engine.send({ type: "switchResidualHeatRemoval", on: true })
+    const soon = run(engine, 2)
+    const later = run(engine, 30)
+    // The cold leg answers first; the hot leg has caught up within half a minute
+    expect(soon.hotLeg - soon.coldLeg).toBeGreaterThan(before.hotLeg - before.coldLeg)
+    expect(later.hotLeg).toBeLessThan(before.hotLeg)
+  })
+
+  it.each([
+    ["hot-standby", "pressure not below 30 bar"],
+    ["critical", "pressure not below 30 bar"],
+  ] as const)("is refused and lamps blocked in %s", (preset, reason) => {
+    const engine = createEngine(preset)
+    expect(engine.snapshot().residualHeatRemovalBlocked).toBe(true)
+    const result = engine.send({ type: "switchResidualHeatRemoval", on: true })
+    expect(result).toEqual({ ok: false, reason: `Residual heat removal refused: ${reason}` })
+    expect(engine.snapshot()).toMatchObject({
+      residualHeatRemoval: false,
+    })
+    expect(engine.snapshot().status).toContain(`Residual heat removal refused: ${reason}`)
+  })
+
+  it("clears the reason with the next accepted switching or preset", () => {
+    const engine = createEngine("hot-standby")
+    const refused = () => engine.snapshot().status.some((reason) => reason.startsWith("Residual"))
+    engine.send({ type: "switchResidualHeatRemoval", on: true })
+    engine.send({ type: "setSpeed", speed: 10 })
+    expect(refused()).toBe(true)
+    engine.send({ type: "switchPump", pump: 0, on: false })
+    expect(refused()).toBe(false)
+    engine.send({ type: "switchResidualHeatRemoval", on: true })
+    engine.send({ type: "loadPreset", preset: "cold-shutdown" })
+    expect(refused()).toBe(false)
+    expect(engine.snapshot().residualHeatRemovalBlocked).toBe(false)
+  })
+})
+
+describe("rod withdrawal block", () => {
+  // Past boiling at the fixed 25 bar, until the pressurizer raises the pressure
+  it("follows the live coolant temperature and lifts once pump heat has warmed it", () => {
+    const engine = heatingUp()
+    engine.send({ type: "selectRods", selection: "SA" })
+    expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: false, reason: COLD_BLOCK })
+    run(engine, 10 * 3600)
+    expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: true })
+    expect(engine.snapshot().status).not.toContain(COLD_BLOCK)
+  })
+})
+
+describe("interim heat sink", () => {
+  it.each(["hot-standby", "critical"] as const)("holds %s against the pump heat", (preset) => {
+    const snapshot = run(createEngine(preset), 3600)
+    expect(snapshot.coolantAverage).toBeCloseTo(292, 9)
+    expect(snapshot.heat.heatSink).toBe(14)
+    expect(snapshot.energy.removed).toBeCloseTo(14 * 3600, 3)
+  })
+
+  it("does nothing while heating up", () => {
+    expect(run(heatingUp(), 3600).heat.heatSink).toBe(0)
+  })
+})

@@ -1,9 +1,12 @@
 /**
  * The engine: a plain step of plant time behind commands and snapshots (ADR 0001, 0008).
- * No React and no knowledge of the board; a lint rule enforces that. The rod drive has its own modules; physics follows in later issues.
+ * No React and no knowledge of the board; a lint rule enforces that. The rod drive and the primary loop have their own
+ * modules.
  */
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
+import { createPrimaryLoop } from "./primary.ts"
+import type { PrimaryReadout } from "./primary.ts"
 import { createRodDrive } from "./rods/drive.ts"
 import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
 import type { Direction } from "./rods/sequence.ts"
@@ -23,6 +26,9 @@ export type Command =
   // The lever is held until it is released
   | { readonly type: "moveRods"; readonly direction: Direction }
   | { readonly type: "releaseRods" }
+  // Pumps are numbered from 0
+  | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
+  | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
 
 export type CommandResult = { readonly ok: true } | { readonly ok: false; readonly reason: string }
 
@@ -35,7 +41,8 @@ export type LogEntry = {
 }
 
 export type Snapshot = PlantState &
-  RodSnapshot & {
+  RodSnapshot &
+  PrimaryReadout & {
     // Why something is blocked or was refused; empty when there is nothing to report
     readonly status: readonly string[]
     // Plant time in seconds since the preset was loaded
@@ -61,6 +68,7 @@ const refuse = (reason: string): CommandResult => ({ ok: false, reason })
 export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let preset = initial
   let plant = PRESETS[initial]
+  let primary = createPrimaryLoop(plant)
   let steps = 0
   let speed: PlaybackSpeed = 0
   let log: LogEntry[] = []
@@ -94,6 +102,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     if (!Object.keys(PRESETS).includes(next)) return refuse(`No preset ${next}`)
     preset = next
     plant = PRESETS[next]
+    primary = createPrimaryLoop(plant)
     steps = 0
     speed = 0
     log = []
@@ -101,6 +110,28 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     rods = createRods()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
     return OK
+  }
+
+  // The preset with the values that are live by now
+  const live = (): PlantState => ({ ...plant, coolantAverage: primary.coolant() })
+
+  // Passes on what the equipment answered; only a change of state is logged
+  const switched = (reason: string | null, changed: boolean, text: string): CommandResult => {
+    if (reason !== null) return refuse(reason)
+    if (changed) record("action", text)
+    return OK
+  }
+
+  const switchPump = (pump: number, on: boolean): CommandResult => {
+    const changed = primary.running(pump) !== on
+    const reason = primary.switchPump(pump, on, plant.pressure)
+    return switched(reason, changed, `${on ? "Started" : "Stopped"} reactor coolant pump ${pump + 1}`)
+  }
+
+  const switchResidualHeatRemoval = (on: boolean): CommandResult => {
+    const changed = primary.inService() !== on
+    const reason = primary.switchResidualHeatRemoval(on, plant.pressure)
+    return switched(reason, changed, `Residual heat removal ${on ? "on" : "off"}`)
   }
 
   return {
@@ -113,22 +144,27 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         case "selectRods":
           return noted(rods.select(command.selection))
         case "moveRods":
-          return noted(rods.move(command.direction, plant))
+          return noted(rods.move(command.direction, live()))
         case "releaseRods":
           return rods.release()
+        case "switchPump":
+          return noted(switchPump(command.pump, command.on))
+        case "switchResidualHeatRemoval":
+          return noted(switchResidualHeatRemoval(command.on))
         default:
           return refuse("Unknown command")
       }
     },
     step: () => {
       steps += 1
-      rods.step(plant)
+      rods.step(live())
+      primary.step(plant.pressure, STEP_SECONDS)
     },
     speed: () => speed,
     snapshot: () => {
-      const status = [...new Set([...rods.blocks(plant), ...(refusal === null ? [] : [refusal])])]
+      const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
       const own = { status, plantTime: plantTime(), speed, preset, log }
-      return structuredClone({ ...plant, ...rods.snapshot(), ...own })
+      return structuredClone({ ...plant, ...primary.readout(plant.pressure), ...rods.snapshot(), ...own })
     },
   }
 }
