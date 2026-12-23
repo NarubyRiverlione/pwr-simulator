@@ -61,5 +61,6 @@ describe("edge: a pump lost at power", () => {
     expect(events.indexOf("SCRAM: coolant flow low")).toBeGreaterThan(
       events.indexOf("Alarm: Coolant flow low"),
     )
-  })
+    // Over an hour of plant time at every speed, under coverage too
+  }, 180_000)
 })
