@@ -1,6 +1,6 @@
 /**
- * The alarms that are on, from the conditions of the plant. So far an alarm is new while its condition holds and gone
- * when it ends; acknowledge and the rest of the life cycle come with the annunciator (issue #22).
+ * The condition of the alarm the pressurizer raises: a relief or safety valve open. Its life cycle, and every
+ * other alarm, is in protection/.
  */
 import type { Alarm } from "./presets.ts"
 

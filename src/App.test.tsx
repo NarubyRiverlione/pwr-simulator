@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import App from "./App.tsx"
 
@@ -59,7 +59,8 @@ describe("App", () => {
     expect(clock()).toBe("00:00:00")
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Reactor")
     click("Event log")
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+    const log = within(screen.getByRole("complementary"))
+    expect(log.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "00:00:00 Loaded preset: Hot standby",
     ])
   })

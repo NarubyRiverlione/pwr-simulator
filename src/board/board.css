@@ -126,3 +126,58 @@ aside {
   min-width: 10rem;
   font-size: 1.2rem;
 }
+
+button.scram {
+  padding: 8px 20px;
+  border: 2px solid #5a0b0b;
+  border-radius: 20px;
+  background: #a01616;
+  color: #fff;
+  font-weight: bold;
+}
+
+.annunciator {
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+  align-items: center;
+}
+
+.annunciator ul {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  flex: 1;
+  padding: 6px;
+  border: 1px solid #555;
+  background: #e8e4d4;
+  text-align: center;
+}
+
+.tile.new {
+  animation: flash 0.4s steps(1) infinite;
+}
+
+.tile.cleared {
+  animation: flash 1.6s steps(1) infinite;
+}
+
+.tile.acknowledged {
+  background: #ffd23f;
+}
+
+@keyframes flash {
+  0% {
+    background: #ffd23f;
+  }
+  50% {
+    background: #e8e4d4;
+  }
+}

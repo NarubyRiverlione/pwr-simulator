@@ -3,6 +3,8 @@
  */
 
 import { solveCritical } from "./core/critical.ts"
+import type { Alarm } from "./protection/alarms.ts"
+import type { ScramId } from "./protection/scrams.ts"
 
 export type PresetId = "cold-shutdown" | "hot-standby" | "critical"
 
@@ -14,10 +16,7 @@ export const PRESET_NAMES: Readonly<Record<PresetId, string>> = {
 
 export type Bank = "A" | "B" | "C" | "D" | "SA" | "SB" | "SC" | "SD" | "SE"
 
-export type Alarm = {
-  readonly id: string
-  readonly state: "new" | "acknowledged" | "cleared"
-}
+export type { Alarm } from "./protection/alarms.ts"
 
 export type PlantState = {
   // Percent withdrawn per rod group of each bank
@@ -38,6 +37,8 @@ export type PlantState = {
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
   readonly energy: { readonly added: number; readonly removed: number; readonly stored: number }
   readonly alarms: readonly Alarm[]
+  // Startup scrams blocked by hand
+  readonly blockedScrams: readonly ScramId[]
 }
 
 function rods(shutdown: number, a: number, b: number, c: number, d: number): PlantState["rods"] {
@@ -63,6 +64,7 @@ const COMMON = {
   pressureControl: true,
   energy: { added: 0, removed: 0, stored: 0 },
   alarms: [],
+  blockedScrams: [],
 }
 
 const HOT = {
@@ -85,5 +87,10 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
   // Bank C is solved for zero reactivity
-  critical: { ...HOT, rods: solveCritical({ ...HOT, rods: rods(100, 100, 87, 0, 0) }, "C"), power: 0.001 },
+  critical: {
+    ...HOT,
+    rods: solveCritical({ ...HOT, rods: rods(100, 100, 87, 0, 0) }, "C"),
+    power: 0.001,
+    blockedScrams: ["source-range"],
+  },
 }

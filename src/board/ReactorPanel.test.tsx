@@ -132,4 +132,26 @@ describe("Reactor panel", () => {
     await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
     expect(sent()).toEqual([OUT, RELEASE])
   })
+
+  it("resets the scram and sets or removes the source range block", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.click(button("Reset scram"))
+    fireEvent.click(button("Block source range high"))
+    cleanup()
+    const state = {
+      scram: "manual",
+      blockedScrams: ["source-range"],
+      blockableScrams: ["source-range"],
+    } as const
+    render(<Board snapshot={{ ...snapshot, ...state }} send={send} />)
+    expect(button("Block source range high").getAttribute("aria-pressed")).toBe("true")
+    expect(screen.getByText("Scrammed").className).toContain("lit")
+    expect(screen.getByText("Block available").className).toContain("lit")
+    fireEvent.click(button("Block source range high"))
+    expect(sent()).toEqual([
+      { type: "resetScram" },
+      { type: "blockScram", scram: "source-range", on: true },
+      { type: "blockScram", scram: "source-range", on: false },
+    ])
+  })
 })

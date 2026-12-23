@@ -1,7 +1,7 @@
 /**
  * The engine: a plain step of plant time behind commands and snapshots (ADR 0001, 0008).
- * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core and the primary loop have
- * their own modules.
+ * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core, the primary loop and the
+ * protections have their own modules.
  */
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
@@ -9,6 +9,9 @@ import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
+import { createProtection } from "./protection/protection.ts"
+import type { ProtectionSnapshot } from "./protection/protection.ts"
+import type { ScramId, Readings } from "./protection/scrams.ts"
 import { createRodDrive } from "./rods/drive.ts"
 import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
 import type { Direction } from "./rods/sequence.ts"
@@ -32,6 +35,10 @@ export type Command =
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
+  | { readonly type: "scram" }
+  | { readonly type: "resetScram" }
+  | { readonly type: "blockScram"; readonly scram: ScramId; readonly on: boolean }
+  | { readonly type: "acknowledge" }
 
 export type CommandResult = { readonly ok: true } | { readonly ok: false; readonly reason: string }
 
@@ -39,14 +46,15 @@ export type LogEntry = {
   // Plant time in seconds
   readonly time: number
   // Playback entries are about the session, not the plant
-  readonly kind: "playback" | "action"
+  readonly kind: "playback" | "action" | "alarm" | "scram"
   readonly text: string
 }
 
 export type Snapshot = PlantState &
   RodSnapshot &
   PrimaryReadout &
-  CoreSnapshot & {
+  CoreSnapshot &
+  ProtectionSnapshot & {
     // Why something is blocked or was refused; empty when there is nothing to report
     readonly status: readonly string[]
     // Plant time in seconds since the preset was loaded
@@ -85,7 +93,14 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     log = [...log, { time: plantTime(), kind, text }]
   }
 
-  const createRods = () => createRodDrive(plant.rods, (text) => record("action", text))
+  const createProtections = () => createProtection(plant.blockedScrams, record)
+  const createRods = () =>
+    createRodDrive(plant.rods, (text) => record("action", text), {
+      scrammed: () => protection.scrammed(),
+      period: () => core.snapshot().period,
+      shortPeriodShown: () => protection.shortPeriod(),
+    })
+  let protection = createProtections()
   let rods = createRods()
   let core = createCore(plant)
 
@@ -112,6 +127,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     speed = 0
     log = []
     refusal = null
+    protection = createProtections()
     rods = createRods()
     core = createCore(plant)
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
@@ -125,6 +141,23 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     fuel: primary.fuel(),
     pressure: primary.pressure(),
   })
+
+  const readings = (): Readings => ({
+    ...core.snapshot(),
+    coolantAverage: primary.coolant(),
+    valveOpen: primary.valveOpen(),
+  })
+
+  // Playback drops to 1× on a scram or a new alarm (ADR 0008)
+  const protect = () => {
+    if (protection.update(readings(), rods.pullingOut()) && speed > 1) setSpeed(1)
+  }
+
+  // A command the protections have to see at once
+  const watched = (result: CommandResult): CommandResult => {
+    protect()
+    return noted(result)
+  }
 
   // Passes on what the equipment answered; only a change of state is logged
   const switched = (reason: string | null, changed: boolean, text: string): CommandResult => {
@@ -159,11 +192,22 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         case "loadPreset":
           return loadPreset(command.preset)
         case "selectRods":
-          return noted(rods.select(command.selection))
+          return watched(rods.select(command.selection))
         case "moveRods":
-          return noted(rods.move(command.direction, live()))
-        case "releaseRods":
-          return rods.release()
+          return watched(rods.move(command.direction, live()))
+        case "releaseRods": {
+          const result = rods.release()
+          protect()
+          return result
+        }
+        case "scram":
+          return watched(protection.manualScram())
+        case "resetScram":
+          return watched(protection.reset(rods.allIn()))
+        case "blockScram":
+          return watched(protection.block(command.scram, command.on, readings()))
+        case "acknowledge":
+          return noted(protection.acknowledge())
         case "switchPump":
           return noted(switchPump(command.pump, command.on))
         case "switchResidualHeatRemoval":
@@ -179,13 +223,15 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       rods.step(live())
       primary.step(STEP_SECONDS)
       core.step({ ...live(), rods: rods.snapshot().rods }, STEP_SECONDS)
+      protect()
     },
     speed: () => speed,
     snapshot: () => {
       const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
       const own = { status, plantTime: plantTime(), speed, preset, log }
-      const readings = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
-      return structuredClone({ ...plant, ...readings, ...own })
+      const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
+      // The protections give the alarms their life cycle, so theirs come last
+      return structuredClone({ ...plant, ...equipment, ...protection.snapshot(readings()), ...own })
     },
   }
 }

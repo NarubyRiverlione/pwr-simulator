@@ -9,4 +9,6 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 
 Relief and safety valves act on their own and never stick.
 
+The withdrawal block on a short period comes and goes about once a second while the lever is held against it, as the period lengthens when the rods stop. The block follows the period, but the status LCD and the alarm hold it until the lever is let go, so that it is one alarm and not a hundred. The coolant cold alarm likewise stands from the try until the lever is let go.
+
 A session ends when the coolant outlet reaches boiling, the average fuel temperature reaches 1400 °C (assumed, standing for the hottest spot melting) or primary pressure reaches 190 bar (general knowledge, not in the research). Boiling ends it at once, not by way of fuel temperature: the model keeps the coolant liquid (ADR 0006) and cannot show what happens next.

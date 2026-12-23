@@ -1,6 +1,7 @@
 /**
  * The clock around the engine: turns elapsed real time into whole steps at the playback speed (ADR 0008).
- * It never changes the step size, so a session gives the same result at every speed (ADR 0005).
+ * It never changes the step size, so a session gives the same result at every speed (ADR 0005). The speed can drop
+ * on a step, on a scram or a new alarm, and the steps still owed then follow the new speed.
  */
 import { STEP_SECONDS } from "./engine.ts"
 import type { Engine } from "./engine.ts"
@@ -17,10 +18,15 @@ export function createClock(engine: Engine): Clock {
   let owed = 0
   return {
     advance: (elapsedSeconds) => {
-      owed += (elapsedSeconds * engine.speed()) / STEP_SECONDS
-      const due = Math.floor(owed + TOLERANCE)
-      owed -= due
-      for (let i = 0; i < due; i++) engine.step()
+      let speed = engine.speed()
+      owed += (elapsedSeconds * speed) / STEP_SECONDS
+      while (owed + TOLERANCE >= 1) {
+        engine.step()
+        owed -= 1
+        const next = engine.speed()
+        if (next !== speed) owed *= next / speed
+        speed = next
+      }
     },
   }
 }

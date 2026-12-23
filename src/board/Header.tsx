@@ -1,8 +1,9 @@
 /**
- * The header shown on every page. Later tickets add the annunciator and SCRAM button.
+ * The header shown on every page, with the annunciator and the SCRAM button.
  */
 import { PLAYBACK_SPEEDS, PRESET_NAMES } from "../engine/index.ts"
 import type { Command, PresetId, Snapshot } from "../engine/index.ts"
+import { Annunciator } from "./Annunciator.tsx"
 import { formatPlantTime } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
@@ -56,6 +57,10 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
       <button type="button" aria-expanded={logOpen} onClick={toggleLog}>
         Event log
       </button>
+      <button type="button" className="scram" onClick={() => send({ type: "scram" })}>
+        SCRAM
+      </button>
+      <Annunciator alarms={snapshot.alarms} send={send} />
     </header>
   )
 }

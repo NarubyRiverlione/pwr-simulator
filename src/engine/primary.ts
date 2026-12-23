@@ -115,6 +115,7 @@ export function createPrimaryLoop(start: PlantState) {
     running: (pump: number) => pumps[pump] === true,
     inService: () => residualHeatRemoval,
     controlling: () => pressureControl,
+    valveOpen: () => activeAlarms(pressurizer.readout()).length > 0,
     pressure: pressurizer.pressure,
     readout: (): PrimaryReadout => {
       const vessel = pressurizer.readout()

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { createEngine, STEP_SECONDS } from "../engine.ts"
 import type { Engine } from "../engine.ts"
 import type { PresetId } from "../presets.ts"
-import { BETA } from "./kinetics.ts"
 import { doppler, moderator, reactivity } from "./reactivity.ts"
 
 const run = (engine: Engine, seconds: number) => {
@@ -93,22 +92,6 @@ describe("core with moving rods", () => {
     expect(falling.period).toBeLessThan(0)
     expect(falling.power).toBeLessThan(rising.power)
   })
-
-  it.each(["sequence", "C", "D"])(
-    "stays well short of prompt critical up to the 15 s period, withdrawing %s at full speed",
-    (selection) => {
-      const engine = createEngine("critical")
-      engine.send({ type: "selectRods", selection })
-      engine.send({ type: "moveRods", direction: "out" })
-      let snapshot = engine.snapshot()
-      // The period at which the protection scrams (ADR 0007)
-      while (snapshot.period === null || snapshot.period < 0 || snapshot.period > 15) {
-        expect(snapshot.plantTime).toBeLessThan(600)
-        snapshot = run(engine, STEP_SECONDS)
-      }
-      expect(snapshot.reactivity).toBeLessThan((BETA / 1e-5) * 0.5)
-    },
-  )
 })
 
 describe("temperature feedback", () => {

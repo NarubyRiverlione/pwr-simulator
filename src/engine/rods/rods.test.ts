@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { createEngine } from "../engine.ts"
 import type { Command, Engine } from "../engine.ts"
+import { PRESETS } from "../presets.ts"
 import type { Bank, PresetId } from "../presets.ts"
+import { createRodDrive } from "./drive.ts"
 
 const COLD = "WITHDRAWAL BLOCKED: COOLANT BELOW 288 °C"
 const SHUTDOWN = "CONTROL BANKS BLOCKED: SHUTDOWN BANKS NOT OUT"
@@ -38,6 +40,23 @@ const steps = (engine: Engine, bank: Bank) => (Math.min(...engine.snapshot().rod
 const control = (engine: Engine) => (["A", "B", "C", "D"] as const).map((bank) => steps(engine, bank))
 const expectControl = (engine: Engine, expected: number[]) => {
   for (const [i, value] of control(engine).entries()) expect(value).toBeCloseTo(expected[i] as number, 6)
+}
+
+// The rod drive alone, with no protection in the way: through the engine the short period block stops a full
+// withdrawal, as nothing warms the core yet
+function bench(): Engine {
+  const plant = PRESETS["hot-standby"]
+  const drive = createRodDrive(plant.rods, () => undefined, {
+    scrammed: () => false,
+    period: () => null,
+    shortPeriodShown: () => false,
+  })
+  const send = (command: Command) => {
+    if (command.type === "selectRods") return drive.select(command.selection)
+    if (command.type === "moveRods") return drive.move(command.direction, plant)
+    return drive.release()
+  }
+  return { send, step: () => drive.step(plant), snapshot: drive.snapshot } as unknown as Engine
 }
 
 describe("selection", () => {
@@ -178,7 +197,7 @@ describe("rod sequence", () => {
   ]
 
   it("withdraws A, B, C, D with overlap and inserts in reverse", () => {
-    const engine = shutdownOut()
+    const engine = shutdownOut(bench())
     engine.send({ type: "selectRods", selection: "sequence" })
     engine.send({ type: "moveRods", direction: "out" })
     let travelled = 0
@@ -210,7 +229,7 @@ describe("next group advice", () => {
   const next = (engine: Engine) => engine.snapshot().nextGroup
 
   it("follows the preferred order", () => {
-    const engine = engineAt()
+    const engine = bench()
     expect(next(engine)).toBe("NEXT: SHUTDOWN BANKS")
     shutdownOut(engine)
     expect(next(engine)).toBe("NEXT: A")

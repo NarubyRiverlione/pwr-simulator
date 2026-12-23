@@ -46,11 +46,14 @@ function numbers(value: unknown): number[] {
   return Object.values(value).flatMap(numbers)
 }
 
-function check(start: Snapshot, now: Snapshot): void {
+// Also used by scenarios that step the engine themselves
+export function check(start: Snapshot, now: Snapshot): void {
   const fail = (what: string) => {
     throw new Error(`${what} at plant time ${now.plantTime} s`)
   }
   if (!numbers(now).every(Number.isFinite)) fail("Invalid number")
+  // Beyond prompt critical the solver gives nonsense, huge or negative
+  for (const name of ["power", "countRate"] as const) if (now[name] < 0) fail(`Negative ${name}`)
   for (const [name, [low, high]] of Object.entries(RANGES)) {
     const value = now[name as keyof typeof RANGES]
     if (value < low || value > high) fail(`${name} ${value} out of range`)
@@ -69,7 +72,14 @@ function plantOf({ speed: _speed, log, ...plant }: Snapshot) {
 
 // Without a speed the engine is stepped directly, otherwise through the clock
 function play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed) {
-  const clock = createClock(engine)
+  let steps = 0
+  const clock = createClock({
+    ...engine,
+    step: () => {
+      steps += 1
+      engine.step()
+    },
+  })
   const stepsPerSecond = Math.round(1 / STEP_SECONDS)
   const send = (command: Command) => engine.send(command)
   send({ type: "loadPreset", preset: scenario.preset })
@@ -84,8 +94,12 @@ function play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed) {
     if (speed === undefined) {
       for (let i = 0; i < stepsPerSecond; i++) engine.step()
     } else {
-      send({ type: "setSpeed", speed })
-      clock.advance(1 / speed)
+      // A scram or a new alarm drops the speed partway, so ask again until the whole second has passed
+      const target = steps + stepsPerSecond
+      while (steps < target) {
+        send({ type: "setSpeed", speed })
+        clock.advance(((target - steps) * STEP_SECONDS) / speed)
+      }
     }
     now = engine.snapshot()
     check(start, now)
