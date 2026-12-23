@@ -27,7 +27,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ### #18 Clock, presets and page shell
 
-- **Check:** pause and each playback speed; plant time stands still while the tab is hidden; loading a preset keeps the page and starts paused; arrow keys, Page Up, Page Down and Esc; reloading keeps the page.
+- **Check:** pause and each playback speed; plant time stands still while the tab is hidden; loading a preset keeps the page and starts at 1×, as does opening the simulator; arrow keys, Page Up, Page Down and Esc; reloading keeps the page.
 
 ### #19 Water and steam properties
 

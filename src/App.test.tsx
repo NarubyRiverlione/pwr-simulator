@@ -22,11 +22,11 @@ describe("App", () => {
     vi.restoreAllMocks()
   })
 
-  it("opens in cold shutdown, paused", () => {
+  it("opens in cold shutdown, running at 1×", () => {
     render(<App />)
     pass(5000)
-    expect(clock()).toBe("00:00:00")
-    expect(screen.getByRole("button", { name: "Pause" }).getAttribute("aria-pressed")).toBe("true")
+    expect(clock()).toBe("00:00:05")
+    expect(screen.getByRole("button", { name: "1×" }).getAttribute("aria-pressed")).toBe("true")
     expect(screen.getByText("Coolant average: 50 °C")).toBeTruthy()
   })
 
@@ -49,20 +49,32 @@ describe("App", () => {
     expect(clock()).toBe("00:00:20")
   })
 
-  it("loads a preset paused at time zero and stays on the page", () => {
+  it("loads a preset at time zero, running at 1×, and stays on the page", () => {
     window.location.hash = "#reactor"
     render(<App />)
     click("10×")
     pass(1000)
     click("Hot standby")
-    pass(1000)
     expect(clock()).toBe("00:00:00")
+    pass(1000)
+    expect(clock()).toBe("00:00:01")
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Reactor")
     click("Event log")
     const log = within(screen.getByRole("complementary"))
     expect(log.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "00:00:00 Loaded preset: Hot standby",
     ])
+  })
+
+  it("drops the rods on a scram right after a preset is loaded", () => {
+    window.location.hash = "#reactor"
+    render(<App />)
+    const position = () => screen.getByRole("meter", { name: "SC withdrawn" }).getAttribute("aria-valuenow")
+    click("Critical")
+    expect(position()).toBe("100")
+    click("SCRAM")
+    pass(3000)
+    expect(position()).toBe("0")
   })
 
   it("moves rods only while the lever is held, and lets go when a preset is loaded", () => {
