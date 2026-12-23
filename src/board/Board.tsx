@@ -27,7 +27,11 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
       <main>
         <h1>{PAGE_NAMES[page]}</h1>
         {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
-        {page === "overview" && <Overview snapshot={snapshot} />}
+        {page === "overview" && (
+          <div className="plate">
+            <Overview snapshot={snapshot} />
+          </div>
+        )}
         {page === "reactor" && <ReactorPanel snapshot={snapshot} send={send} />}
       </main>
       {logOpen && (

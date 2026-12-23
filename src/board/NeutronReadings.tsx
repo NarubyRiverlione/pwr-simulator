@@ -14,15 +14,18 @@ export function NeutronReadings({ power, countRate, reactivity, period }: Props)
     ["Reactor period", formatPeriod(period)],
   ] as const
   return (
-    <section aria-label="Neutron readings" className="readings">
-      {readings.map(([name, value]) => (
-        <div key={name}>
-          <div>{name}</div>
-          <output aria-label={name} className="lcd">
-            {value}
-          </output>
-        </div>
-      ))}
+    <section aria-label="Neutron readings" className="plate">
+      <h2>Neutrons</h2>
+      <div className="readings">
+        {readings.map(([name, value]) => (
+          <div key={name}>
+            <div>{name}</div>
+            <output aria-label={name} className="lcd">
+              {value}
+            </output>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

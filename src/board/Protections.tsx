@@ -10,9 +10,9 @@ type Props = Pick<Snapshot, "scram" | "blockedScrams" | "blockableScrams"> & {
 
 export function Protections({ scram, blockedScrams, blockableScrams, send }: Props) {
   return (
-    <fieldset>
-      <legend>Protections</legend>
-      <p>
+    <section aria-label="Protections" className="plate">
+      <h2>Protections</h2>
+      <p className="controls">
         <button type="button" onClick={() => send({ type: "resetScram" })}>
           Reset scram
         </button>
@@ -21,7 +21,7 @@ export function Protections({ scram, blockedScrams, blockableScrams, send }: Pro
       {STARTUP_BLOCKS.map(({ id, name }) => {
         const blocked = blockedScrams.includes(id)
         return (
-          <p key={id}>
+          <p key={id} className="controls">
             <button
               type="button"
               aria-pressed={blocked}
@@ -33,6 +33,6 @@ export function Protections({ scram, blockedScrams, blockableScrams, send }: Pro
           </p>
         )
       })}
-    </fieldset>
+    </section>
   )
 }

@@ -39,31 +39,33 @@ export function RodLever({ lever, send }: { lever: Direction | null; send: (comm
   return (
     <fieldset className="lever">
       <legend>Rod lever</legend>
-      {DIRECTIONS.map(([direction, label]) => (
-        <button
-          key={direction}
-          type="button"
-          aria-pressed={lever === direction}
-          onPointerDown={(event: PointerEvent) => {
-            if (event.button === 0) hold(direction)
-          }}
-          onPointerUp={release}
-          onPointerCancel={release}
-          onPointerLeave={release}
-          onLostPointerCapture={release}
-          onBlur={release}
-          onKeyDown={(event: KeyboardEvent) => {
-            if (!HOLD_KEYS.includes(event.key)) return
-            event.preventDefault()
-            if (!event.repeat) hold(direction)
-          }}
-          onKeyUp={(event: KeyboardEvent) => {
-            if (HOLD_KEYS.includes(event.key)) release()
-          }}
-        >
-          {label}
-        </button>
-      ))}
+      <div className="controls">
+        {DIRECTIONS.map(([direction, label]) => (
+          <button
+            key={direction}
+            type="button"
+            aria-pressed={lever === direction}
+            onPointerDown={(event: PointerEvent) => {
+              if (event.button === 0) hold(direction)
+            }}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onPointerLeave={release}
+            onLostPointerCapture={release}
+            onBlur={release}
+            onKeyDown={(event: KeyboardEvent) => {
+              if (!HOLD_KEYS.includes(event.key)) return
+              event.preventDefault()
+              if (!event.repeat) hold(direction)
+            }}
+            onKeyUp={(event: KeyboardEvent) => {
+              if (HOLD_KEYS.includes(event.key)) release()
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </fieldset>
   )
 }

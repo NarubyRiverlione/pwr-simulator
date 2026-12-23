@@ -28,15 +28,25 @@ export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (co
   )
   return (
     <>
-      <NeutronReadings {...snapshot} />
-      <CoreDisplay rods={snapshot.rods} nextGroup={snapshot.nextGroup} />
-      <fieldset>
-        <legend>Rod selection</legend>
-        <p>{choice("sequence", "Rod sequence (preferred)")}</p>
-        <p>{SINGLE.map((selection) => choice(selection, selection))}</p>
-      </fieldset>
-      <RodLever lever={snapshot.lever} send={send} />
-      <Protections {...snapshot} send={send} />
+      <div className="wall">
+        <NeutronReadings {...snapshot} />
+      </div>
+      <div className="plate">
+        <h2>Core display</h2>
+        <CoreDisplay rods={snapshot.rods} nextGroup={snapshot.nextGroup} />
+      </div>
+      <div className="desk">
+        <section className="plate">
+          <h2>Rod control</h2>
+          <fieldset>
+            <legend>Rod selection</legend>
+            <div className="controls">{choice("sequence", "Rod sequence (preferred)")}</div>
+            <div className="controls">{SINGLE.map((selection) => choice(selection, selection))}</div>
+          </fieldset>
+          <RodLever lever={snapshot.lever} send={send} />
+        </section>
+        <Protections {...snapshot} send={send} />
+      </div>
     </>
   )
 }

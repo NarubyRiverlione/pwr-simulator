@@ -4,7 +4,7 @@
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
-import { PressurizerSection } from "./PressurizerSection.tsx"
+import { PressurizerControls, PressurizerReadings } from "./PressurizerSection.tsx"
 import { Reading } from "./Reading.tsx"
 
 export function PrimaryLoopPanel({
@@ -16,59 +16,70 @@ export function PrimaryLoopPanel({
 }) {
   return (
     <>
-      <section aria-label="Reactor coolant pumps">
-        <h2>Reactor coolant pumps</h2>
-        {snapshot.pumps.map((running, pump) => (
-          <fieldset key={pump}>
-            <legend>Pump {pump + 1}</legend>
-            <Lamp name={`Pump ${pump + 1} lamp`} lit={running} state={["Running", "Off"]} />
-            <button type="button" onClick={() => send({ type: "switchPump", pump, on: true })}>
-              Start pump {pump + 1}
+      <div className="wall">
+        <PressurizerReadings snapshot={snapshot} />
+        <section aria-label="Coolant" className="plate">
+          <h2>Coolant</h2>
+          <dl>
+            <Reading name="Coolant flow" value={snapshot.flow.toFixed(0)} unit="%" />
+            <Reading name="Hot leg" value={snapshot.hotLeg.toFixed(1)} unit="°C" />
+            <Reading name="Cold leg" value={snapshot.coldLeg.toFixed(1)} unit="°C" />
+            <Reading name="Coolant average" value={snapshot.coolantAverage.toFixed(1)} unit="°C" />
+            <Reading name="Fuel temperature" value={snapshot.fuel.toFixed(1)} unit="°C" />
+          </dl>
+        </section>
+        <section aria-label="Energy" className="plate">
+          <h2>Energy since the preset</h2>
+          <dl>
+            <Reading name="Heat added" value={(snapshot.energy.added / 1000).toFixed(1)} unit="GJ" />
+            <Reading name="Heat removed" value={(snapshot.energy.removed / 1000).toFixed(1)} unit="GJ" />
+            <Reading name="Heat stored" value={(snapshot.energy.stored / 1000).toFixed(1)} unit="GJ" />
+          </dl>
+        </section>
+      </div>
+      <div className="desk">
+        <section aria-label="Reactor coolant pumps" className="plate">
+          <h2>Reactor coolant pumps</h2>
+          {snapshot.pumps.map((running, pump) => (
+            <fieldset key={pump}>
+              <legend>Pump {pump + 1}</legend>
+              <div className="controls">
+                <Lamp name={`Pump ${pump + 1} lamp`} lit={running} state={["Running", "Off"]} />
+                <button type="button" onClick={() => send({ type: "switchPump", pump, on: true })}>
+                  Start pump {pump + 1}
+                </button>
+                <button type="button" onClick={() => send({ type: "switchPump", pump, on: false })}>
+                  Stop pump {pump + 1}
+                </button>
+              </div>
+            </fieldset>
+          ))}
+        </section>
+        <PressurizerControls snapshot={snapshot} send={send} />
+        <section aria-label="Residual heat removal" className="plate">
+          <h2>Residual heat removal</h2>
+          <div className="controls">
+            <Lamp
+              name="RHR in service lamp"
+              lit={snapshot.residualHeatRemoval}
+              state={["In service", "Out of service"]}
+            />
+            <Lamp
+              name="RHR blocked lamp"
+              lit={snapshot.residualHeatRemovalBlocked}
+              state={["Blocked", "Not blocked"]}
+            />
+          </div>
+          <div className="controls">
+            <button type="button" onClick={() => send({ type: "switchResidualHeatRemoval", on: true })}>
+              RHR on
             </button>
-            <button type="button" onClick={() => send({ type: "switchPump", pump, on: false })}>
-              Stop pump {pump + 1}
+            <button type="button" onClick={() => send({ type: "switchResidualHeatRemoval", on: false })}>
+              RHR off
             </button>
-          </fieldset>
-        ))}
-      </section>
-      <PressurizerSection snapshot={snapshot} send={send} />
-      <section aria-label="Residual heat removal">
-        <h2>Residual heat removal</h2>
-        <Lamp
-          name="RHR in service lamp"
-          lit={snapshot.residualHeatRemoval}
-          state={["In service", "Out of service"]}
-        />
-        <Lamp
-          name="RHR blocked lamp"
-          lit={snapshot.residualHeatRemovalBlocked}
-          state={["Blocked", "Not blocked"]}
-        />
-        <button type="button" onClick={() => send({ type: "switchResidualHeatRemoval", on: true })}>
-          RHR on
-        </button>
-        <button type="button" onClick={() => send({ type: "switchResidualHeatRemoval", on: false })}>
-          RHR off
-        </button>
-      </section>
-      <section aria-label="Coolant">
-        <h2>Coolant</h2>
-        <dl>
-          <Reading name="Coolant flow" value={snapshot.flow.toFixed(0)} unit="%" />
-          <Reading name="Hot leg" value={snapshot.hotLeg.toFixed(1)} unit="°C" />
-          <Reading name="Cold leg" value={snapshot.coldLeg.toFixed(1)} unit="°C" />
-          <Reading name="Coolant average" value={snapshot.coolantAverage.toFixed(1)} unit="°C" />
-          <Reading name="Fuel temperature" value={snapshot.fuel.toFixed(1)} unit="°C" />
-        </dl>
-      </section>
-      <section aria-label="Energy">
-        <h2>Energy since the preset</h2>
-        <dl>
-          <Reading name="Heat added" value={(snapshot.energy.added / 1000).toFixed(1)} unit="GJ" />
-          <Reading name="Heat removed" value={(snapshot.energy.removed / 1000).toFixed(1)} unit="GJ" />
-          <Reading name="Heat stored" value={(snapshot.energy.stored / 1000).toFixed(1)} unit="GJ" />
-        </dl>
-      </section>
+          </div>
+        </section>
+      </div>
     </>
   )
 }
