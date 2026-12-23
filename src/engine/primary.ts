@@ -133,6 +133,8 @@ export function createPrimaryLoop(start: PlantState) {
     },
     coolant: () => coolantAverage(loop),
     flow: () => loop.flow * 100,
+    // Temperature of the coolant leaving the core
+    outlet: () => loop.core,
     marginToBoiling,
     fuel: () => loop.fuel,
     running: (pump: number) => pumps[pump] === true,

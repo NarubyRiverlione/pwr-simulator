@@ -10,6 +10,7 @@ import { Overview } from "./Overview.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
 import { PAGE_NAMES, usePage } from "./pages.ts"
 import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
+import { SessionEndPanel } from "./SessionEndPanel.tsx"
 import "./board.css"
 
 export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
@@ -34,6 +35,7 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         toggleLog={() => setLogOpen(!logOpen)}
       />
       <main>
+        {snapshot.end && <SessionEndPanel end={snapshot.end} snapshot={snapshot} send={dispatch} />}
         {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
         {page === "overview" && (
           <div className="plate overview">

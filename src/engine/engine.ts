@@ -15,6 +15,8 @@ import type { ScramId, Readings } from "./protection/scrams.ts"
 import { createRodDrive } from "./rods/drive.ts"
 import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
 import type { Direction } from "./rods/sequence.ts"
+import { formatLimitValue, reachedLimit, SESSION_LIMITS } from "./sessionEnd.ts"
+import type { SessionEnd } from "./sessionEnd.ts"
 
 // One step of plant time in seconds (spec: 0.1 s)
 export const STEP_SECONDS = 0.1
@@ -50,7 +52,7 @@ export type LogEntry = {
   // Plant time in seconds
   readonly time: number
   // Playback entries are about the session, not the plant
-  readonly kind: "playback" | "action" | "alarm" | "scram"
+  readonly kind: "playback" | "action" | "alarm" | "scram" | "end"
   readonly text: string
 }
 
@@ -65,6 +67,8 @@ export type Snapshot = PlantState &
     readonly plantTime: number
     readonly speed: PlaybackSpeed
     readonly preset: PresetId
+    // Null while the session runs
+    readonly end: SessionEnd | null
     readonly log: readonly LogEntry[]
   }
 
@@ -81,6 +85,11 @@ const OK: CommandResult = { ok: true }
 
 const refuse = (reason: string): CommandResult => ({ ok: false, reason })
 
+const SESSION_ENDED = "Refused: the session has ended"
+
+// What still works once the session has ended (ADR 0007)
+const AFTER_THE_END: readonly Command["type"][] = ["acknowledge", "loadPreset"]
+
 // A session and every loaded preset start running, not paused (ADR 0008)
 const START_SPEED: PlaybackSpeed = 1
 
@@ -92,6 +101,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let speed: PlaybackSpeed = START_SPEED
   let log: LogEntry[] = []
   let refusal: string | null = null
+  let end: SessionEnd | null = null
 
   // Derived from the step count so repeated addition of 0.1 does not drift
   const plantTime = () => steps * STEP_SECONDS
@@ -134,6 +144,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     speed = START_SPEED
     log = []
     refusal = null
+    end = null
     protection = createProtections()
     rods = createRods()
     core = createCore(plant)
@@ -161,6 +172,20 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
   const protect = () => {
     if (protection.update(readings(), rods.pullingOut()) && speed > 1) setSpeed(1)
+  }
+
+  // Freezes the plant once a limit is reached
+  const endPastLimit = () => {
+    const reached = reachedLimit({
+      coolantOutlet: primary.outlet(),
+      marginToBoiling: primary.marginToBoiling(),
+      fuel: primary.fuel(),
+      pressure: primary.pressure(),
+    })
+    if (reached === null) return
+    end = { ...reached, time: plantTime() }
+    const value = formatLimitValue(reached.limit, reached.value)
+    record("end", `Session ended: ${SESSION_LIMITS[reached.limit].name}, ${value}`)
   }
 
   // A command the protections have to see at once
@@ -262,25 +287,30 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const perform = (command: Command): CommandResult =>
+    sessionCommand(command) ??
+    leverCommand(command) ??
+    rodCommand(command) ??
+    protectionCommand(command) ??
+    equipmentCommand(command) ??
+    refuse("Unknown command")
+
   return {
     send: (command) =>
-      sessionCommand(command) ??
-      leverCommand(command) ??
-      rodCommand(command) ??
-      protectionCommand(command) ??
-      equipmentCommand(command) ??
-      refuse("Unknown command"),
+      end !== null && !AFTER_THE_END.includes(command.type) ? noted(refuse(SESSION_ENDED)) : perform(command),
     step: () => {
+      if (end !== null) return
       steps += 1
       rods.step(live())
       primary.step(STEP_SECONDS, core.heat())
       core.step({ ...live(), rods: rods.positions() }, STEP_SECONDS)
       protect()
+      endPastLimit()
     },
     speed: () => speed,
     snapshot: () => {
       const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
-      const own = { status, plantTime: plantTime(), speed, preset }
+      const own = { status, plantTime: plantTime(), speed, preset, end }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       // The protections give the alarms their life cycle, so theirs come last
       const state = structuredClone({ ...plant, ...equipment, ...protection.snapshot(readings()), ...own })
