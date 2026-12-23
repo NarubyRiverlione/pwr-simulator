@@ -43,6 +43,18 @@ describe("scenario runner", () => {
     expect(() => runScenario(scenario, broken(bend))).toThrow(message)
   })
 
+  it("compares no playback speeds when the scenario says so, and still checks the run", () => {
+    const direct = { ...scenario, compareSpeeds: false }
+    const speedDependent = broken((s) => ({ power: s.speed }))
+    expect(runScenario(direct, speedDependent).final.plantTime).toBeCloseTo(5, 9)
+    expect(() =>
+      runScenario(
+        direct,
+        broken(() => ({ power: -1 })),
+      ),
+    ).toThrow(/Negative power/)
+  })
+
   it("accepts an energy balance within 1 %", () => {
     const energy = { added: 100, removed: 20, stored: 79.5 }
     expect(() =>

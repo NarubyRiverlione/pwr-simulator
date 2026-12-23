@@ -1,7 +1,7 @@
 /**
  * The headless scenario runner: drives the engine through commands and snapshots only (ADR 0009).
- * Every scenario is checked for invalid numbers, physical ranges, energy balance and the same result at every
- * playback speed.
+ * Every scenario is checked for invalid numbers, physical ranges, energy balance and, unless it says otherwise,
+ * the same result at every playback speed.
  */
 import { isDeepStrictEqual } from "node:util"
 import { createClock, createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "../src/engine/index.ts"
@@ -20,6 +20,8 @@ export type Scenario = {
   readonly seconds: number
   // The scripted operator: reads a snapshot once every plant second and may send commands
   readonly operate?: (snapshot: Snapshot, send: (command: Command) => CommandResult) => void
+  // False steps the engine directly only: for a very long run whose playback speeds a shorter one compares
+  readonly compareSpeeds?: boolean
 }
 
 export type Run = {
@@ -118,7 +120,8 @@ function* play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed): Gener
 // The log only grows, so it is compared whole when it has grown and at the end, and otherwise not again
 export function runScenario(scenario: Scenario, makeEngine: () => Engine = createEngine): Run {
   const direct = play(scenario, makeEngine())
-  const others = PLAYBACK_SPEEDS.filter((s) => s !== 0).map((speed) => ({
+  const speeds = scenario.compareSpeeds === false ? [] : PLAYBACK_SPEEDS.filter((s) => s !== 0)
+  const others = speeds.map((speed) => ({
     speed,
     run: play(scenario, makeEngine(), speed),
   }))

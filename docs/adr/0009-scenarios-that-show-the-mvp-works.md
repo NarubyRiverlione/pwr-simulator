@@ -28,7 +28,7 @@ The bands are loose enough for a believable plant and tight enough to catch a br
 
 **When a check fails:** only values marked as assumed may be tuned. Sourced values stay, nothing is added to speed a process up, and a band is widened only by the owner's decision.
 
-**In every scenario:** no invalid numbers, pressure and temperatures within physical range, energy balance closing within 1 %, the same result at every playback speed. One extra test checks that the fastest rod withdrawal stays well short of prompt critical.
+**In every scenario:** no invalid numbers, pressure and temperatures within physical range, energy balance closing within 1 %, the same result at every playback speed. Only the 48 hours at full power before the scram are run once: a shorter run with the same operator compares the speeds through power, scram and restart. One extra test checks that the fastest rod withdrawal stays well short of prompt critical.
 
 **Recorded runs:** each golden run's main values over time are committed and compared with a tolerance.
 

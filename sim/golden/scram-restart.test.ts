@@ -10,8 +10,11 @@ const HOUR = 3600
 // The slowest decay heat group takes days to build up: after 48 h at power the hour-after figure is within its band
 const SCRAM_AT = 48 * HOUR
 // The operator resets as soon as the rods are in, and waits for the decay heat check before pulling again
-const RESTART_AT = SCRAM_AT + HOUR
-const END = RESTART_AT + 0.75 * HOUR
+const RESTART_AFTER = HOUR
+const RESTART_AT = SCRAM_AT + RESTART_AFTER
+const END_AFTER = RESTART_AFTER + 0.75 * HOUR
+// The shorter run that compares the playback speeds: long enough to reach full power and hold it
+const SHORT_SCRAM_AT = 3 * HOUR
 // Percent power at which the operator holds the restarted reactor critical
 const HOLD_POWER = 0.001
 
@@ -57,20 +60,25 @@ function restart(snapshot: Snapshot, send: Send) {
 }
 
 // A scripted operator who keeps nothing of its own and goes by the plant time it reads
-function operate(snapshot: Snapshot, send: Send) {
+const operator = (scramAt: number) => (snapshot: Snapshot, send: Send) => {
   const time = Math.round(snapshot.plantTime)
-  if (time < SCRAM_AT) raise(snapshot, send)
-  else if (time === SCRAM_AT) send({ type: "scram" })
+  if (time < scramAt) raise(snapshot, send)
+  else if (time === scramAt) send({ type: "scram" })
   else if (snapshot.scram !== null) {
     if (Object.values(snapshot.rods).every((groups) => groups.every((percent) => percent === 0)))
       send({ type: "resetScram" })
-  } else if (time >= RESTART_AT) restart(snapshot, send)
+  } else if (time >= scramAt + RESTART_AFTER) restart(snapshot, send)
 }
 
 describe("golden: scram from full power and restart", () => {
-  // Two days of plant time at every playback speed
+  // Two days of plant time, stepped once
   it("leaves decay heat in the fuel, resets and comes back to critical", { timeout: 600_000 }, () => {
-    const { final, samples } = runScenario({ preset: "critical", seconds: END, operate })
+    const { final, samples } = runScenario({
+      preset: "critical",
+      seconds: SCRAM_AT + END_AFTER,
+      operate: operator(SCRAM_AT),
+      compareSpeeds: false,
+    })
     const at = (seconds: number) => samples[seconds / 60] as Snapshot
 
     const before = at(SCRAM_AT)
@@ -126,5 +134,19 @@ describe("golden: scram from full power and restart", () => {
       bankD: { value: (s) => s.rods.D[0] as number, within: 0.5 },
     })
     expect(differences).toEqual([])
+  })
+
+  // The runner itself throws when a playback speed gives another result
+  it("runs the same at every playback speed", { timeout: 120_000 }, () => {
+    const { final, samples } = runScenario({
+      preset: "critical",
+      seconds: SHORT_SCRAM_AT + END_AFTER,
+      operate: operator(SHORT_SCRAM_AT),
+    })
+    expect(Math.abs((samples[SHORT_SCRAM_AT / 60] as Snapshot).power - 100)).toBeLessThan(1)
+    expect(final.log.filter((e) => e.kind === "scram").map((e) => e.text)).toEqual(["SCRAM: manual"])
+    expect(final.log.map((entry) => entry.text)).toContain("Scram reset")
+    expect(final.scram).toBeNull()
+    expect(final.power).toBeGreaterThanOrEqual(HOLD_POWER)
   })
 })
