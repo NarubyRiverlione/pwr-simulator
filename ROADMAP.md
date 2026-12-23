@@ -18,13 +18,13 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) Scenario reports with graphs
+Next: [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35) Decide the open validation questions
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#14](https://github.com/NarubyRiverlione/pwr-simulator/issues/14) Publish to GitHub Pages with the steamboiler workflows | M1 MVP | needs-triage |  |  |  |
 | 2 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) Spec: PWR MVP | M1 MVP | — |  |  |  |
-| 3 | [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) Scenario reports with graphs | M1 MVP | ready-for-agent |  |  |  |
+| 3 | [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) Scenario reports with graphs | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
 | 4 | [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35) Decide the open validation questions | M1 MVP | ready-for-human |  |  | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) [#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38) |
 | 5 | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session | M1 MVP | ready-for-agent |  | [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35) | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) |
 | 6 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) |  |
