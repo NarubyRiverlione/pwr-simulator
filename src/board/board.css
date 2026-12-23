@@ -56,6 +56,41 @@ h1 {
   text-transform: uppercase;
 }
 
+/* The title lies over the diagram's empty corner, so it takes no row of its own */
+.plate.overview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+}
+
+/* The overview page is as high as the window; the diagram takes what the header leaves */
+#root:has(.overview) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+#root:has(.overview) main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.overview .mimic {
+  display: block;
+  height: 100%;
+}
+
+.overview h1 {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  margin: 0;
+  color: #1a1a1a;
+}
+
 .wall,
 .desk {
   display: grid;

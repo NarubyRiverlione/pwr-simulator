@@ -34,10 +34,11 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         toggleLog={() => setLogOpen(!logOpen)}
       />
       <main>
-        <h1>{PAGE_NAMES[page]}</h1>
+        {page !== "overview" && <h1>{PAGE_NAMES[page]}</h1>}
         {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
         {page === "overview" && (
-          <div className="plate">
+          <div className="plate overview">
+            <h1>{PAGE_NAMES[page]}</h1>
             <Overview snapshot={snapshot} />
           </div>
         )}
