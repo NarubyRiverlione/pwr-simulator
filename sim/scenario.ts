@@ -1,0 +1,109 @@
+/**
+ * The headless scenario runner: drives the engine through commands and snapshots only (ADR 0009).
+ * Every scenario is checked for invalid numbers, physical ranges, energy balance and the same result at every
+ * playback speed.
+ */
+import { isDeepStrictEqual } from "node:util"
+import { createClock, createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "../src/engine/index.ts"
+import type {
+  Command,
+  CommandResult,
+  Engine,
+  PlaybackSpeed,
+  PresetId,
+  Snapshot,
+} from "../src/engine/index.ts"
+
+export type Scenario = {
+  readonly preset: PresetId
+  // Plant time to run, in whole seconds
+  readonly seconds: number
+  // The scripted operator: reads a snapshot once every plant second and may send commands
+  readonly operate?: (snapshot: Snapshot, send: (command: Command) => CommandResult) => void
+}
+
+export type Run = {
+  readonly final: Snapshot
+  // One snapshot per plant minute, from the start, for recorded runs
+  readonly samples: readonly Snapshot[]
+}
+
+// Sanity limits, wider than any session limit: water data starts at 20 °C and ends at the critical point
+const RANGES = {
+  coolantAverage: [20, 374],
+  hotLeg: [20, 374],
+  coldLeg: [20, 374],
+  fuel: [20, 2800],
+  pressure: [1, 221],
+} as const
+
+// Energy balance closes within this fraction (spec)
+const ENERGY_TOLERANCE = 0.01
+
+function numbers(value: unknown): number[] {
+  if (typeof value === "number") return [value]
+  if (typeof value !== "object" || value === null) return []
+  return Object.values(value).flatMap(numbers)
+}
+
+function check(start: Snapshot, now: Snapshot): void {
+  const fail = (what: string) => {
+    throw new Error(`${what} at plant time ${now.plantTime} s`)
+  }
+  if (!numbers(now).every(Number.isFinite)) fail("Invalid number")
+  for (const [name, [low, high]] of Object.entries(RANGES)) {
+    const value = now[name as keyof typeof RANGES]
+    if (value < low || value > high) fail(`${name} ${value} out of range`)
+  }
+  const added = now.energy.added - start.energy.added
+  const removed = now.energy.removed - start.energy.removed
+  const stored = now.energy.stored - start.energy.stored
+  const scale = Math.max(Math.abs(added), Math.abs(removed), Math.abs(stored))
+  if (Math.abs(added - removed - stored) > ENERGY_TOLERANCE * scale) fail("Energy balance does not close")
+}
+
+// What must not depend on the playback speed: everything but the speed itself and its log entries
+function plantOf({ speed: _speed, log, ...plant }: Snapshot) {
+  return { ...plant, log: log.filter((entry) => entry.kind !== "playback") }
+}
+
+// Without a speed the engine is stepped directly, otherwise through the clock
+function play(scenario: Scenario, engine: Engine, speed?: PlaybackSpeed) {
+  const clock = createClock(engine)
+  const stepsPerSecond = Math.round(1 / STEP_SECONDS)
+  const send = (command: Command) => engine.send(command)
+  send({ type: "loadPreset", preset: scenario.preset })
+  let start = engine.snapshot()
+  let now = start
+  const trace = [now]
+  for (let second = 0; second < scenario.seconds; second++) {
+    scenario.operate?.(now, send)
+    // A newly loaded preset starts a new energy balance
+    const loaded = engine.snapshot()
+    if (loaded.plantTime === 0) start = loaded
+    if (speed === undefined) {
+      for (let i = 0; i < stepsPerSecond; i++) engine.step()
+    } else {
+      send({ type: "setSpeed", speed })
+      clock.advance(1 / speed)
+    }
+    now = engine.snapshot()
+    check(start, now)
+    trace.push(now)
+  }
+  return trace
+}
+
+export function runScenario(scenario: Scenario, makeEngine: () => Engine = createEngine): Run {
+  const reference = play(scenario, makeEngine())
+  const expected = reference.map(plantOf)
+  for (const speed of PLAYBACK_SPEEDS.filter((s) => s !== 0)) {
+    const actual = play(scenario, makeEngine(), speed).map(plantOf)
+    const differs = expected.findIndex((plant, i) => !isDeepStrictEqual(plant, actual[i]))
+    if (differs >= 0) throw new Error(`Different result at ${speed}× after ${differs} s`)
+  }
+  return {
+    final: reference[reference.length - 1] as Snapshot,
+    samples: reference.filter((_, second) => second % 60 === 0),
+  }
+}

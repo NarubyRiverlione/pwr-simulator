@@ -1,7 +1,10 @@
 /**
- * Headless scenario runner: drives the engine through commands and steps, without a screen.
- * Usage: pnpm sim [seconds]
+ * Headless runner for one preset, without a screen.
+ * Usage: pnpm sim [preset] [seconds]
  */
-import { runFor } from "./run-plant.ts"
+import type { PresetId } from "../src/engine/index.ts"
+import { runScenario } from "./scenario.ts"
 
-console.log(JSON.stringify(runFor(Number(process.argv[2] ?? 60))))
+const [preset = "cold-shutdown", seconds = "60"] = process.argv.slice(2)
+
+console.log(JSON.stringify(runScenario({ preset: preset as PresetId, seconds: Number(seconds) }).final))

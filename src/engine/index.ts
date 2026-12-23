@@ -1,2 +1,6 @@
-export { createEngine, STEP_SECONDS } from "./engine.ts"
-export type { Engine, Snapshot } from "./engine.ts"
+export { createClock } from "./clock.ts"
+export type { Clock } from "./clock.ts"
+export { createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "./engine.ts"
+export type { Command, CommandResult, Engine, LogEntry, PlaybackSpeed, Snapshot } from "./engine.ts"
+export { PRESET_NAMES, PRESETS } from "./presets.ts"
+export type { Alarm, Bank, PlantState, PresetId } from "./presets.ts"

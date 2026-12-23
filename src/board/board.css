@@ -1,0 +1,45 @@
+body {
+  margin: 0;
+  font-family: sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 2px solid #8a8a8a;
+  background: #d4d4d4;
+}
+
+header output {
+  margin-left: auto;
+  padding: 2px 8px;
+  background: #1d2a1d;
+  color: #9dffa0;
+  font-family: monospace;
+  font-size: 1.2rem;
+}
+
+button[aria-pressed="true"] {
+  background: #1c2b3a;
+  color: #fff;
+}
+
+main {
+  padding: 0 12px;
+}
+
+aside {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 22rem;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0 12px;
+  border: 2px solid #555;
+  background: #f4f1e6;
+  font-family: monospace;
+}

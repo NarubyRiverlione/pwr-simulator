@@ -1,0 +1,5 @@
+{
+  "cold-shutdown": { "coolantAverage": 50, "pressure": 25, "power": 0 },
+  "hot-standby": { "coolantAverage": 292, "pressure": 155, "power": 0 },
+  "critical": { "coolantAverage": 292, "pressure": 155, "power": 0.001 }
+}
