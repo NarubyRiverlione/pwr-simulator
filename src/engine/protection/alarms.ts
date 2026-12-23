@@ -31,6 +31,19 @@ export type Alarm = {
 // An alarm whose condition stands is on; its cause is optional
 export type AlarmConditions = Readonly<Record<AlarmId, { readonly cause?: string } | boolean>>
 
+// A condition that has just come on
+function raise(id: AlarmId, condition: { readonly cause?: string } | true): Alarm {
+  const cause = condition === true ? undefined : condition.cause
+  return { id, state: "new", ...(cause === undefined ? {} : { cause }) }
+}
+
+// A condition that has just gone: an alarm not yet seen stays lit as cleared, a seen one goes out
+function clear(lit: Map<AlarmId, Alarm>, id: AlarmId): void {
+  const alarm = lit.get(id)
+  if (alarm?.state === "new") lit.set(id, { ...alarm, state: "cleared" })
+  else if (alarm?.state === "acknowledged") lit.delete(id)
+}
+
 export function createAlarms() {
   let lit: ReadonlyMap<AlarmId, Alarm> = new Map()
   // The alarms whose condition stands now
@@ -46,18 +59,13 @@ export function createAlarms() {
       const came: Alarm[] = []
       for (const { id } of ALARMS) {
         const condition = conditions[id]
-        const alarm = next.get(id)
         if (condition !== false) {
           on.add(id)
           if (standing.has(id)) continue
-          const cause = condition === true ? undefined : condition.cause
-          const raised: Alarm = { id, state: "new", ...(cause === undefined ? {} : { cause }) }
+          const raised = raise(id, condition)
           next.set(id, raised)
           came.push(raised)
-        } else if (standing.has(id) && alarm !== undefined) {
-          if (alarm.state === "new") next.set(id, { ...alarm, state: "cleared" })
-          else if (alarm.state === "acknowledged") next.delete(id)
-        }
+        } else if (standing.has(id)) clear(next, id)
       }
       lit = next
       standing = on

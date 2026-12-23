@@ -16,6 +16,13 @@ import type { Positions } from "./banks.ts"
 
 export type Direction = "in" | "out"
 
+// Whether the leading bank is far enough for the next to join; with uneven groups, the one that lags decides
+function pastOverlapPoint(positions: Positions, lead: Bank, direction: Direction): boolean {
+  return direction === "out"
+    ? Math.min(...positions[lead]) >= JOIN_WITHDRAWING
+    : Math.max(...positions[lead]) <= JOIN_INSERTING
+}
+
 // The control banks the lever moves with the sequence selected: the leading bank and, in the overlap, the next
 export function sequenceBanks(positions: Positions, direction: Direction): Bank[] {
   const out = direction === "out"
@@ -25,10 +32,7 @@ export function sequenceBanks(positions: Positions, direction: Direction): Bank[
   const index = order.findIndex(unfinished)
   const lead = order[index]
   if (lead === undefined) return []
-  // With uneven groups, the one that lags decides when the next bank joins
-  const joined = out
-    ? Math.min(...positions[lead]) >= JOIN_WITHDRAWING
-    : Math.max(...positions[lead]) <= JOIN_INSERTING
+  const joined = pastOverlapPoint(positions, lead, direction)
   const next = order[index + 1]
   return joined && next !== undefined && unfinished(next) ? [lead, next] : [lead]
 }

@@ -142,18 +142,21 @@ export function createPressurizer(pressure: number, coolant: number) {
 
   const currentPressure = () => vessel.bubble.pressure
 
+  // What heaters, spray and valves do at this pressure; the valves act on their own, control or not
+  const actOnPressure = ({ control, setpoint }: PressurizerInput, pressure: number) => {
+    const error = pressure - setpoint
+    backup = control && backupOutput(error, backup)
+    heaters = control ? proportionalOutput(error) * PROPORTIONAL_HEATERS + (backup ? BACKUP_HEATERS : 0) : 0
+    spray = control ? sprayOutput(error) : 0
+    valves = valvesAt(pressure, valves)
+  }
+
   return {
     pressure: currentPressure,
     // Returns the energy of the step in MJ: what came in, what left and the change of what is stored
     step: (input: PressurizerInput, dt: number): PlantState["energy"] => {
       const now = vessel.bubble
-      const error = now.pressure - input.setpoint
-      backup = input.control && backupOutput(error, backup)
-      heaters = input.control
-        ? proportionalOutput(error) * PROPORTIONAL_HEATERS + (backup ? BACKUP_HEATERS : 0)
-        : 0
-      spray = input.control ? sprayOutput(error) : 0
-      valves = valvesAt(now.pressure, valves)
+      actOnPressure(input, now.pressure)
 
       const water = atTemperature(vessel.waterTemperature)
       const cold = atTemperature(input.coldLeg)

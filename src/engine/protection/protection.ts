@@ -4,7 +4,7 @@
  */
 import { VALVE_ALARM } from "../alarms.ts"
 import { ALARMS, createAlarms } from "./alarms.ts"
-import type { Alarm } from "./alarms.ts"
+import type { Alarm, AlarmConditions } from "./alarms.ts"
 import { beyond, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
 import type { Arming, Limit } from "./limits.ts"
 import { periodShorterThan, SCRAMS } from "./scrams.ts"
@@ -58,21 +58,34 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
     atWorkingPressure: wasAtWorkingPressure || pressure >= WORKING_PRESSURE,
   })
 
-  // Returns whether there is a new alarm; a scram is one
-  const update = (readings: Readings, pullingOut: boolean): boolean => {
-    wasAtWorkingPressure = arming(readings).atWorkingPressure
-    for (const scram of SCRAMS) {
-      if (blocked.has(scram.id) && !available(scram, readings)) {
-        blocked.delete(scram.id)
-        record("action", `Scram block removed, power low: ${scram.name}`)
-      }
-      if (cause === null && !blocked.has(scram.id) && scram.trips(readings, arming(readings)))
-        trip(scram.name)
+  // A startup block comes off by itself when power falls
+  const removeLostBlock = (scram: Scram, readings: Readings) => {
+    if (blocked.has(scram.id) && !available(scram, readings)) {
+      blocked.delete(scram.id)
+      record("action", `Scram block removed, power low: ${scram.name}`)
     }
-    // The block comes and goes while the lever is held against it: one alarm, on until the lever is let go
-    shortPeriod = shortPeriodBlocks(readings.period) || (shortPeriod && pullingOut && cause === null)
+  }
+
+  // Only the first cause latches
+  const tripIfPast = (scram: Scram, readings: Readings) => {
+    if (cause === null && !blocked.has(scram.id) && scram.trips(readings, arming(readings))) trip(scram.name)
+  }
+
+  const checkScrams = (readings: Readings) => {
+    for (const scram of SCRAMS) {
+      removeLostBlock(scram, readings)
+      tripIfPast(scram, readings)
+    }
+  }
+
+  // The block comes and goes while the lever is held against it: one alarm, on until the lever is let go
+  const holdShortPeriod = ({ period }: Readings, pullingOut: boolean) => {
+    shortPeriod = shortPeriodBlocks(period) || (shortPeriod && pullingOut && cause === null)
+  }
+
+  const alarmConditions = (readings: Readings, pullingOut: boolean): AlarmConditions => {
     const armed = arming(readings)
-    const came = alarms.update({
+    return {
       scram: cause === null ? false : { cause },
       "short-period": shortPeriod,
       "coolant-cold": pullingOut && coldBlocks(readings.coolantAverage),
@@ -82,11 +95,30 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       [VALVE_ALARM]: readings.valveOpen,
       "flow-low": exceeded("flowLowAlarm", readings, armed),
       "power-high": exceeded("powerHigh", readings, armed),
-    })
-    // The scram has its own entry
+    }
+  }
+
+  // The scram has its own entry
+  const recordAlarms = (came: readonly Alarm[]) => {
     for (const { id } of came)
       if (id !== "scram") record("alarm", `Alarm: ${ALARMS.find((alarm) => alarm.id === id)?.name}`)
+  }
+
+  // Returns whether there is a new alarm; a scram is one
+  const update = (readings: Readings, pullingOut: boolean): boolean => {
+    wasAtWorkingPressure = arming(readings).atWorkingPressure
+    checkScrams(readings)
+    holdShortPeriod(readings, pullingOut)
+    const came = alarms.update(alarmConditions(readings, pullingOut))
+    recordAlarms(came)
     return came.length > 0
+  }
+
+  // Puts a startup block on or takes it off
+  const setBlock = ({ id, name }: Scram, on: boolean) => {
+    if (on) blocked.add(id)
+    else blocked.delete(id)
+    record("action", `Scram block ${on ? "set" : "removed"}: ${name}`)
   }
 
   return {
@@ -111,9 +143,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       if (blocked.has(id) === on) return OK
       if (on && !available(scram, readings))
         return refuse(`Scram block refused: power not above ${scram.blockAbovePower} %`)
-      if (on) blocked.add(id)
-      else blocked.delete(id)
-      record("action", `Scram block ${on ? "set" : "removed"}: ${scram.name}`)
+      setBlock(scram, on)
       return OK
     },
     acknowledge: (): Result => {

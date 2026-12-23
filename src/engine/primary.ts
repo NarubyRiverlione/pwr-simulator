@@ -52,6 +52,11 @@ const NO_HEAT: Heat = { core: 0, pumps: 0, residualHeatRemoval: 0, steamGenerato
 // kg of coolant in the loop; its change is what surges into or out of the pressurizer
 const loopMass = (coolant: number) => LOOP_VOLUME * atTemperature(coolant).waterDensity
 
+// Pumps are numbered from 0
+function isPump(pump: number): boolean {
+  return Number.isInteger(pump) && pump >= 0 && pump < PUMP_COUNT
+}
+
 export function createPrimaryLoop(start: PlantState) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
@@ -111,8 +116,7 @@ export function createPrimaryLoop(start: PlantState) {
       }
     },
     switchPump: (pump: number, on: boolean): string | null => {
-      if (!Number.isInteger(pump) || pump < 0 || pump >= PUMP_COUNT)
-        return `No reactor coolant pump ${pump + 1}`
+      if (!isPump(pump)) return `No reactor coolant pump ${pump + 1}`
       if (on && !pumps[pump] && pressurizer.pressure() < PUMP_MIN_PRESSURE - ROUNDING)
         return `Pump ${pump + 1} start refused: pressure below ${PUMP_MIN_PRESSURE} bar`
       pumps[pump] = on

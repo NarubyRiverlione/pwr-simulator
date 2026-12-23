@@ -97,11 +97,12 @@ export function createRodDrive(
     ...(shortPeriod ? [PERIOD_BLOCK] : []),
   ]
 
-  // Why the selected rods cannot be withdrawn, or nothing if they can
+  // Why the selected rods cannot be withdrawn, or nothing if they can; only asked with rods selected
   const block = (plant: PlantState): string | undefined => {
     const stopped = general(plant, shortPeriodBlocks(interlocks.period()))[0]
     if (stopped !== undefined) return stopped
-    const control = selection === "sequence" || selected(selection ?? "").some((g) => isControlBank(g.bank))
+    const control =
+      selection === "sequence" || selected(selection as RodSelection).some((g) => isControlBank(g.bank))
     return control && !shutdownBanksOut(positions) ? SHUTDOWN_BLOCK : undefined
   }
 
@@ -114,6 +115,59 @@ export function createRodDrive(
 
   let percent = toPercent(positions)
   const allIn = () => Object.values(positions).every((groups) => groups.every((units) => units === 0))
+
+  // The rod drop of a scram: every rod falls, whatever the lever and the selection say
+  const drop = () => {
+    lever = null
+    if (allIn()) return
+    moving = ROD_GROUPS.filter(({ bank, group }) => (positions[bank][group] as number) > 0).map(
+      ({ name }) => name,
+    )
+    for (const groups of Object.values(positions))
+      for (const [i, units] of groups.entries()) groups[i] = Math.max(0, units - DROP_SPEED)
+    percent = toPercent(positions)
+  }
+
+  const driveGroup = ({ bank, group, name }: RodGroup, sign: number) => {
+    const speed = (isControlBank(bank) ? CONTROL_SPEED : SHUTDOWN_SPEED) * (fast ? FAST_FACTOR : 1)
+    const from = positions[bank][group] as number
+    const to = Math.min(TRAVEL, Math.max(0, from + sign * speed))
+    if (to !== from) moving.push(name)
+    positions[bank][group] = to
+  }
+
+  // One engine step of the selected rods in the direction of the lever
+  const drive = (direction: Direction, rodSelection: RodSelection) => {
+    const sign = direction === "out" ? 1 : -1
+    const groups =
+      rodSelection === "sequence"
+        ? sequenceBanks(positions, direction).flatMap((bank) => selected(bank))
+        : selected(rodSelection)
+    for (const group of groups) driveGroup(group, sign)
+    percent = toPercent(positions)
+    // At the end of travel there is nothing left to drive
+    if (latching && moving.length === 0) stop()
+  }
+
+  // A block that appears while the lever is held stops the rods. A latched lever lets go, so that they never
+  // start again on their own
+  const stoppedByBlock = (direction: Direction, plant: PlantState): boolean => {
+    if (direction !== "out" || block(plant) === undefined) return false
+    if (latching) stop()
+    return true
+  }
+
+  // Puts the lever in a direction, unless a withdrawal block refuses it
+  const hold = (direction: Direction, rodSelection: RodSelection, plant: PlantState): Result => {
+    pullingOut = direction === "out"
+    const reason = direction === "out" ? block(plant) : undefined
+    if (reason !== undefined) return refuse(reason)
+    // Scrammed rods are already on their way in
+    if (lever === direction || interlocks.scrammed()) return OK
+    lever = direction
+    record(`Rods ${direction}: ${nameOf(rodSelection)}`)
+    return OK
+  }
 
   return {
     select: (next: RodSelection): Result => {
@@ -145,14 +199,7 @@ export function createRodDrive(
       if (selection === null) return refuse(NOTHING_SELECTED)
       // Pressing a latched lever again stops the rods
       if (latching && lever === direction) return stop()
-      pullingOut = direction === "out"
-      const reason = direction === "out" ? block(plant) : undefined
-      if (reason !== undefined) return refuse(reason)
-      // Scrammed rods are already on their way in
-      if (lever === direction || interlocks.scrammed()) return OK
-      lever = direction
-      record(`Rods ${direction}: ${nameOf(selection)}`)
-      return OK
+      return hold(direction, selection, plant)
     },
     // Letting go of a latched lever leaves it where it is
     release: (): Result => {
@@ -165,39 +212,10 @@ export function createRodDrive(
     allIn,
     step: (plant: PlantState) => {
       moving = []
-      if (interlocks.scrammed()) {
-        lever = null
-        if (allIn()) return
-        moving = ROD_GROUPS.filter(({ bank, group }) => (positions[bank][group] as number) > 0).map(
-          ({ name }) => name,
-        )
-        for (const groups of Object.values(positions))
-          for (const [i, units] of groups.entries()) groups[i] = Math.max(0, units - DROP_SPEED)
-        percent = toPercent(positions)
-        return
-      }
+      if (interlocks.scrammed()) return drop()
       if (lever === null || selection === null) return
-      // A block that appears while the lever is held stops the rods. A latched lever lets go, so that they never
-      // start again on their own
-      if (lever === "out" && block(plant) !== undefined) {
-        if (latching) stop()
-        return
-      }
-      const sign = lever === "out" ? 1 : -1
-      const groups =
-        selection === "sequence"
-          ? sequenceBanks(positions, lever).flatMap((bank) => selected(bank))
-          : selected(selection)
-      for (const { bank, group, name } of groups) {
-        const speed = (isControlBank(bank) ? CONTROL_SPEED : SHUTDOWN_SPEED) * (fast ? FAST_FACTOR : 1)
-        const from = positions[bank][group] as number
-        const to = Math.min(TRAVEL, Math.max(0, from + sign * speed))
-        if (to !== from) moving.push(name)
-        positions[bank][group] = to
-      }
-      percent = toPercent(positions)
-      // At the end of travel there is nothing left to drive
-      if (latching && moving.length === 0) stop()
+      if (stoppedByBlock(lever, plant)) return
+      drive(lever, selection)
     },
     // The withdrawal blocks that stand now, whatever is selected
     blocks: (plant: PlantState): string[] => [

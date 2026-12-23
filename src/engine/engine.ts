@@ -194,45 +194,82 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(null, changed, `Pressure control ${on ? "on" : "off"}`)
   }
 
-  return {
-    send: (command) => {
-      switch (command.type) {
-        case "setSpeed":
-          return setSpeed(command.speed)
-        case "loadPreset":
-          return loadPreset(command.preset)
-        case "selectRods":
-          return watched(rods.select(command.selection))
-        case "moveRods":
-          return watched(rods.move(command.direction, live()))
-        case "releaseRods":
-        case "stopRods": {
-          const result = command.type === "stopRods" ? rods.stop() : rods.release()
-          protect()
-          return result
-        }
-        case "setRodSpeed":
-          return noted(rods.setFast(command.fast))
-        case "setRodLatch":
-          return watched(rods.setLatching(command.on))
-        case "scram":
-          return watched(protection.manualScram())
-        case "resetScram":
-          return watched(protection.reset(rods.allIn()))
-        case "blockScram":
-          return watched(protection.block(command.scram, command.on, readings()))
-        case "acknowledge":
-          return noted(protection.acknowledge())
-        case "switchPump":
-          return noted(switchPump(command.pump, command.on))
-        case "switchResidualHeatRemoval":
-          return noted(switchResidualHeatRemoval(command.on))
-        case "switchPressureControl":
-          return noted(switchPressureControl(command.on))
-        default:
-          return refuse("Unknown command")
+  // Each group of commands answers its own and leaves the others, as undefined, to the next
+  const sessionCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "setSpeed":
+        return setSpeed(command.speed)
+      case "loadPreset":
+        return loadPreset(command.preset)
+      default:
+        return undefined
+    }
+  }
+
+  const leverCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "moveRods":
+        return watched(rods.move(command.direction, live()))
+      case "releaseRods":
+      case "stopRods": {
+        const result = command.type === "stopRods" ? rods.stop() : rods.release()
+        protect()
+        return result
       }
-    },
+      default:
+        return undefined
+    }
+  }
+
+  const rodCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "selectRods":
+        return watched(rods.select(command.selection))
+      case "setRodSpeed":
+        return noted(rods.setFast(command.fast))
+      case "setRodLatch":
+        return watched(rods.setLatching(command.on))
+      default:
+        return undefined
+    }
+  }
+
+  const protectionCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "scram":
+        return watched(protection.manualScram())
+      case "resetScram":
+        return watched(protection.reset(rods.allIn()))
+      case "blockScram":
+        return watched(protection.block(command.scram, command.on, readings()))
+      case "acknowledge":
+        return noted(protection.acknowledge())
+      default:
+        return undefined
+    }
+  }
+
+  const equipmentCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "switchPump":
+        return noted(switchPump(command.pump, command.on))
+      case "switchResidualHeatRemoval":
+        return noted(switchResidualHeatRemoval(command.on))
+      case "switchPressureControl":
+        return noted(switchPressureControl(command.on))
+      default:
+        return undefined
+    }
+  }
+
+  return {
+    send: (command) =>
+      sessionCommand(command) ??
+      leverCommand(command) ??
+      rodCommand(command) ??
+      protectionCommand(command) ??
+      equipmentCommand(command) ??
+      refuse("Unknown command"),
     step: () => {
       steps += 1
       rods.step(live())

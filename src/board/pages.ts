@@ -29,6 +29,11 @@ export function goTo(page: Page): void {
   window.location.hash = page
 }
 
+// Modified keys belong to the browser, such as Alt with an arrow for back and forward
+function isModified(event: KeyboardEvent): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+}
+
 function subscribe(changed: () => void) {
   window.addEventListener("hashchange", changed)
   return () => window.removeEventListener("hashchange", changed)
@@ -38,8 +43,7 @@ function subscribe(changed: () => void) {
 export function usePage(): Page {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // Modified keys belong to the browser, such as Alt with an arrow for back and forward
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (isModified(event)) return
       const step = PAGE_STEPS[event.key]
       if (step !== undefined) {
         event.preventDefault()
