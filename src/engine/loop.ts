@@ -1,7 +1,7 @@
 /**
  * The lumped, liquid-only primary loop: fuel, core, hot leg, steam generator tubes, cold leg and the loop metal
  * (ADR 0006). Coolant moves from node to node with the flow, so a temperature change takes about 10 s to go round at
- * full flow. Pressure is given from outside; the pressurizer and its water are not part of this module.
+ * full flow. Pressure is given from outside; the pressurizer and its water are in pressurizer.ts.
  */
 import { liquid, saturationTemperature } from "./water/index.ts"
 import type { State } from "./water/index.ts"
@@ -17,7 +17,7 @@ export const NATURAL_CIRCULATION = 0.04
 // Time constant for half flow 10 s after all pumps trip (A)
 const FLOW_TIME_CONSTANT = 10 / Math.log((1 - NATURAL_CIRCULATION) / (0.5 - NATURAL_CIRCULATION))
 // m³: 340 m³ of coolant less the 51 m³ pressurizer
-const LOOP_VOLUME = 340 - 51
+export const LOOP_VOLUME = 340 - 51
 // Share of the loop volume per node (A)
 const SHARE = { core: 0.15, hot: 0.2, tubes: 0.35, cold: 0.3 }
 // MJ/K

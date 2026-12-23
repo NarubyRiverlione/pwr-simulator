@@ -6,6 +6,8 @@ export type { Command, CommandResult, Engine, LogEntry, PlaybackSpeed, Snapshot 
 export { PRESET_NAMES, PRESETS } from "./presets.ts"
 export type { Alarm, Bank, PlantState, PresetId } from "./presets.ts"
 export type { PrimaryReadout } from "./primary.ts"
+export { VALVE_ALARM } from "./alarms.ts"
+export type { PressurizerReadout } from "./pressurizer.ts"
 export { CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "./rods/banks.ts"
 export type { RodGroup } from "./rods/banks.ts"
 export type { RodSelection } from "./rods/drive.ts"

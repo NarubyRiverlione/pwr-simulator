@@ -2,7 +2,7 @@
 
 A session starts from one of three presets. The temperatures and pressures are typical PWR figures until a reference plant is chosen.
 
-- **Cold shutdown**: rods fully in, coolant about 50 °C, 25 bar with a steam bubble in the pressurizer, reactor coolant pumps off, residual heat removal running, pressure control on. Pressure stays under 30 bar until residual heat removal is off; cooling down with it is a later milestone.
+- **Cold shutdown**: rods fully in, coolant about 50 °C, 26 bar with a steam bubble in the pressurizer, reactor coolant pumps off, residual heat removal running, pressure control on. Pressure stays under 30 bar until residual heat removal is off; cooling down with it is a later milestone.
 - **Hot standby**: rods fully in, coolant about 290 °C at 155 bar, pumps running, subcritical.
 - **Critical**: as hot standby with the rods partly withdrawn, just critical at near-zero power.
 

@@ -1,27 +1,11 @@
 /**
- * The primary loop panel: pumps, flow, temperatures, residual heat removal and energy totals.
+ * The primary loop panel: pumps, pressurizer, flow, temperatures, residual heat removal and energy totals.
  * Lamps show the state of the equipment from the snapshot, not the last command.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
-
-function Lamp({ name, lit, state }: { name: string; lit: boolean; state: [string, string] }) {
-  return (
-    <span role="status" aria-label={name} className={lit ? "lamp lit" : "lamp"}>
-      {state[lit ? 0 : 1]}
-    </span>
-  )
-}
-
-function Reading({ name, value, unit }: { name: string; value: string; unit: string }) {
-  return (
-    <>
-      <dt>{name}</dt>
-      <dd aria-label={name}>
-        {value} {unit}
-      </dd>
-    </>
-  )
-}
+import { Lamp } from "./Lamp.tsx"
+import { PressurizerSection } from "./PressurizerSection.tsx"
+import { Reading } from "./Reading.tsx"
 
 export function PrimaryLoopPanel({
   snapshot,
@@ -47,6 +31,7 @@ export function PrimaryLoopPanel({
           </fieldset>
         ))}
       </section>
+      <PressurizerSection snapshot={snapshot} send={send} />
       <section aria-label="Residual heat removal">
         <h2>Residual heat removal</h2>
         <Lamp

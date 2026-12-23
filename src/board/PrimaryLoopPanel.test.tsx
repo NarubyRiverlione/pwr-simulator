@@ -53,6 +53,38 @@ describe("primary loop panel", () => {
     expect(text("RHR blocked lamp")).toBe("Blocked")
   })
 
+  it("shows the pressurizer, its controls and its valve lamps", () => {
+    show({
+      pressure: 155.04,
+      pressureSetpoint: 155,
+      pressurizerLevel: 25.2,
+      heaters: 228,
+      spray: 0,
+      pressureControl: true,
+      reliefValvesOpen: false,
+      safetyValvesOpen: false,
+    })
+    expect(text("Primary pressure")).toBe("155.0 bar")
+    expect(text("Pressure setpoint")).toBe("155.0 bar")
+    expect(text("Pressurizer level")).toBe("25 %")
+    expect(text("Heater power")).toBe("228 kW")
+    expect(text("Spray")).toBe("0 %")
+    expect(text("Pressure control lamp")).toBe("On")
+    expect(text("Relief valve lamp")).toBe("Relief valves shut")
+    expect(text("Safety valve lamp")).toBe("Safety valves shut")
+    cleanup()
+    show({ pressureControl: false, reliefValvesOpen: true, safetyValvesOpen: true })
+    expect(text("Pressure control lamp")).toBe("Off")
+    expect(text("Relief valve lamp")).toBe("Relief valves open")
+    expect(text("Safety valve lamp")).toBe("Safety valves open")
+    for (const name of ["Pressure control on", "Pressure control off"])
+      fireEvent.click(screen.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchPressureControl", on: true },
+      { type: "switchPressureControl", on: false },
+    ])
+  })
+
   it("sends pump and residual heat removal commands without changing lamps itself", () => {
     show()
     for (const name of ["Start pump 2", "Stop pump 1", "RHR on", "RHR off"])

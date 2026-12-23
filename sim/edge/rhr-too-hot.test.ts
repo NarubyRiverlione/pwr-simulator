@@ -31,5 +31,6 @@ describe("edge: residual heat removal switched on while too hot", () => {
     expect(final.coolantAverage).toBeGreaterThan(178)
     expect(final.heat.residualHeatRemoval).toBe(0)
     expect(final.alarms).toEqual([])
-  })
+    // Five plant hours at every speed take longer than the default limit when the whole suite runs
+  }, 120_000)
 })

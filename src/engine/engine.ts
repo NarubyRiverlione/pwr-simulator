@@ -31,6 +31,7 @@ export type Command =
   // Pumps are numbered from 0
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
+  | { readonly type: "switchPressureControl"; readonly on: boolean }
 
 export type CommandResult = { readonly ok: true } | { readonly ok: false; readonly reason: string }
 
@@ -118,7 +119,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   }
 
   // The preset with the values that are live by now
-  const live = (): PlantState => ({ ...plant, coolantAverage: primary.coolant(), fuel: primary.fuel() })
+  const live = (): PlantState => ({
+    ...plant,
+    coolantAverage: primary.coolant(),
+    fuel: primary.fuel(),
+    pressure: primary.pressure(),
+  })
 
   // Passes on what the equipment answered; only a change of state is logged
   const switched = (reason: string | null, changed: boolean, text: string): CommandResult => {
@@ -129,14 +135,20 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
 
   const switchPump = (pump: number, on: boolean): CommandResult => {
     const changed = primary.running(pump) !== on
-    const reason = primary.switchPump(pump, on, plant.pressure)
+    const reason = primary.switchPump(pump, on)
     return switched(reason, changed, `${on ? "Started" : "Stopped"} reactor coolant pump ${pump + 1}`)
   }
 
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
     const changed = primary.inService() !== on
-    const reason = primary.switchResidualHeatRemoval(on, plant.pressure)
+    const reason = primary.switchResidualHeatRemoval(on)
     return switched(reason, changed, `Residual heat removal ${on ? "on" : "off"}`)
+  }
+
+  const switchPressureControl = (on: boolean): CommandResult => {
+    const changed = primary.controlling() !== on
+    primary.switchPressureControl(on)
+    return switched(null, changed, `Pressure control ${on ? "on" : "off"}`)
   }
 
   return {
@@ -156,6 +168,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
           return noted(switchPump(command.pump, command.on))
         case "switchResidualHeatRemoval":
           return noted(switchResidualHeatRemoval(command.on))
+        case "switchPressureControl":
+          return noted(switchPressureControl(command.on))
         default:
           return refuse("Unknown command")
       }
@@ -163,14 +177,14 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     step: () => {
       steps += 1
       rods.step(live())
-      primary.step(plant.pressure, STEP_SECONDS)
+      primary.step(STEP_SECONDS)
       core.step({ ...live(), rods: rods.snapshot().rods }, STEP_SECONDS)
     },
     speed: () => speed,
     snapshot: () => {
       const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
       const own = { status, plantTime: plantTime(), speed, preset, log }
-      const readings = { ...primary.readout(plant.pressure), ...rods.snapshot(), ...core.snapshot() }
+      const readings = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       return structuredClone({ ...plant, ...readings, ...own })
     },
   }

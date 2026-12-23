@@ -41,11 +41,14 @@ describe("pumps and flow", () => {
     expect(run(engine, 300).flow).toBeCloseTo(4, 3)
   })
 
-  it("counts pump heat in the energy totals", () => {
-    const { energy } = run(heatingUp(), 3600)
-    expect(energy.added).toBeCloseTo(14 * 3600, 3)
-    expect(energy.removed).toBe(0)
-    expect(energy.stored / energy.added).toBeCloseTo(1, 6)
+  it("counts pump heat, heaters and heat loss in the energy totals", () => {
+    const { energy, heaters } = run(heatingUp(), 3600)
+    // 14 MW of pump heat and a few hundred kW of heaters, against the heat loss
+    expect(energy.added).toBeGreaterThan(14 * 3600 + 700)
+    expect(energy.added).toBeLessThan(14 * 3600 + 1500)
+    expect(heaters).toBeGreaterThan(0)
+    expect(energy.removed).toBeCloseTo(0.2277 * 3600, 0)
+    expect(energy.added - energy.removed).toBeCloseTo(energy.stored, 3)
   })
 
   it("heats the loop with its metal on pump heat, the fuel following", () => {
@@ -58,20 +61,20 @@ describe("pumps and flow", () => {
     expect(snapshot.fuel).toBeLessThan(snapshot.coolantAverage)
   })
 
-  it("keeps running past boiling, which a later ticket ends", () => {
+  it("keeps running into the hot range as the pressure follows", () => {
     const snapshot = run(heatingUp(), 8 * 3600)
     expect(snapshot.coolantAverage).toBeGreaterThan(224)
     expect(Number.isFinite(snapshot.hotLeg)).toBe(true)
   })
 
   it("refuses a start below 25 bar", () => {
-    const low = { ...PRESETS["cold-shutdown"], pressure: 24.9 }
-    const loop = createPrimaryLoop(low)
-    expect(loop.switchPump(0, true, low.pressure)).toBe("Pump 1 start refused: pressure below 25 bar")
-    expect(loop.readout(low.pressure).pumps).toEqual([false, false, false, false])
-    expect(loop.switchPump(0, true, 25)).toBeNull()
+    const at = (pressure: number) => createPrimaryLoop({ ...PRESETS["cold-shutdown"], pressure })
+    const low = at(24.9)
+    expect(low.switchPump(0, true)).toBe("Pump 1 start refused: pressure below 25 bar")
+    expect(low.readout().pumps).toEqual([false, false, false, false])
+    expect(at(25).switchPump(0, true)).toBeNull()
     // A running pump may be stopped at any pressure
-    expect(loop.switchPump(0, false, low.pressure)).toBeNull()
+    expect(low.switchPump(0, false)).toBeNull()
   })
 
   it("refuses a pump that does not exist and changes nothing", () => {
@@ -159,7 +162,6 @@ describe("residual heat removal", () => {
 })
 
 describe("rod withdrawal block", () => {
-  // Past boiling at the fixed 25 bar, until the pressurizer raises the pressure
   it("follows the live coolant temperature and lifts once pump heat has warmed it", () => {
     const engine = heatingUp()
     engine.send({ type: "selectRods", selection: "SA" })
@@ -175,7 +177,8 @@ describe("interim heat sink", () => {
     const snapshot = run(createEngine(preset), 3600)
     expect(snapshot.coolantAverage).toBeCloseTo(292, 9)
     expect(snapshot.heat.heatSink).toBe(14)
-    expect(snapshot.energy.removed).toBeCloseTo(14 * 3600, 3)
+    // The pump heat and the pressurizer heat loss
+    expect(snapshot.energy.removed).toBeCloseTo((14 + 0.2277) * 3600, 0)
   })
 
   it("does nothing while heating up", () => {

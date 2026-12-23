@@ -1,5 +1,5 @@
 /**
- * The three start presets (ADR 0003, spec: presets). These are the starting values of a session.
+ * The three start presets (ADR 0003, spec: presets): where the plant starts from. Modules make the values live.
  */
 
 import { solveCritical } from "./core/critical.ts"
@@ -78,7 +78,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     ...COMMON,
     ...atRest(50),
     rods: rods(0, 0, 0, 0, 0),
-    pressure: 25,
+    pressure: 26,
     power: 0,
     pumps: [false, false, false, false],
     residualHeatRemoval: true,

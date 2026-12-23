@@ -11,7 +11,7 @@ describe("engine", () => {
       log: [],
       alarms: [],
       coolantAverage: 50,
-      pressure: 25,
+      pressure: 26,
       pumps: [false, false, false, false],
       residualHeatRemoval: true,
       pressureControl: true,
