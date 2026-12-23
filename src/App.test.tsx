@@ -63,4 +63,26 @@ describe("App", () => {
       "00:00:00 Loaded preset: Hot standby",
     ])
   })
+
+  it("moves rods only while the lever is held, and lets go when a preset is loaded", () => {
+    window.location.hash = "#reactor"
+    render(<App />)
+    const position = () => screen.getByRole("meter", { name: "SC withdrawn" }).getAttribute("aria-valuenow")
+    const pull = () => fireEvent.keyDown(screen.getByRole("button", { name: "Out" }), { key: " " })
+    click("Hot standby")
+    click("SC")
+    click("10×")
+    pull()
+    pass(3000)
+    expect(position()).toBe("14")
+    fireEvent.keyUp(screen.getByRole("button", { name: "Out" }), { key: " " })
+    pass(3000)
+    expect(position()).toBe("14")
+    pull()
+    click("Hot standby")
+    click("SC")
+    click("10×")
+    pass(3000)
+    expect(position()).toBe("0")
+  })
 })

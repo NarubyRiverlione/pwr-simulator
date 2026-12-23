@@ -1,0 +1,271 @@
+import { describe, expect, it } from "vitest"
+import { createEngine } from "../engine.ts"
+import type { Command, Engine } from "../engine.ts"
+import type { Bank, PresetId } from "../presets.ts"
+
+const COLD = "WITHDRAWAL BLOCKED: COOLANT BELOW 288 °C"
+const SHUTDOWN = "CONTROL BANKS BLOCKED: SHUTDOWN BANKS NOT OUT"
+const SHUTDOWN_NAMES = ["SA", "SB", "SC", "SD", "SE"]
+
+function engineAt(preset: PresetId = "hot-standby") {
+  const engine = createEngine()
+  engine.send({ type: "loadPreset", preset })
+  return engine
+}
+
+function run(engine: Engine, seconds: number) {
+  for (let i = 0; i < Math.round(seconds * 10); i++) engine.step()
+}
+
+function hold(engine: Engine, selection: string, direction: "in" | "out", seconds: number) {
+  engine.send({ type: "selectRods", selection })
+  const result = engine.send({ type: "moveRods", direction })
+  run(engine, seconds)
+  engine.send({ type: "releaseRods" })
+  return result
+}
+
+// Long enough for any bank to travel the whole way
+const FULL = 300
+
+function shutdownOut(engine = engineAt()) {
+  for (const bank of SHUTDOWN_NAMES) hold(engine, bank, "out", FULL)
+  return engine
+}
+
+// Positions in steps withdrawn, the lowest group of each bank
+const steps = (engine: Engine, bank: Bank) => (Math.min(...engine.snapshot().rods[bank]) / 100) * 228
+const control = (engine: Engine) => (["A", "B", "C", "D"] as const).map((bank) => steps(engine, bank))
+const expectControl = (engine: Engine, expected: number[]) => {
+  for (const [i, value] of control(engine).entries()) expect(value).toBeCloseTo(expected[i] as number, 6)
+}
+
+describe("selection", () => {
+  it.each(["cold-shutdown", "hot-standby", "critical"] as const)("is empty after loading %s", (preset) => {
+    const engine = engineAt()
+    engine.send({ type: "selectRods", selection: "sequence" })
+    engine.send({ type: "loadPreset", preset })
+    expect(engine.snapshot()).toMatchObject({ rodSelection: null, lever: null })
+  })
+
+  it("moves nothing until something is selected, and says why", () => {
+    const engine = engineAt()
+    expect(engine.send({ type: "moveRods", direction: "out" })).toMatchObject({ ok: false })
+    run(engine, 10)
+    expect(engine.snapshot().rods.SA).toEqual([0, 0])
+    expect(engine.snapshot().status).toContain("NO RODS SELECTED")
+  })
+
+  it.each(["E", "SC1", "A3", "toString", ""])("refuses to select '%s'", (selection) => {
+    const engine = engineAt()
+    expect(engine.send({ type: "selectRods", selection })).toMatchObject({ ok: false })
+    expect(engine.snapshot().rodSelection).toBeNull()
+  })
+
+  it("refuses an unknown lever direction", () => {
+    const engine = engineAt()
+    engine.send({ type: "selectRods", selection: "SA" })
+    const command = { type: "moveRods", direction: "up" } as unknown as Command
+    expect(engine.send(command)).toMatchObject({ ok: false })
+  })
+})
+
+describe("rod speed", () => {
+  it("moves shutdown banks 64 steps a minute and control banks 48", () => {
+    const engine = engineAt()
+    hold(engine, "SA", "out", 60)
+    expect(steps(engine, "SA")).toBeCloseTo(64, 9)
+    shutdownOut(engine)
+    hold(engine, "D", "out", 60)
+    expect(steps(engine, "D")).toBeCloseTo(48, 9)
+    hold(engine, "D", "in", 30)
+    expect(steps(engine, "D")).toBeCloseTo(24, 9)
+  })
+
+  it("stops at both ends of travel", () => {
+    const engine = engineAt()
+    hold(engine, "SC", "out", FULL)
+    expect(engine.snapshot().rods.SC).toEqual([100])
+    hold(engine, "SC", "in", FULL)
+    expect(engine.snapshot().rods.SC).toEqual([0])
+  })
+
+  it("moves one group alone", () => {
+    const engine = shutdownOut()
+    hold(engine, "D2", "out", 60)
+    const [first, second] = engine.snapshot().rods.D
+    expect(first).toBe(0)
+    expect(second).toBeCloseTo((48 / 228) * 100, 9)
+  })
+
+  it("moves only while the lever is held", () => {
+    const engine = engineAt()
+    hold(engine, "SA", "out", 30)
+    const released = engine.snapshot().rods.SA
+    run(engine, 30)
+    expect(engine.snapshot().rods.SA).toEqual(released)
+  })
+
+  it("lets the lever go when another selection is made or a preset is loaded", () => {
+    const engine = engineAt()
+    engine.send({ type: "selectRods", selection: "SA" })
+    engine.send({ type: "moveRods", direction: "out" })
+    engine.send({ type: "selectRods", selection: "SB" })
+    expect(engine.snapshot().lever).toBeNull()
+    engine.send({ type: "moveRods", direction: "out" })
+    engine.send({ type: "loadPreset", preset: "hot-standby" })
+    run(engine, 10)
+    expect(engine.snapshot()).toMatchObject({ lever: null, rods: { SB: [0, 0] } })
+  })
+})
+
+describe("shutdown banks first", () => {
+  it.each(["sequence", "A", "D2"])("blocks withdrawing %s while a shutdown bank is not out", (selection) => {
+    const engine = engineAt()
+    for (const bank of SHUTDOWN_NAMES.slice(1)) hold(engine, bank, "out", FULL)
+    hold(engine, "SA1", "out", FULL)
+    expect(hold(engine, selection, "out", 60)).toEqual({ ok: false, reason: SHUTDOWN })
+    expectControl(engine, [0, 0, 0, 0])
+    expect(engine.snapshot().status).toEqual([SHUTDOWN])
+  })
+
+  it("never blocks insertion", () => {
+    const engine = shutdownOut()
+    hold(engine, "A", "out", 60)
+    hold(engine, "SA", "in", 60)
+    expect(hold(engine, "A", "in", 30)).toEqual({ ok: true })
+    expect(steps(engine, "A")).toBeCloseTo(24, 9)
+    hold(engine, "sequence", "in", 30)
+    expect(steps(engine, "A")).toBeCloseTo(0, 9)
+  })
+
+  it("reports nothing once all shutdown banks are out", () => {
+    expect(shutdownOut().snapshot().status).toEqual([])
+  })
+
+  it("forgets a refusal at the next accepted command", () => {
+    const engine = engineAt()
+    engine.send({ type: "moveRods", direction: "out" })
+    engine.send({ type: "releaseRods" })
+    expect(engine.snapshot().status).toContain("NO RODS SELECTED")
+    engine.send({ type: "selectRods", selection: "SA" })
+    expect(engine.snapshot().status).toEqual([SHUTDOWN])
+  })
+})
+
+describe("cold coolant", () => {
+  it.each(["SA", "SC", "sequence", "B1"])("blocks withdrawing %s", (selection) => {
+    const engine = engineAt("cold-shutdown")
+    expect(hold(engine, selection, "out", 60)).toEqual({ ok: false, reason: COLD })
+    expect(engine.snapshot().rods.SA).toEqual([0, 0])
+    expect(engine.snapshot().status).toContain(COLD)
+  })
+
+  it("does not block insertion", () => {
+    expect(hold(engineAt("cold-shutdown"), "SA", "in", 1)).toEqual({ ok: true })
+  })
+})
+
+describe("rod sequence", () => {
+  // Steps out per bank after holding "out": 100 steps of overlap, the next bank joining at 128
+  const table: [number, number[]][] = [
+    [128, [128, 0, 0, 0]],
+    [228, [228, 100, 0, 0]],
+    [256, [228, 128, 0, 0]],
+    [356, [228, 228, 100, 0]],
+    [484, [228, 228, 228, 100]],
+    [612, [228, 228, 228, 228]],
+  ]
+
+  it("withdraws A, B, C, D with overlap and inserts in reverse", () => {
+    const engine = shutdownOut()
+    engine.send({ type: "selectRods", selection: "sequence" })
+    engine.send({ type: "moveRods", direction: "out" })
+    let travelled = 0
+    // The lead bank moves one step every 1.25 s
+    for (const [distance, expected] of table) {
+      run(engine, (distance - travelled) * 1.25)
+      travelled = distance
+      expectControl(engine, expected)
+    }
+    engine.send({ type: "moveRods", direction: "in" })
+    for (const [distance, expected] of [...table].reverse().slice(1)) {
+      run(engine, (travelled - distance) * 1.25)
+      travelled = distance
+      expectControl(engine, expected)
+    }
+  })
+
+  it("applies to wherever the rods are", () => {
+    const engine = shutdownOut()
+    hold(engine, "B", "out", FULL)
+    hold(engine, "sequence", "out", 75)
+    expectControl(engine, [60, 228, 0, 0])
+    hold(engine, "sequence", "in", 75)
+    expectControl(engine, [60, 168, 0, 0])
+  })
+})
+
+describe("next group advice", () => {
+  const next = (engine: Engine) => engine.snapshot().nextGroup
+
+  it("follows the preferred order", () => {
+    const engine = engineAt()
+    expect(next(engine)).toBe("NEXT: SHUTDOWN BANKS")
+    shutdownOut(engine)
+    expect(next(engine)).toBe("NEXT: A")
+    hold(engine, "sequence", "out", 160)
+    expect(next(engine)).toBe("NEXT: A + B")
+    hold(engine, "sequence", "out", 125)
+    expect(next(engine)).toBe("NEXT: B")
+    hold(engine, "sequence", "out", FULL * 3)
+    expect(next(engine)).toBe("")
+  })
+
+  it("names the group that is behind", () => {
+    const engine = shutdownOut()
+    hold(engine, "A2", "out", 30)
+    expect(next(engine)).toBe("NEXT: A1")
+    hold(engine, "A1", "out", 30)
+    expect(next(engine)).toBe("NEXT: A")
+    hold(engine, "A", "out", FULL)
+    hold(engine, "B1", "out", 30)
+    expect(next(engine)).toBe("NEXT: B2")
+  })
+
+  it("counts groups within one step as level", () => {
+    const engine = shutdownOut()
+    hold(engine, "A2", "out", 1.2)
+    expect(next(engine)).toBe("NEXT: A")
+  })
+
+  it("is blank while rods are being inserted and never changes the selection", () => {
+    const engine = shutdownOut()
+    hold(engine, "A", "out", 30)
+    engine.send({ type: "moveRods", direction: "in" })
+    expect(next(engine)).toBe("")
+    engine.send({ type: "releaseRods" })
+    expect(next(engine)).toBe("NEXT: A")
+    expect(engine.snapshot().rodSelection).toBe("A")
+  })
+})
+
+describe("event log", () => {
+  it("has one entry for one held lever movement", () => {
+    const engine = engineAt()
+    engine.send({ type: "selectRods", selection: "sequence" })
+    engine.send({ type: "selectRods", selection: "SA" })
+    engine.send({ type: "selectRods", selection: "SA" })
+    engine.send({ type: "moveRods", direction: "out" })
+    run(engine, 5)
+    engine.send({ type: "moveRods", direction: "out" })
+    run(engine, 5)
+    engine.send({ type: "releaseRods" })
+    expect(engine.snapshot().log.map((entry) => entry.text)).toEqual([
+      "Loaded preset: Hot standby",
+      "Selected rod sequence",
+      "Selected SA",
+      "Rods out: SA",
+    ])
+  })
+})

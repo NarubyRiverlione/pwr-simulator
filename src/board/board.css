@@ -13,7 +13,7 @@ header {
   background: #d4d4d4;
 }
 
-header output {
+header output[aria-label="Plant time"] {
   margin-left: auto;
   padding: 2px 8px;
   background: #1d2a1d;
@@ -42,4 +42,63 @@ aside {
   border: 2px solid #555;
   background: #f4f1e6;
   font-family: monospace;
+}
+
+.lcd {
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 2px solid #555;
+  background: #9db36b;
+  color: #1d2a12;
+  font-family: monospace;
+  white-space: pre-line;
+}
+
+.status-lcd {
+  min-width: 34rem;
+  min-height: 3rem;
+}
+
+.core-display {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  width: fit-content;
+  padding: 8px;
+  background: #222;
+  color: #eee;
+  font-family: monospace;
+  text-align: center;
+}
+
+.rod-column {
+  width: 2.6rem;
+}
+
+.rod-slot {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 16rem;
+  margin: 4px 0;
+  background: #444;
+}
+
+.rod-lit {
+  background: #ffd34d;
+}
+
+.next-group-lcd {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  right: 8px;
+  min-height: 1.6rem;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+}
+
+.lever button {
+  padding: 16px 24px;
+  touch-action: none;
+  user-select: none;
 }

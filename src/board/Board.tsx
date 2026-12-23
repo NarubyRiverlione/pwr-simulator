@@ -1,11 +1,12 @@
 /**
  * The operator board. It only reads snapshots and sends commands; it calculates no physics (ADR 0001).
- * The panels are shells until later tickets add their instruments and controls.
+ * Panels without their own component are shells until later tickets add them.
  */
 import { useState } from "react"
 import type { Command, Snapshot } from "../engine/index.ts"
 import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
+import { ReactorPanel } from "./ReactorPanel.tsx"
 import { PAGE_NAMES, PAGES, usePage } from "./pages.ts"
 import "./board.css"
 
@@ -36,6 +37,7 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
             <p>Primary pressure: {snapshot.pressure.toFixed(0)} bar</p>
           </>
         )}
+        {page === "reactor" && <ReactorPanel snapshot={snapshot} send={send} />}
       </main>
       {logOpen && (
         <aside aria-label="Event log">

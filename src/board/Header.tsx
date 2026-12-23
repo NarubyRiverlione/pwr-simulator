@@ -1,11 +1,12 @@
 /**
- * The header shown on every page. Later tickets add the status LCD, annunciator and SCRAM button.
+ * The header shown on every page. Later tickets add the annunciator and SCRAM button.
  */
 import { PLAYBACK_SPEEDS, PRESET_NAMES } from "../engine/index.ts"
 import type { Command, PresetId, Snapshot } from "../engine/index.ts"
 import { formatPlantTime } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
+import { StatusLcd } from "./StatusLcd.tsx"
 
 type Props = {
   snapshot: Snapshot
@@ -24,6 +25,7 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
       <nav aria-label="Breadcrumb">
         {page === "overview" ? PAGE_NAMES.overview : `${PAGE_NAMES.overview} › ${PAGE_NAMES[page]}`}
       </nav>
+      <StatusLcd status={snapshot.status} />
       <output aria-label="Plant time">{formatPlantTime(snapshot.plantTime)}</output>
       <fieldset>
         <legend>Playback speed</legend>
