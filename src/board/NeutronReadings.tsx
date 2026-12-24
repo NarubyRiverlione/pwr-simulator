@@ -15,7 +15,6 @@ type Props = Pick<
   | "reactivity"
   | "period"
   | "coolantAverage"
-  | "marginToBoiling"
   | "pressure"
   | "flow"
   | "limits"
@@ -26,7 +25,7 @@ type Props = Pick<
 type Row = readonly [string, string, Gauge?, number?, boolean?]
 
 export function NeutronReadings(snapshot: Props) {
-  const { power, countRate, reactivity, period, coolantAverage, marginToBoiling, pressure } = snapshot
+  const { power, countRate, reactivity, period, coolantAverage, pressure } = snapshot
   const sourceOff = snapshot.blockedScrams.includes("source-range")
   const neutrons: readonly Row[] = [
     ["Reactor power", formatReactorPower(power), "power", power],
@@ -37,7 +36,6 @@ export function NeutronReadings(snapshot: Props) {
   ]
   const coolant: readonly Row[] = [
     ["Coolant average", `${coolantAverage.toFixed(1)} °C`, "coolantAverage", coolantAverage],
-    ["Margin to boiling", `${marginToBoiling.toFixed(1)} K`, "marginToBoiling", marginToBoiling],
     ["Primary pressure", `${pressure.toFixed(1)} bar`, "pressure", pressure],
   ]
   const plate = (label: string, title: string, rows: readonly Row[]) => (

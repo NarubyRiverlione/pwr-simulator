@@ -35,10 +35,7 @@ describe("gauges", () => {
   afterEach(cleanup)
 
   it.each([
-    [
-      "#reactor",
-      ["power", "intermediateRange", "countRate", "period", "coolantAverage", "marginToBoiling", "pressure"],
-    ],
+    ["#reactor", ["power", "intermediateRange", "countRate", "period", "coolantAverage", "pressure"]],
     ["#primary", ["pressure", "flow", "coolantAverage", "marginToBoiling"]],
   ])("on %s have the bands of the snapshot's setpoints", (page, gauges) => {
     show(page)
@@ -204,9 +201,16 @@ describe("gauges", () => {
     expect(screen.getByLabelText(name).parentElement?.querySelector(".scale")).toBeNull()
   })
 
-  it.each(["#reactor", "#primary"])("shows the margin to boiling on %s", (page) => {
-    show(page, { marginToBoiling: 27.34 })
-    expect(screen.getByLabelText("Margin to boiling").textContent).toContain("27.3 K")
+  it("shows the margin to boiling on the primary loop panel and the overview, not the reactor panel", () => {
+    show("#primary", { marginToBoiling: 27.34 })
+    expect(screen.getByLabelText("Margin to boiling").textContent).toBe("27.3 K")
+    cleanup()
+    show("", { marginToBoiling: 27.34 })
+    expect(screen.getByRole("group", { name: "Margin to boiling" }).textContent).toContain("27 K")
+    cleanup()
+    show("#reactor", { marginToBoiling: 27.34 })
+    expect(screen.queryByLabelText("Margin to boiling")).toBeNull()
+    expect(screen.queryByRole("img", { name: "marginToBoiling scale" })).toBeNull()
   })
 
   it.each([

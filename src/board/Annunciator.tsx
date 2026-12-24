@@ -1,6 +1,6 @@
 /**
  * The annunciator on every page: a tile per alarm, foldable into two master lights, with the one acknowledge
- * button of the board. The lamp states come from the snapshot.
+ * button of the board. The lamp states come from the snapshot. It starts folded in a window narrower than 1600 px.
  */
 import { useState } from "react"
 import { ALARMS } from "../engine/index.ts"
@@ -17,10 +17,13 @@ function lamp(name: string, state: Lamp, text: string) {
   )
 }
 
+// The window width at page load decides; no matchMedia means unfolded
+const startsFolded = () => window.matchMedia?.("(width < 1600px)").matches ?? false
+
 type Props = Pick<Snapshot, "alarms"> & { send: (command: Command) => void }
 
 export function Annunciator({ alarms, send }: Props) {
-  const [folded, setFolded] = useState(false)
+  const [folded, setFolded] = useState(startsFolded)
   const has = (...states: AlarmState[]) => alarms.some((alarm) => states.includes(alarm.state))
   useHorn(has("new"))
 

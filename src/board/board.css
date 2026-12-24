@@ -434,6 +434,21 @@ aside {
   min-width: calc(16ch + 20px);
 }
 
+/* A laptop screen: the reactor panel's readings on one row, neutrons 2/3 wide and coolant 1/3 */
+@media (width < 1600px) {
+  .reactor-wall .readings .lcd:not([aria-label="Source range"]),
+  .reactor-wall .scale {
+    min-width: 9rem;
+  }
+}
+
+/* Narrower than this a third is under 20rem, so the plates stack as at any width */
+@media (62rem <= width < 1600px) {
+  .reactor-wall {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
 button.scram {
   padding: 8px 20px;
   border: 2px solid #5a0b0b;

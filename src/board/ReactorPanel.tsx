@@ -13,7 +13,7 @@ export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (co
   const moving = snapshot.speed === 0 ? [] : snapshot.moving
   return (
     <>
-      <div className="wall">
+      <div className="wall reactor-wall">
         <NeutronReadings {...snapshot} />
       </div>
       <div className="core-row">
