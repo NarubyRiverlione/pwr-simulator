@@ -12,13 +12,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
-### #61 Boron research
-
-- Check: the moderator table in [boron.md](research/boron.md) against NRC Fig. 2.1-8. The coordinator compared the hot and 300 °F points with the figure by eye and they agree; the 315 °C row is extrapolated.
-- Check: the Sizewell B emergency boration data rests on a 2008 journal paper and an IAEA report, not a safety report.
-- Good to know: the core is critical hot with all rods in near 475 ppm, about six hours of dilution from 825 ppm at 80 gpm.
-- Good to know: cold, a ppm is worth about 15 pcm; 825 ppm is low for a fresh core, which affects no decision.
-- Good to know: some NRC files were read from Internet Archive copies, and the Callaway ones are cut off at 1 MiB.
+None now.
 
 ## Not tested yet
 
