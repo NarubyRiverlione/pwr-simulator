@@ -11,7 +11,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ✔ done | 50/50 |  |
-| [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ◐ in progress ← next | 1/9 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#63](https://github.com/NarubyRiverlione/pwr-simulator/issues/63) [#64](https://github.com/NarubyRiverlione/pwr-simulator/issues/64) |
+| [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ◐ in progress ← next | 2/10 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#63](https://github.com/NarubyRiverlione/pwr-simulator/issues/63) [#65](https://github.com/NarubyRiverlione/pwr-simulator/issues/65) |
 | [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 
 ## Tickets
@@ -22,7 +22,7 @@ Next: [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: 
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#64](https://github.com/NarubyRiverlione/pwr-simulator/issues/64) Rods come to rest between two steps | M2 Boron | ready-for-agent | NarubyRiverlione |  |  |
+| 1 | [#65](https://github.com/NarubyRiverlione/pwr-simulator/issues/65) Rod lever: taps lost, doubled or not cancelled, and a refused withdrawal drops its alarm | M2 Boron | needs-triage |  |  |  |
 | 2 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: concentration, borate and dilute | M2 Boron | ready-for-agent |  |  | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
 | 3 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | M2 Boron | needs-triage |  |  |  |
 | 4 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | M2 Boron | needs-triage |  |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
@@ -35,4 +35,6 @@ Next: [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: 
 
 Closed tickets the owner still has to check; they block nothing. What to check and the open questions are in [docs/validation.md](docs/validation.md).
 
-Nothing to check.
+| Ticket | Milestone |
+| ------ | --------- |
+| [#64](https://github.com/NarubyRiverlione/pwr-simulator/issues/64) Rods come to rest between two steps | M2 Boron |
