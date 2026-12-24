@@ -16,6 +16,8 @@ Browser only. MVP 0.2 is live at <https://narubyriverlione.github.io/pwr-simulat
 
 Implement or dispatch a ticket only after the owner asks for that ticket. Opening, triaging or discussing a ticket is not such a request, and neither is a ticket being `ready-for-agent`, next in the roadmap or a `bug`. When an answer could mean either, ask.
 
+When the owner asks to start dispatching the ready tickets, that request covers them all: take ticket after ticket without asking again, until none is ready or the owner says stop.
+
 ## Roadmap
 
 `ROADMAP.md` is generated from GitHub. After creating, closing, claiming or relabelling an issue, or changing a blocked-by link or milestone, run the `roadmap` skill. A new ticket gets its milestone at creation. A fault gets the label `bug`, which puts it before every milestone ticket.
