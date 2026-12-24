@@ -10,8 +10,8 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 49/50 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) |
-| [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ○ drafted | 0/4 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) |
+| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 49/50 |  |
+| [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ○ drafted | 0/4 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) |
 | [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 
 ## Tickets
@@ -22,11 +22,11 @@ Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | M1 MVP | needs-triage |  |  |  |
-| 2 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
-| 3 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | M2 Boron | needs-triage |  |  |  |
-| 4 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | M2 Boron | needs-triage |  |  |  |
-| 5 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | M2 Boron | needs-triage |  |  |  |
+| 1 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) |
+| 2 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | M2 Boron | needs-triage |  |  |  |
+| 3 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | M2 Boron | needs-triage |  |  |  |
+| 4 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | M2 Boron | needs-triage |  |  |  |
+| 5 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | M2 Boron | needs-triage |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |  |
 
 ## Needs validation
 
