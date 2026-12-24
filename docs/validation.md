@@ -22,6 +22,13 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Check: what the playthrough turns up becomes new issues; #49 to #53 came out of it so far.
 - Good to know: `main` lacked #38 to #48 when this was closed, so play the version on `dev` or merge `dev` to `main` first.
 
+### #53 Estimate of the electrical output
+
+- Check: "Electrical output (estimate)" below "Steam flow" on the overview, at power. The worker saw it only at 0 MWe, in cold shutdown.
+- Good to know: it reads about 1170 MWe an hour after reaching full power, and 1200 MWe once the decay heat has built up.
+- Good to know: it is worked out from the heat that goes into the steam generators. While power changes, that differs a little from the heat leaving with the steam.
+- Good to know: 0.35 and the 15 % power from which the generator is on the grid are assumed values (A).
+
 ### #49 ρ on the reactivity reading, decay heat on the RHR plate
 
 - Check: "Reactivity ρ" on the reactor panel, and "Decay heat" on the residual heat removal plate of the primary loop panel, above the lamps and buttons.
