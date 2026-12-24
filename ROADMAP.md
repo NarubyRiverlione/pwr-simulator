@@ -10,8 +10,8 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ tickets closed: close the milestone or draft more ← next | 50/50 |  |
-| [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ○ drafted | 0/7 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#61](https://github.com/NarubyRiverlione/pwr-simulator/issues/61) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
+| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ✔ done | 50/50 |  |
+| [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ○ drafted ← next | 0/7 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#61](https://github.com/NarubyRiverlione/pwr-simulator/issues/61) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
 | [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 
 ## Tickets
