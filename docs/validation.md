@@ -22,6 +22,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Check: what the playthrough turns up becomes new issues; #49 to #53 came out of it so far.
 - Good to know: `main` lacked #38 to #48 when this was closed, so play the version on `dev` or merge `dev` to `main` first.
 
+### #52 Source range off while it is blocked
+
+- Check: load the critical preset. The source range reads "OFF" with a grey scale, without needle or bands. Does grey read as off?
+- Check: the source range LCD is a little wider now, so that "OFF" does not move the other readings.
+- Good to know: the test for the block that drops out by itself does not count the bands on the board, and its comment wrongly says that there is no yellow zone then. The zone does come back; a test of #50 covers that in the engine.
+
 ### #51 Small reactor power as a plain number
 
 - Check: the reactor power during a startup, on the reactor panel and the overview. It reads "0 %" below 0.00001 % (A), then a plain number such as "0.000078 %".
@@ -33,7 +39,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Check: the yellow zones on the source range, the intermediate range and the reactor power, from the point where the scram can be blocked up to its red band. On the intermediate range the zone is narrow: 10 to 25 % on a scale of eight decades.
 - Check: the layout of the neutron readings, now that there is one more gauge.
 - Check: block a startup scram. Its red band and yellow zone go, and come back when the block is removed.
-- Good to know: with the source range blocked, its scale is all green with the needle at the end. #52 changes that.
 - Good to know: on a window 900 pixels wide the core display runs over the edge of its plate. This ticket did not touch that part.
 - Good to know: in the CRAP report, `beyond` in `src/engine/protection/limits.ts` (7.2) is above the threshold of 6. It was before too.
 
