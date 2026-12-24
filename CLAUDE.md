@@ -12,6 +12,10 @@ Browser only. MVP 0.2 is live at <https://narubyriverlione.github.io/pwr-simulat
 
 - **Scope**: the MVP is the primary loop and a simple steam generator (`docs/adr/0002`), with its own physics. It is independent of `../steamboiler` and `../ReactorSim` (the RBMK plan).
 
+## Starting work
+
+Implement or dispatch a ticket only after the owner asks for that ticket. Opening, triaging or discussing a ticket is not such a request, and neither is a ticket being `ready-for-agent`, next in the roadmap or a `bug`. When an answer could mean either, ask.
+
 ## Roadmap
 
 `ROADMAP.md` is generated from GitHub. After creating, closing, claiming or relabelling an issue, or changing a blocked-by link or milestone, run the `roadmap` skill. A new ticket gets its milestone at creation. A fault gets the label `bug`, which puts it before every milestone ticket.
