@@ -116,6 +116,7 @@ header h1 {
   justify-content: center;
 }
 
+.readings + .controls,
 .controls + .controls {
   margin-top: 8px;
 }

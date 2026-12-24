@@ -1,6 +1,6 @@
 /**
- * The wall gauges of the reactor panel, on two plates: the neutron readings with decay heat, and the coolant. A value
- * with a setpoint has a scale with its bands.
+ * The wall gauges of the reactor panel, on two plates: the neutron readings, and the coolant. A value with a setpoint
+ * has a scale with its bands.
  */
 import type { Gauge, Snapshot } from "../engine/index.ts"
 import { formatCountRate, formatPeriod, formatPower, formatReactivity } from "./format.ts"
@@ -13,7 +13,6 @@ type Props = Pick<
   | "countRate"
   | "reactivity"
   | "period"
-  | "decayHeat"
   | "coolantAverage"
   | "marginToBoiling"
   | "pressure"
@@ -24,14 +23,12 @@ type Props = Pick<
 type Row = readonly [string, string, Gauge?]
 
 export function NeutronReadings(snapshot: Props) {
-  const { power, countRate, reactivity, period, coolantAverage, marginToBoiling, pressure, decayHeat } =
-    snapshot
+  const { power, countRate, reactivity, period, coolantAverage, marginToBoiling, pressure } = snapshot
   const neutrons: readonly Row[] = [
     ["Reactor power", formatPower(power), "power"],
     ["Source range", formatCountRate(countRate), "countRate"],
-    ["Reactivity", formatReactivity(reactivity)],
+    ["Reactivity ρ", formatReactivity(reactivity)],
     ["Reactor period", formatPeriod(period), "period"],
-    ["Decay heat", formatPower(decayHeat)],
   ]
   const coolant: readonly Row[] = [
     ["Coolant average", `${coolantAverage.toFixed(1)} °C`, "coolantAverage"],

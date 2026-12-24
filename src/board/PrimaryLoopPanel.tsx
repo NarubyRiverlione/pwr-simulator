@@ -1,8 +1,10 @@
 /**
- * The primary loop panel: pumps, pressurizer, flow, temperatures, residual heat removal and energy totals.
+ * The primary loop panel: pumps, pressurizer, flow, temperatures, residual heat removal with decay
+ * heat, and energy totals.
  * Lamps show the state of the equipment from the snapshot, not the last command.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
+import { formatPower } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { PressurizerControls, PressurizerReadings } from "./PressurizerSection.tsx"
 import { Reading } from "./Reading.tsx"
@@ -66,6 +68,9 @@ export function PrimaryLoopPanel({
         <PressurizerControls snapshot={snapshot} send={send} />
         <section aria-label="Residual heat removal" className="plate">
           <h2>Residual heat removal</h2>
+          <div className="readings">
+            <Reading name="Decay heat" value={formatPower(snapshot.decayHeat)} />
+          </div>
           <div className="controls">
             <Lamp
               name="RHR in service lamp"

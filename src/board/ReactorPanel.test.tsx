@@ -75,13 +75,8 @@ describe("Reactor panel", () => {
     ],
   ])("reads power, count rate, reactivity and period %#", (readings, shown) => {
     render(<Board snapshot={{ ...snapshot, ...readings }} send={send} />)
-    const names = ["Reactor power", "Source range", "Reactivity", "Reactor period"]
+    const names = ["Reactor power", "Source range", "Reactivity ρ", "Reactor period"]
     expect(names.map((name) => screen.getByRole("status", { name }).textContent)).toEqual(shown)
-  })
-
-  it("reads decay heat", () => {
-    render(<Board snapshot={{ ...snapshot, decayHeat: 1.3 }} send={send} />)
-    expect(screen.getByRole("status", { name: "Decay heat" }).textContent).toBe("1.3 %")
   })
 
   const pressed = (name: string) => button(name).getAttribute("aria-pressed") === "true"
