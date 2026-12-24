@@ -37,4 +37,3 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | Ticket | Milestone |
 | ------ | --------- |
 | [#54](https://github.com/NarubyRiverlione/pwr-simulator/issues/54) Preset dropdown with 1 %, 10 % and 100 % power presets | M1 MVP |
-| [#60](https://github.com/NarubyRiverlione/pwr-simulator/issues/60) Reactor panel layout on a laptop screen | M1 MVP |
