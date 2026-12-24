@@ -22,6 +22,13 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Check: what the playthrough turns up becomes new issues; #49 to #53 came out of it so far.
 - Good to know: `main` lacked #38 to #48 when this was closed, so play the version on `dev` or merge `dev` to `main` first.
 
+### #49 ρ on the reactivity reading, decay heat on the RHR plate
+
+- Check: "Reactivity ρ" on the reactor panel, and "Decay heat" on the residual heat removal plate of the primary loop panel, above the lamps and buttons.
+- Check: on a screen 1280 pixels wide the neutron readings still wrap, with the reactor period on a second row.
+- Good to know: decay heat still reads in scientific notation when it is very small, such as "4.9e-10 %" in cold shutdown. #51 changes only the reactor power.
+- Good to know: "Heat stored" can read "-0.0 GJ" in cold shutdown. It did so before this ticket.
+
 ### #48 Remove the edge scenario for residual heat removal while too hot
 
 - Check: ADR 0009 no longer names the scenario, in the list of edge scenarios and in the paragraph on playback speeds.
