@@ -12,6 +12,11 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #43 Leave playback and selection entries out of the event log
+
+- Check: pause, change the playback speed and select rods, then open the event log. None of these has an entry; the entry for a movement names the rods.
+- Good to know: the entries for the rod speed and the lever latch stay.
+
 ### #42 Refuse the scram reset while a cause stands
 
 - Check: at power, press the manual scram, take the source range block off and reset as soon as the rods are in. The status LCD shows "Scram reset refused: source range high". Nobody has looked at it in a browser; long names, such as "power range high, low setting", wrap.
