@@ -20,12 +20,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Check: load 1 %, 10 % and 100 % power. Do temperatures, rod positions and lamps look right for that power?
 - Good to know: at 10 % only the source range is blocked; block the other two yourself once above 10 %.
 
-### #60 Reactor panel layout on a laptop screen
-
-- Check: the reactor panel on your own laptop. It was measured only in headless Chromium, with its fonts and no scrollbar.
-- Good to know: the 2/3 to 1/3 split holds from 992 px up to 1600 px; below that the plates stack as before. The readings wrap below about 1320 px.
-- Good to know: the CRAP tool found no method above 6, but could not attribute coverage in `NeutronReadings.tsx`.
-
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30.
