@@ -16,6 +16,20 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #48 Remove the edge scenario for residual heat removal while too hot
+
+- Check: ADR 0009 no longer names the scenario, in the list of edge scenarios and in the paragraph on playback speeds.
+- Good to know: a short unit test (`src/engine/rhr.test.ts`) now covers the refusal at 177 °C.
+- Good to know: `pnpm test` went from 195 s to 184 s on devbox-02, measured once each.
+- Good to know: in the CRAP report, `runScenario` (10), `check` (8) and `play` (7) in `sim/scenario.ts` are above the threshold of 6, all fully tested.
+
+### #47 Logarithmic axis for the period graph in the report
+
+- Check: the period graph in `pnpm sim:view`, and in `pnpm sim:view start-up`, whole and zoomed in. Are the 15 s and 30 s lines and their labels clear?
+- Check: zoom the power graph in to a narrow stretch. Logarithmic axes now also get marks between the decades when fewer than two decades are in view; that goes for the count rate too.
+- Good to know: over the full range the axis itself marks only 100 and 1000; the setpoint labels give 15 and 30.
+- Good to know: in `start-up` the period only moves in the last two of the sixteen hours, so zoom in to see it.
+
 ### #45 Spray needs a running reactor coolant pump
 
 - Check: with all pumps off, the spray on the primary loop panel reads 0 %, also at a high pressure. Only the relief and safety valves then limit it.
@@ -43,14 +57,13 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ### #41 Edge scenarios well within their time limit
 
-- Good to know: `rhr-too-hot`, split into four test files here, is removed in [#48](https://github.com/NarubyRiverlione/pwr-simulator/issues/48).
-- Good to know: longest times in the full test run on DevBox: `pressure-control-off` 24 to 25 s before, 12 s after (limit 30 s); `rhr-too-hot` 73 to 98 s before, 38 to 43 s after (limit 120 s). It was not measured on devbox-02, where the failure was seen.
+- Good to know: longest times in the full test run on DevBox: `pressure-control-off` 24 to 25 s before, 12 s after (limit 30 s). The other slow scenario, `rhr-too-hot`, is gone since [#48](https://github.com/NarubyRiverlione/pwr-simulator/issues/48).
 - Good to know: `pressure-control-off-short` is a new name in the `pnpm sim` list.
 - Good to know: in the CRAP report, `runScenario` (11), `check` (8) and `play` (7) in `sim/scenario.ts` are above the threshold of 6, all fully tested.
 
 ### #40 Period setpoints on the graph, and a default scenario to view
 
-- Check: `pnpm sim:view` without a name. It shows the approach to critical; look at the two setpoint lines on the period graph. They get further apart with the logarithmic axis of [#47](https://github.com/NarubyRiverlione/pwr-simulator/issues/47).
+- Check: `pnpm sim:view` without a name. It shows the approach to critical; look at the two setpoint lines on the period graph.
 - Check: on all graphs, a setpoint label with no room above its line now goes under it.
 - Good to know: the default of `sim:view` has no automatic test; the worker tried it by hand.
 - Good to know: in the CRAP report, `beyond` in `src/engine/protection/limits.ts` (7.2) is above the threshold of 6.
