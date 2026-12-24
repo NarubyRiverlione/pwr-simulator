@@ -10,6 +10,7 @@ import { createPrimaryLoop } from "./primary.ts"
 
 const HOT: PressurizerInput = {
   control: false,
+  pumpRunning: true,
   setpoint: 155,
   coolant: 292,
   hotLeg: 292,
@@ -84,6 +85,12 @@ describe("pressure programme and control", () => {
     expect(after.pressure).toBeLessThan(157)
     expect(after.pressure).toBeGreaterThan(154)
     expect(energy.added - energy.removed).toBeCloseTo(energy.stored, 2)
+  })
+
+  it("does not spray without a running pump", () => {
+    const snapshot = vessel(161).run(1, { control: true, pumpRunning: false })
+    expect(snapshot.spray).toBe(0)
+    expect(snapshot.pressure).toBeCloseTo(161, 0)
   })
 
   it("sags from its heat loss with control off", () => {
@@ -175,6 +182,32 @@ describe("pressurizer in the plant", () => {
     expect(engine.snapshot().pressureSetpoint).toBe(155)
     expect(engine.snapshot().pressure).toBeCloseTo(155, 0)
   }, 120_000)
+
+  // Hot standby at a high pressure, with these pumps switched on
+  const highPressure = (pressure: number, on: readonly number[]) => {
+    const preset = PRESETS["hot-standby"]
+    const loop = createPrimaryLoop({ ...preset, pressure, pumps: preset.pumps.map((_, i) => on.includes(i)) })
+    loop.step(0.1, 0)
+    return loop
+  }
+
+  it.each([0, 1, 2, 3])("sprays with only pump %i running, until it stops", (pump) => {
+    const loop = highPressure(161, [pump])
+    expect(loop.readout().spray).toBeGreaterThan(90)
+    loop.switchPump(pump, false)
+    loop.step(0.1, 0)
+    // The flow still coasts down, but a pump that is switched off gives no spray
+    expect(loop.flow()).toBeGreaterThan(20)
+    expect(loop.readout().spray).toBe(0)
+  })
+
+  it("leaves a high pressure to the relief valve with all pumps off", () => {
+    const loop = highPressure(163, [])
+    expect(loop.readout()).toMatchObject({ spray: 0, reliefValvesOpen: true, safetyValvesOpen: false })
+    for (let i = 0; i < 600; i++) loop.step(0.1, 0)
+    expect(loop.readout()).toMatchObject({ spray: 0, reliefValvesOpen: false })
+    expect(loop.pressure()).toBeLessThan(162)
+  })
 
   it("logs pressure control only when it changes", () => {
     const engine = createEngine()

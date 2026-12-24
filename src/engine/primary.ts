@@ -99,6 +99,7 @@ export function createPrimaryLoop(start: PlantState) {
       const surged = pressurizer.step(
         {
           control: pressureControl,
+          pumpRunning: running() > 0,
           setpoint: pressureSetpoint(average),
           coolant: average,
           hotLeg: loop.hot,
