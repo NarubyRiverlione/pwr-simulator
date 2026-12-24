@@ -18,11 +18,11 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: nothing ready.
+Next: [#60](https://github.com/NarubyRiverlione/pwr-simulator/issues/60) Reactor panel layout on a laptop screen
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#60](https://github.com/NarubyRiverlione/pwr-simulator/issues/60) Reactor panel layout on a laptop screen | M1 MVP | needs-triage |  |  |  |
+| 1 | [#60](https://github.com/NarubyRiverlione/pwr-simulator/issues/60) Reactor panel layout on a laptop screen | M1 MVP | ready-for-agent |  |  |  |
 | 2 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) |
 | 3 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | M2 Boron | needs-triage |  |  |  |
 | 4 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | M2 Boron | needs-triage |  |  |  |
