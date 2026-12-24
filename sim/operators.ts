@@ -86,6 +86,19 @@ export const heatUp: Operate = (snapshot, send) => {
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
 }
 
+// bar the pressure has arrived at once the heat-up is over
+const ARRIVED = 154
+
+// Cold shutdown to full power: heats up, approaches critical from hot standby, then raises and holds. The stage follows
+// from the snapshot: once a shutdown bank has left the bottom or the reactor is critical, nothing leads back
+export const startUp: Operate = (snapshot, send) => {
+  if (snapshot.power >= HOLD_POWER) return raise(snapshot, send)
+  const withdrawing = snapshot.rods.SA.some((percent) => percent > 0)
+  const hotStandby = snapshot.steamFlow > 0 && snapshot.pressure > ARRIVED
+  if (withdrawing || hotStandby) approach(snapshot, send)
+  else heatUp(snapshot, send)
+}
+
 export const withdrawCold: Operate = (snapshot, send) => {
   if (snapshot.plantTime === 1) send({ type: "selectRods", selection: "SA" })
   if (snapshot.plantTime === 2) send({ type: "moveRods", direction: "out" })

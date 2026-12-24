@@ -10,6 +10,7 @@ import {
   raise,
   scramAndRestart,
   startPumps,
+  startUp,
   swapPreset,
   tryResidualHeatRemovalTooHot,
   withdrawCold,
@@ -28,6 +29,10 @@ export const RESTART_AFTER = HOUR
 export const END_AFTER = RESTART_AFTER + 0.75 * HOUR
 // The shorter run that compares the playback speeds: long enough to reach full power and hold it
 export const SHORT_SCRAM_AT = 3 * HOUR
+// Full power comes after about 15 h from cold, and is then held for an hour
+export const START_UP_SECONDS = 16 * HOUR
+// The shorter run that compares the playback speeds starts hot: through approach and raise to full power
+export const SHORT_START_UP_SECONDS = 1.5 * HOUR
 // Plant time at which pump 1 is lost
 export const PUMP_LOST_AT = HOUR
 
@@ -75,6 +80,17 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: SHORT_SCRAM_AT + END_AFTER,
     operate: scramAndRestart(SHORT_SCRAM_AT, RESTART_AFTER),
+  }),
+  "start-up": named("start-up", "Golden: cold shutdown to full power in one session", {
+    preset: "cold-shutdown",
+    seconds: START_UP_SECONDS,
+    operate: startUp,
+    compareSpeeds: false,
+  }),
+  "start-up-short": named("start-up-short", "Golden: hot standby to full power with the start-up operator", {
+    preset: "hot-standby",
+    seconds: SHORT_START_UP_SECONDS,
+    operate: startUp,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",
