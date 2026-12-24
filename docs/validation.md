@@ -8,13 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
-
-### #61 Boron research
-
-- **Q61.1** Should #11 borate at 30 gpm and dilute at 80 gpm as normal rates? At 825 ppm and hot that is about +3.5 and -1.2 ppm/min. Recommended: yes, as assumed (A) values. The sources give 30 gpm as the least the boration path must deliver and 80 gpm as the total flow of automatic makeup; in the borate and dilute modes the operator selects the flow. The maximum borate rate was not found.
-- **Q61.2** Is a mixing lag of one loop transit right (13 s on four pumps, 52 s on one), and should #11 leave out the makeup pipe delay of some minutes? Recommended: yes to both. The lag is assumed, no mixing time was found.
-- **Q61.3** On residual heat removal alone, a lag of 10 min (two pumps) or 20 min (one pump)? Recommended: 10 min.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here; there are none now.
 
 ## To check per ticket
 
