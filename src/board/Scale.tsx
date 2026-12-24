@@ -1,33 +1,46 @@
 /**
  * The scale of a gauge: green, with a yellow band past each alarm setpoint and a red one past each scram setpoint,
- * and a needle at the value. The setpoints come with the snapshot, so the board holds none.
+ * and a needle at the value. A yellow zone also runs from the point where a startup scram can be blocked up to its red
+ * band. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
+ * negative or zero is not a short one, as to the protections, and sits at the long end. The scale of an
+ * instrument that is off is grey, with no needle and no bands, and keeps its place.
  */
 import type { Gauge, Limit } from "../engine/index.ts"
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge, { min: number; max: number; log?: boolean }>> = {
   power: { min: 0, max: 120 },
+  // Reactor power over decades, down to the shutdown level (A)
+  intermediateRange: { min: 1e-6, max: 120, log: true },
   countRate: { min: 1, max: 1e6, log: true },
   coolantAverage: { min: 0, max: 360 },
   pressure: { min: 0, max: 200 },
   flow: { min: 0, max: 100 },
   marginToBoiling: { min: 0, max: 200 },
+  period: { min: 5, max: 1000, log: true },
 }
 
-type Props = { gauge: Gauge; value: number; limits: readonly Limit[] }
+// Later ones are drawn over earlier ones
+const DRAWN: readonly Limit["level"][] = ["block", "alarm", "scram"]
 
-export function Scale({ gauge, value, limits }: Props) {
+// Only the period can be null, which is infinite
+type Props = { gauge: Gauge; value: number | null; limits: readonly Limit[]; off?: boolean }
+
+export function Scale({ gauge, value, limits, off }: Props) {
+  const name = `${gauge} scale`
+  if (off) return <span className="scale off" role="img" aria-label={name} style={{ display: "block" }} />
   const { min, max, log } = SCALES[gauge]
   const along = log ? Math.log10 : (x: number) => x
   // Percent along the scale, kept on it
   const at = (x: number) =>
     Math.min(Math.max(((along(Math.max(x, min)) - along(min)) / (along(max) - along(min))) * 100, 0), 100)
-  // Scram bands are drawn last, over the alarm bands
+  const needle = value === null || (gauge === "period" && value <= 0) ? max : value
+  // Scram bands are drawn last, over the others
   const bands = limits
     .filter((limit) => limit.gauge === gauge)
-    .sort((a, b) => Number(a.level === "scram") - Number(b.level === "scram"))
+    .sort((a, b) => DRAWN.indexOf(a.level) - DRAWN.indexOf(b.level))
   return (
-    <span className="scale" role="img" aria-label={`${gauge} scale`} style={{ display: "block" }}>
+    <span className="scale" role="img" aria-label={name} style={{ display: "block" }}>
       {bands.map((limit, index) => {
         const [from, to] = limit.side === "below" ? [0, at(limit.at)] : [at(limit.at), 100]
         return (
@@ -41,7 +54,7 @@ export function Scale({ gauge, value, limits }: Props) {
           />
         )
       })}
-      <span className="needle" style={{ left: `${at(value)}%` }} />
+      <span className="needle" style={{ left: `${at(needle)}%` }} />
     </span>
   )
 }

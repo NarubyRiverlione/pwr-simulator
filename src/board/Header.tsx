@@ -1,12 +1,13 @@
 /**
  * The header shown on every page, with the annunciator and the SCRAM button.
  */
-import { PLAYBACK_SPEEDS, PRESET_NAMES } from "../engine/index.ts"
-import type { Command, PresetId, Snapshot } from "../engine/index.ts"
+import { PLAYBACK_SPEEDS } from "../engine/index.ts"
+import type { Command, Snapshot } from "../engine/index.ts"
 import { Annunciator } from "./Annunciator.tsx"
 import { formatPlantTime } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
+import { PresetMenu } from "./PresetMenu.tsx"
 import { StatusLcd } from "./StatusLcd.tsx"
 
 type Props = {
@@ -39,19 +40,7 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
           </button>
         ))}
       </fieldset>
-      <fieldset>
-        <legend>Preset</legend>
-        {Object.entries(PRESET_NAMES).map(([preset, name]) => (
-          <button
-            key={preset}
-            type="button"
-            aria-pressed={snapshot.preset === preset}
-            onClick={() => send({ type: "loadPreset", preset: preset as PresetId })}
-          >
-            {name}
-          </button>
-        ))}
-      </fieldset>
+      <PresetMenu preset={snapshot.preset} send={send} />
       <button type="button" aria-expanded={logOpen} onClick={toggleLog}>
         Event log
       </button>

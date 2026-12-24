@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
 import { partLamp } from "./alarmParts.ts"
 import type { Part } from "./alarmParts.ts"
-import { formatPower } from "./format.ts"
+import { formatReactorPower } from "./format.ts"
 import type { Page } from "./pages.ts"
 
 // A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
@@ -66,7 +66,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         </>,
       )}
       <Value x={125} y={262} name="Power">
-        {formatPower(snapshot.power)}
+        {formatReactorPower(snapshot.power)}
       </Value>
       <Value x={125} y={317} name="Fuel">
         {`${snapshot.fuel.toFixed(0)} °C`}
@@ -162,6 +162,9 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       <Value x={1060} y={255} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
+      </Value>
+      <Value x={1060} y={310} name="Electrical output (estimate)">
+        {`${snapshot.electricalOutput.toFixed(0)} MWe`}
       </Value>
     </svg>
   )

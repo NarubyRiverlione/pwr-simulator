@@ -9,8 +9,9 @@
 | Approach to critical from hot standby | rod worths, source level, period |
 | Raise power, critical to full power | startup blocks, temperature feedback |
 | Scram from full power and restart | decay heat, reset |
+| Start up, cold shutdown to full power in one session | the handovers between the stages above |
 
-**Edge:** continuous rod withdrawal (block, then scram), a pump lost at power, pressure control switched off, withdrawal tried while cold, RHR switched on while too hot. The three session-ending limits get unit tests, because the protections should stop an operator from reaching them.
+**Edge:** continuous rod withdrawal (block, then scram), a pump lost at power, pressure control switched off, withdrawal tried while cold. The three session-ending limits get unit tests, because the protections should stop an operator from reaching them.
 
 The bands are loose enough for a believable plant and tight enough to catch a broken model:
 
@@ -28,7 +29,7 @@ The bands are loose enough for a believable plant and tight enough to catch a br
 
 **When a check fails:** only values marked as assumed may be tuned. Sourced values stay, nothing is added to speed a process up, and a band is widened only by the owner's decision.
 
-**In every scenario:** no invalid numbers, pressure and temperatures within physical range, energy balance closing within 1 %, the same result at every playback speed. Only the 48 hours at full power before the scram are run once: a shorter run with the same operator compares the speeds through power, scram and restart. One extra test checks that the fastest rod withdrawal stays well short of prompt critical.
+**In every scenario:** no invalid numbers, pressure and temperatures within physical range, energy balance closing within 1 %, the same result at every playback speed. Three long runs are stepped once, each with a shorter run of the same operator that compares the speeds: the 48 hours at full power before the scram (the shorter one goes through power, scram and restart), the start-up from cold shutdown (the shorter one starts in hot standby and goes through the approach to critical and the raise to full power) and pressure control switched off (the shorter one switches it on again after 20 minutes, through the refused pump start and the recovery). One extra test checks that the fastest rod withdrawal stays well short of prompt critical.
 
 **Recorded runs:** each golden run's main values over time are committed and compared with a tolerance.
 

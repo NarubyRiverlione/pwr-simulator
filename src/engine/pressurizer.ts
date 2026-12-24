@@ -60,6 +60,8 @@ type Vessel = {
 export type PressurizerInput = {
   // Pressure control on or off
   readonly control: boolean
+  // Any reactor coolant pump switched on; without one nothing drives the normal spray (ADR 0006)
+  readonly pumpRunning: boolean
   // bar
   readonly setpoint: number
   // °C of the coolant: the average for the level, the hot leg for the surge and the cold leg for the spray
@@ -143,11 +145,11 @@ export function createPressurizer(pressure: number, coolant: number) {
   const currentPressure = () => vessel.bubble.pressure
 
   // What heaters, spray and valves do at this pressure; the valves act on their own, control or not
-  const actOnPressure = ({ control, setpoint }: PressurizerInput, pressure: number) => {
+  const actOnPressure = ({ control, pumpRunning, setpoint }: PressurizerInput, pressure: number) => {
     const error = pressure - setpoint
     backup = control && backupOutput(error, backup)
     heaters = control ? proportionalOutput(error) * PROPORTIONAL_HEATERS + (backup ? BACKUP_HEATERS : 0) : 0
-    spray = control ? sprayOutput(error) : 0
+    spray = control && pumpRunning ? sprayOutput(error) : 0
     valves = valvesAt(pressure, valves)
   }
 

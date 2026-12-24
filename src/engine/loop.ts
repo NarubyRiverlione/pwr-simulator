@@ -63,8 +63,9 @@ export function flowTarget(runningPumps: number): number {
 const SETTLING = 100
 
 /**
- * The loop at rest at a coolant average. With the steam generator taking the pump heat, the temperatures differ a
- * little round the loop and in its metal; starting from that keeps a preset from drifting.
+ * The loop at rest at a coolant average. With heat going round, from the pumps and at power from the core, to the
+ * steam generator, the temperatures differ round the loop and in its metal; starting from that keeps a preset from
+ * drifting.
  */
 export function loopAtRest(
   coolant: number,
@@ -72,11 +73,12 @@ export function loopAtRest(
   runningPumps: number,
   steamGenerator: number,
   pressure: number,
+  core: number,
 ): LoopState {
   const flow = flowTarget(runningPumps)
   const water = coolantProperties(coolant, pressure)
   const transport = (flow * FULL_FLOW * water.capacity) / water.mass
-  const heat = { core: 0, hot: 0, tubes: -steamGenerator, cold: runningPumps * PUMP_HEAT_MW }
+  const heat = { core, hot: 0, tubes: -steamGenerator, cold: runningPumps * PUMP_HEAT_MW }
   const order = ["core", "hot", "tubes", "cold"] as const
   const at = { core: coolant, hot: coolant, tubes: coolant, cold: coolant }
   let metal = coolant

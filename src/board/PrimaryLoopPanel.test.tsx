@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
@@ -39,6 +39,14 @@ describe("primary loop panel", () => {
     expect(text("Heat added")).toBe("12.3 GJ")
     expect(text("Heat removed")).toBe("4.5 GJ")
     expect(text("Heat stored")).toBe("7.8 GJ")
+  })
+
+  it.each([true, false])("reads decay heat on the RHR plate, in service %s", (residualHeatRemoval) => {
+    show({ decayHeat: 1.3, residualHeatRemoval })
+    const plate = screen.getByRole("region", { name: "Residual heat removal" })
+    const reading = within(plate).getByRole("status", { name: "Decay heat" })
+    expect(reading.textContent).toBe("1.3 %")
+    expect(reading.className).toBe("lcd")
   })
 
   it("lights lamps from the state of the equipment", () => {

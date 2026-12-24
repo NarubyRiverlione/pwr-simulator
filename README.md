@@ -12,7 +12,7 @@ The golden and edge scenarios run without a screen and draw their curves:
 
 - `pnpm sim <name>` runs a scenario and writes a CSV and a self-contained HTML page to `sim/reports/`. Without a name it lists the scenarios.
 - `pnpm sim:serve [report.html]` serves the newest report, or the one named, on port 4174 (`PORT` to change it), also to other machines on the network.
-- `pnpm sim:view <name>` runs a scenario and serves its report.
+- `pnpm sim:view [name]` runs a scenario and serves its report. Without a name it runs `approach-to-critical`.
 
 On the page, hover to read all graphs at one time, drag to zoom in and double-click to zoom out.
 
@@ -20,7 +20,7 @@ The reference plant is Sizewell B, with gaps in its public data filled from comp
 
 ## Milestones
 
-1. **MVP:** the core, the primary loop and a simple steam generator, with three presets: cold shutdown, hot standby and critical.
+1. **MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power.
 2. **Boron:** boron concentration in the coolant, borate and dilute.
 3. **Xenon:** xenon and samarium poisoning of the core.
 

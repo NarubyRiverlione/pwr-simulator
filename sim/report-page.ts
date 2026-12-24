@@ -83,6 +83,22 @@ function nice(low, high, count) {
   return ticks
 }
 
+// Ticks of a log axis, given in decades: the whole decades, or values between them where fewer than two are in view
+function logTicks(low, high) {
+  const decades = []
+  for (let d = Math.ceil(low); d <= high; d++) decades.push(10 ** d)
+  const every = Math.max(1, Math.ceil((high - low) / 5))
+  if (decades.length >= 2) return decades.filter((_, i) => i % every === 0)
+  const between = []
+  for (let d = Math.floor(low); d <= high; d++)
+    for (const m of [1, 2, 5]) {
+      const value = m * 10 ** d
+      if (Math.log10(value) >= low && Math.log10(value) <= high) between.push(value)
+    }
+  // Zoomed in so far that even these are too few: round values as on a linear axis
+  return between.length >= 2 ? between : nice(10 ** low, 10 ** high, 4)
+}
+
 // Ticks of the time axis on round seconds, minutes and hours
 const TIME_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400]
 function timeTicks(low, high) {
@@ -92,7 +108,7 @@ function timeTicks(low, high) {
   return ticks
 }
 
-// Writes each setpoint at the right end of its line in view, moved apart where two lines are close
+// Writes each setpoint at the right end of its line in view, above it, or under it where the label above is in the way
 function label(setpoints, scale, from, to, parent) {
   const places = []
   for (const setpoint of setpoints) {
@@ -103,7 +119,7 @@ function label(setpoints, scale, from, to, parent) {
   }
   let below = TOP - 2
   for (const place of places.sort((a, b) => a.y - b.y)) {
-    below = Math.max(place.y, below + 11)
+    below = place.y >= below + 11 ? place.y : Math.max(place.y + 13, below + 11)
     // A line that ends close to the left edge is labelled to the right of its end
     const left = place.at < LEFT + 90
     el("text", { class: "setpoint-label", x: place.at + (left ? 2 : -2), y: below, "text-anchor": left ? "start" : "end" }, parent, place.text)
@@ -126,16 +142,11 @@ function axis(panel, from, to) {
   const pad = (high - low) * 0.06
   low -= pad
   high += pad
-  let ticks = nice(low, high, 4)
-  if (panel.log) {
-    const every = Math.max(1, Math.ceil((high - low) / 5))
-    ticks = []
-    for (let d = Math.ceil(low); d <= high; d += every) ticks.push(d)
-  }
+  const ticks = panel.log ? logTicks(low, high) : nice(low, high, 4)
   return {
     usable,
     y: (v) => TOP + (1 - (at(v) - low) / (high - low)) * PLOT_H,
-    ticks: ticks.map((t) => ({ y: TOP + (1 - (t - low) / (high - low)) * PLOT_H, text: fmt(panel.log ? 10 ** t : t) })),
+    ticks: ticks.map((t) => ({ y: TOP + (1 - (at(t) - low) / (high - low)) * PLOT_H, text: fmt(t) })),
   }
 }
 

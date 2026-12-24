@@ -67,7 +67,7 @@ describe("Reactor panel", () => {
     ],
     [
       { power: 3.02e-7, countRate: 30.17, reactivity: -4242, period: -80.4 },
-      ["3.0e-7 %", "30 counts/s", "-4242 pcm", "-80 s"],
+      ["0 %", "30 counts/s", "-4242 pcm", "-80 s"],
     ],
     [
       { power: 0.0012, countRate: 1200, reactivity: 79.5, period: 29.9 },
@@ -75,13 +75,8 @@ describe("Reactor panel", () => {
     ],
   ])("reads power, count rate, reactivity and period %#", (readings, shown) => {
     render(<Board snapshot={{ ...snapshot, ...readings }} send={send} />)
-    const names = ["Reactor power", "Source range", "Reactivity", "Reactor period"]
+    const names = ["Reactor power", "Source range", "Reactivity ρ", "Reactor period"]
     expect(names.map((name) => screen.getByRole("status", { name }).textContent)).toEqual(shown)
-  })
-
-  it("reads decay heat", () => {
-    render(<Board snapshot={{ ...snapshot, decayHeat: 1.3 }} send={send} />)
-    expect(screen.getByRole("status", { name: "Decay heat" }).textContent).toBe("1.3 %")
   })
 
   const pressed = (name: string) => button(name).getAttribute("aria-pressed") === "true"
@@ -179,6 +174,7 @@ describe("Reactor panel", () => {
   it("forgets a picked bank when a preset is loaded", () => {
     render(<Board snapshot={snapshot} send={send} />)
     fireEvent.click(button("D"))
+    fireEvent.click(button("Preset: Cold shutdown ▾"))
     fireEvent.click(button("Cold shutdown"))
     expect([pressed("D"), pressed("B")]).toEqual([false, true])
   })

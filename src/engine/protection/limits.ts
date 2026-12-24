@@ -1,10 +1,22 @@
 /**
  * The setpoints of the protections that a gauge can show, each written once (ADR 0007). The alarms, the scrams and the
- * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of.
+ * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
+ * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  */
 import type { Readings, ScramId } from "./scrams.ts"
 
-export type Gauge = "power" | "countRate" | "coolantAverage" | "pressure" | "flow" | "marginToBoiling"
+export type Gauge =
+  | "power"
+  | "intermediateRange"
+  | "countRate"
+  | "coolantAverage"
+  | "pressure"
+  | "flow"
+  | "marginToBoiling"
+  | "period"
+
+// The reading a gauge shows: the intermediate range reads the reactor power, on its own scale
+export const readingOf = (gauge: Gauge) => (gauge === "intermediateRange" ? "power" : gauge)
 
 // What decides whether a limit is watched now
 export type Arming = {
@@ -16,14 +28,18 @@ export type Arming = {
 
 export type Limit = {
   readonly gauge: Gauge
-  readonly level: "alarm" | "scram"
+  // "block" is where a startup scram can be blocked: nothing comes on or trips there
+  readonly level: "alarm" | "scram" | "block"
   readonly side: "below" | "above"
   readonly at: number
 }
 
 type Watched = Limit & {
+  readonly level: "alarm" | "scram"
   // The value on the setpoint itself counts too
   readonly inclusive?: boolean
+  // Only a value above 0 counts: a falling reactor has a negative period, which is not a short one
+  readonly positive?: boolean
   // Watched always when left out
   readonly armed?: (arming: Arming) => boolean
 }
@@ -58,7 +74,7 @@ export const LIMITS = {
   // counts/s
   sourceRange: scram("countRate", "above", 1e5, { inclusive: true, armed: unblocked("source-range") }),
   // Percent of full power
-  intermediateRange: scram("power", "above", 25, {
+  intermediateRange: scram("intermediateRange", "above", 25, {
     inclusive: true,
     armed: unblocked("intermediate-range"),
   }),
@@ -78,13 +94,17 @@ export const LIMITS = {
   marginLowAlarm: alarm("marginToBoiling", "below", 15), // (A)
   // °C average coolant temperature below which no rods can be withdrawn
   coolantCold: alarm("coolantAverage", "below", 288),
+  // Reactor period in seconds; the alarm is also the withdrawal block
+  periodShort: alarm("period", "below", 30, { positive: true }),
+  periodScram: scram("period", "below", 15, { positive: true }),
 } satisfies Record<string, Watched>
 
 export type LimitId = keyof typeof LIMITS
 
-// Whether the value is past the setpoint, watched or not
-export function beyond(id: LimitId, value: number): boolean {
-  const { side, at, inclusive }: Watched = LIMITS[id]
+// Whether the value is past the setpoint, watched or not; null, an infinite period, never is
+export function beyond(id: LimitId, value: number | null): boolean {
+  const { side, at, inclusive, positive }: Watched = LIMITS[id]
+  if (value === null || (positive && value <= 0)) return false
   if (inclusive && value === at) return true
   return side === "above" ? value > at : value < at
 }
@@ -92,7 +112,7 @@ export function beyond(id: LimitId, value: number): boolean {
 const armed = (id: LimitId, arming: Arming) => (LIMITS[id] as Watched).armed?.(arming) ?? true
 
 export function exceeded(id: LimitId, readings: Readings, arming: Arming): boolean {
-  return armed(id, arming) && beyond(id, readings[LIMITS[id].gauge])
+  return armed(id, arming) && beyond(id, readings[readingOf(LIMITS[id].gauge)])
 }
 
 // The limits watched now, for the gauges

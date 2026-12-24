@@ -52,6 +52,9 @@ The water and steam side of the steam generator: feedwater in, steam out.
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
 
+**Electrical output**:
+What the plant would deliver to the grid, in MWe. Only an estimate from the heat the steam generators carry off: no turbine or generator is simulated. It is nothing while scrammed, at low reactor power or without steam.
+
 **Decay heat**:
 The heat the fuel keeps producing after the chain reaction has stopped.
 
@@ -69,6 +72,15 @@ _Avoid_: Trip (for the insertion itself)
 
 **Scram block**:
 The operator's switching off of one startup scram while raising power.
+
+**Block point**:
+The reactor power above which a startup scram can be blocked; below it the block drops out.
+
+**Source range**:
+The reading of the neutron level at shutdown and start-up, as a count rate. It is off while its scram is blocked, as the high voltage of its detectors is off then.
+
+**Intermediate range**:
+The reading of reactor power over its decades, between the source range and full power.
 
 **Withdrawal block**:
 A condition under which rods can be inserted but not withdrawn.
@@ -122,6 +134,9 @@ The preset with a cold, subcritical reactor and the pumps off.
 
 **Hot standby**:
 The preset at working temperature and pressure with all rods in.
+
+**Power preset**:
+A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there.
 
 ### Board
 

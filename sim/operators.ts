@@ -86,6 +86,19 @@ export const heatUp: Operate = (snapshot, send) => {
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
 }
 
+// bar the pressure has arrived at once the heat-up is over
+const ARRIVED = 154
+
+// Cold shutdown to full power: heats up, approaches critical from hot standby, then raises and holds. The stage follows
+// from the snapshot: once a shutdown bank has left the bottom or the reactor is critical, nothing leads back
+export const startUp: Operate = (snapshot, send) => {
+  if (snapshot.power >= HOLD_POWER) return raise(snapshot, send)
+  const withdrawing = snapshot.rods.SA.some((percent) => percent > 0)
+  const hotStandby = snapshot.steamFlow > 0 && snapshot.pressure > ARRIVED
+  if (withdrawing || hotStandby) approach(snapshot, send)
+  else heatUp(snapshot, send)
+}
+
 export const withdrawCold: Operate = (snapshot, send) => {
   if (snapshot.plantTime === 1) send({ type: "selectRods", selection: "SA" })
   if (snapshot.plantTime === 2) send({ type: "moveRods", direction: "out" })
@@ -111,14 +124,16 @@ export const swapPreset: Operate = (snapshot, send) => {
     send({ type: "loadPreset", preset: "hot-standby" })
 }
 
-// Switches pressure control off, and after an hour tries a pump and switches it on again
-export const loseAndRestorePressureControl: Operate = (snapshot, send) => {
-  if (snapshot.plantTime === 0) send({ type: "switchPressureControl", on: false })
-  if (snapshot.plantTime === 3600) {
-    send({ type: "switchPump", pump: 0, on: true })
-    send({ type: "switchPressureControl", on: true })
+// Switches pressure control off, and at the given time tries a pump and switches it on again
+export const loseAndRestorePressureControl =
+  (restoreAt: number): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime === 0) send({ type: "switchPressureControl", on: false })
+    if (snapshot.plantTime === restoreAt) {
+      send({ type: "switchPump", pump: 0, on: true })
+      send({ type: "switchPressureControl", on: true })
+    }
   }
-}
 
 export const startPumps: Operate = (snapshot, send) => {
   if (snapshot.plantTime === 1800)
@@ -135,14 +150,3 @@ export const losePump =
       send({ type: "switchPump", pump: 0, on: false })
     }
   }
-
-export const RHR_REFUSED = "Residual heat removal refused: coolant not below 177 °C"
-
-// Heats up on pump heat and tries residual heat removal as soon as the blocked lamp lights
-export const tryResidualHeatRemovalTooHot: Operate = (snapshot, send) => {
-  if (snapshot.plantTime === 0) {
-    for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: true })
-    send({ type: "switchResidualHeatRemoval", on: false })
-  } else if (snapshot.residualHeatRemovalBlocked && !snapshot.status.includes(RHR_REFUSED))
-    send({ type: "switchResidualHeatRemoval", on: true })
-}

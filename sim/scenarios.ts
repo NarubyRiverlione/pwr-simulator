@@ -10,8 +10,8 @@ import {
   raise,
   scramAndRestart,
   startPumps,
+  startUp,
   swapPreset,
-  tryResidualHeatRemovalTooHot,
   withdrawCold,
   withdrawContinuously,
 } from "./operators.ts"
@@ -28,6 +28,14 @@ export const RESTART_AFTER = HOUR
 export const END_AFTER = RESTART_AFTER + 0.75 * HOUR
 // The shorter run that compares the playback speeds: long enough to reach full power and hold it
 export const SHORT_SCRAM_AT = 3 * HOUR
+// Full power comes after about 15 h from cold, and is then held for an hour
+export const START_UP_SECONDS = 16 * HOUR
+// The shorter run that compares the playback speeds starts hot: through approach and raise to full power
+export const SHORT_START_UP_SECONDS = 1.5 * HOUR
+// Plant time at which pressure control is switched on again
+export const RESTORE_AT = HOUR
+// The shorter run that compares the playback speeds: long enough for the pressure to sag below the pump limit
+export const SHORT_RESTORE_AT = 1200
 // Plant time at which pump 1 is lost
 export const PUMP_LOST_AT = HOUR
 
@@ -48,6 +56,18 @@ export const SCENARIOS = {
   }),
   "hold-critical": named("hold-critical", "Golden: hold critical for 1 hour", {
     preset: "critical",
+    seconds: HOUR,
+  }),
+  "hold-power-1": named("hold-power-1", "Golden: hold 1 % power for 1 hour", {
+    preset: "power-1",
+    seconds: HOUR,
+  }),
+  "hold-power-10": named("hold-power-10", "Golden: hold 10 % power for 1 hour", {
+    preset: "power-10",
+    seconds: HOUR,
+  }),
+  "hold-power-100": named("hold-power-100", "Golden: hold 100 % power for 1 hour", {
+    preset: "power-100",
     seconds: HOUR,
   }),
   "heat-up": named("heat-up", "Golden: heat up from cold shutdown to hot standby on pump heat", {
@@ -76,6 +96,17 @@ export const SCENARIOS = {
     seconds: SHORT_SCRAM_AT + END_AFTER,
     operate: scramAndRestart(SHORT_SCRAM_AT, RESTART_AFTER),
   }),
+  "start-up": named("start-up", "Golden: cold shutdown to full power in one session", {
+    preset: "cold-shutdown",
+    seconds: START_UP_SECONDS,
+    operate: startUp,
+    compareSpeeds: false,
+  }),
+  "start-up-short": named("start-up-short", "Golden: hot standby to full power with the start-up operator", {
+    preset: "hot-standby",
+    seconds: SHORT_START_UP_SECONDS,
+    operate: startUp,
+  }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",
     seconds: 60,
@@ -94,8 +125,18 @@ export const SCENARIOS = {
   "pressure-control-off": named("pressure-control-off", "Edge: pressure control switched off and on", {
     preset: "cold-shutdown",
     seconds: 2 * HOUR,
-    operate: loseAndRestorePressureControl,
+    operate: loseAndRestorePressureControl(RESTORE_AT),
+    compareSpeeds: false,
   }),
+  "pressure-control-off-short": named(
+    "pressure-control-off-short",
+    "Edge: pressure control off for 20 minutes and on",
+    {
+      preset: "cold-shutdown",
+      seconds: SHORT_RESTORE_AT + 1800,
+      operate: loseAndRestorePressureControl(SHORT_RESTORE_AT),
+    },
+  ),
   "pump-start": named("pump-start", "Edge: all pumps started from cold shutdown", {
     preset: "cold-shutdown",
     seconds: HOUR,
@@ -105,11 +146,6 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,
     operate: losePump(PUMP_LOST_AT),
-  }),
-  "rhr-too-hot": named("rhr-too-hot", "Edge: residual heat removal switched on while too hot", {
-    preset: "cold-shutdown",
-    seconds: 7.5 * HOUR,
-    operate: tryResidualHeatRemovalTooHot,
   }),
 } satisfies Record<string, NamedScenario>
 

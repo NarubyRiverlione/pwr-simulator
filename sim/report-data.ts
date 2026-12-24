@@ -2,7 +2,7 @@
  * What a report shows of a run: the values of each graph over run time, the setpoints while the engine watches them,
  * and the alarms and scrams. A value is kept per plant second and thinned out where nothing happens.
  */
-import { LIMITS } from "../src/engine/protection/limits.ts"
+import { LIMITS, readingOf } from "../src/engine/protection/limits.ts"
 import type { Gauge, Limit } from "../src/engine/protection/limits.ts"
 import type { LogEntry, Snapshot } from "../src/engine/index.ts"
 
@@ -52,8 +52,11 @@ export const PANELS: readonly Panel[] = [
   { title: "Reactivity", unit: "pcm", series: [series("reactivity", "Reactivity", (s) => s.reactivity)] },
   {
     title: "Reactor period",
-    unit: "s, gaps beyond ±300 s",
-    within: 300,
+    unit: "s (log), gaps if negative, infinite or over 1000 s",
+    gauge: "period",
+    log: true,
+    // The end of the scale on the board
+    within: 1000,
     // An infinite period is a gap
     series: [series("period", "Period", (s) => s.period ?? Number.NaN)],
   },
@@ -104,9 +107,12 @@ const COLUMNS: readonly Series[] = PANELS.flatMap((panel) => panel.series)
 const same = (a: Limit) => (b: Limit) =>
   a.gauge === b.gauge && a.level === b.level && a.side === b.side && a.at === b.at
 
-// The engine's setpoints, one line each: two protections may share one
+// A graph shows a reading, so the setpoints of both gauges of reactor power go on the power graph
+const onGraph = ({ gauge, level, side, at }: Limit): Limit => ({ gauge: readingOf(gauge), level, side, at })
+
+// The engine's setpoints, one line each: two protections may share one. The block points are not among them
 export const SETPOINTS: readonly Limit[] = Object.values(LIMITS)
-  .map(({ gauge, level, side, at }): Limit => ({ gauge, level, side, at }))
+  .map(onGraph)
   .filter((limit, i, all) => all.findIndex(same(limit)) === i)
 
 export type Sample = {
@@ -148,11 +154,12 @@ export function createRecorder() {
       if (marked(entry))
         markers.push({ time: offset + entry.time, kind: entry.kind as Marker["kind"], text: entry.text })
     entries = snapshot.log.length
+    const limits = snapshot.limits.map(onGraph)
     samples.push({
       time,
       plantTime,
       values: COLUMNS.map((column) => column.value(snapshot)),
-      watched: SETPOINTS.map((setpoint) => snapshot.limits.some(same(setpoint))),
+      watched: SETPOINTS.map((setpoint) => limits.some(same(setpoint))),
     })
   }
 
@@ -166,13 +173,14 @@ const POINTS_AT_LEAST = 1000
 
 type Scale = (value: number) => number
 
-// Log panels are judged by decades
+// What is not drawn is a gap here too, and log panels are judged by decades
 function scales(): Scale[] {
   return PANELS.flatMap((panel) =>
     panel.series.map(() => {
-      if (panel.log) return (value: number) => Math.log10(value > 0 ? value : Number.NaN)
       const within = panel.within ?? Number.POSITIVE_INFINITY
-      return (value: number) => (Math.abs(value) <= within ? value : Number.NaN)
+      const drawn = (value: number) => (Math.abs(value) <= within ? value : Number.NaN)
+      if (!panel.log) return drawn
+      return (value: number) => Math.log10(value > 0 ? drawn(value) : Number.NaN)
     }),
   )
 }

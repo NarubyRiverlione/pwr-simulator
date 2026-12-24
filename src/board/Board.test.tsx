@@ -35,15 +35,18 @@ describe("Board", () => {
     render(<Board snapshot={snapshot} send={send} />)
     expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
     expect(button("10×").getAttribute("aria-pressed")).toBe("true")
-    expect(button("Cold shutdown").getAttribute("aria-pressed")).toBe("true")
+    expect(button("Preset: Cold shutdown ▾").getAttribute("aria-expanded")).toBe("false")
     expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
     expect(button("Plant overview")).toBeTruthy()
   })
 
   it("sends playback speed and preset commands", () => {
     render(<Board snapshot={snapshot} send={send} />)
-    for (const name of ["Pause", "1×", "10×", "60×", "300×", "Hot standby", "Critical"])
+    for (const name of ["Pause", "1×", "10×", "60×", "300×"]) fireEvent.click(button(name))
+    for (const name of ["Hot standby", "Critical"]) {
+      fireEvent.click(button("Preset: Cold shutdown ▾"))
       fireEvent.click(button(name))
+    }
     expect(send.mock.calls.map(([command]) => command)).toEqual([
       ...[0, 1, 10, 60, 300].map((speed) => ({ type: "setSpeed", speed })),
       { type: "loadPreset", preset: "hot-standby" },

@@ -21,7 +21,7 @@ export type Scenario = {
   // The scripted operator: reads a snapshot once every plant second and may send commands
   readonly operate?: (snapshot: Snapshot, send: (command: Command) => CommandResult) => void
   // False steps the engine directly only: for a very long run whose playback speeds a shorter one compares
-  readonly compareSpeeds?: boolean
+  readonly compareSpeeds?: false
 }
 
 export type Run = {
@@ -70,9 +70,9 @@ export function check(start: Snapshot, now: Snapshot): void {
   if (Math.abs(added - removed - stored) > ENERGY_TOLERANCE * scale) fail("Energy balance does not close")
 }
 
-// What must not depend on the playback speed: everything but the speed itself and its log entries
-function plantOf({ speed: _speed, log, ...plant }: Snapshot) {
-  return { ...plant, log: log.filter((entry) => entry.kind !== "playback") }
+// What must not depend on the playback speed: everything but the speed itself
+function plantOf({ speed: _speed, ...plant }: Snapshot) {
+  return plant
 }
 
 // Sees each second of the direct run before it is checked, so that a failing one is seen too

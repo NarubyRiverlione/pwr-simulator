@@ -44,7 +44,7 @@ describe("scenario runner", () => {
   })
 
   it("compares no playback speeds when the scenario says so, and still checks the run", () => {
-    const direct = { ...scenario, compareSpeeds: false }
+    const direct = { ...scenario, compareSpeeds: false as const }
     const speedDependent = broken((s) => ({ power: s.speed }))
     expect(runScenario(direct, speedDependent).final.plantTime).toBeCloseTo(5, 9)
     expect(() =>

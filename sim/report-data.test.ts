@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { LIMITS } from "../src/engine/protection/limits.ts"
+import { LIMITS, readingOf } from "../src/engine/protection/limits.ts"
 import { createEngine } from "../src/engine/index.ts"
 import type { Snapshot } from "../src/engine/index.ts"
 import { toCsv } from "./csv.ts"
@@ -30,11 +30,22 @@ describe("report data", () => {
   it("takes every setpoint from the engine's table", () => {
     for (const limit of Object.values(LIMITS))
       expect(SETPOINTS).toContainEqual({
-        gauge: limit.gauge,
+        gauge: readingOf(limit.gauge),
         level: limit.level,
         side: limit.side,
         at: limit.at,
       })
+  })
+
+  it("draws the intermediate range on the power graph, and no block point anywhere", () => {
+    expect(SETPOINTS.filter((s) => s.gauge === "power").map((s) => s.at)).toEqual([25, 109, 103])
+    expect(SETPOINTS.filter((s) => s.gauge === "countRate").map((s) => s.at)).toEqual([1e5])
+    // Still watched with only the low setting blocked
+    const engine = createEngine("hot-standby")
+    const low = setpoint("scram", "power", LIMITS.intermediateRange.at)
+    const snapshot = engine.snapshot()
+    const limits = snapshot.limits.filter((limit) => limit.gauge !== "power")
+    expect(record([{ ...snapshot, limits }]).samples[0]?.watched[low]).toBe(true)
   })
 
   it("has a setpoint watched only when the engine watches it", () => {
@@ -108,6 +119,15 @@ describe("thinning", () => {
     // A tenfold step far below full power still counts
     const low = thin(steady(5000, (t) => (t < 100 ? 1e-6 : t < 200 ? 1e-5 : 100), "power")).map((s) => s.time)
     expect(low).toEqual(expect.arrayContaining([99, 100]))
+  })
+
+  it("sees what a log graph does not draw as a gap", () => {
+    const period = (t: number) => (t < 100 ? 500 : t < 200 ? 5000 : t < 300 ? 500 : t < 400 ? -500 : 500)
+    const times = thin(steady(5000, period, "period")).map((s) => s.time)
+    expect(times).toEqual(expect.arrayContaining([99, 100, 199, 200, 299, 300, 399, 400]))
+    // Changes past the end of the graph are not worth a point
+    const beyond = thin(steady(5000, (t) => (t < 102 ? 2000 : 9000), "period")).map((s) => s.time)
+    expect(beyond).not.toContain(101)
   })
 
   it("keeps the second a setpoint starts to be watched", () => {

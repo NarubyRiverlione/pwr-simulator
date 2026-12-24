@@ -4,6 +4,8 @@
  * accepted.
  */
 import { activeAlarms } from "./alarms.ts"
+import { FULL_POWER_MW } from "./core/core.ts"
+import { longRunLevel } from "./core/decayHeat.ts"
 import {
   coolantAverage,
   flowTarget,
@@ -61,12 +63,20 @@ export function createPrimaryLoop(start: PlantState) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
   let residualHeatRemoval = start.residualHeatRemoval
-  // At rest the steam generator is as warm as the coolant, or held at working temperature with the pump heat arriving
-  const arriving = running() * PUMP_HEAT_MW
+  // At rest the steam generator is as warm as the coolant, or held at working temperature with the heat arriving
+  const fromCore = longRunLevel(start.decayHeat / 100) * FULL_POWER_MW
+  const arriving = running() * PUMP_HEAT_MW + fromCore
   const boiling = Math.min(start.coolantAverage, workingTemperature(arriving))
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
   const steamGenerator = createSteamGenerator(boiling, atStart)
-  let loop: LoopState = loopAtRest(start.coolantAverage, start.fuel, running(), atStart, start.pressure)
+  let loop: LoopState = loopAtRest(
+    start.coolantAverage,
+    start.fuel,
+    running(),
+    atStart,
+    start.pressure,
+    fromCore,
+  )
   let energy = { ...start.energy }
   let heat = NO_HEAT
   let pressureControl = start.pressureControl
@@ -99,6 +109,7 @@ export function createPrimaryLoop(start: PlantState) {
       const surged = pressurizer.step(
         {
           control: pressureControl,
+          pumpRunning: running() > 0,
           setpoint: pressureSetpoint(average),
           coolant: average,
           hotLeg: loop.hot,

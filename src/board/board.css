@@ -26,6 +26,31 @@ header output[aria-label="Plant time"] {
   font-size: 1.2rem;
 }
 
+.preset-menu {
+  position: relative;
+}
+
+.preset-menu fieldset {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: max-content;
+  margin: 4px 0 0;
+  border: 2px solid #555;
+  background: #d4d4d4;
+  box-shadow: 0 6px 16px #0006;
+}
+
+/* SCRAM stays on top of the preset dropdown, also when the header wraps */
+header .scram {
+  position: relative;
+  z-index: 2;
+}
+
 button[aria-pressed="true"] {
   background: #1c2b3a;
   color: #fff;
@@ -116,6 +141,7 @@ header h1 {
   justify-content: center;
 }
 
+.readings + .controls,
 .controls + .controls {
   margin-top: 8px;
 }
@@ -362,13 +388,19 @@ aside {
   background: #6fae5a;
 }
 
+/* Grey, as green would read as in order */
+.scale.off {
+  background: #b5b5b5;
+}
+
 .scale span {
   position: absolute;
   top: 0;
   bottom: 0;
 }
 
-.scale .band-alarm {
+.scale .band-alarm,
+.scale .band-block {
   background: #ffd23f;
 }
 
@@ -395,6 +427,11 @@ aside {
   display: block;
   min-width: 10rem;
   font-size: 1.2rem;
+}
+
+/* Room for the widest count rate, so that OFF moves no other reading */
+.readings .lcd[aria-label="Source range"] {
+  min-width: calc(16ch + 20px);
 }
 
 button.scram {

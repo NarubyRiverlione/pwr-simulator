@@ -7,12 +7,10 @@ import { ALARMS, createAlarms } from "./alarms.ts"
 import type { Alarm, AlarmConditions } from "./alarms.ts"
 import { beyond, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
 import type { Arming, Limit } from "./limits.ts"
-import { periodShorterThan, SCRAMS } from "./scrams.ts"
+import { blockZones, SCRAMS } from "./scrams.ts"
 import type { Readings, Scram, ScramId } from "./scrams.ts"
 
-// A period shorter than this many seconds blocks withdrawal
-const BLOCK_PERIOD = 30
-export const shortPeriodBlocks = (period: number | null) => periodShorterThan(period, BLOCK_PERIOD)
+export const shortPeriodBlocks = (period: number | null) => beyond("periodShort", period)
 
 export const coldBlocks = (coolantAverage: number) => beyond("coolantCold", coolantAverage)
 
@@ -29,7 +27,7 @@ export type ProtectionSnapshot = {
   // The startup blocks that can be set now
   readonly blockableScrams: readonly ScramId[]
   readonly alarms: readonly Alarm[]
-  // The setpoints watched now, for the bands on the gauges
+  // The setpoints watched now and the block points of the unblocked scrams, for the bands on the gauges
   readonly limits: readonly Limit[]
 }
 
@@ -66,9 +64,13 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
     }
   }
 
+  // Armed, not blocked and past its setpoint
+  const stands = (scram: Scram, readings: Readings) =>
+    !blocked.has(scram.id) && scram.trips(readings, arming(readings))
+
   // Only the first cause latches
   const tripIfPast = (scram: Scram, readings: Readings) => {
-    if (cause === null && !blocked.has(scram.id) && scram.trips(readings, arming(readings))) trip(scram.name)
+    if (cause === null && stands(scram, readings)) trip(scram.name)
   }
 
   const checkScrams = (readings: Readings) => {
@@ -130,9 +132,12 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       if (cause === null) trip("manual")
       return OK
     },
-    reset: (rodsIn: boolean): Result => {
+    reset: (rodsIn: boolean, readings: Readings): Result => {
       if (cause === null) return refuse("Scram reset refused: no scram")
       if (!rodsIn) return refuse("Scram reset refused: rods not all in")
+      // Accepting it would scram again at once
+      const standing = SCRAMS.find((scram) => stands(scram, readings))
+      if (standing !== undefined) return refuse(`Scram reset refused: ${standing.name}`)
       cause = null
       record("action", "Scram reset")
       return OK
@@ -155,7 +160,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       blockedScrams: [...blocked],
       blockableScrams: SCRAMS.filter((scram) => available(scram, readings)).map(({ id }) => id),
       alarms: alarms.lit(),
-      limits: watchedLimits(arming(readings)),
+      limits: [...watchedLimits(arming(readings)), ...blockZones(blocked)],
     }),
   }
 }

@@ -3,7 +3,7 @@
  * and temperatures from the plant; the loop takes its heat, from fission and from decay, into the fuel.
  */
 import type { PlantState } from "../presets.ts"
-import { createDecayHeat, DECAY_SHARE } from "./decayHeat.ts"
+import { createDecayHeat, DECAY_SHARE, longRunLevel } from "./decayHeat.ts"
 import { advance, climb, critical, subcritical } from "./kinetics.ts"
 import { reactivity } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
@@ -13,6 +13,9 @@ export const FULL_POWER_MW = 3411
 
 // Source range counts/s at full power (A)
 const COUNTS_AT_FULL_POWER = 1e10
+
+// The count rate the source range reads at this reactor power in percent
+export const countRateAt = (power: number) => (power / 100) * COUNTS_AT_FULL_POWER
 
 // A longer period than this in seconds reads as infinite: the reactor is steady (A)
 const STEADY_PERIOD = 3600
@@ -39,7 +42,7 @@ export function createCore(initial: PlantState) {
   let neutrons = level > 0 ? critical(level, pcm * PCM) : subcritical(pcm * PCM)
   // Seconds for the level to change by a factor of e
   let period = level > 0 ? level / climb(level, pcm * PCM) : Number.POSITIVE_INFINITY
-  const decay = createDecayHeat()
+  const decay = createDecayHeat(longRunLevel(initial.decayHeat / 100))
 
   return {
     // MW the core produces: after a long run at a level, fission and decay together are that level of full power

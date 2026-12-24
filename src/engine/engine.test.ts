@@ -55,12 +55,17 @@ describe("engine", () => {
     const engine = createEngine()
     engine.send({ type: "setSpeed", speed: 10 })
     for (let i = 0; i < 50; i++) engine.step()
-    engine.send({ type: "setSpeed", speed: 10 })
-    engine.send({ type: "setSpeed", speed: 0 })
-    expect(engine.snapshot().log.map(({ time, text }) => [time, text])).toEqual([
-      [0, "Playback 10×"],
-      [5, "Paused"],
-    ])
+    engine.send({ type: "setRodSpeed", fast: true })
+    expect(engine.snapshot().log.map(({ time, text }) => [time, text])).toEqual([[5, "Rod speed fast, 10×"]])
+  })
+
+  it("logs no pause or playback speed change", () => {
+    const engine = createEngine()
+    for (const speed of [10, 0, 300, 1] as const) {
+      expect(engine.send({ type: "setSpeed", speed })).toEqual({ ok: true })
+      expect(engine.snapshot().speed).toBe(speed)
+    }
+    expect(engine.snapshot().log).toEqual([])
   })
 
   it.each([
@@ -82,5 +87,23 @@ describe("engine", () => {
     const snapshot = engine.snapshot()
     ;(snapshot.pumps as boolean[])[0] = true
     expect(engine.snapshot().pumps[0]).toBe(false)
+  })
+})
+
+describe("power presets", () => {
+  it.each([
+    ["power-1", 1],
+    ["power-10", 10],
+    ["power-100", 100],
+  ] as const)("%s opens critical and steady at %i %", (preset, power) => {
+    const engine = createEngine(preset)
+    const start = engine.snapshot()
+    for (let i = 0; i < 600; i++) engine.step()
+    const later = engine.snapshot()
+    expect(Math.abs(start.reactivity)).toBeLessThan(0.5)
+    expect(later.power / power).toBeCloseTo(1, 3)
+    expect(later.decayHeat / start.decayHeat).toBeCloseTo(1, 3)
+    expect(later.coolantAverage).toBeCloseTo(start.coolantAverage, 2)
+    expect(later.pressure).toBeCloseTo(155, 2)
   })
 })
