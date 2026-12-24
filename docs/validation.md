@@ -10,12 +10,23 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
 
+### #40 Period setpoints on the graph
+
+- **Q40.1**: on the period graph in the report, the lines at 15 s and 30 s are only about 4 pixels apart. Give that graph another axis, narrower or logarithmic, so that they are further apart?
+
 ### #29 End of a session
 
 - **Q29.4**: acknowledging an alarm after the end adds a log entry, which then shows among the last ten on the panel. Keep it, or stop the list at the entry for the end?
 - **Q29.5**: "Choose another" shows the two other presets as buttons inside the panel. Is that right?
 
 ## To check per ticket
+
+### #40 Period setpoints on the graph, and a default scenario to view
+
+- Check: `pnpm sim:view` without a name. It shows the approach to critical; look at the two setpoint lines on the period graph.
+- Check: on all graphs, a setpoint label with no room above its line now goes under it.
+- Good to know: the default of `sim:view` has no automatic test; the worker tried it by hand.
+- Good to know: in the CRAP report, `beyond` in `src/engine/protection/limits.ts` (7.2) is above the threshold of 6.
 
 ### #38 Golden scenario from cold shutdown to full power
 
