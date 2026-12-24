@@ -12,7 +12,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ### #29 End of a session
 
-- **Q29.4**: acknowledging an alarm after the end adds a log entry, which then shows among the last ten on the panel. Keep it, or stop the list at the entry for the end?
 - **Q29.5**: "Choose another" shows the two other presets as buttons inside the panel. Is that right?
 
 ## To check per ticket

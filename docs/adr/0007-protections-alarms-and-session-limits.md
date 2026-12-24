@@ -19,4 +19,4 @@ The status LCD shows a withdrawal block for as long as it applies, so it is neve
 
 The power scrams act on reactor power as the neutron level gives it (see the glossary), so they ignore decay heat, as the power range detectors of a real plant do.
 
-After a session ends, the pages, the event log, acknowledge and loading a preset still work, and every other command is refused. A panel across the middle of the board names the limit, the plant time and the value reached, shows the last ten log entries, oldest first, and offers to restart the preset or choose another. Folded away it leaves a one-line bar with the limit, so that a frozen board does not pass for a pause or a fault.
+After a session ends, the pages, the event log, acknowledge and loading a preset still work, and every other command is refused. A panel across the middle of the board names the limit, the plant time and the value reached, shows the last ten log entries, oldest first, an acknowledge after the end included, and offers to restart the preset or choose another. Folded away it leaves a one-line bar with the limit, so that a frozen board does not pass for a pause or a fault.
