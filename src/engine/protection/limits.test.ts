@@ -89,6 +89,19 @@ describe("period setpoints", () => {
   })
 })
 
+describe("setpoints that trip on the value itself", () => {
+  const except = (id: ScramId) => BLOCKED.filter((other) => other !== id)
+
+  it.each<[Partial<Readings>, readonly ScramId[], string]>([
+    [{ countRate: 1e5 }, except("source-range"), "source range high"],
+    [{ power: 25 }, except("intermediate-range"), "intermediate range high"],
+    [{ power: 25 }, except("power-range-low"), "power range high, low setting"],
+    [{ power: 109 }, BLOCKED, "power range high"],
+  ])("trips at %j", (changes, blocked, scram) => {
+    expect(seen(changes, blocked).scram).toBe(scram)
+  })
+})
+
 // The alarm or scram each gauge limit stands for
 const WARNS: Readonly<
   Record<Gauge, Partial<Record<Limit["level"], (result: ReturnType<typeof seen>) => boolean>>>
