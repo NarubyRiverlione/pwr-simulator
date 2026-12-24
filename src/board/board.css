@@ -26,6 +26,31 @@ header output[aria-label="Plant time"] {
   font-size: 1.2rem;
 }
 
+.preset-menu {
+  position: relative;
+}
+
+.preset-menu fieldset {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: max-content;
+  margin: 4px 0 0;
+  border: 2px solid #555;
+  background: #d4d4d4;
+  box-shadow: 0 6px 16px #0006;
+}
+
+/* SCRAM stays on top of the preset dropdown, also when the header wraps */
+header .scram {
+  position: relative;
+  z-index: 2;
+}
+
 button[aria-pressed="true"] {
   background: #1c2b3a;
   color: #fff;

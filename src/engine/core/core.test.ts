@@ -144,13 +144,17 @@ describe("temperature feedback", () => {
     expect(at(30, 30)).toBeLessThan(at(50, 50) + doppler(30))
   })
 
-  it.each(["cold-shutdown", "hot-standby", "critical"] satisfies PresetId[])(
-    "is read from the plant state in %s",
-    (preset) => {
-      const snapshot = createEngine(preset).snapshot()
-      expect(snapshot.reactivity).toBeCloseTo(reactivity(snapshot), 9)
-    },
-  )
+  it.each([
+    "cold-shutdown",
+    "hot-standby",
+    "critical",
+    "power-1",
+    "power-10",
+    "power-100",
+  ] satisfies PresetId[])("is read from the plant state in %s", (preset) => {
+    const snapshot = createEngine(preset).snapshot()
+    expect(snapshot.reactivity).toBeCloseTo(reactivity(snapshot), 9)
+  })
 
   it("follows the temperatures as pump heat warms the loop", () => {
     const engine = createEngine("cold-shutdown")

@@ -174,6 +174,7 @@ describe("Reactor panel", () => {
   it("forgets a picked bank when a preset is loaded", () => {
     render(<Board snapshot={snapshot} send={send} />)
     fireEvent.click(button("D"))
+    fireEvent.click(button("Preset: Cold shutdown ▾"))
     fireEvent.click(button("Cold shutdown"))
     expect([pressed("D"), pressed("B")]).toEqual([false, true])
   })

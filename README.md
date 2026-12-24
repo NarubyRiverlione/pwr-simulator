@@ -20,7 +20,7 @@ The reference plant is Sizewell B, with gaps in its public data filled from comp
 
 ## Milestones
 
-1. **MVP:** the core, the primary loop and a simple steam generator, with three presets: cold shutdown, hot standby and critical.
+1. **MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power.
 2. **Boron:** boron concentration in the coolant, borate and dilute.
 3. **Xenon:** xenon and samarium poisoning of the core.
 

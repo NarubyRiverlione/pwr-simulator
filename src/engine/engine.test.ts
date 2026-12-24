@@ -89,3 +89,21 @@ describe("engine", () => {
     expect(engine.snapshot().pumps[0]).toBe(false)
   })
 })
+
+describe("power presets", () => {
+  it.each([
+    ["power-1", 1],
+    ["power-10", 10],
+    ["power-100", 100],
+  ] as const)("%s opens critical and steady at %i %", (preset, power) => {
+    const engine = createEngine(preset)
+    const start = engine.snapshot()
+    for (let i = 0; i < 600; i++) engine.step()
+    const later = engine.snapshot()
+    expect(Math.abs(start.reactivity)).toBeLessThan(0.5)
+    expect(later.power / power).toBeCloseTo(1, 3)
+    expect(later.decayHeat / start.decayHeat).toBeCloseTo(1, 3)
+    expect(later.coolantAverage).toBeCloseTo(start.coolantAverage, 2)
+    expect(later.pressure).toBeCloseTo(155, 2)
+  })
+})

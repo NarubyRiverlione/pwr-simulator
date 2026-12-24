@@ -135,6 +135,9 @@ The preset with a cold, subcritical reactor and the pumps off.
 **Hot standby**:
 The preset at working temperature and pressure with all rods in.
 
+**Power preset**:
+A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there.
+
 ### Board
 
 **Panel**:

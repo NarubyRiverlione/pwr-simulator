@@ -1,0 +1,57 @@
+/**
+ * The preset button in the header and the dropdown it opens with every preset, the current one marked. A choice,
+ * Escape or a press outside closes it.
+ */
+import { useEffect, useRef, useState } from "react"
+import { PRESET_NAMES } from "../engine/index.ts"
+import type { Command, PresetId } from "../engine/index.ts"
+
+type Props = { preset: PresetId; send: (command: Command) => void }
+
+export function PresetMenu({ preset, send }: Props) {
+  const [open, setOpen] = useState(false)
+  const menu = useRef<HTMLDivElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const pressed = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setOpen(false)
+      toggle.current?.focus()
+    }
+    document.addEventListener("pointerdown", outside)
+    document.addEventListener("keydown", pressed)
+    return () => {
+      document.removeEventListener("pointerdown", outside)
+      document.removeEventListener("keydown", pressed)
+    }
+  }, [open])
+
+  const load = (next: PresetId) => {
+    send({ type: "loadPreset", preset: next })
+    setOpen(false)
+    toggle.current?.focus()
+  }
+
+  return (
+    <div className="preset-menu" ref={menu}>
+      <button type="button" ref={toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+        Preset: {PRESET_NAMES[preset]} ▾
+      </button>
+      {open && (
+        <fieldset>
+          <legend>Preset</legend>
+          {(Object.keys(PRESET_NAMES) as PresetId[]).map((id) => (
+            <button key={id} type="button" aria-pressed={id === preset} onClick={() => load(id)}>
+              {PRESET_NAMES[id]}
+            </button>
+          ))}
+        </fieldset>
+      )}
+    </div>
+  )
+}

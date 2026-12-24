@@ -1,24 +1,47 @@
 /**
- * The rod position that makes a preset critical: the engine solves it for zero reactivity (ADR 0003).
+ * The rod positions that make a preset critical: the engine solves them for zero reactivity (ADR 0003).
  */
 import type { Bank, PlantState } from "../presets.ts"
-import { fromPercent, toPercent } from "../rods/banks.ts"
+import { CONTROL_BANKS, fromPercent, JOIN_WITHDRAWING, TRAVEL, toPercent } from "../rods/banks.ts"
 import { reactivity } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
 
 // Halvings of the travel; far finer than the smallest rod movement
 const HALVINGS = 30
 
-export function solveCritical(conditions: Conditions, bank: Bank): PlantState["rods"] {
-  const at = (percent: number) => ({ ...conditions.rods, [bank]: conditions.rods[bank].map(() => percent) })
+// The rods at a point from 0 to 100 of a way out that only ever adds reactivity
+type Way = (percent: number) => PlantState["rods"]
+
+function solve(conditions: Conditions, way: Way): PlantState["rods"] {
   let low = 0
   let high = 100
   for (let i = 0; i < HALVINGS; i++) {
     const middle = (low + high) / 2
-    // Withdrawing only ever adds reactivity
-    if (reactivity({ ...conditions, rods: at(middle) }) < 0) low = middle
+    if (reactivity({ ...conditions, rods: way(middle) }) < 0) low = middle
     else high = middle
   }
   // On a position the rod drive can hold, so that loading moves nothing
-  return toPercent(fromPercent(at(low)))
+  return toPercent(fromPercent(way(low)))
+}
+
+const withBank = (rods: PlantState["rods"], bank: Bank, percent: number) => ({
+  ...rods,
+  [bank]: rods[bank].map(() => percent),
+})
+
+export function solveCritical(conditions: Conditions, bank: Bank): PlantState["rods"] {
+  return solve(conditions, (percent) => withBank(conditions.rods, bank, percent))
+}
+
+// The control banks where the sequence would have them: each follows the one before at the overlap
+export function solveCriticalInSequence(conditions: Conditions): PlantState["rods"] {
+  const overlap = (JOIN_WITHDRAWING / TRAVEL) * 100
+  const end = 100 + overlap * (CONTROL_BANKS.length - 1)
+  return solve(conditions, (percent) => {
+    const travelled = (percent / 100) * end
+    return CONTROL_BANKS.reduce(
+      (rods, bank, i) => withBank(rods, bank, Math.min(Math.max(travelled - i * overlap, 0), 100)),
+      conditions.rods,
+    )
+  })
 }

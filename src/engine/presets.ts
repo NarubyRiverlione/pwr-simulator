@@ -1,19 +1,24 @@
 /**
- * The three start presets (ADR 0003, spec: presets): where the plant starts from. Modules make the values live.
+ * The start presets (ADR 0003, spec: presets): where the plant starts from. Modules make the values live.
  */
 
-import { solveCritical } from "./core/critical.ts"
-import { PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
+import { FULL_POWER_MW } from "./core/core.ts"
+import { solveCritical, solveCriticalInSequence } from "./core/critical.ts"
+import { DECAY_SHARE } from "./core/decayHeat.ts"
+import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
 import { steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
 
-export type PresetId = "cold-shutdown" | "hot-standby" | "critical"
+export type PresetId = "cold-shutdown" | "hot-standby" | "critical" | "power-1" | "power-10" | "power-100"
 
 export const PRESET_NAMES: Readonly<Record<PresetId, string>> = {
   "cold-shutdown": "Cold shutdown",
   "hot-standby": "Hot standby",
   critical: "Critical",
+  "power-1": "1 % power",
+  "power-10": "10 % power",
+  "power-100": "100 % power",
 }
 
 export type Bank = "A" | "B" | "C" | "D" | "SA" | "SB" | "SC" | "SD" | "SE"
@@ -69,16 +74,31 @@ const COMMON = {
   blockedScrams: [],
 }
 
-// The hot presets rest on the steam generator: as far above its working temperature as passes the pump heat on
+// The hot presets rest on the steam generator: as far above its working temperature as passes the heat on
 const PUMP_HEAT = PUMP_COUNT * PUMP_HEAT_MW
-const HOT_STANDBY_COOLANT = workingTemperature(PUMP_HEAT) + PUMP_HEAT / steamGeneratorConductance(1)
+const coolantPassing = (heat: number) => workingTemperature(heat) + heat / steamGeneratorConductance(1)
 
 const HOT = {
   ...COMMON,
-  ...atRest(HOT_STANDBY_COOLANT),
+  ...atRest(coolantPassing(PUMP_HEAT)),
   pressure: 155,
   pumps: [true, true, true, true],
   residualHeatRemoval: false,
+}
+
+// Critical and steady as after a long run at this percent of full power, with the decay heat that goes with it
+function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
+  const fromCore = (power / 100) * FULL_POWER_MW
+  const coolant = coolantPassing(PUMP_HEAT + fromCore)
+  const fuel = coolant + fromCore / fuelConductance(1)
+  const state = { ...HOT, ...atRest(coolant), fuel, rods: rods(100, 0, 0, 0, 0) }
+  return {
+    ...state,
+    rods: solveCriticalInSequence(state),
+    power,
+    decayHeat: power * DECAY_SHARE,
+    blockedScrams,
+  }
 }
 
 export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
@@ -99,4 +119,8 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     power: 0.001,
     blockedScrams: ["source-range"],
   },
+  // The two other startup scrams can only be blocked above 10 %
+  "power-1": atPower(1, ["source-range"]),
+  "power-10": atPower(10, ["source-range"]),
+  "power-100": atPower(100, ["source-range", "intermediate-range", "power-range-low"]),
 }

@@ -58,6 +58,18 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: HOUR,
   }),
+  "hold-power-1": named("hold-power-1", "Golden: hold 1 % power for 1 hour", {
+    preset: "power-1",
+    seconds: HOUR,
+  }),
+  "hold-power-10": named("hold-power-10", "Golden: hold 10 % power for 1 hour", {
+    preset: "power-10",
+    seconds: HOUR,
+  }),
+  "hold-power-100": named("hold-power-100", "Golden: hold 100 % power for 1 hour", {
+    preset: "power-100",
+    seconds: HOUR,
+  }),
   "heat-up": named("heat-up", "Golden: heat up from cold shutdown to hot standby on pump heat", {
     preset: "cold-shutdown",
     seconds: 14.5 * HOUR,

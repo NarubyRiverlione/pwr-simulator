@@ -4,6 +4,10 @@ import App from "./App.tsx"
 
 const clock = () => screen.getByLabelText("Plant time").textContent
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }))
+const load = (preset: string) => {
+  fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }))
+  click(preset)
+}
 const pass = (milliseconds: number) => act(() => vi.advanceTimersByTime(milliseconds))
 
 function setHidden(hidden: boolean) {
@@ -54,7 +58,7 @@ describe("App", () => {
     render(<App />)
     click("10×")
     pass(1000)
-    click("Hot standby")
+    load("Hot standby")
     expect(clock()).toBe("00:00:00")
     pass(1000)
     expect(clock()).toBe("00:00:01")
@@ -70,7 +74,7 @@ describe("App", () => {
     window.location.hash = "#reactor"
     render(<App />)
     const position = () => screen.getByRole("meter", { name: "SC withdrawn" }).getAttribute("aria-valuenow")
-    click("Critical")
+    load("Critical")
     expect(position()).toBe("100")
     click("SCRAM")
     pass(3000)
@@ -82,7 +86,7 @@ describe("App", () => {
     render(<App />)
     const position = () => screen.getByRole("meter", { name: "SC withdrawn" }).getAttribute("aria-valuenow")
     const pull = () => fireEvent.keyDown(screen.getByRole("button", { name: "Out" }), { key: " " })
-    click("Hot standby")
+    load("Hot standby")
     click("SC")
     click("10×")
     pull()
@@ -92,7 +96,7 @@ describe("App", () => {
     pass(3000)
     expect(position()).toBe("14")
     pull()
-    click("Hot standby")
+    load("Hot standby")
     click("SC")
     click("10×")
     pass(3000)

@@ -16,6 +16,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #54 Preset dropdown and power presets
+
+- Check: the "Preset" button in the header: open, choose, close with Escape and a click outside.
+- Check: load 1 %, 10 % and 100 % power. Do temperatures, rod positions and lamps look right for that power?
+- Good to know: at 10 % only the source range is blocked; block the other two yourself once above 10 %.
+
 ### #31 Owner playthrough
 
 - Check: play from cold shutdown to full power on the board. Closed before this was done: the owner reached 40 % power and does the full test later.
