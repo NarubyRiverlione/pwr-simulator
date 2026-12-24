@@ -1,13 +1,24 @@
 /**
- * The reactivity of the core in pcm (ADR 0004, 0005): a fixed excess, the worth of the inserted rods and the
- * moderator and Doppler feedback. Zero is hot, zero power, all rods out, without the excess.
+ * The reactivity of the core in pcm (ADR 0004, 0005): the excess that follows from the boron concentration (ADR 0010),
+ * the worth of the inserted rods and the moderator and Doppler feedback. Zero is hot, zero power, all rods out, without the excess.
  * Sources: docs/research/reference-plant.md, docs/research/rod-banks.md.
  */
 import type { Bank, PlantState } from "../presets.ts"
 import { CLUSTERS, CONTROL_BANKS, SHUTDOWN_BANKS } from "../rods/banks.ts"
 
-// Stands for about 825 ppm of boron (A)
+// The excess at the reference boron concentration (A)
 const EXCESS = 1800
+
+export const REFERENCE_BORON_PPM = 825
+
+// pcm a ppm of boron holds down (ADR 0010)
+const BORON_WORTH = 12
+
+const excess = (boron: number) => EXCESS - BORON_WORTH * (boron - REFERENCE_BORON_PPM)
+
+// The boron concentration at which these conditions are critical
+export const criticalBoron = (conditions: Conditions) =>
+  conditions.boron + reactivity(conditions) / BORON_WORTH
 
 const HOT_CELSIUS = 292
 
@@ -82,8 +93,8 @@ const rootKelvin = (celsius: number) => Math.sqrt(celsius + 273.15)
 
 export const doppler = (fuelCelsius: number) => DOPPLER * (rootKelvin(fuelCelsius) - rootKelvin(HOT_CELSIUS))
 
-export type Conditions = Pick<PlantState, "rods" | "coolantAverage" | "fuel">
+export type Conditions = Pick<PlantState, "rods" | "coolantAverage" | "fuel" | "boron">
 
-export function reactivity({ rods, coolantAverage, fuel }: Conditions): number {
-  return EXCESS - rodWorth(rods) + moderator(coolantAverage) + doppler(fuel)
+export function reactivity({ rods, coolantAverage, fuel, boron }: Conditions): number {
+  return excess(boron) - rodWorth(rods) + moderator(coolantAverage) + doppler(fuel)
 }

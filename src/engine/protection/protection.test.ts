@@ -138,10 +138,14 @@ describe("short period", () => {
     const blocked = engine.snapshot()
     expect(blocked.period).toBeLessThan(30)
     expect(blocked.status).toContain(PERIOD)
-    expect(run(engine, 0.1).rods).toEqual(blocked.rods)
+    // The step under way is finished, so the rods come to stand, against a lever still held, on a whole step
+    until(engine, () => engine.snapshot().moving.length === 0)
+    const stopped = engine.snapshot().rods
+    for (const percent of stopped.C)
+      expect((percent / 100) * 228).toBeCloseTo(Math.round((percent / 100) * 228), 6)
     engine.send({ type: "releaseRods" })
     engine.send({ type: "moveRods", direction: "in" })
-    expect(run(engine, 5).rods.C[0]).toBeLessThan(blocked.rods.C[0] as number)
+    expect(run(engine, 5).rods.C[0]).toBeLessThan(stopped.C[0] as number)
   })
 
   it("refuses a new pull while the period is short", () => {

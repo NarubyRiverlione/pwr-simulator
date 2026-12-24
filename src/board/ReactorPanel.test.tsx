@@ -198,9 +198,11 @@ describe("Reactor panel", () => {
     ["the top lit dash when dropping", null, 100, "234px"],
     ["the bottom dash when nearly in", "in", 1, "0px"],
     ["the top dash when nearly out", "out", 99.9, "234px"],
-  ] as const)("blinks %s", (_name, lever, percent, bottom) => {
+  ] as const)("blinks %s", (_name, direction, percent, bottom) => {
     const rods = { ...snapshot.rods, B: [percent, 0] }
-    render(<Board snapshot={{ ...snapshot, rods, lever, moving: ["B1"], speed: 1 }} send={send} />)
+    // The direction comes from the rods, not the lever: they finish a step after it has sprung back
+    const movingOut = direction === "out" ? ["B1"] : []
+    render(<Board snapshot={{ ...snapshot, rods, movingOut, moving: ["B1"], speed: 1 }} send={send} />)
     expect(blinking("B1")).toEqual([bottom, bottom, bottom, bottom])
     expect(blinking("B2")).toEqual([])
   })

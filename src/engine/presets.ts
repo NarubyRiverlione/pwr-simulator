@@ -5,6 +5,7 @@
 import { FULL_POWER_MW } from "./core/core.ts"
 import { solveCritical, solveCriticalInSequence } from "./core/critical.ts"
 import { DECAY_SHARE } from "./core/decayHeat.ts"
+import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
 import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
@@ -33,6 +34,8 @@ export type PlantState = {
   readonly hotLeg: number
   readonly coldLeg: number
   readonly fuel: number
+  // Boron concentration in the coolant in ppm; a preset holds it until another is loaded
+  readonly boron: number
   // Primary pressure in bar
   readonly pressure: number
   // Reactor power and decay heat in percent of full power
@@ -67,6 +70,7 @@ function atRest(temperature: number): Pick<PlantState, "coolantAverage" | "hotLe
 }
 
 const COMMON = {
+  boron: REFERENCE_BORON_PPM,
   decayHeat: 0,
   pressureControl: true,
   energy: { added: 0, removed: 0, stored: 0 },
@@ -86,19 +90,22 @@ const HOT = {
   residualHeatRemoval: false,
 }
 
+// The state with the boron that makes it critical: its rods stand on whole steps, so a fraction of a ppm makes up the rest
+const balanced = (state: PlantState): PlantState => ({ ...state, boron: criticalBoron(state) })
+
 // Critical and steady as after a long run at this percent of full power, with the decay heat that goes with it
 function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
   const fromCore = (power / 100) * FULL_POWER_MW
   const coolant = coolantPassing(PUMP_HEAT + fromCore)
   const fuel = coolant + fromCore / fuelConductance(1)
   const state = { ...HOT, ...atRest(coolant), fuel, rods: rods(100, 0, 0, 0, 0) }
-  return {
+  return balanced({
     ...state,
     rods: solveCriticalInSequence(state),
     power,
     decayHeat: power * DECAY_SHARE,
     blockedScrams,
-  }
+  })
 }
 
 export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
@@ -113,12 +120,12 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
   // Bank C is solved for zero reactivity
-  critical: {
+  critical: balanced({
     ...HOT,
     rods: solveCritical({ ...HOT, rods: rods(100, 100, 87, 0, 0) }, "C"),
     power: 0.001,
     blockedScrams: ["source-range"],
-  },
+  }),
   // The two other startup scrams can only be blocked above 10 %
   "power-1": atPower(1, ["source-range"]),
   "power-10": atPower(10, ["source-range"]),

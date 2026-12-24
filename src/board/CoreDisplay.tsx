@@ -17,9 +17,9 @@ const shown = (percent: number) => (percent < 100 ? Math.min(99, Math.round(perc
 const DASHES = 40
 const DASH_PITCH = 6
 
-type Props = Pick<Snapshot, "rods" | "moving" | "lever">
+type Props = Pick<Snapshot, "rods" | "moving" | "movingOut">
 
-export function CoreDisplay({ rods, moving, lever }: Props) {
+export function CoreDisplay({ rods, moving, movingOut }: Props) {
   return (
     <section aria-label="Core display" className="core-display">
       {SECTIONS.map(([title, banks]) => (
@@ -34,7 +34,7 @@ export function CoreDisplay({ rods, moving, lever }: Props) {
                     const percent = rods[bank][group] as number
                     const lit = Math.floor((percent / 100) * DASHES)
                     // Withdrawing, the next dash to light; inserting or dropping, the next to go dark
-                    const next = lever === "out" ? Math.min(lit, DASHES - 1) : Math.max(lit - 1, 0)
+                    const next = movingOut.includes(name) ? Math.min(lit, DASHES - 1) : Math.max(lit - 1, 0)
                     return (
                       <div key={name} className="rod-group">
                         {/* A bank with one group needs no number */}

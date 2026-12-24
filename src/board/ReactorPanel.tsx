@@ -20,7 +20,7 @@ export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (co
         <Protections {...snapshot} send={send} />
         <div className="plate core-plate">
           <h2>Core display</h2>
-          <CoreDisplay rods={snapshot.rods} moving={moving} lever={snapshot.lever} />
+          <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
         </div>
         <RodControl snapshot={snapshot} send={send} />
       </div>

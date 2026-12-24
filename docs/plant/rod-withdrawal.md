@@ -24,6 +24,12 @@ Holding "in" runs the same pattern backwards.
 
 A bank does little at the start and end of its travel. The overlap lets the next bank take over while the one before fades out.
 
+## Whole steps
+
+Rods come to rest on a whole step only. A step that has started is finished in the direction the rods were going; they never go back. This holds however a movement ends: letting go of the lever, a second press or switching Latch off, choosing other rods, a withdrawal block, or leaving the page or the window. So a short tap moves the selected rods exactly one step, and a lever pushed the other way waits for that step before the rods turn. A scram is the exception: the rods drop.
+
+The critical and power presets stand on the whole step nearest to critical. Each holds the boron concentration that balances it there, within a fraction of a ppm of 825 (ADR 0010).
+
 ## On the board
 
 - Positions are shown in percent withdrawn. The real plant counts 228 steps per bank; the overlap is 100 steps.

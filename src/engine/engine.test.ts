@@ -29,7 +29,7 @@ describe("engine", () => {
 
   it.each([
     ["hot-standby", 0, 0],
-    ["critical", 100, 31.2],
+    ["critical", 100, (71 / 228) * 100],
   ] as const)("loads %s hot, at pressure, with the pumps running", (preset, shutdown, bankC) => {
     const engine = createEngine()
     engine.send({ type: "loadPreset", preset })

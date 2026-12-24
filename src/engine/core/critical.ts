@@ -2,7 +2,7 @@
  * The rod positions that make a preset critical: the engine solves them for zero reactivity (ADR 0003).
  */
 import type { Bank, PlantState } from "../presets.ts"
-import { CONTROL_BANKS, fromPercent, JOIN_WITHDRAWING, TRAVEL, toPercent } from "../rods/banks.ts"
+import { CONTROL_BANKS, fromPercent, JOIN_WITHDRAWING, TRAVEL, toPercent, wholeSteps } from "../rods/banks.ts"
 import { reactivity } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
 
@@ -20,8 +20,8 @@ function solve(conditions: Conditions, way: Way): PlantState["rods"] {
     if (reactivity({ ...conditions, rods: way(middle) }) < 0) low = middle
     else high = middle
   }
-  // On a position the rod drive can hold, so that loading moves nothing
-  return toPercent(fromPercent(way(low)))
+  // Rods rest on whole steps only, so the nearest one; its boron makes up the rest
+  return toPercent(wholeSteps(fromPercent(way(low))))
 }
 
 const withBank = (rods: PlantState["rods"], bank: Bank, percent: number) => ({
