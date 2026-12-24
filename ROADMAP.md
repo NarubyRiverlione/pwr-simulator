@@ -33,6 +33,4 @@ Next: [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: 
 
 Closed tickets the owner still has to check; they block nothing. What to check and the open questions are in [docs/validation.md](docs/validation.md).
 
-| Ticket | Milestone |
-| ------ | --------- |
-| [#61](https://github.com/NarubyRiverlione/pwr-simulator/issues/61) Research: boron injection, mixing and moderator data | M2 Boron |
+Nothing to check.
