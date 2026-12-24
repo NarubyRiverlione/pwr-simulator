@@ -10,7 +10,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 38/43 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) [#45](https://github.com/NarubyRiverlione/pwr-simulator/issues/45) [#47](https://github.com/NarubyRiverlione/pwr-simulator/issues/47) [#48](https://github.com/NarubyRiverlione/pwr-simulator/issues/48) |
+| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 39/44 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) [#47](https://github.com/NarubyRiverlione/pwr-simulator/issues/47) [#48](https://github.com/NarubyRiverlione/pwr-simulator/issues/48) [#49](https://github.com/NarubyRiverlione/pwr-simulator/issues/49) |
 | [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ○ drafted | 0/1 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |
 | [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 
@@ -24,9 +24,9 @@ Next: [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner p
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) Spec: PWR MVP | M1 MVP | — |  |  |  |
 | 2 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  |  |  |
-| 3 | [#45](https://github.com/NarubyRiverlione/pwr-simulator/issues/45) Spray needs a running reactor coolant pump | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
-| 4 | [#47](https://github.com/NarubyRiverlione/pwr-simulator/issues/47) Logarithmic axis for the period graph in the report | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
-| 5 | [#48](https://github.com/NarubyRiverlione/pwr-simulator/issues/48) Remove the edge scenario for residual heat removal while too hot | M1 MVP | ready-for-agent |  |  |  |
+| 3 | [#47](https://github.com/NarubyRiverlione/pwr-simulator/issues/47) Logarithmic axis for the period graph in the report | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
+| 4 | [#48](https://github.com/NarubyRiverlione/pwr-simulator/issues/48) Remove the edge scenario for residual heat removal while too hot | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
+| 5 | [#49](https://github.com/NarubyRiverlione/pwr-simulator/issues/49) Show ρ on the reactivity reading, and move decay heat to the RHR plate | M1 MVP | ready-for-agent |  |  |  |
 | 6 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
 
 ## Needs validation
@@ -42,3 +42,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#42](https://github.com/NarubyRiverlione/pwr-simulator/issues/42) Refuse the scram reset while a cause stands | M1 MVP |
 | [#43](https://github.com/NarubyRiverlione/pwr-simulator/issues/43) Leave playback and selection entries out of the event log | M1 MVP |
 | [#44](https://github.com/NarubyRiverlione/pwr-simulator/issues/44) Scale with bands for the reactor period | M1 MVP |
+| [#45](https://github.com/NarubyRiverlione/pwr-simulator/issues/45) Spray needs a running reactor coolant pump | M1 MVP |
