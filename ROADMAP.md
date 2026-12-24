@@ -18,15 +18,15 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#50](https://github.com/NarubyRiverlione/pwr-simulator/issues/50) Show where a startup block is available on the scales, with a logarithmic intermediate range gauge
+Next: [#51](https://github.com/NarubyRiverlione/pwr-simulator/issues/51) Write small reactor power as a plain number, and as 0 when really small
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) Spec: PWR MVP | M1 MVP | — |  |  |  |
-| 2 | [#50](https://github.com/NarubyRiverlione/pwr-simulator/issues/50) Show where a startup block is available on the scales, with a logarithmic intermediate range gauge | M1 MVP | ready-for-agent |  |  | [#52](https://github.com/NarubyRiverlione/pwr-simulator/issues/52) |
+| 2 | [#50](https://github.com/NarubyRiverlione/pwr-simulator/issues/50) Show where a startup block is available on the scales, with a logarithmic intermediate range gauge | M1 MVP | ready-for-agent | NarubyRiverlione |  | [#52](https://github.com/NarubyRiverlione/pwr-simulator/issues/52) |
 | 3 | [#51](https://github.com/NarubyRiverlione/pwr-simulator/issues/51) Write small reactor power as a plain number, and as 0 when really small | M1 MVP | ready-for-agent |  |  |  |
 | 4 | [#52](https://github.com/NarubyRiverlione/pwr-simulator/issues/52) Show the source range as off while it is blocked | M1 MVP | ready-for-agent |  | [#50](https://github.com/NarubyRiverlione/pwr-simulator/issues/50) |  |
-| 5 | [#53](https://github.com/NarubyRiverlione/pwr-simulator/issues/53) Show an estimate of the electrical output below the steam flow | M1 MVP | ready-for-agent |  |  |  |
+| 5 | [#53](https://github.com/NarubyRiverlione/pwr-simulator/issues/53) Show an estimate of the electrical output below the steam flow | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
 | 6 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: borate, dilute and recovery through the evaporator | M2 Boron | needs-triage |  |  |  |
 
 ## Needs validation
