@@ -37,7 +37,6 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | Ticket | Milestone |
 | ------ | --------- |
 | [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session | M1 MVP |
-| [#34](https://github.com/NarubyRiverlione/pwr-simulator/issues/34) Scenario reports with graphs | M1 MVP |
 | [#36](https://github.com/NarubyRiverlione/pwr-simulator/issues/36) Land the owner's test branch | M1 MVP |
 | [#37](https://github.com/NarubyRiverlione/pwr-simulator/issues/37) CRAP script, and every method at 6 or less | M1 MVP |
 | [#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38) Golden scenario from cold shutdown to full power | M1 MVP |
