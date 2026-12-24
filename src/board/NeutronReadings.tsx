@@ -3,7 +3,7 @@
  * has a scale with its bands.
  */
 import type { Gauge, Snapshot } from "../engine/index.ts"
-import { formatCountRate, formatPeriod, formatPower, formatReactivity } from "./format.ts"
+import { formatCountRate, formatPeriod, formatReactivity, formatReactorPower } from "./format.ts"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
@@ -25,9 +25,9 @@ type Row = readonly [string, string, Gauge?, number?]
 export function NeutronReadings(snapshot: Props) {
   const { power, countRate, reactivity, period, coolantAverage, marginToBoiling, pressure } = snapshot
   const neutrons: readonly Row[] = [
-    ["Reactor power", formatPower(power), "power", power],
+    ["Reactor power", formatReactorPower(power), "power", power],
     ["Source range", formatCountRate(countRate), "countRate", countRate],
-    ["Intermediate range", formatPower(power), "intermediateRange", power],
+    ["Intermediate range", formatReactorPower(power), "intermediateRange", power],
     ["Reactivity ρ", formatReactivity(reactivity)],
     ["Reactor period", formatPeriod(period), "period", period ?? undefined],
   ]

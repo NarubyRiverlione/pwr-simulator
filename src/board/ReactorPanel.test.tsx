@@ -67,7 +67,7 @@ describe("Reactor panel", () => {
     ],
     [
       { power: 3.02e-7, countRate: 30.17, reactivity: -4242, period: -80.4 },
-      ["3.0e-7 %", "30 counts/s", "-4242 pcm", "-80 s"],
+      ["0 %", "30 counts/s", "-4242 pcm", "-80 s"],
     ],
     [
       { power: 0.0012, countRate: 1200, reactivity: 79.5, period: 29.9 },

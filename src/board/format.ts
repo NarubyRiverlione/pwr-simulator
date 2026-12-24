@@ -11,14 +11,23 @@ export function formatPlantTime(seconds: number): string {
     .join(":")
 }
 
+// Two significant digits, whole numbers from 99.5, where two digits would give 1.0e+2
+function twoDigits(percent: number): string {
+  return Math.abs(percent) >= 99.5 ? percent.toFixed(0) : percent.toPrecision(2)
+}
+
 // Small values in powers of ten, as power runs over many decades
 export function formatPower(percent: number): string {
   if (percent === 0) return "0 %"
-  const size = Math.abs(percent)
-  // From 99.5 two significant digits would give 1.0e+2
-  const digits =
-    size < 0.001 ? percent.toExponential(1) : size >= 99.5 ? percent.toFixed(0) : percent.toPrecision(2)
-  return `${digits} %`
+  return `${Math.abs(percent) < 0.001 ? percent.toExponential(1) : twoDigits(percent)} %`
+}
+
+// The reactor power below which it reads as nothing, under the source range block point (A)
+const NO_REACTOR_POWER = 0.00001 // % (A)
+
+// Never in powers of ten
+export function formatReactorPower(percent: number): string {
+  return `${percent < NO_REACTOR_POWER ? "0" : twoDigits(percent)} %`
 }
 
 export function formatCountRate(perSecond: number): string {
