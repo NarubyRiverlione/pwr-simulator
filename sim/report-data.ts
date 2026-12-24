@@ -52,9 +52,11 @@ export const PANELS: readonly Panel[] = [
   { title: "Reactivity", unit: "pcm", series: [series("reactivity", "Reactivity", (s) => s.reactivity)] },
   {
     title: "Reactor period",
-    unit: "s, gaps beyond ±300 s",
+    unit: "s (log), gaps if negative, infinite or over 1000 s",
     gauge: "period",
-    within: 300,
+    log: true,
+    // The end of the scale on the board
+    within: 1000,
     // An infinite period is a gap
     series: [series("period", "Period", (s) => s.period ?? Number.NaN)],
   },
@@ -167,13 +169,14 @@ const POINTS_AT_LEAST = 1000
 
 type Scale = (value: number) => number
 
-// Log panels are judged by decades
+// What is not drawn is a gap here too, and log panels are judged by decades
 function scales(): Scale[] {
   return PANELS.flatMap((panel) =>
     panel.series.map(() => {
-      if (panel.log) return (value: number) => Math.log10(value > 0 ? value : Number.NaN)
       const within = panel.within ?? Number.POSITIVE_INFINITY
-      return (value: number) => (Math.abs(value) <= within ? value : Number.NaN)
+      const drawn = (value: number) => (Math.abs(value) <= within ? value : Number.NaN)
+      if (!panel.log) return drawn
+      return (value: number) => Math.log10(value > 0 ? drawn(value) : Number.NaN)
     }),
   )
 }

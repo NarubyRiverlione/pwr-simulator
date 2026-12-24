@@ -110,6 +110,15 @@ describe("thinning", () => {
     expect(low).toEqual(expect.arrayContaining([99, 100]))
   })
 
+  it("sees what a log graph does not draw as a gap", () => {
+    const period = (t: number) => (t < 100 ? 500 : t < 200 ? 5000 : t < 300 ? 500 : t < 400 ? -500 : 500)
+    const times = thin(steady(5000, period, "period")).map((s) => s.time)
+    expect(times).toEqual(expect.arrayContaining([99, 100, 199, 200, 299, 300, 399, 400]))
+    // Changes past the end of the graph are not worth a point
+    const beyond = thin(steady(5000, (t) => (t < 102 ? 2000 : 9000), "period")).map((s) => s.time)
+    expect(beyond).not.toContain(101)
+  })
+
   it("keeps the second a setpoint starts to be watched", () => {
     const samples = steady(5000, () => 155).map((s) => ({
       ...s,
