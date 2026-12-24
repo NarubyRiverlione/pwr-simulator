@@ -32,4 +32,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 
 | Ticket | Milestone |
 | ------ | --------- |
-| [#29](https://github.com/NarubyRiverlione/pwr-simulator/issues/29) End of a session | M1 MVP |
+| [#54](https://github.com/NarubyRiverlione/pwr-simulator/issues/54) Preset dropdown with 1 %, 10 % and 100 % power presets | M1 MVP |
