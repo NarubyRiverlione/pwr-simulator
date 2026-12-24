@@ -33,6 +33,10 @@ export const SHORT_SCRAM_AT = 3 * HOUR
 export const START_UP_SECONDS = 16 * HOUR
 // The shorter run that compares the playback speeds starts hot: through approach and raise to full power
 export const SHORT_START_UP_SECONDS = 1.5 * HOUR
+// Plant time at which pressure control is switched on again
+export const RESTORE_AT = HOUR
+// The shorter run that compares the playback speeds: long enough for the pressure to sag below the pump limit
+export const SHORT_RESTORE_AT = 1200
 // Plant time at which pump 1 is lost
 export const PUMP_LOST_AT = HOUR
 
@@ -110,8 +114,18 @@ export const SCENARIOS = {
   "pressure-control-off": named("pressure-control-off", "Edge: pressure control switched off and on", {
     preset: "cold-shutdown",
     seconds: 2 * HOUR,
-    operate: loseAndRestorePressureControl,
+    operate: loseAndRestorePressureControl(RESTORE_AT),
+    compareSpeeds: false,
   }),
+  "pressure-control-off-short": named(
+    "pressure-control-off-short",
+    "Edge: pressure control off for 20 minutes and on",
+    {
+      preset: "cold-shutdown",
+      seconds: SHORT_RESTORE_AT + 1800,
+      operate: loseAndRestorePressureControl(SHORT_RESTORE_AT),
+    },
+  ),
   "pump-start": named("pump-start", "Edge: all pumps started from cold shutdown", {
     preset: "cold-shutdown",
     seconds: HOUR,

@@ -124,14 +124,16 @@ export const swapPreset: Operate = (snapshot, send) => {
     send({ type: "loadPreset", preset: "hot-standby" })
 }
 
-// Switches pressure control off, and after an hour tries a pump and switches it on again
-export const loseAndRestorePressureControl: Operate = (snapshot, send) => {
-  if (snapshot.plantTime === 0) send({ type: "switchPressureControl", on: false })
-  if (snapshot.plantTime === 3600) {
-    send({ type: "switchPump", pump: 0, on: true })
-    send({ type: "switchPressureControl", on: true })
+// Switches pressure control off, and at the given time tries a pump and switches it on again
+export const loseAndRestorePressureControl =
+  (restoreAt: number): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime === 0) send({ type: "switchPressureControl", on: false })
+    if (snapshot.plantTime === restoreAt) {
+      send({ type: "switchPump", pump: 0, on: true })
+      send({ type: "switchPressureControl", on: true })
+    }
   }
-}
 
 export const startPumps: Operate = (snapshot, send) => {
   if (snapshot.plantTime === 1800)
