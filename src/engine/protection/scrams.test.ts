@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest"
+import { createProtection } from "./protection.ts"
+import type { Readings } from "./scrams.ts"
+
+const calm: Readings = {
+  countRate: 100,
+  period: null,
+  power: 0.00001,
+  coolantAverage: 292,
+  pressure: 155,
+  flow: 100,
+  marginToBoiling: 50,
+  valveOpen: false,
+}
+
+// No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly
+describe("short period scram", () => {
+  it.each([
+    [14.9, "short period"],
+    [15, null],
+    [-5, null],
+    [null, null],
+  ])("at a period of %s s", (period, cause) => {
+    const protection = createProtection([], () => undefined)
+    protection.update({ ...calm, period }, false)
+    expect(protection.snapshot(calm).scram).toBe(cause)
+  })
+})

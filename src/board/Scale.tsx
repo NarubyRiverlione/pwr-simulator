@@ -1,0 +1,47 @@
+/**
+ * The scale of a gauge: green, with a yellow band past each alarm setpoint and a red one past each scram setpoint,
+ * and a needle at the value. The setpoints come with the snapshot, so the board holds none.
+ */
+import type { Gauge, Limit } from "../engine/index.ts"
+
+// The ends of each scale; the source range runs over decades
+const SCALES: Readonly<Record<Gauge, { min: number; max: number; log?: boolean }>> = {
+  power: { min: 0, max: 120 },
+  countRate: { min: 1, max: 1e6, log: true },
+  coolantAverage: { min: 0, max: 360 },
+  pressure: { min: 0, max: 200 },
+  flow: { min: 0, max: 100 },
+  marginToBoiling: { min: 0, max: 200 },
+}
+
+type Props = { gauge: Gauge; value: number; limits: readonly Limit[] }
+
+export function Scale({ gauge, value, limits }: Props) {
+  const { min, max, log } = SCALES[gauge]
+  const along = log ? Math.log10 : (x: number) => x
+  // Percent along the scale, kept on it
+  const at = (x: number) =>
+    Math.min(Math.max(((along(Math.max(x, min)) - along(min)) / (along(max) - along(min))) * 100, 0), 100)
+  // Scram bands are drawn last, over the alarm bands
+  const bands = limits
+    .filter((limit) => limit.gauge === gauge)
+    .sort((a, b) => Number(a.level === "scram") - Number(b.level === "scram"))
+  return (
+    <span className="scale" role="img" aria-label={`${gauge} scale`} style={{ display: "block" }}>
+      {bands.map((limit, index) => {
+        const [from, to] = limit.side === "below" ? [0, at(limit.at)] : [at(limit.at), 100]
+        return (
+          <span
+            key={index}
+            className={`band-${limit.level}`}
+            data-level={limit.level}
+            data-side={limit.side}
+            data-at={limit.at}
+            style={{ left: `${from}%`, width: `${to - from}%` }}
+          />
+        )
+      })}
+      <span className="needle" style={{ left: `${at(value)}%` }} />
+    </span>
+  )
+}

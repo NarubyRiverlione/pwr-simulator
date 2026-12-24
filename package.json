@@ -20,7 +20,10 @@
     "test:sim:golden": "vitest run --project golden",
     "test:sim:edge": "vitest run --project edge",
     "sim": "tsx sim/run.ts",
-    "roadmap": "node scripts/roadmap.ts"
+    "sim:serve": "tsx sim/serve.ts",
+    "sim:view": "tsx sim/view.ts",
+    "roadmap": "node scripts/roadmap.ts",
+    "crap": "vitest run --coverage && npx --yes @barney-media/crap-typescript"
   },
   "dependencies": {
     "react": "^19.3.1",

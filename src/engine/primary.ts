@@ -1,0 +1,168 @@
+/**
+ * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
+ * the loop they drive, its pressurizer, the steam generator and the energy totals. Commands answer with a refusal reason, or null when
+ * accepted.
+ */
+import { activeAlarms } from "./alarms.ts"
+import {
+  coolantAverage,
+  flowTarget,
+  LOOP_VOLUME,
+  loopAtRest,
+  loopCapacity,
+  PUMP_COUNT,
+  PUMP_HEAT_MW,
+  stepLoop,
+} from "./loop.ts"
+import type { Heat, LoopState } from "./loop.ts"
+import type { PlantState } from "./presets.ts"
+import { pressureSetpoint } from "./pressureControl.ts"
+import { createPressurizer } from "./pressurizer.ts"
+import type { PressurizerReadout } from "./pressurizer.ts"
+import { atPressure, atTemperature } from "./saturation.ts"
+import { createSteamGenerator, steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
+import type { SteamGeneratorReadout } from "./steamGenerator.ts"
+import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
+
+// bar
+const PUMP_MIN_PRESSURE = 25
+// So that rounding in the pressurizer does not refuse a start at the minimum itself
+const ROUNDING = 1e-6
+
+export type PrimaryReadout = Pick<
+  PlantState,
+  "coolantAverage" | "hotLeg" | "coldLeg" | "fuel" | "pumps" | "residualHeatRemoval" | "energy" | "alarms"
+> &
+  PressurizerReadout &
+  SteamGeneratorReadout &
+  Pick<PlantState, "pressureControl"> & {
+    // bar
+    readonly pressureSetpoint: number
+    // Coolant flow in percent of full flow
+    readonly flow: number
+    // K the coolant leaving the core is below the boiling temperature at the primary pressure
+    readonly marginToBoiling: number
+    readonly residualHeatRemovalBlocked: boolean
+    // MW at the last step
+    readonly heat: Heat
+  }
+
+const NO_HEAT: Heat = { core: 0, pumps: 0, residualHeatRemoval: 0, steamGenerator: 0 }
+
+// kg of coolant in the loop; its change is what surges into or out of the pressurizer
+const loopMass = (coolant: number) => LOOP_VOLUME * atTemperature(coolant).waterDensity
+
+// Pumps are numbered from 0
+function isPump(pump: number): boolean {
+  return Number.isInteger(pump) && pump >= 0 && pump < PUMP_COUNT
+}
+
+export function createPrimaryLoop(start: PlantState) {
+  const pumps = [...start.pumps]
+  const running = () => pumps.filter(Boolean).length
+  let residualHeatRemoval = start.residualHeatRemoval
+  // At rest the steam generator is as warm as the coolant, or held at working temperature with the pump heat arriving
+  const arriving = running() * PUMP_HEAT_MW
+  const boiling = Math.min(start.coolantAverage, workingTemperature(arriving))
+  const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
+  const steamGenerator = createSteamGenerator(boiling, atStart)
+  let loop: LoopState = loopAtRest(start.coolantAverage, start.fuel, running(), atStart, start.pressure)
+  let energy = { ...start.energy }
+  let heat = NO_HEAT
+  let pressureControl = start.pressureControl
+  const pressurizer = createPressurizer(start.pressure, start.coolantAverage)
+  let mass = loopMass(start.coolantAverage)
+
+  // The saturation table ends where the water data does, so no pressure or temperature can make this fail
+  const marginToBoiling = () => atPressure(pressurizer.pressure()).temperature - loop.core
+
+  return {
+    // Takes the MW the core produces
+    step: (dt: number, core: number) => {
+      const pressure = pressurizer.pressure()
+      const coolant = coolantAverage(loop)
+      const pumpHeat = running() * PUMP_HEAT_MW
+      heat = {
+        core,
+        pumps: pumpHeat,
+        residualHeatRemoval: residualHeatRemoval
+          ? residualHeatRemovalPower(core + pumpHeat, coolant, loopCapacity(loop, pressure))
+          : 0,
+        steamGenerator: steamGeneratorConductance(loop.flow) * (coolant - steamGenerator.temperature()),
+      }
+      const { state, stored } = stepLoop(loop, heat, running(), pressure, dt)
+      loop = state
+      const steamed = steamGenerator.step(heat.steamGenerator, dt)
+      const average = coolantAverage(loop)
+      const before = mass
+      mass = loopMass(average)
+      const surged = pressurizer.step(
+        {
+          control: pressureControl,
+          setpoint: pressureSetpoint(average),
+          coolant: average,
+          hotLeg: loop.hot,
+          coldLeg: loop.cold,
+          expansion: (before - mass) / dt,
+        },
+        dt,
+      )
+      // The pressurizer's share: heaters, heat loss, valve discharge and the water it exchanges with the loop. The heat
+      // the steam generator takes leaves the loop's stored energy for its own, or leaves with steam
+      energy = {
+        added: energy.added + (heat.core + heat.pumps) * dt + surged.added,
+        removed: energy.removed + heat.residualHeatRemoval * dt + steamed.removed + surged.removed,
+        stored: energy.stored + stored + steamed.stored + surged.stored,
+      }
+    },
+    switchPump: (pump: number, on: boolean): string | null => {
+      if (!isPump(pump)) return `No reactor coolant pump ${pump + 1}`
+      if (on && !pumps[pump] && pressurizer.pressure() < PUMP_MIN_PRESSURE - ROUNDING)
+        return `Pump ${pump + 1} start refused: pressure below ${PUMP_MIN_PRESSURE} bar`
+      pumps[pump] = on
+      return null
+    },
+    switchPressureControl: (on: boolean) => {
+      pressureControl = on
+    },
+    switchResidualHeatRemoval: (on: boolean): string | null => {
+      const block = residualHeatRemovalBlock(pressurizer.pressure(), coolantAverage(loop))
+      if (on && !residualHeatRemoval && block) return `Residual heat removal refused: ${block}`
+      residualHeatRemoval = on
+      return null
+    },
+    coolant: () => coolantAverage(loop),
+    flow: () => loop.flow * 100,
+    // Temperature of the coolant leaving the core
+    outlet: () => loop.core,
+    marginToBoiling,
+    fuel: () => loop.fuel,
+    running: (pump: number) => pumps[pump] === true,
+    inService: () => residualHeatRemoval,
+    controlling: () => pressureControl,
+    valveOpen: () => activeAlarms(pressurizer.readout()).length > 0,
+    pressure: pressurizer.pressure,
+    readout: (): PrimaryReadout => {
+      const vessel = pressurizer.readout()
+      return {
+        ...vessel,
+        ...steamGenerator.readout(),
+        pressureControl,
+        pressureSetpoint: pressureSetpoint(coolantAverage(loop)),
+        alarms: activeAlarms(vessel),
+        coolantAverage: coolantAverage(loop),
+        hotLeg: loop.hot,
+        coldLeg: loop.cold,
+        fuel: loop.fuel,
+        pumps: [...pumps],
+        residualHeatRemoval,
+        residualHeatRemovalBlocked:
+          !residualHeatRemoval && residualHeatRemovalBlock(vessel.pressure, coolantAverage(loop)) !== null,
+        flow: loop.flow * 100,
+        marginToBoiling: marginToBoiling(),
+        heat,
+        energy,
+      }
+    },
+  }
+}

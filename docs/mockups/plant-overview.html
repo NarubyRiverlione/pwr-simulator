@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- MOCKUP of the overview of the complete plant: the primary loop of src/board/Overview.tsx plus the water and steam side of ../steamboiler. Goes beyond the MVP (ADR 0002). Only the layout counts: every value is illustrative and nothing works. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PWR plant overview (mockup)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#2b2e31;color:#1a1a1a;font-family:sans-serif;height:100vh;padding:8px 12px 12px;display:flex;flex-direction:column}
+.plate{position:relative;flex:1;min-height:0;background:#d4d4d4;border:2px solid #8a8a8a;border-radius:6px;box-shadow:inset 0 1px 0 #fff;padding:4px 8px}
+h1{position:absolute;top:8px;left:12px;margin:0;font-size:1rem}
+svg{display:block;width:100%;height:100%;font-size:15px}
+.body{fill:#c4c4c4;stroke:#555;stroke-width:3}
+.part{cursor:pointer}.part:hover .body,.part:hover .glyph{stroke:#e0a800;stroke-width:6}
+.name{font-weight:bold;text-anchor:middle}
+.pipe{fill:none;stroke-width:9}
+.big{stroke-width:14}
+.hot{stroke:#c4572b}.cold{stroke:#4b7fb0}.branch{stroke:#999}.steam{stroke:#888}.water{stroke:#2f5d8a}
+.cooling{stroke:#3a9a8f}.power{stroke:#b8860b;stroke-width:6}.vacuum{stroke:#777;stroke-width:4;stroke-dasharray:8 6}.oil{stroke:#6b5a2a;stroke-width:4}
+.hop{fill:none}
+.value text{font-size:15px}.value rect{fill:#9db36b;stroke:#555;stroke-width:2}
+.value .readout{fill:#1d2a12;font-family:monospace;font-size:17px}
+.glyph{fill:#e8e8e8;stroke:#333;stroke-width:3}
+.pump{fill:#34d058;stroke:#333}
+.lamp{fill:#666;stroke:#333;stroke-width:2}
+.note{font-size:14px;fill:#333}
+.mid{text-anchor:middle}.end{text-anchor:end}
+.tag{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#ff2fa0;color:#fff;border-radius:20px;padding:4px 14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="plate">
+<h1>PLANT (mockup)</h1>
+<svg viewBox="0 0 2000 760" role="img" aria-label="Plant diagram"></svg>
+<div class="tag">Mockup: beyond the MVP (ADR 0002), values are illustrative</div>
+</div>
+<script>
+const svg = document.querySelector("svg")
+let out = `<defs>${["steam","water","cooling","power","hot","cold"].map(m =>
+  `<marker id="a-${m}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="${{steam:"#555",water:"#173a5c",cooling:"#1f655d",power:"#7a5800",hot:"#8a3413",cold:"#2a577f"}[m]}"/></marker>`).join("")}</defs>`
+
+const pipe = (cls, d, arrow) => out += `<path class="pipe ${cls}" d="${d}"${arrow ? ` marker-end="url(#a-${arrow})"` : ""}/>`
+const text = (x, y, s, cls = "note") => out += `<text class="${cls}" x="${x}" y="${y}">${s}</text>`
+const name = (x, y, ...lines) => lines.forEach((l, i) => text(x, y + i * 18, l, "name"))
+const value = (x, y, label, v, w = 130) => {
+  if (label) text(x, y - 5, label, "")
+  out += `<g class="value"><rect x="${x}" y="${y}" width="${w}" height="26" rx="2"/><text class="readout" x="${x + 8}" y="${y + 19}">${v}</text></g>`
+}
+const lamp = (x, y) => out += `<circle class="lamp" cx="${x}" cy="${y}" r="9"/>`
+const box = (x, y, w, h, rx, lines, lit) => {
+  out += `<g class="part"><rect class="body" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`
+  name(x + w / 2, y + h / 2 + 5 - (lines.length - 1) * 9, ...lines)
+  out += `</g>`
+  if (lit) lamp(x + w - 4, y + 4)
+}
+const valve = (x, y, down) => out += `<g class="part"><path class="glyph" transform="translate(${x} ${y})${down ? " rotate(90)" : ""}" d="M-18 -13 L18 13 L18 -13 L-18 13 Z"/></g>`
+const pump = (x, y, turn = 0) => out += `<g class="part"><g transform="translate(${x} ${y}) rotate(${turn})"><circle class="glyph" r="19"/><path d="M-7 -10 L11 0 L-7 10 Z"/></g></g>`
+const dot = (x, y, cls) => out += `<circle cx="${x}" cy="${y}" r="8" fill="${cls}"/>`
+
+// Primary loop, as on the board today
+pipe("big hot", "M330 230 H880")
+pipe("big cold", "M880 440 H330")
+pipe("big hot", "M560 230 V180")
+pipe("branch", "M430 230 V440")
+
+// Steam: generator to turbine, bypass to the condenser
+pipe("big steam", "M955 140 V100 H1212", "steam")
+pipe("big steam", "M1248 100 H1362", "steam")
+pipe("big steam", "M1398 100 H1478", "steam")
+pipe("steam", "M1310 100 V250 H1362", "steam")
+pipe("steam", "M1398 250 H1530 V298", "steam")
+pipe("big steam", "M1610 130 V298", "steam")
+// Extraction steam to the deaerator and the heater, auxiliary steam to the deaerator
+pipe("steam", "M1560 130 V185 H1322 C1322 170 1298 170 1298 185 H1192 C1192 170 1168 170 1168 185 H1075 V573", "steam")
+pipe("steam", "M1180 100 V332", "steam")
+pipe("steam", "M1180 368 V420 H1300 V450")
+pipe("steam", "M1075 450 H1300 V558", "steam")
+dot(1300, 450, "#888"); dot(1075, 450, "#888"); dot(1310, 100, "#888"); dot(1180, 100, "#888")
+
+// Condensate and feedwater back to the steam generator
+pipe("water", "M1560 420 V563", "water")
+pipe("water", "M1500 600 H1451", "water")
+pipe("water", "M1411 600 H1372", "water")
+pipe("water", "M1260 600 H1211", "water")
+pipe("water", "M1169 600 H1132", "water")
+pipe("water", "M1020 600 H955 V482", "water")
+pipe("water", "M1075 625 V675 H1315 V642", "water")
+pipe("water", "M1760 570 L1622 588", "water")
+pipe("water", "M1620 615 L1758 635", "water")
+
+// Vacuum, cooling water, shaft, electricity, lube oil
+pipe("vacuum", "M1440 335 H1498")
+pipe("vacuum", "M1440 390 H1498")
+pipe("cooling", "M1860 335 H1771", "cooling")
+pipe("cooling", "M1729 335 H1642", "cooling")
+pipe("cooling", "M1640 395 H1758", "cooling")
+pipe("power", "M1640 100 H1698", "power")
+pipe("power", "M1810 100 H1888", "power")
+pipe("oil", "M1560 52 V70")
+
+box(100, 180, 230, 320, 70, [])
+name(215, 225, "Reactor"); lamp(305, 205)
+value(125, 262, "Power", "100.0 %", 180)
+value(125, 317, "Fuel", "848 °C", 180)
+value(125, 372, "Coolant average", "309 °C", 180)
+value(125, 427, "Margin to boiling", "20 K", 180)
+
+box(515, 30, 90, 160, 40, []); name(560, 20, "Pressurizer"); lamp(590, 50)
+value(620, 55, "Primary pressure", "155 bar", 180)
+value(620, 110, "Pressurizer level", "60 %", 180)
+value(345, 150, "Hot leg", "325 °C", 160)
+value(345, 472, "Cold leg", "292 °C", 160)
+
+box(370, 290, 180, 90, 8, []); name(460, 315, "Residual heat", "removal"); lamp(535, 305)
+value(380, 344, "", "Out of service", 160)
+
+box(600, 405, 200, 70, 35, []); lamp(795, 410)
+for (let i = 0; i < 4; i++) out += `<circle class="pump" cx="${635 + i * 43}" cy="440" r="18"/>`
+name(700, 498, "Reactor coolant pumps")
+value(525, 528, "Pumps running", "4 of 4", 160)
+value(715, 528, "Coolant flow", "100 %", 160)
+
+box(880, 140, 150, 340, 60, []); name(955, 190, "Steam", "generator"); lamp(1005, 160)
+value(945, 46, "Steam pressure", "70 bar", 110)
+value(1063, 46, "Steam flow", "1890 kg/s", 110)
+
+valve(1230, 100); name(1230, 46, "Main steam", "valve"); value(1200, 115, "", "OPEN", 70)
+valve(1380, 100); name(1380, 64, "Turbine valve"); value(1345, 120, "", "100 %", 70)
+valve(1380, 250); name(1380, 225, "Bypass valve"); value(1345, 268, "", "0 %", 70)
+valve(1180, 350, true); name(1122, 335, "Auxiliary", "steam", "valve")
+
+box(1480, 70, 160, 60, 4, ["Turbine"], true)
+box(1500, 14, 120, 38, 4, ["Turbine aux"], true)
+value(1440, 140, "", "3000 rpm", 100)
+box(1700, 70, 110, 60, 4, ["Generator"], true)
+value(1700, 160, "Output", "1190 MW", 110)
+box(1890, 76, 96, 48, 24, ["Grid"])
+
+box(1500, 300, 140, 120, 4, ["Condenser"], true)
+value(1370, 470, "Condenser pressure", "50 mbar")
+pump(1421, 335, 180); name(1340, 330, "Air extraction", "pump")
+box(1340, 372, 100, 36, 4, ["SJAE"])
+pump(1750, 335, 180); name(1750, 298, "Cooling water pump")
+box(1862, 310, 124, 52, 26, ["Cooling", "water"])
+box(1760, 376, 170, 38, 19, ["Cooling water out"])
+
+box(1500, 565, 120, 70, 4, ["Hotwell"])
+value(1515, 660, "Hotwell level", "50 %", 90)
+box(1762, 552, 110, 34, 17, ["Makeup"])
+box(1760, 620, 110, 34, 17, ["Reject"])
+pump(1431, 600, 180); name(1431, 640, "Condensate", "pump")
+box(1260, 560, 110, 80, 4, ["Deaerator"], true)
+value(1202, 696, "Deaerator temp.", "170 °C", 110)
+value(1325, 696, "Deaerator level", "50 %", 110)
+pump(1190, 600, 180); name(1190, 640, "Feed pump")
+box(1020, 575, 110, 50, 4, ["Heater"])
+value(900, 640, "Feedwater temp.", "227 °C", 110)
+
+text(1045, 130, "steam")
+text(1622, 240, "exhaust")
+text(1440, 204, "extraction steam")
+text(1570, 480, "condensate")
+text(945, 540, "feedwater", "note end")
+text(1140, 694, "heater drain", "note mid")
+text(1470, 326, "vacuum", "note mid")
+text(1670, 93, "shaft", "note mid")
+
+pipe("steam", "M1303 390 H1337", "steam"); text(1297, 395, "motive steam", "note end")
+
+// Legend
+;[["hot","Hot primary"],["cold","Cold primary"],["steam","Steam"],["water","Condensate and feedwater"],["cooling","Cooling water"],["vacuum","Vacuum"],["power","Electricity"],["oil","Lube oil"]].forEach(([c, l], i) => {
+  const x = 30 + (i % 4) * 215, y = 700 + Math.floor(i / 4) * 30
+  pipe(c, `M${x} ${y} H${x + 40}`); text(x + 48, y + 5, l)
+})
+svg.innerHTML = out
+</script>
+</body>
+</html>

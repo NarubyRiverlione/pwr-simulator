@@ -1,10 +1,113 @@
-import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { createEngine } from "../engine/index.ts"
+import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
 
+const snapshot: Snapshot = {
+  ...createEngine().snapshot(),
+  plantTime: 3725.4,
+  speed: 10,
+  log: [{ time: 65, kind: "action", text: "Loaded preset: Cold shutdown" }],
+}
+
+const send = vi.fn()
+
+const heading = () => screen.getByRole("heading", { level: 1 }).textContent
+const button = (name: string) => screen.getByRole("button", { name })
+// The address changes are delivered asynchronously
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
+
+async function press(key: string, modifiers: KeyboardEventInit = {}) {
+  fireEvent.keyDown(window, { key, ...modifiers })
+  await settle()
+}
+
 describe("Board", () => {
-  it("shows the plant time of the snapshot", () => {
-    render(<Board snapshot={{ plantTime: 12.3 }} />)
-    expect(screen.getByText("Plant time: 12.3 s")).toBeTruthy()
+  beforeEach(() => {
+    window.location.hash = ""
+    send.mockClear()
+  })
+  afterEach(cleanup)
+
+  it.each(["", "#reactor", "#primary"])("has the header on page '%s'", (address) => {
+    window.location.hash = address
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
+    expect(button("10×").getAttribute("aria-pressed")).toBe("true")
+    expect(button("Cold shutdown").getAttribute("aria-pressed")).toBe("true")
+    expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
+    expect(button("Plant overview")).toBeTruthy()
+  })
+
+  it("sends playback speed and preset commands", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    for (const name of ["Pause", "1×", "10×", "60×", "300×", "Hot standby", "Critical"])
+      fireEvent.click(button(name))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      ...[0, 1, 10, 60, 300].map((speed) => ({ type: "setSpeed", speed })),
+      { type: "loadPreset", preset: "hot-standby" },
+      { type: "loadPreset", preset: "critical" },
+    ])
+  })
+
+  it("opens and closes the event log, closed by default", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(screen.queryByRole("complementary")).toBeNull()
+    fireEvent.click(button("Event log"))
+    expect(screen.getByRole("complementary").textContent).toContain("00:01:05 Loaded preset: Cold shutdown")
+    fireEvent.click(button("Event log"))
+    expect(screen.queryByRole("complementary")).toBeNull()
+  })
+
+  it("takes the page from the address and falls back to the overview", () => {
+    window.location.hash = "#primary"
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(heading()).toBe("Primary loop")
+    expect(screen.getByRole("banner").contains(screen.getByRole("heading", { level: 1 }))).toBe(true)
+    cleanup()
+    window.location.hash = "#nowhere"
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(heading()).toBe("Overview")
+  })
+
+  it.each([
+    ["ArrowRight", "#reactor"],
+    ["PageDown", "#reactor"],
+    ["ArrowLeft", "#primary"],
+    ["PageUp", "#primary"],
+  ])("moves with %s from the overview to %s", async (key, address) => {
+    render(<Board snapshot={snapshot} send={send} />)
+    await press(key)
+    expect(window.location.hash).toBe(address)
+  })
+
+  it("goes to the overview with Esc and with the overview button", async () => {
+    window.location.hash = "#primary"
+    render(<Board snapshot={snapshot} send={send} />)
+    await press("Escape")
+    expect(heading()).toBe("Overview")
+    await press("ArrowRight")
+    fireEvent.click(button("Plant overview"))
+    await settle()
+    expect(heading()).toBe("Overview")
+  })
+
+  it("leaves modified and other keys to the browser", async () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    await press("ArrowLeft", { altKey: true })
+    await press("a")
+    expect(window.location.hash).toBe("")
+  })
+})
+
+describe("Overview", () => {
+  afterEach(cleanup)
+
+  it("shows the steam pressure and steam flow", () => {
+    window.location.hash = ""
+    render(<Board snapshot={{ ...snapshot, steamPressure: 75.97, steamFlow: 7.8 }} send={send} />)
+    expect(screen.getByRole("group", { name: "Steam pressure" }).textContent).toBe("Steam pressure76.0 bar")
+    expect(screen.getByRole("group", { name: "Steam flow" }).textContent).toBe("Steam flow8 kg/s")
   })
 })

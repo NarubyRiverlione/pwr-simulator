@@ -4,9 +4,11 @@ Browser only. The app scaffold is in place (#17); the engine and the board are b
 
 - **Stack** (as in `../steamboiler`, except lint and format): pnpm, Node 24+, React, TypeScript 7, Vite, Vitest, and Biome (`biome.json`) for linting and formatting.
 - **Layout**: app at the repo root, with `src/` (`engine/` without React, `board/` the operator board), `sim/` (headless `tsx` runner, golden and edge scenarios), `scripts/` (tooling) and `docs/{adr,agents,dev,plant,research}`. A lint rule stops `src/engine/` importing React or the board (ADR 0001).
-- **Commands**: `pnpm dev`, `build`, `lint` (fixes) / `lint:ci`, `test` (with 90 % coverage threshold), `test:unit`, `test:ui`, `test:sim:golden`, `test:sim:edge`, `sim`, `roadmap`.
+- **Deploy**: a push to `main` publishes to GitHub Pages (`.github/workflows/main.yml`: lint, unit tests, build). Vite `base` is `/pwr-simulator/`, so the dev and preview servers serve the app under that path.
+- **Commands**: `pnpm dev`, `build`, `lint` (fixes) / `lint:ci`, `test` (with 90 % coverage threshold), `test:unit`, `test:ui`, `test:sim:golden`, `test:sim:edge`, `sim <name>` (run a scenario and write its report), `sim:serve`, `sim:view <name>`, `roadmap`, `crap` (CRAP report on `src/`, or on the files given).
 - **Assumed values**: values marked (A) in the spec carry an `(A)` comment in code; only those may be tuned.
 - **Comments**: file-level doc block at the top only, single-line comments elsewhere.
+- **Readouts**: the default style for every value on the board is the LCD of the reactor panel: the name above, the value and its unit on a green LCD (`Reading` and `.lcd`; `.mimic .value` on the overview diagram). A panel adds the gauge scale where the value has one. The plant time clock in the header stays dark on purpose: it belongs to the simulator, not to the plant.
 
 - **Scope**: the MVP is the primary loop and a simple steam generator (`docs/adr/0002`), with its own physics. It is independent of `../steamboiler` and `../ReactorSim` (the RBMK plan).
 
@@ -16,8 +18,10 @@ Browser only. The app scaffold is in place (#17); the engine and the board are b
 
 ## Branches
 
-- **`dev`**: where work lands. Start from `origin/dev` and merge back into it without a pull request. Before pushing, rebase on the latest `origin/dev`, then run `pnpm lint:ci`, `pnpm test`, the sim golden and edge tests and `pnpm build`; push only when all pass. Never force-push.
-- **Closing tickets**: `Closes #n` only works on the default branch, so after the push to `dev`, close the ticket with `gh issue close <n>`.
+- **`dev`**: where work lands. Start from `origin/dev` and merge back into it without a pull request. Before pushing, rebase on the latest `origin/dev`, then run `pnpm lint:ci`, `pnpm test` (which includes the golden and edge scenarios) and `pnpm build`; push only when all pass. When only documents changed (`*.md`), `pnpm lint:ci` is enough. Never force-push.
+- **Closing tickets**: `Closes #n` only works on the default branch, so after the push to `dev`, close the ticket with `gh issue close <n>` and add the label `needs-validation`. It blocks nothing; the owner takes it off after checking.
+- **CRAP report**: before pushing a ticket to `dev`, run the `crap-score-typescript` skill on the files it changed. List them with `git diff --name-only origin/dev...HEAD -- '*.ts' '*.tsx'` and pass the source files, without the tests, as paths; never use `--changed`, which sees only uncommitted work. Put the scores in the closing comment and list methods above the threshold under Good to know. It never blocks a ticket. Run it as `pnpm crap <files>`, which calls `npx --yes @barney-media/crap-typescript`; the tool is never installed as a dependency.
+- **Validation**: `docs/validation.md` holds what the owner still has to check and decide. A ticket worker ends its report with three lists: Check, Questions, Good to know. The coordinator puts them in that file, and moves an answered question to the ADR, glossary, spec or a new ticket.
 - **`main`**: the default branch. It changes only through a pull request from `dev`, when the owner asks for it.
 - **Roadmap**: regenerate and commit `ROADMAP.md` on `dev`. A ticket worker leaves it to the coordinator.
 
@@ -30,6 +34,10 @@ GitHub Issues through `gh`. See `docs/agents/issue-tracker.md`.
 ### Triage labels
 
 The five default labels, each named as its role. See `docs/agents/triage-labels.md`.
+
+### Orchestration
+
+Sending tickets to the devboxes and landing their work. See `docs/agents/orchestrator.md`.
 
 ### Domain docs
 

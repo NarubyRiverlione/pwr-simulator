@@ -1,7 +1,9 @@
 /**
- * Headless scenario runner: drives the engine through commands and steps, without a screen.
- * Usage: pnpm sim [seconds]
+ * Runs a named scenario without a screen and writes its report.
+ * Usage: pnpm sim <name>
  */
-import { runFor } from "./run-plant.ts"
+import { simulate } from "./write-report.ts"
 
-console.log(JSON.stringify(runFor(Number(process.argv[2] ?? 60))))
+const { code, lines } = simulate(process.argv[2])
+for (const line of lines) console.log(line)
+process.exitCode = code

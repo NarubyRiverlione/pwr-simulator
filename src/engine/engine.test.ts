@@ -1,20 +1,86 @@
 import { describe, expect, it } from "vitest"
 import { createEngine, STEP_SECONDS } from "./engine.ts"
+import type { Command } from "./engine.ts"
 
 describe("engine", () => {
-  it("starts at plant time zero", () => {
-    expect(createEngine().snapshot().plantTime).toBe(0)
+  it("opens at 1× in cold shutdown with an empty log", () => {
+    expect(createEngine().snapshot()).toMatchObject({
+      preset: "cold-shutdown",
+      speed: 1,
+      plantTime: 0,
+      log: [],
+      alarms: [],
+      coolantAverage: 50,
+      pressure: 26,
+      pumps: [false, false, false, false],
+      residualHeatRemoval: true,
+      pressureControl: true,
+      decayHeat: 0,
+    })
   })
 
-  it("advances plant time by one step per call", () => {
+  it("advances plant time by one step per call without drifting", () => {
     const engine = createEngine()
     engine.step()
     expect(engine.snapshot().plantTime).toBeCloseTo(STEP_SECONDS, 12)
+    for (let i = 1; i < 36_000; i++) engine.step()
+    expect(engine.snapshot().plantTime).toBeCloseTo(3600, 9)
   })
 
-  it("does not drift over a long run", () => {
+  it.each([
+    ["hot-standby", 0, 0],
+    ["critical", 100, 31.2],
+  ] as const)("loads %s hot, at pressure, with the pumps running", (preset, shutdown, bankC) => {
     const engine = createEngine()
-    for (let i = 0; i < 36_000; i++) engine.step()
-    expect(engine.snapshot().plantTime).toBeCloseTo(3600, 9)
+    engine.send({ type: "loadPreset", preset })
+    const snapshot = engine.snapshot()
+    expect(snapshot).toMatchObject({ pressure: 155, residualHeatRemoval: false })
+    // As far above the steam generator's temperature as passes the pump heat on
+    expect(snapshot.coolantAverage).toBeCloseTo(291.5, 1)
+    expect(snapshot.pumps).toEqual([true, true, true, true])
+    expect(snapshot.rods.SA).toEqual([shutdown, shutdown])
+    for (const group of snapshot.rods.C) expect(group).toBeCloseTo(bankC, 1)
+  })
+
+  it("replaces the plant, clears the log and returns to 1× when a preset is loaded", () => {
+    const engine = createEngine()
+    engine.send({ type: "setSpeed", speed: 60 })
+    engine.step()
+    engine.send({ type: "loadPreset", preset: "hot-standby" })
+    expect(engine.snapshot()).toMatchObject({ preset: "hot-standby", speed: 1, plantTime: 0, alarms: [] })
+    expect(engine.snapshot().log).toEqual([{ time: 0, kind: "action", text: "Loaded preset: Hot standby" }])
+  })
+
+  it("logs actions with their plant time", () => {
+    const engine = createEngine()
+    engine.send({ type: "setSpeed", speed: 10 })
+    for (let i = 0; i < 50; i++) engine.step()
+    engine.send({ type: "setSpeed", speed: 10 })
+    engine.send({ type: "setSpeed", speed: 0 })
+    expect(engine.snapshot().log.map(({ time, text }) => [time, text])).toEqual([
+      [0, "Playback 10×"],
+      [5, "Paused"],
+    ])
+  })
+
+  it.each([
+    { type: "setSpeed", speed: 5 },
+    { type: "loadPreset", preset: "meltdown" },
+    { type: "loadPreset", preset: "toString" },
+    { type: "openValve" },
+  ])("changes nothing when it refuses $type", (command) => {
+    const engine = createEngine()
+    engine.send({ type: "setSpeed", speed: 10 })
+    engine.step()
+    const before = engine.snapshot()
+    expect(engine.send(command as unknown as Command)).toMatchObject({ ok: false })
+    expect(engine.snapshot()).toEqual(before)
+  })
+
+  it("gives out copies", () => {
+    const engine = createEngine()
+    const snapshot = engine.snapshot()
+    ;(snapshot.pumps as boolean[])[0] = true
+    expect(engine.snapshot().pumps[0]).toBe(false)
   })
 })

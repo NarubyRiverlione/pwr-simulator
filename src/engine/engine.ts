@@ -1,28 +1,321 @@
 /**
- * The engine: a plain function that advances one step of plant time, behind commands and snapshots (ADR 0001, 0008).
- * No React and no knowledge of the board; a lint rule enforces that. Physics follows in later issues.
+ * The engine: a plain step of plant time behind commands and snapshots (ADR 0001, 0008).
+ * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core, the primary loop and the
+ * protections have their own modules.
  */
+import { createCore } from "./core/core.ts"
+import type { CoreSnapshot } from "./core/core.ts"
+import { PRESET_NAMES, PRESETS } from "./presets.ts"
+import type { PlantState, PresetId } from "./presets.ts"
+import { createPrimaryLoop } from "./primary.ts"
+import type { PrimaryReadout } from "./primary.ts"
+import { createProtection } from "./protection/protection.ts"
+import type { ProtectionSnapshot } from "./protection/protection.ts"
+import type { ScramId, Readings } from "./protection/scrams.ts"
+import { createRodDrive } from "./rods/drive.ts"
+import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
+import type { Direction } from "./rods/sequence.ts"
+import { formatLimitValue, reachedLimit, SESSION_LIMITS } from "./sessionEnd.ts"
+import type { SessionEnd } from "./sessionEnd.ts"
 
 // One step of plant time in seconds (spec: 0.1 s)
 export const STEP_SECONDS = 0.1
 
-export type Snapshot = {
-  // Plant time in seconds since the preset was loaded
-  readonly plantTime: number
+// Seconds of plant time per real second; 0 is paused
+export const PLAYBACK_SPEEDS = [0, 1, 10, 60, 300] as const
+
+export type PlaybackSpeed = (typeof PLAYBACK_SPEEDS)[number]
+
+export type Command =
+  | { readonly type: "setSpeed"; readonly speed: PlaybackSpeed }
+  | { readonly type: "loadPreset"; readonly preset: PresetId }
+  | { readonly type: "selectRods"; readonly selection: RodSelection }
+  // The lever is held until it is released, or until it is pressed again when it latches
+  | { readonly type: "moveRods"; readonly direction: Direction }
+  | { readonly type: "releaseRods" }
+  | { readonly type: "setRodSpeed"; readonly fast: boolean }
+  | { readonly type: "setRodLatch"; readonly on: boolean }
+  // Stops the rods, latched or not
+  | { readonly type: "stopRods" }
+  // Pumps are numbered from 0
+  | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
+  | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
+  | { readonly type: "switchPressureControl"; readonly on: boolean }
+  | { readonly type: "scram" }
+  | { readonly type: "resetScram" }
+  | { readonly type: "blockScram"; readonly scram: ScramId; readonly on: boolean }
+  | { readonly type: "acknowledge" }
+
+export type CommandResult = { readonly ok: true } | { readonly ok: false; readonly reason: string }
+
+export type LogEntry = {
+  // Plant time in seconds
+  readonly time: number
+  // Playback entries are about the session, not the plant
+  readonly kind: "playback" | "action" | "alarm" | "scram" | "end"
+  readonly text: string
 }
 
+export type Snapshot = PlantState &
+  RodSnapshot &
+  PrimaryReadout &
+  CoreSnapshot &
+  ProtectionSnapshot & {
+    // Why something is blocked or was refused; empty when there is nothing to report
+    readonly status: readonly string[]
+    // Plant time in seconds since the preset was loaded
+    readonly plantTime: number
+    readonly speed: PlaybackSpeed
+    readonly preset: PresetId
+    // Null while the session runs
+    readonly end: SessionEnd | null
+    readonly log: readonly LogEntry[]
+  }
+
 export type Engine = {
+  // A refused command changes nothing
+  send: (command: Command) => CommandResult
   step: () => void
+  speed: () => PlaybackSpeed
+  // A complete copy: changing it does not change the engine
   snapshot: () => Snapshot
 }
 
-export function createEngine(): Engine {
+const OK: CommandResult = { ok: true }
+
+const refuse = (reason: string): CommandResult => ({ ok: false, reason })
+
+const SESSION_ENDED = "Refused: the session has ended"
+
+// What still works once the session has ended (ADR 0007)
+const AFTER_THE_END: readonly Command["type"][] = ["acknowledge", "loadPreset"]
+
+// A session and every loaded preset start running, not paused (ADR 0008)
+const START_SPEED: PlaybackSpeed = 1
+
+export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
+  let preset = initial
+  let plant = PRESETS[initial]
+  let primary = createPrimaryLoop(plant)
   let steps = 0
+  let speed: PlaybackSpeed = START_SPEED
+  let log: LogEntry[] = []
+  let refusal: string | null = null
+  let end: SessionEnd | null = null
+
+  // Derived from the step count so repeated addition of 0.1 does not drift
+  const plantTime = () => steps * STEP_SECONDS
+
+  const record = (kind: LogEntry["kind"], text: string) => {
+    log = [...log, { time: plantTime(), kind, text }]
+  }
+
+  const createProtections = () => createProtection(plant.blockedScrams, record)
+  const createRods = () =>
+    createRodDrive(plant.rods, (text) => record("action", text), {
+      scrammed: () => protection.scrammed(),
+      period: () => core.snapshot().period,
+      shortPeriodShown: () => protection.shortPeriod(),
+    })
+  let protection = createProtections()
+  let rods = createRods()
+  let core = createCore(plant)
+
+  // The status shows why the last command was refused, until the next one is accepted
+  const noted = (result: CommandResult): CommandResult => {
+    refusal = result.ok ? null : result.reason
+    return result
+  }
+
+  const setSpeed = (next: PlaybackSpeed): CommandResult => {
+    if (!PLAYBACK_SPEEDS.includes(next)) return refuse(`No playback speed ${next}`)
+    if (next === speed) return OK
+    speed = next
+    record("playback", next === 0 ? "Paused" : `Playback ${next}×`)
+    return OK
+  }
+
+  const loadPreset = (next: PresetId): CommandResult => {
+    if (!Object.keys(PRESETS).includes(next)) return refuse(`No preset ${next}`)
+    preset = next
+    plant = PRESETS[next]
+    primary = createPrimaryLoop(plant)
+    steps = 0
+    speed = START_SPEED
+    log = []
+    refusal = null
+    end = null
+    protection = createProtections()
+    rods = createRods()
+    core = createCore(plant)
+    record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
+    return OK
+  }
+
+  // The preset with the values that are live by now
+  const live = (): PlantState => ({
+    ...plant,
+    coolantAverage: primary.coolant(),
+    fuel: primary.fuel(),
+    pressure: primary.pressure(),
+  })
+
+  const readings = (): Readings => ({
+    ...core.snapshot(),
+    coolantAverage: primary.coolant(),
+    pressure: primary.pressure(),
+    flow: primary.flow(),
+    marginToBoiling: primary.marginToBoiling(),
+    valveOpen: primary.valveOpen(),
+  })
+
+  // Playback drops to 1× on a scram or a new alarm (ADR 0008)
+  const protect = () => {
+    if (protection.update(readings(), rods.pullingOut()) && speed > 1) setSpeed(1)
+  }
+
+  // Freezes the plant once a limit is reached
+  const endPastLimit = () => {
+    const reached = reachedLimit({
+      coolantOutlet: primary.outlet(),
+      marginToBoiling: primary.marginToBoiling(),
+      fuel: primary.fuel(),
+      pressure: primary.pressure(),
+    })
+    if (reached === null) return
+    end = { ...reached, time: plantTime() }
+    const value = formatLimitValue(reached.limit, reached.value)
+    record("end", `Session ended: ${SESSION_LIMITS[reached.limit].name}, ${value}`)
+  }
+
+  // A command the protections have to see at once
+  const watched = (result: CommandResult): CommandResult => {
+    protect()
+    return noted(result)
+  }
+
+  // Passes on what the equipment answered; only a change of state is logged
+  const switched = (reason: string | null, changed: boolean, text: string): CommandResult => {
+    if (reason !== null) return refuse(reason)
+    if (changed) record("action", text)
+    return OK
+  }
+
+  const switchPump = (pump: number, on: boolean): CommandResult => {
+    const changed = primary.running(pump) !== on
+    const reason = primary.switchPump(pump, on)
+    return switched(reason, changed, `${on ? "Started" : "Stopped"} reactor coolant pump ${pump + 1}`)
+  }
+
+  const switchResidualHeatRemoval = (on: boolean): CommandResult => {
+    const changed = primary.inService() !== on
+    const reason = primary.switchResidualHeatRemoval(on)
+    return switched(reason, changed, `Residual heat removal ${on ? "on" : "off"}`)
+  }
+
+  const switchPressureControl = (on: boolean): CommandResult => {
+    const changed = primary.controlling() !== on
+    primary.switchPressureControl(on)
+    return switched(null, changed, `Pressure control ${on ? "on" : "off"}`)
+  }
+
+  // Each group of commands answers its own and leaves the others, as undefined, to the next
+  const sessionCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "setSpeed":
+        return setSpeed(command.speed)
+      case "loadPreset":
+        return loadPreset(command.preset)
+      default:
+        return undefined
+    }
+  }
+
+  const leverCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "moveRods":
+        return watched(rods.move(command.direction, live()))
+      case "releaseRods":
+      case "stopRods": {
+        const result = command.type === "stopRods" ? rods.stop() : rods.release()
+        protect()
+        return result
+      }
+      default:
+        return undefined
+    }
+  }
+
+  const rodCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "selectRods":
+        return watched(rods.select(command.selection))
+      case "setRodSpeed":
+        return noted(rods.setFast(command.fast))
+      case "setRodLatch":
+        return watched(rods.setLatching(command.on))
+      default:
+        return undefined
+    }
+  }
+
+  const protectionCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "scram":
+        return watched(protection.manualScram())
+      case "resetScram":
+        return watched(protection.reset(rods.allIn()))
+      case "blockScram":
+        return watched(protection.block(command.scram, command.on, readings()))
+      case "acknowledge":
+        return noted(protection.acknowledge())
+      default:
+        return undefined
+    }
+  }
+
+  const equipmentCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "switchPump":
+        return noted(switchPump(command.pump, command.on))
+      case "switchResidualHeatRemoval":
+        return noted(switchResidualHeatRemoval(command.on))
+      case "switchPressureControl":
+        return noted(switchPressureControl(command.on))
+      default:
+        return undefined
+    }
+  }
+
+  const perform = (command: Command): CommandResult =>
+    sessionCommand(command) ??
+    leverCommand(command) ??
+    rodCommand(command) ??
+    protectionCommand(command) ??
+    equipmentCommand(command) ??
+    refuse("Unknown command")
+
   return {
+    send: (command) =>
+      end !== null && !AFTER_THE_END.includes(command.type) ? noted(refuse(SESSION_ENDED)) : perform(command),
     step: () => {
+      if (end !== null) return
       steps += 1
+      rods.step(live())
+      primary.step(STEP_SECONDS, core.heat())
+      core.step({ ...live(), rods: rods.positions() }, STEP_SECONDS)
+      protect()
+      endPastLimit()
     },
-    // Derived from the step count so repeated addition of 0.1 does not drift
-    snapshot: () => ({ plantTime: steps * STEP_SECONDS }),
+    speed: () => speed,
+    snapshot: () => {
+      const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
+      const own = { status, plantTime: plantTime(), speed, preset, end }
+      const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
+      // The protections give the alarms their life cycle, so theirs come last
+      const state = structuredClone({ ...plant, ...equipment, ...protection.snapshot(readings()), ...own })
+      // The log grows with the session and its entries are flat: copying them one by one is far quicker
+      return { ...state, log: log.map((entry) => ({ ...entry })) }
+    },
   }
 }

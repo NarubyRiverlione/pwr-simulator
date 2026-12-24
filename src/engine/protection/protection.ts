@@ -1,0 +1,161 @@
+/**
+ * The protections: the scram latch with its first cause, the startup blocks, the scram reset and the alarms
+ * (ADR 0007, 0008). The engine calls update after every step and command, and the rod drive obeys the latch.
+ */
+import { VALVE_ALARM } from "../alarms.ts"
+import { ALARMS, createAlarms } from "./alarms.ts"
+import type { Alarm, AlarmConditions } from "./alarms.ts"
+import { beyond, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
+import type { Arming, Limit } from "./limits.ts"
+import { periodShorterThan, SCRAMS } from "./scrams.ts"
+import type { Readings, Scram, ScramId } from "./scrams.ts"
+
+// A period shorter than this many seconds blocks withdrawal
+const BLOCK_PERIOD = 30
+export const shortPeriodBlocks = (period: number | null) => periodShorterThan(period, BLOCK_PERIOD)
+
+export const coldBlocks = (coolantAverage: number) => beyond("coolantCold", coolantAverage)
+
+type Result = { readonly ok: true } | { readonly ok: false; readonly reason: string }
+
+const OK: Result = { ok: true }
+
+const refuse = (reason: string): Result => ({ ok: false, reason })
+
+export type ProtectionSnapshot = {
+  // The first cause while scrammed, otherwise null
+  readonly scram: string | null
+  readonly blockedScrams: readonly ScramId[]
+  // The startup blocks that can be set now
+  readonly blockableScrams: readonly ScramId[]
+  readonly alarms: readonly Alarm[]
+  // The setpoints watched now, for the bands on the gauges
+  readonly limits: readonly Limit[]
+}
+
+type Recorder = (kind: "action" | "alarm" | "scram", text: string) => void
+
+const available = ({ blockAbovePower }: Scram, { power }: Readings) =>
+  blockAbovePower !== undefined && power > blockAbovePower
+
+export function createProtection(blockedAtStart: readonly ScramId[], record: Recorder) {
+  const alarms = createAlarms()
+  const blocked = new Set<ScramId>(blockedAtStart)
+  let cause: string | null = null
+
+  const trip = (by: string) => {
+    cause = by
+    record("scram", `SCRAM: ${by}`)
+  }
+
+  let shortPeriod = false
+  // Stays true once reached, so that the low pressure alarm is off during a heat-up
+  let wasAtWorkingPressure = false
+
+  const arming = ({ power, pressure }: Readings): Arming => ({
+    power,
+    blockedScrams: blocked,
+    atWorkingPressure: wasAtWorkingPressure || pressure >= WORKING_PRESSURE,
+  })
+
+  // A startup block comes off by itself when power falls
+  const removeLostBlock = (scram: Scram, readings: Readings) => {
+    if (blocked.has(scram.id) && !available(scram, readings)) {
+      blocked.delete(scram.id)
+      record("action", `Scram block removed, power low: ${scram.name}`)
+    }
+  }
+
+  // Only the first cause latches
+  const tripIfPast = (scram: Scram, readings: Readings) => {
+    if (cause === null && !blocked.has(scram.id) && scram.trips(readings, arming(readings))) trip(scram.name)
+  }
+
+  const checkScrams = (readings: Readings) => {
+    for (const scram of SCRAMS) {
+      removeLostBlock(scram, readings)
+      tripIfPast(scram, readings)
+    }
+  }
+
+  // The block comes and goes while the lever is held against it: one alarm, on until the lever is let go
+  const holdShortPeriod = ({ period }: Readings, pullingOut: boolean) => {
+    shortPeriod = shortPeriodBlocks(period) || (shortPeriod && pullingOut && cause === null)
+  }
+
+  const alarmConditions = (readings: Readings, pullingOut: boolean): AlarmConditions => {
+    const armed = arming(readings)
+    return {
+      scram: cause === null ? false : { cause },
+      "short-period": shortPeriod,
+      "coolant-cold": pullingOut && coldBlocks(readings.coolantAverage),
+      "margin-low": exceeded("marginLowAlarm", readings, armed),
+      "pressure-low": exceeded("pressureLowAlarm", readings, armed),
+      "pressure-high": exceeded("pressureHighAlarm", readings, armed),
+      [VALVE_ALARM]: readings.valveOpen,
+      "flow-low": exceeded("flowLowAlarm", readings, armed),
+      "power-high": exceeded("powerHigh", readings, armed),
+    }
+  }
+
+  // The scram has its own entry
+  const recordAlarms = (came: readonly Alarm[]) => {
+    for (const { id } of came)
+      if (id !== "scram") record("alarm", `Alarm: ${ALARMS.find((alarm) => alarm.id === id)?.name}`)
+  }
+
+  // Returns whether there is a new alarm; a scram is one
+  const update = (readings: Readings, pullingOut: boolean): boolean => {
+    wasAtWorkingPressure = arming(readings).atWorkingPressure
+    checkScrams(readings)
+    holdShortPeriod(readings, pullingOut)
+    const came = alarms.update(alarmConditions(readings, pullingOut))
+    recordAlarms(came)
+    return came.length > 0
+  }
+
+  // Puts a startup block on or takes it off
+  const setBlock = ({ id, name }: Scram, on: boolean) => {
+    if (on) blocked.add(id)
+    else blocked.delete(id)
+    record("action", `Scram block ${on ? "set" : "removed"}: ${name}`)
+  }
+
+  return {
+    update,
+    scrammed: () => cause !== null,
+    // The period block as the operator is told of it: steady while the lever is held against it
+    shortPeriod: () => shortPeriod,
+    manualScram: (): Result => {
+      if (cause === null) trip("manual")
+      return OK
+    },
+    reset: (rodsIn: boolean): Result => {
+      if (cause === null) return refuse("Scram reset refused: no scram")
+      if (!rodsIn) return refuse("Scram reset refused: rods not all in")
+      cause = null
+      record("action", "Scram reset")
+      return OK
+    },
+    block: (id: ScramId, on: boolean, readings: Readings): Result => {
+      const scram = SCRAMS.find((other) => other.id === id)
+      if (scram?.blockAbovePower === undefined) return refuse(`No scram block for ${id}`)
+      if (blocked.has(id) === on) return OK
+      if (on && !available(scram, readings))
+        return refuse(`Scram block refused: power not above ${scram.blockAbovePower} %`)
+      setBlock(scram, on)
+      return OK
+    },
+    acknowledge: (): Result => {
+      if (alarms.acknowledge()) record("action", "Alarms acknowledged")
+      return OK
+    },
+    snapshot: (readings: Readings): ProtectionSnapshot => ({
+      scram: cause,
+      blockedScrams: [...blocked],
+      blockableScrams: SCRAMS.filter((scram) => available(scram, readings)).map(({ id }) => id),
+      alarms: alarms.lit(),
+      limits: watchedLimits(arming(readings)),
+    }),
+  }
+}

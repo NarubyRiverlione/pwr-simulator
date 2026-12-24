@@ -12,4 +12,6 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
+`needs-validation` is not a triage role. It goes on a closed ticket whose work is on `dev` and that the owner still has to check. It blocks nothing. The owner takes it off after checking; what to check is in `docs/validation.md`.
+
 Edit the "Label in our tracker" column to match whatever vocabulary you actually use.

@@ -1,8 +1,7 @@
-import { useState } from "react"
 import { Board } from "./board/Board.tsx"
-import { createEngine } from "./engine/index.ts"
+import { useSimulation } from "./useSimulation.ts"
 
 export default function App() {
-  const [engine] = useState(createEngine)
-  return <Board snapshot={engine.snapshot()} />
+  const { snapshot, send } = useSimulation()
+  return <Board snapshot={snapshot} send={send} />
 }

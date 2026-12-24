@@ -5,6 +5,8 @@ const UI_TESTS: string[] = ["src/App.test.tsx", "src/board/**/*.test.tsx"]
 
 // https://vite.dev/config/
 export default defineConfig({
+  // The app is published to GitHub Pages under the repository name
+  base: "/pwr-simulator/",
   plugins: [react()],
   test: {
     // Long headless scenarios exceed vitest's 5s default under coverage instrumentation
@@ -13,7 +15,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}", "sim/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/main.tsx", "scripts/roadmap.ts", "sim/run.ts"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/main.tsx", "scripts/roadmap.ts", "sim/{run,serve,view}.ts"],
       // Target 90 % (issue #17)
       thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
     },

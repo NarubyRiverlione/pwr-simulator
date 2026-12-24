@@ -1,0 +1,344 @@
+import { describe, expect, it } from "vitest"
+import { VALVE_ALARM } from "../alarms.ts"
+import { createClock } from "../clock.ts"
+import { createEngine } from "../engine.ts"
+import type { Command, Engine, PlaybackSpeed } from "../engine.ts"
+import type { PresetId } from "../presets.ts"
+import type { ScramId } from "./scrams.ts"
+import { createProtection } from "./protection.ts"
+
+const PERIOD = "WITHDRAWAL BLOCKED: PERIOD SHORT"
+const COLD = "WITHDRAWAL BLOCKED: COOLANT BELOW 288 °C"
+const SCRAMMED = "WITHDRAWAL BLOCKED: SCRAM NOT RESET"
+
+const run = (engine: Engine, seconds: number) => {
+  for (let i = 0; i < Math.round(seconds * 10); i++) engine.step()
+  return engine.snapshot()
+}
+
+const pull = (engine: Engine, selection: string) => {
+  engine.send({ type: "selectRods", selection })
+  return engine.send({ type: "moveRods", direction: "out" })
+}
+
+const alarm = (engine: Engine, id: string) => engine.snapshot().alarms.find((other) => other.id === id)?.state
+const texts = (engine: Engine) => engine.snapshot().log.map((entry) => entry.text)
+
+// Steps until the condition holds
+function until(engine: Engine, condition: () => boolean) {
+  for (let i = 0; !condition(); i++) {
+    expect(i).toBeLessThan(6000)
+    engine.step()
+  }
+}
+
+describe("manual scram and reset", () => {
+  it("drops every rod in 2.4 s from all out, and names the cause", () => {
+    const engine = createEngine("critical")
+    pull(engine, "D")
+    expect(engine.send({ type: "scram" })).toEqual({ ok: true })
+    expect(engine.snapshot()).toMatchObject({ scram: "manual", lever: null })
+    expect(engine.snapshot().alarms).toEqual([{ id: "scram", state: "new", cause: "manual" }])
+    expect(run(engine, 2.3).rods.SA[0]).toBeGreaterThan(0)
+    expect(Object.values(run(engine, 0.1).rods).flat()).toEqual(Array(15).fill(0))
+  })
+
+  it("keeps the first cause and one log entry when pressed again", () => {
+    const engine = createEngine("critical")
+    engine.send({ type: "blockScram", scram: "source-range", on: false })
+    engine.send({ type: "scram" })
+    expect(engine.snapshot().scram).toBe("source range high")
+    expect(texts(engine).filter((text) => text.startsWith("SCRAM"))).toEqual(["SCRAM: source range high"])
+  })
+
+  it("never blocks insertion or the scram, and blocks withdrawal until reset", () => {
+    const engine = createEngine("cold-shutdown")
+    expect(engine.send({ type: "scram" })).toEqual({ ok: true })
+    engine.send({ type: "selectRods", selection: "SA" })
+    expect(engine.send({ type: "moveRods", direction: "in" })).toEqual({ ok: true })
+    expect(engine.snapshot().lever).toBeNull()
+    expect(pull(engine, "SA")).toEqual({ ok: false, reason: SCRAMMED })
+    expect(engine.snapshot().status).toContain(SCRAMMED)
+  })
+
+  it("resets once all rods are in, and only then", () => {
+    const engine = createEngine("critical")
+    expect(engine.send({ type: "resetScram" })).toMatchObject({ ok: false })
+    engine.send({ type: "scram" })
+    const refused = { ok: false, reason: "Scram reset refused: rods not all in" }
+    expect(engine.send({ type: "resetScram" })).toEqual(refused)
+    expect(engine.snapshot().status).toContain(refused.reason)
+    run(engine, 3)
+    expect(engine.send({ type: "resetScram" })).toEqual({ ok: true })
+    expect(engine.snapshot().scram).toBeNull()
+    expect(texts(engine)).toContain("Scram reset")
+    expect(pull(engine, "SA")).toEqual({ ok: true })
+  })
+})
+
+describe("source range block", () => {
+  const block = (on: boolean): Command => ({ type: "blockScram", scram: "source-range", on })
+
+  it("starts blocked in the critical preset, at about the scram count rate", () => {
+    const snapshot = run(createEngine("critical"), 60)
+    expect(snapshot.countRate).toBeGreaterThanOrEqual(1e5)
+    expect(snapshot.blockedScrams).toEqual(["source-range"])
+    expect(snapshot.scram).toBeNull()
+  })
+
+  it.each(["cold-shutdown", "hot-standby"] satisfies PresetId[])("is refused in %s", (preset) => {
+    const engine = createEngine(preset)
+    expect(engine.send(block(true))).toEqual({
+      ok: false,
+      reason: "Scram block refused: power not above 0.0001 %",
+    })
+    expect(engine.snapshot()).toMatchObject({ blockedScrams: [], blockableScrams: [] })
+  })
+
+  it.each(["short-period", "toString"])("has no block for %s", (scram) => {
+    const command = { type: "blockScram", scram, on: true } as unknown as Command
+    expect(createEngine("critical").send(command)).toMatchObject({ ok: false })
+  })
+
+  it("can be removed and set again, which is logged", () => {
+    const engine = createEngine("critical")
+    expect(engine.send(block(true))).toEqual({ ok: true })
+    expect(texts(engine)).toEqual([])
+    engine.send(block(false))
+    expect(engine.snapshot().scram).toBe("source range high")
+    expect(engine.send(block(true))).toEqual({ ok: true })
+    expect(texts(engine)).toEqual(
+      expect.arrayContaining([
+        "Scram block removed: source range high",
+        "Scram block set: source range high",
+      ]),
+    )
+  })
+
+  it("comes back when power falls, and not before", () => {
+    const engine = createEngine("critical")
+    engine.send({ type: "scram" })
+    until(engine, () => engine.snapshot().blockedScrams.length === 0)
+    expect(engine.snapshot().power).toBeLessThanOrEqual(0.0001)
+    expect(engine.snapshot().countRate).toBeLessThan(1e5)
+    expect(texts(engine)).toContain("Scram block removed, power low: source range high")
+  })
+})
+
+describe("short period", () => {
+  const rising = () => {
+    const engine = createEngine("critical")
+    pull(engine, "sequence")
+    until(engine, () => alarm(engine, "short-period") === "new")
+    return engine
+  }
+
+  it("blocks withdrawal below 30 s and keeps insertion free", () => {
+    const engine = rising()
+    const blocked = engine.snapshot()
+    expect(blocked.period).toBeLessThan(30)
+    expect(blocked.status).toContain(PERIOD)
+    expect(run(engine, 0.1).rods).toEqual(blocked.rods)
+    engine.send({ type: "releaseRods" })
+    engine.send({ type: "moveRods", direction: "in" })
+    expect(run(engine, 5).rods.C[0]).toBeLessThan(blocked.rods.C[0] as number)
+  })
+
+  it("refuses a new pull while the period is short", () => {
+    const engine = rising()
+    engine.send({ type: "releaseRods" })
+    pull(engine, "sequence")
+    const short = (engine.snapshot().period ?? 0) < 30
+    expect(engine.snapshot().status.includes(PERIOD)).toBe(short)
+  })
+
+  it("is one alarm for as long as the lever is held, and new again after it", () => {
+    const engine = rising()
+    engine.send({ type: "acknowledge" })
+    for (let second = 0; second < 120; second++) {
+      expect(run(engine, 1).status).toContain(PERIOD)
+      expect(alarm(engine, "short-period")).toBe("acknowledged")
+    }
+    expect(texts(engine).filter((text) => text.startsWith("Alarm: Short"))).toHaveLength(1)
+    engine.send({ type: "releaseRods" })
+    until(engine, () => alarm(engine, "short-period") === undefined)
+    expect(engine.snapshot().status).not.toContain(PERIOD)
+    pull(engine, "sequence")
+    until(engine, () => alarm(engine, "short-period") === "new")
+  })
+})
+
+// Raises power from the critical preset towards a percentage, holding a small reactivity, with these scrams blocked
+function raise(engine: Engine, to: number, blocks: readonly ScramId[], done: () => boolean) {
+  engine.send({ type: "selectRods", selection: "sequence" })
+  for (let second = 0; !done(); second++) {
+    expect(second).toBeLessThan(6000)
+    const { power, reactivity, period, blockableScrams, blockedScrams } = engine.snapshot()
+    for (const scram of blocks)
+      if (blockableScrams.includes(scram) && !blockedScrams.includes(scram))
+        engine.send({ type: "blockScram", scram, on: true })
+    const target = Math.min(3 * (to - power), 40)
+    const rising = period !== null && period > 0 && period < 100
+    if (reactivity < target - 1 && !rising) engine.send({ type: "moveRods", direction: "out" })
+    else if (reactivity > target + 5) engine.send({ type: "moveRods", direction: "in" })
+    else engine.send({ type: "releaseRods" })
+    run(engine, 1)
+  }
+}
+
+const BOTH: readonly ScramId[] = ["intermediate-range", "power-range-low"]
+
+describe("scrams and alarm on power", () => {
+  const scrammed = (engine: Engine) => () => engine.snapshot().scram !== null
+
+  it.each([
+    [[], "intermediate range high"],
+    [["intermediate-range"], "power range high, low setting"],
+  ] as const)("with %j blocked scrams at 25 %% on %s", (blocks, cause) => {
+    const engine = createEngine("critical")
+    raise(engine, 100, blocks, scrammed(engine))
+    expect(engine.snapshot().scram).toBe(cause)
+    // The rods have had at most a second to fall
+    expect(engine.snapshot().power).toBeLessThan(30)
+  })
+
+  it.each(BOTH)("refuses the %s block at 10 %% power and below", (scram) => {
+    expect(createEngine("critical").send({ type: "blockScram", scram, on: true })).toEqual({
+      ok: false,
+      reason: "Scram block refused: power not above 10 %",
+    })
+  })
+
+  it("lets power pass 25 % with both blocked, and brings the blocks back when power falls", () => {
+    const engine = createEngine("critical")
+    raise(engine, 50, BOTH, () => engine.snapshot().power > 45)
+    expect(engine.snapshot()).toMatchObject({ scram: null, alarms: [] })
+    expect(engine.snapshot().blockedScrams).toEqual(["source-range", ...BOTH])
+    engine.send({ type: "scram" })
+    until(engine, () => !engine.snapshot().blockedScrams.includes("intermediate-range"))
+    expect(engine.snapshot().power).toBeLessThanOrEqual(10)
+    expect(engine.snapshot().blockedScrams).toEqual(["source-range"])
+    expect(texts(engine)).toEqual(
+      expect.arrayContaining([
+        "Scram block removed, power low: intermediate range high",
+        "Scram block removed, power low: power range high, low setting",
+      ]),
+    )
+  })
+
+  it("alarms above 103 % and scrams at 109 % as rods keep coming out at power", () => {
+    const engine = createEngine("critical")
+    raise(engine, 100, BOTH, () => engine.snapshot().power > 99)
+    engine.send({ type: "moveRods", direction: "out" })
+    until(engine, () => alarm(engine, "power-high") === "new")
+    expect(engine.snapshot().power).toBeGreaterThan(103)
+    expect(engine.snapshot().scram).toBeNull()
+    until(engine, scrammed(engine))
+    expect(engine.snapshot().scram).toBe("power range high")
+    expect(texts(engine)).toContain("Alarm: Power high")
+  })
+})
+
+describe("coolant cold alarm", () => {
+  it("comes on when withdrawal is tried, and clears when the lever is let go", () => {
+    const engine = createEngine("cold-shutdown")
+    expect(run(engine, 60).alarms).toEqual([])
+    expect(pull(engine, "SA")).toEqual({ ok: false, reason: COLD })
+    expect(alarm(engine, "coolant-cold")).toBe("new")
+    engine.send({ type: "releaseRods" })
+    expect(alarm(engine, "coolant-cold")).toBe("cleared")
+    engine.send({ type: "acknowledge" })
+    expect(engine.snapshot().alarms).toEqual([])
+    expect(texts(engine)).toEqual(
+      expect.arrayContaining(["Alarm: Coolant cold, withdrawal blocked", "Alarms acknowledged"]),
+    )
+  })
+
+  it("stays acknowledged while tried, is new again when tried again", () => {
+    const engine = createEngine("cold-shutdown")
+    pull(engine, "SA")
+    engine.send({ type: "acknowledge" })
+    expect(alarm(engine, "coolant-cold")).toBe("acknowledged")
+    engine.send({ type: "releaseRods" })
+    expect(alarm(engine, "coolant-cold")).toBeUndefined()
+    pull(engine, "SA")
+    engine.send({ type: "releaseRods" })
+    pull(engine, "SA")
+    expect(alarm(engine, "coolant-cold")).toBe("new")
+  })
+
+  it("logs nothing when there is nothing to acknowledge", () => {
+    const engine = createEngine()
+    expect(engine.send({ type: "acknowledge" })).toEqual({ ok: true })
+    expect(texts(engine)).toEqual([])
+  })
+})
+
+describe("playback", () => {
+  const scramAt = (speed: PlaybackSpeed) => {
+    const engine = createEngine("critical")
+    engine.send({ type: "setSpeed", speed })
+    engine.send({ type: "scram" })
+    return engine.snapshot().speed
+  }
+
+  it.each([
+    [0, 0],
+    [1, 1],
+    [300, 1],
+  ] as const)("at %i× is %i× after a scram", (before, after) => {
+    expect(scramAt(before)).toBe(after)
+  })
+
+  it("drops in the middle of the clock's steps, so nothing is run past", () => {
+    const engine = createEngine("cold-shutdown")
+    // The period alarm comes on during a step, partway through what the clock owes
+    engine.send({ type: "loadPreset", preset: "hot-standby" })
+    for (const bank of ["SA", "SB", "SC", "SD", "SE"]) {
+      pull(engine, bank)
+      run(engine, 300)
+    }
+    pull(engine, "sequence")
+    engine.send({ type: "setSpeed", speed: 300 })
+    const clock = createClock(engine)
+    let calls = 0
+    while (engine.snapshot().speed === 300) {
+      expect(calls++).toBeLessThan(200)
+      clock.advance(0.1)
+    }
+    const dropped = engine.snapshot()
+    expect(dropped.alarms.map(({ id, state }) => [id, state])).toEqual([["short-period", "new"]])
+    // What was left of the 30 s of that call is run at 1×, less than one step
+    const raised = dropped.log.filter((entry) => entry.kind === "alarm")
+    expect(raised[raised.length - 1]?.time).toBeCloseTo(dropped.plantTime, 6)
+  })
+})
+
+describe("relief or safety valve alarm", () => {
+  it("comes on while a valve is open, and follows the alarm life cycle", () => {
+    const came: boolean[] = []
+    const protection = createProtection([], () => undefined)
+    const calm = {
+      countRate: 100,
+      period: null,
+      power: 0.00001,
+      coolantAverage: 292,
+      pressure: 155,
+      flow: 100,
+      marginToBoiling: 50,
+      valveOpen: false,
+    }
+    const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
+    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    expect(state()).toEqual([[VALVE_ALARM, "new"]])
+    protection.acknowledge()
+    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    expect(state()).toEqual([[VALVE_ALARM, "acknowledged"]])
+    protection.update(calm, false)
+    expect(state()).toEqual([])
+    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    protection.update(calm, false)
+    expect(state()).toEqual([[VALVE_ALARM, "cleared"]])
+    expect(came).toEqual([true, false, true])
+  })
+})
