@@ -25,6 +25,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #42 Refuse the scram reset while a cause stands
+
+- Check: at power, press the manual scram, take the source range block off and reset as soon as the rods are in. The status LCD shows "Scram reset refused: source range high". Nobody has looked at it in a browser; long names, such as "power range high, low setting", wrap.
+- Good to know: the example in the ticket does not happen by itself. The source range block comes off at about 10⁴ counts/s, already below the scram at 10⁵, so it takes removing the block by hand.
+- Good to know: when several conditions stand, only the first is named.
+
 ### #41 Edge scenarios well within their time limit
 
 - Check: `rhr-too-hot` is split into `sim/edge/rhr-too-hot-{1,10,60,300}x.test.ts` with a shared `rhr-too-hot.ts`. The runner option `compareSpeeds` also takes a list of speeds.
