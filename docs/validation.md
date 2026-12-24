@@ -16,6 +16,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #31 Owner playthrough
+
+- Check: play from cold shutdown to full power on the board. Closed before this was done: the owner reached 40 % power and does the full test later.
+- Check: what the playthrough turns up becomes new issues; #49 to #53 came out of it so far.
+- Good to know: `main` lacked #38 to #48 when this was closed, so play the version on `dev` or merge `dev` to `main` first.
+
 ### #48 Remove the edge scenario for residual heat removal while too hot
 
 - Check: ADR 0009 no longer names the scenario, in the list of edge scenarios and in the paragraph on playback speeds.
