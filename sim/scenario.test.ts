@@ -55,13 +55,6 @@ describe("scenario runner", () => {
     ).toThrow(/Negative power/)
   })
 
-  it("compares only the listed playback speeds", () => {
-    const speedDependent = broken((s) => ({ power: s.speed }))
-    expect(() => runScenario({ ...scenario, compareSpeeds: [60] }, speedDependent)).toThrow(
-      /Different result at 60×/,
-    )
-  })
-
   it("accepts an energy balance within 1 %", () => {
     const energy = { added: 100, removed: 20, stored: 79.5 }
     expect(() =>

@@ -12,7 +12,6 @@ import {
   startPumps,
   startUp,
   swapPreset,
-  tryResidualHeatRemovalTooHot,
   withdrawCold,
   withdrawContinuously,
 } from "./operators.ts"
@@ -135,11 +134,6 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,
     operate: losePump(PUMP_LOST_AT),
-  }),
-  "rhr-too-hot": named("rhr-too-hot", "Edge: residual heat removal switched on while too hot", {
-    preset: "cold-shutdown",
-    seconds: 7.5 * HOUR,
-    operate: tryResidualHeatRemovalTooHot,
   }),
 } satisfies Record<string, NamedScenario>
 

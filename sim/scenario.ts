@@ -20,9 +20,8 @@ export type Scenario = {
   readonly seconds: number
   // The scripted operator: reads a snapshot once every plant second and may send commands
   readonly operate?: (snapshot: Snapshot, send: (command: Command) => CommandResult) => void
-  // False steps the engine directly only: for a very long run whose playback speeds a shorter one compares. A list
-  // compares only those, for a run whose speeds are shared out over test files that run side by side
-  readonly compareSpeeds?: false | readonly PlaybackSpeed[]
+  // False steps the engine directly only: for a very long run whose playback speeds a shorter one compares
+  readonly compareSpeeds?: false
 }
 
 export type Run = {
@@ -135,8 +134,7 @@ export function runScenario(
   observe?: Observe,
 ): Run {
   const direct = play(scenario, makeEngine(), undefined, observe)
-  const compared = scenario.compareSpeeds ?? PLAYBACK_SPEEDS.filter((s) => s !== 0)
-  const speeds = compared === false ? [] : compared
+  const speeds = scenario.compareSpeeds === false ? [] : PLAYBACK_SPEEDS.filter((s) => s !== 0)
   const others = speeds.map((speed) => ({
     speed,
     run: play(scenario, makeEngine(), speed),

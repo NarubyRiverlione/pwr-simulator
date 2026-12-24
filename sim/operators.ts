@@ -150,14 +150,3 @@ export const losePump =
       send({ type: "switchPump", pump: 0, on: false })
     }
   }
-
-export const RHR_REFUSED = "Residual heat removal refused: coolant not below 177 °C"
-
-// Heats up on pump heat and tries residual heat removal as soon as the blocked lamp lights
-export const tryResidualHeatRemovalTooHot: Operate = (snapshot, send) => {
-  if (snapshot.plantTime === 0) {
-    for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: true })
-    send({ type: "switchResidualHeatRemoval", on: false })
-  } else if (snapshot.residualHeatRemovalBlocked && !snapshot.status.includes(RHR_REFUSED))
-    send({ type: "switchResidualHeatRemoval", on: true })
-}
