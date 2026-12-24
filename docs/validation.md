@@ -8,11 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
-
-### #29 End of a session
-
-- **Q29.5**: "Choose another" shows the two other presets as buttons inside the panel. Is that right?
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here; there are none now.
 
 ## To check per ticket
 
