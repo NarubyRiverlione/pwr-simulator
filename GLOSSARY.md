@@ -76,6 +76,9 @@ The operator's switching off of one startup scram while raising power.
 **Block point**:
 The reactor power above which a startup scram can be blocked; below it the block drops out.
 
+**Source range**:
+The reading of the neutron level at shutdown and start-up, as a count rate. It is off while its scram is blocked, as the high voltage of its detectors is off then.
+
 **Intermediate range**:
 The reading of reactor power over its decades, between the source range and full power.
 

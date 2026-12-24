@@ -363,6 +363,11 @@ aside {
   background: #6fae5a;
 }
 
+/* Grey, as green would read as in order */
+.scale.off {
+  background: #b5b5b5;
+}
+
 .scale span {
   position: absolute;
   top: 0;
@@ -397,6 +402,11 @@ aside {
   display: block;
   min-width: 10rem;
   font-size: 1.2rem;
+}
+
+/* Room for the widest count rate, so that OFF moves no other reading */
+.readings .lcd[aria-label="Source range"] {
+  min-width: calc(16ch + 20px);
 }
 
 button.scram {

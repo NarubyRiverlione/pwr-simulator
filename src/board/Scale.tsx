@@ -2,7 +2,8 @@
  * The scale of a gauge: green, with a yellow band past each alarm setpoint and a red one past each scram setpoint,
  * and a needle at the value. A yellow zone also runs from the point where a startup scram can be blocked up to its red
  * band. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
- * negative or zero is not a short one, as to the protections, and sits at the long end.
+ * negative or zero is not a short one, as to the protections, and sits at the long end. The scale of an
+ * instrument that is off is grey, with no needle and no bands, and keeps its place.
  */
 import type { Gauge, Limit } from "../engine/index.ts"
 
@@ -23,9 +24,11 @@ const SCALES: Readonly<Record<Gauge, { min: number; max: number; log?: boolean }
 const DRAWN: readonly Limit["level"][] = ["block", "alarm", "scram"]
 
 // Only the period can be null, which is infinite
-type Props = { gauge: Gauge; value: number | null; limits: readonly Limit[] }
+type Props = { gauge: Gauge; value: number | null; limits: readonly Limit[]; off?: boolean }
 
-export function Scale({ gauge, value, limits }: Props) {
+export function Scale({ gauge, value, limits, off }: Props) {
+  const name = `${gauge} scale`
+  if (off) return <span className="scale off" role="img" aria-label={name} style={{ display: "block" }} />
   const { min, max, log } = SCALES[gauge]
   const along = log ? Math.log10 : (x: number) => x
   // Percent along the scale, kept on it
@@ -37,7 +40,7 @@ export function Scale({ gauge, value, limits }: Props) {
     .filter((limit) => limit.gauge === gauge)
     .sort((a, b) => DRAWN.indexOf(a.level) - DRAWN.indexOf(b.level))
   return (
-    <span className="scale" role="img" aria-label={`${gauge} scale`} style={{ display: "block" }}>
+    <span className="scale" role="img" aria-label={name} style={{ display: "block" }}>
       {bands.map((limit, index) => {
         const [from, to] = limit.side === "below" ? [0, at(limit.at)] : [at(limit.at), 100]
         return (

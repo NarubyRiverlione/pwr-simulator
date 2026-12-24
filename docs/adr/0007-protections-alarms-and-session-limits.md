@@ -19,6 +19,8 @@ The status LCD shows a withdrawal block for as long as it applies, so it is neve
 
 A yellow zone shows where a startup scram can be blocked, from its block point up to its red band: on the source range, the intermediate range and, for the low setting, reactor power. It is not an alarm, and it comes and goes with the red band. The intermediate range has its own gauge, reactor power on a logarithmic scale from 10⁻⁶ % (assumed, about the shutdown level), so that its block point is apart from zero and reactor power stays linear for the 103 % alarm and the 109 % scram.
 
+Blocking "source range high" also takes the high voltage off the source range detectors, as in a real plant, so the source range is off for as long as the block stands: the board reads OFF, not 0, which would read as no neutrons, and its scale is grey with no needle and no bands, as green would read as in order. The scale keeps its place so that the other readings do not move. The engine still calculates the count rate, for the protection, the scenario reports and the CSV.
+
 Besides the gauges with a setpoint in the protections table, the reactor period has a scale: logarithmic from 5 s to 1000 s, with an infinite or negative period at the long end, as only a short positive period is a warning. Hot leg, cold leg, fuel temperature and level have none.
 
 The power scrams act on reactor power as the neutron level gives it (see the glossary), so they ignore decay heat, as the power range detectors of a real plant do.

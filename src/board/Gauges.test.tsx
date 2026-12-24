@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
-import type { Snapshot } from "../engine/index.ts"
+import type { Engine, Snapshot } from "../engine/index.ts"
 import { watchedLimits } from "../engine/protection/limits.ts"
 import { blockZones } from "../engine/protection/scrams.ts"
 import { Board } from "./Board.tsx"
@@ -72,6 +72,40 @@ describe("gauges", () => {
     expect(read()).toEqual([source, low, [...low, high]])
     engine.send({ type: "blockScram", scram: "source-range", on: true })
     expect(read()).toEqual([[], low, [...low, high]])
+  })
+
+  const sourceRange = (engine: Engine) => {
+    cleanup()
+    show("#reactor", engine.snapshot())
+    const scale = screen.getByRole("img", { name: "countRate scale" })
+    return {
+      text: screen.getByLabelText("Source range").textContent,
+      needles: scale.querySelectorAll(".needle").length,
+      bands: bands("countRate").length,
+      off: scale.classList.contains("off"),
+    }
+  }
+  const OFF = { text: "OFF", needles: 0, bands: 0, off: true }
+  const ON = { text: expect.stringContaining("counts/s"), needles: 1, bands: 2, off: false }
+
+  it("shows the source range as off while blocked, and reading again once unblocked by hand", () => {
+    const engine = createEngine("critical")
+    expect(sourceRange(engine)).toEqual(OFF)
+    engine.send({ type: "blockScram", scram: "source-range", on: false })
+    expect(sourceRange(engine)).toEqual(ON)
+    engine.send({ type: "blockScram", scram: "source-range", on: true })
+    expect(sourceRange(engine)).toEqual(OFF)
+  })
+
+  it("reads the source range again once its block drops out as power falls", () => {
+    const engine = createEngine("critical")
+    engine.send({ type: "scram" })
+    expect(sourceRange(engine)).toEqual(OFF)
+    for (let step = 0; step < 100_000 && engine.snapshot().blockedScrams.length > 0; step++) engine.step()
+    expect(engine.snapshot().blockedScrams).toEqual([])
+    // Below the block point there is no block to show a yellow zone for, only the red band
+    expect(sourceRange(engine)).toEqual({ ...ON, bands: expect.any(Number) })
+    expect(bands("countRate")).toContain("scram above 100000")
   })
 
   // Left edge and width in percent of the scale
