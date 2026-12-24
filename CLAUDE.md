@@ -14,7 +14,7 @@ Browser only. MVP 0.2 is live at <https://narubyriverlione.github.io/pwr-simulat
 
 ## Roadmap
 
-`ROADMAP.md` is generated from GitHub. After creating, closing, claiming or relabelling an issue, or changing a blocked-by link or milestone, run the `roadmap` skill. A new ticket gets its milestone at creation.
+`ROADMAP.md` is generated from GitHub. After creating, closing, claiming or relabelling an issue, or changing a blocked-by link or milestone, run the `roadmap` skill. A new ticket gets its milestone at creation. A fault gets the label `bug`, which puts it before every milestone ticket.
 
 ## Branches
 

@@ -28,6 +28,8 @@ type Ticket = Issue & { blockedBy: number[] }
 
 // The map is the index over its tickets, never work to pick up.
 const MAP_LABEL = "wayfinder:map"
+// A bug goes before any milestone ticket.
+const BUG_LABEL = "bug"
 // On a closed ticket: the work is on dev, but the owner still has to check it.
 const VALIDATION_LABEL = "needs-validation"
 const TRIAGE_LABELS = ["needs-triage", "needs-info", "ready-for-agent", "ready-for-human", "wontfix"]
@@ -53,10 +55,13 @@ const isReady = (t: Ticket): boolean =>
   t.blockedBy.length === 0 &&
   t.assignees.length === 0
 
-// A ticket comes after its open blockers; otherwise by milestone, then number.
+// A ticket comes after its open blockers; otherwise bugs first, then by milestone, then number.
 function order(tickets: Ticket[]): Ticket[] {
   const remaining = new Map(tickets.map((t) => [t.number, t]))
-  const rank = (t: Ticket): number => stepOf(t.milestone?.title) * 1_000_000 + t.number
+  const rank = (t: Ticket): number =>
+    (labelsOf(t).includes(BUG_LABEL) ? 0 : 1) * 1_000_000_000 +
+    stepOf(t.milestone?.title) * 1_000_000 +
+    t.number
   const ordered: Ticket[] = []
   while (remaining.size > 0) {
     const pending = [...remaining.values()]
@@ -131,7 +136,7 @@ function render(
     "",
     "## Tickets",
     "",
-    "A ticket comes after every open ticket blocking it; otherwise by milestone, then number.",
+    "A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone, then number.",
     "",
     pick ? `Next: ${link(pick.number)} ${title(pick)}` : "Next: nothing ready.",
     "",
