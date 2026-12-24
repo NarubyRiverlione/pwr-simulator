@@ -6,7 +6,7 @@ Research for [issue 61](https://github.com/NarubyRiverlione/pwr-simulator/issues
 
 - **Sizewell B** data exists for one thing asked here: its **emergency boration system** (four tanks, started automatically when rods fail to insert). No Sizewell B injection rate, supply concentration, mixing time or moderator curve was found.
 - **Supply:** boric acid at 7000 ppm (4 wt%) [B1], [B5].
-- **For #11:** borate 30 gpm (1.9 L/s), dilute 80 gpm (5.0 L/s). At 825 ppm and hot that is about **+3.5 ppm/min (−42 pcm/min)** and **−1.2 ppm/min (+15 pcm/min)**.
+- **For #11:** borate 30 gpm (1.9 L/s), dilute 80 gpm (5.0 L/s). At 825 ppm and hot that is about **+3.5 ppm/min (−42 pcm/min)** and **−1.2 ppm/min (+15 pcm/min)**. Using these two flows as normal rates is **assumed (A)**: 30 gpm is the least the boration path must deliver, and 80 gpm is the total flow of automatic makeup.
 - **Mixing:** not published. Derived: a first-order lag of about 13 s with four pumps, 52 s with one, about 10 min on residual heat removal.
 - **Moderator:** all five curves of the NRC figure (0, 500, 1000, 1500, 2000 ppm) are tabulated below. They agree with the 825 ppm values already in use.
 - **12 pcm/ppm** (ADR 0010) holds up: no strong disagreement.
@@ -23,7 +23,8 @@ The plant borates and dilutes through the chemical and volume control system: th
 |---|---|---|---|---|
 | Letdown, normal | 75 | 4.7 | W4, SNP | [B1] §4.1.2.4, [B7] |
 | Letdown, maximum in the dilution analysis | 120 (150 also evaluated) | 7.6 | SNP | [B4] 15.4.6 |
-| Dilute, normal: total flow of automatic makeup | 80 | 5.0 | W4 | [B1] §4.1.3.2 |
+| Automatic makeup: total flow of the blend | 80 | 5.0 | W4 | [B1] §4.1.3.2 |
+| Dilute, normal | 80 | 5.0 | ASM | the operator selects it [B1] §4.1.3.2; taken equal to automatic makeup |
 | Dilute, maximum with automatic rod control (letdown limits it) | 120 | 7.6 | SNP | [B4] |
 | Dilute, two makeup water pumps, plant hot or cooling | 260 | 16.4 | SNP | [B4]. An accident assumption, not an operating rate |
 | Dilute, cold shutdown, flow orifice | 150 | 9.5 | SNP | [B4] |
