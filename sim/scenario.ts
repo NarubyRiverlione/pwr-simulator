@@ -71,9 +71,9 @@ export function check(start: Snapshot, now: Snapshot): void {
   if (Math.abs(added - removed - stored) > ENERGY_TOLERANCE * scale) fail("Energy balance does not close")
 }
 
-// What must not depend on the playback speed: everything but the speed itself and its log entries
-function plantOf({ speed: _speed, log, ...plant }: Snapshot) {
-  return { ...plant, log: log.filter((entry) => entry.kind !== "playback") }
+// What must not depend on the playback speed: everything but the speed itself
+function plantOf({ speed: _speed, ...plant }: Snapshot) {
+  return plant
 }
 
 // Sees each second of the direct run before it is checked, so that a failing one is seen too

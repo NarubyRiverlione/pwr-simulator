@@ -177,7 +177,6 @@ export function createRodDrive(
       lever = null
       moving = []
       pullingOut = false
-      record(`Selected ${nameOf(next)}`)
       return OK
     },
     // The lever's rods only; rods dropping in a scram fall as they fall

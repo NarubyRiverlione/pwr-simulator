@@ -344,7 +344,7 @@ describe("playback", () => {
     const engine = createEngine("critical")
     engine.send({ type: "setSpeed", speed })
     engine.send({ type: "scram" })
-    return engine.snapshot().speed
+    return engine.snapshot()
   }
 
   it.each([
@@ -352,7 +352,11 @@ describe("playback", () => {
     [1, 1],
     [300, 1],
   ] as const)("at %i× is %i× after a scram", (before, after) => {
-    expect(scramAt(before)).toBe(after)
+    expect(scramAt(before).speed).toBe(after)
+  })
+
+  it("logs the scram but not the drop to 1×", () => {
+    expect(scramAt(300).log.map((entry) => entry.kind)).toEqual(["scram"])
   })
 
   it("drops in the middle of the clock's steps, so nothing is run past", () => {

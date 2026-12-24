@@ -397,7 +397,7 @@ describe("latching lever", () => {
 })
 
 describe("event log", () => {
-  it("has one entry for one held lever movement", () => {
+  it("has one entry for one held lever movement, naming the rods, and none for selecting them", () => {
     const engine = engineAt()
     engine.send({ type: "selectRods", selection: "sequence" })
     engine.send({ type: "selectRods", selection: "SA" })
@@ -409,8 +409,6 @@ describe("event log", () => {
     engine.send({ type: "releaseRods" })
     expect(engine.snapshot().log.map((entry) => entry.text)).toEqual([
       "Loaded preset: Hot standby",
-      "Selected rod sequence",
-      "Selected SA",
       "Rods out: SA",
     ])
   })

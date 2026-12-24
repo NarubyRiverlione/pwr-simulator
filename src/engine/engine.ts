@@ -51,8 +51,7 @@ export type CommandResult = { readonly ok: true } | { readonly ok: false; readon
 export type LogEntry = {
   // Plant time in seconds
   readonly time: number
-  // Playback entries are about the session, not the plant
-  readonly kind: "playback" | "action" | "alarm" | "scram" | "end"
+  readonly kind: "action" | "alarm" | "scram" | "end"
   readonly text: string
 }
 
@@ -131,7 +130,6 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     if (!PLAYBACK_SPEEDS.includes(next)) return refuse(`No playback speed ${next}`)
     if (next === speed) return OK
     speed = next
-    record("playback", next === 0 ? "Paused" : `Playback ${next}×`)
     return OK
   }
 

@@ -55,12 +55,17 @@ describe("engine", () => {
     const engine = createEngine()
     engine.send({ type: "setSpeed", speed: 10 })
     for (let i = 0; i < 50; i++) engine.step()
-    engine.send({ type: "setSpeed", speed: 10 })
-    engine.send({ type: "setSpeed", speed: 0 })
-    expect(engine.snapshot().log.map(({ time, text }) => [time, text])).toEqual([
-      [0, "Playback 10×"],
-      [5, "Paused"],
-    ])
+    engine.send({ type: "setRodSpeed", fast: true })
+    expect(engine.snapshot().log.map(({ time, text }) => [time, text])).toEqual([[5, "Rod speed fast, 10×"]])
+  })
+
+  it("logs no pause or playback speed change", () => {
+    const engine = createEngine()
+    for (const speed of [10, 0, 300, 1] as const) {
+      expect(engine.send({ type: "setSpeed", speed })).toEqual({ ok: true })
+      expect(engine.snapshot().speed).toBe(speed)
+    }
+    expect(engine.snapshot().log).toEqual([])
   })
 
   it.each([
