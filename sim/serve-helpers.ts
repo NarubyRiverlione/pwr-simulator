@@ -4,7 +4,6 @@
  */
 import { readFile, realpath } from "node:fs/promises"
 import { createServer } from "node:http"
-import type { NetworkInterfaceInfo } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { isReportName, newestReport, REPORTS_DIR } from "./report-paths.ts"
 
@@ -61,15 +60,4 @@ export function namedReport(argument: string, dir = REPORTS_DIR): string | undef
   const name = basename(argument)
   const inside = argument === name || resolve(argument) === resolve(dir, name)
   return inside && isReportName(name) && name.endsWith(".html") ? name : undefined
-}
-
-// External IPv4 addresses as URLs, to reach this machine from another one
-export function lanUrls(
-  interfaces: Readonly<Record<string, readonly NetworkInterfaceInfo[] | undefined>>,
-  port: number,
-): string[] {
-  return Object.values(interfaces)
-    .flatMap((addresses) => addresses ?? [])
-    .filter((address) => address.family === "IPv4" && !address.internal)
-    .map((address) => `http://${address.address}:${port}/`)
 }

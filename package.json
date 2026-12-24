@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "biome check --write && tsc -b --noEmit",
     "lint:ci": "biome ci && tsc -b --noEmit",
