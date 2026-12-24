@@ -10,7 +10,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 47/48 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) |
+| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ◐ in progress ← next | 48/49 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) |
 | [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ○ drafted | 0/1 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |
 | [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 
@@ -47,3 +47,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#51](https://github.com/NarubyRiverlione/pwr-simulator/issues/51) Write small reactor power as a plain number, and as 0 when really small | M1 MVP |
 | [#52](https://github.com/NarubyRiverlione/pwr-simulator/issues/52) Show the source range as off while it is blocked | M1 MVP |
 | [#53](https://github.com/NarubyRiverlione/pwr-simulator/issues/53) Show an estimate of the electrical output below the steam flow | M1 MVP |
+| [#54](https://github.com/NarubyRiverlione/pwr-simulator/issues/54) Preset dropdown with 1 %, 10 % and 100 % power presets | M1 MVP |
