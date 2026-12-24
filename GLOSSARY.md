@@ -52,6 +52,9 @@ The water and steam side of the steam generator: feedwater in, steam out.
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
 
+**Electrical output**:
+What the plant would deliver to the grid, in MWe. Only an estimate from the heat the steam generators carry off: no turbine or generator is simulated. It is nothing while scrammed, at low reactor power or without steam.
+
 **Decay heat**:
 The heat the fuel keeps producing after the chain reaction has stopped.
 

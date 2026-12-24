@@ -163,6 +163,9 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <Value x={1060} y={255} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
       </Value>
+      <Value x={1060} y={310} name="Electrical output (estimate)">
+        {`${snapshot.electricalOutput.toFixed(0)} MWe`}
+      </Value>
     </svg>
   )
 }

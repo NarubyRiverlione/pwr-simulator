@@ -5,6 +5,7 @@
  */
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
+import { electricalOutput } from "./electricalOutput.ts"
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
@@ -60,6 +61,8 @@ export type Snapshot = PlantState &
   PrimaryReadout &
   CoreSnapshot &
   ProtectionSnapshot & {
+    // Estimate in MWe
+    readonly electricalOutput: number
     // Why something is blocked or was refused; empty when there is nothing to report
     readonly status: readonly string[]
     // Plant time in seconds since the preset was loaded
@@ -311,7 +314,19 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       const own = { status, plantTime: plantTime(), speed, preset, end }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       // The protections give the alarms their life cycle, so theirs come last
-      const state = structuredClone({ ...plant, ...equipment, ...protection.snapshot(readings()), ...own })
+      const output = electricalOutput({
+        heat: equipment.heat.steamGenerator,
+        steamFlow: equipment.steamFlow,
+        power: equipment.power,
+        scrammed: protection.scrammed(),
+      })
+      const derived = { ...own, electricalOutput: output }
+      const state = structuredClone({
+        ...plant,
+        ...equipment,
+        ...protection.snapshot(readings()),
+        ...derived,
+      })
       // The log grows with the session and its entries are flat: copying them one by one is far quicker
       return { ...state, log: log.map((entry) => ({ ...entry })) }
     },

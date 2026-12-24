@@ -25,9 +25,14 @@ describe("golden: scram from full power and restart", () => {
     expect(Math.abs(before.steamPressure - 70)).toBeLessThanOrEqual(1)
     expect(Math.abs(before.fuel - 850)).toBeLessThanOrEqual(50)
 
+    // With the decay heat built up, and nothing while scrammed although steam still flows
+    expect(Math.abs(before.electricalOutput - 1200)).toBeLessThan(10)
+
     const shut = at(RESTART_AT)
     expect(Math.abs(shut.decayHeat - 1.3)).toBeLessThanOrEqual(0.3)
     expect(shut.scram).toBeNull()
+    expect(at(SCRAM_AT + 60).steamFlow).toBeGreaterThan(0)
+    expect(at(SCRAM_AT + 60).electricalOutput).toBe(0)
     expect(shut.power).toBeLessThan(HOLD_POWER)
     // Nothing but decay heat is left, and it is still steaming off with the pump heat
     expect(shut.heat.core / (34.11 * shut.decayHeat)).toBeCloseTo(1, 2)
