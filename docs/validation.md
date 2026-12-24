@@ -8,9 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
-
-- **Q60.1**: user story 31 of the spec (#15) says that the margin to boiling is on both panels and the overview. Since #60 it is no longer on the reactor panel. Change the story to "on the primary loop panel and the overview"?
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here; there are none now.
 
 ## To check per ticket
 
