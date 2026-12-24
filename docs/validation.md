@@ -47,24 +47,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Good to know: the step from heat-up to approach is only tested in the long run, which is stepped once. The playback speeds are compared from hot standby to full power.
 - Good to know: the golden suite takes about 5 s longer on DevBox (57 s to 62 s).
 
-### #36 Land the owner's test branch
-
-- Check: decay heat reads "0 %" after loading cold shutdown.
-- Good to know: in the CRAP report, `step` and `move` in `src/engine/rods/drive.ts` (18 and 10) and `send` in `src/engine/engine.ts` (17) are above the threshold of 6 through complexity alone; they are fully tested. `block` in `drive.ts` is just above it (6.04).
-
-### #37 CRAP script, and every method at 6 or less
-
-- Check: do the split methods read well? Mainly `send` in `src/engine/engine.ts` and `step` in `src/engine/rods/drive.ts`.
-- Good to know: the tool cannot measure 19 small methods in `src/`; they were unmeasured before too.
-
-### #34 Scenario reports with graphs
-
-- Check: `pnpm sim heat-up`, then `pnpm sim:serve`, and open the address it prints.
-- Check: `pnpm sim:view scram-restart`. Drag around 48:00 to zoom in on the scram, double-click to zoom out. Zooming with a real mouse has not been tested.
-- Good to know: `pnpm sim <preset> <seconds>` is gone; it is now `pnpm sim <name>`.
-- Good to know: setpoint labels overlap where the lines are close together, such as on the power graph.
-- Good to know: in the CRAP report, `runScenario` (10), `check` (8) and `play` (7) in `sim/scenario.ts` are above the threshold of 6, all fully tested.
-
 ### #29 End of a session
 
 - Check: the panel and the folded bar. Only the worker has looked, in headless screenshots at 1600×900. The quick way there: load hot standby, switch pressure control off and play at 300× (choose it again after each alarm). It ends at about 06:15 plant time.
