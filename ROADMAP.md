@@ -34,6 +34,4 @@ Next: nothing ready.
 
 Closed tickets the owner still has to check; they block nothing. What to check and the open questions are in [docs/validation.md](docs/validation.md).
 
-| Ticket | Milestone |
-| ------ | --------- |
-| [#54](https://github.com/NarubyRiverlione/pwr-simulator/issues/54) Preset dropdown with 1 %, 10 % and 100 % power presets | M1 MVP |
+Nothing to check.
