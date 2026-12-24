@@ -12,6 +12,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #44 Scale with bands for the reactor period
+
+- Check: the period scale on the reactor panel, in hot standby and in the critical preset with rods going out. An infinite or negative period sits at the long, green end.
+- Check: in the critical preset the neutron readings wrap to three per row, because the source range value is wider, so the period moves to a second row. Is that good enough?
+- Good to know: the needle in the red band is only covered by tests. On the board the block at 30 s stops the withdrawal first.
+
 ### #43 Leave playback and selection entries out of the event log
 
 - Check: pause, change the playback speed and select rods, then open the event log. None of these has an entry; the entry for a movement names the rods.
