@@ -10,14 +10,6 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
 
-### #41 Edge scenarios well within their time limit
-
-- **Q41.1**: `rhr-too-hot` has no shorter run. Only hours of heating from cold reach the refusal for temperature; in hot standby the pressure refuses first. So the whole run is now made in four test files, one per playback speed, side by side. Each stays well under half of the limit, but together they cost more computing time (8 runs of 7.5 hours of plant time, was 5), and `pnpm test` as a whole did not get faster (181 to 185 s before, 188 and 203 s after, on DevBox). Keep it?
-
-### #40 Period setpoints on the graph
-
-- **Q40.1**: on the period graph in the report, the lines at 15 s and 30 s are only about 4 pixels apart. Give that graph another axis, narrower or logarithmic, so that they are further apart?
-
 ### #29 End of a session
 
 - **Q29.4**: acknowledging an alarm after the end adds a log entry, which then shows among the last ten on the panel. Keep it, or stop the list at the entry for the end?
@@ -33,14 +25,14 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ### #41 Edge scenarios well within their time limit
 
-- Check: `rhr-too-hot` is split into `sim/edge/rhr-too-hot-{1,10,60,300}x.test.ts` with a shared `rhr-too-hot.ts`. The runner option `compareSpeeds` also takes a list of speeds.
+- Good to know: `rhr-too-hot`, split into four test files here, is removed in [#48](https://github.com/NarubyRiverlione/pwr-simulator/issues/48).
 - Good to know: longest times in the full test run on DevBox: `pressure-control-off` 24 to 25 s before, 12 s after (limit 30 s); `rhr-too-hot` 73 to 98 s before, 38 to 43 s after (limit 120 s). It was not measured on devbox-02, where the failure was seen.
 - Good to know: `pressure-control-off-short` is a new name in the `pnpm sim` list.
 - Good to know: in the CRAP report, `runScenario` (11), `check` (8) and `play` (7) in `sim/scenario.ts` are above the threshold of 6, all fully tested.
 
 ### #40 Period setpoints on the graph, and a default scenario to view
 
-- Check: `pnpm sim:view` without a name. It shows the approach to critical; look at the two setpoint lines on the period graph.
+- Check: `pnpm sim:view` without a name. It shows the approach to critical; look at the two setpoint lines on the period graph. They get further apart with the logarithmic axis of [#47](https://github.com/NarubyRiverlione/pwr-simulator/issues/47).
 - Check: on all graphs, a setpoint label with no room above its line now goes under it.
 - Good to know: the default of `sim:view` has no automatic test; the worker tried it by hand.
 - Good to know: in the CRAP report, `beyond` in `src/engine/protection/limits.ts` (7.2) is above the threshold of 6.
