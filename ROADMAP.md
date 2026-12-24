@@ -18,14 +18,14 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise by milestone, then number.
 
-Next: [#61](https://github.com/NarubyRiverlione/pwr-simulator/issues/61) Research: boron injection, mixing and moderator data
+Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | M2 Boron | needs-triage |  |  |  |
 | 2 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | M2 Boron | needs-triage |  |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
 | 3 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | M2 Boron | needs-triage |  |  |  |
-| 4 | [#61](https://github.com/NarubyRiverlione/pwr-simulator/issues/61) Research: boron injection, mixing and moderator data | M2 Boron | ready-for-agent |  |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |
+| 4 | [#61](https://github.com/NarubyRiverlione/pwr-simulator/issues/61) Research: boron injection, mixing and moderator data | M2 Boron | ready-for-agent | NarubyRiverlione |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |
 | 5 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: concentration, borate and dilute | M2 Boron | ready-for-agent |  | [#61](https://github.com/NarubyRiverlione/pwr-simulator/issues/61) | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
 | 6 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | M2 Boron | needs-triage |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |  |
 | 7 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | M2 Boron | needs-triage |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) |  |
