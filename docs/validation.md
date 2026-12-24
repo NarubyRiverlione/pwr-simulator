@@ -8,9 +8,21 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here; there are none now.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
+
+### #45 Spray needs a running reactor coolant pump
+
+- **Q45.1**: in the reference plant only the cold legs of loops 2 and 3 feed the spray. Here any one running pump gives spray, as you decided in Q24.1. Keep it?
 
 ## To check per ticket
+
+### #45 Spray needs a running reactor coolant pump
+
+- Check: with all pumps off, the spray on the primary loop panel reads 0 %, also at a high pressure. Only the relief and safety valves then limit it.
+- Check: the research in `docs/research/pressurizer-spray.md`. That there is no spray at all without a pump follows from its sources, but none of them says it in so many words.
+- Good to know: a pump that is switched off and coasts down gives no spray. No source settles that.
+- Good to know: the real plant then uses auxiliary spray from the charging system, which the simulator does not have.
+- Good to know: Callaway's safety report gives 900 gpm as the maximum spray flow; `reference-plant.md` and the simulator keep 840 gpm.
 
 ### #44 Scale with bands for the reactor period
 
