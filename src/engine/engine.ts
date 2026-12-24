@@ -264,7 +264,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "scram":
         return watched(protection.manualScram())
       case "resetScram":
-        return watched(protection.reset(rods.allIn()))
+        return watched(protection.reset(rods.allIn(), readings()))
       case "blockScram":
         return watched(protection.block(command.scram, command.on, readings()))
       case "acknowledge":

@@ -188,6 +188,71 @@ function raise(engine: Engine, to: number, blocks: readonly ScramId[], done: () 
 
 const BOTH: readonly ScramId[] = ["intermediate-range", "power-range-low"]
 
+describe("scram reset with a condition standing", () => {
+  const refused = { ok: false, reason: "Scram reset refused: source range high" }
+  const unblockSource: Command = { type: "blockScram", scram: "source-range", on: false }
+
+  // At 20 % power, so that the count rate is still far above its setpoint once the rods are in
+  const atPower = () => {
+    const engine = createEngine("critical")
+    raise(engine, 30, BOTH, () => engine.snapshot().power > 20)
+    return engine
+  }
+
+  const state = (engine: Engine) => {
+    const { scram, blockedScrams, log } = engine.snapshot()
+    return { scram, blockedScrams, log }
+  }
+
+  const expectRefused = (engine: Engine) => {
+    const before = state(engine)
+    expect(engine.send({ type: "resetScram" })).toEqual(refused)
+    expect(state(engine)).toEqual(before)
+    expect(engine.snapshot().status).toContain(refused.reason)
+  }
+
+  const expectAccepted = (engine: Engine) => {
+    expect(engine.send({ type: "resetScram" })).toEqual({ ok: true })
+    expect(run(engine, 0.1).scram).toBeNull()
+  }
+
+  it("is refused while the first cause stands, and accepted once it no longer does", () => {
+    const engine = atPower()
+    engine.send(unblockSource)
+    expect(run(engine, 3).scram).toBe("source range high")
+    expectRefused(engine)
+    until(engine, () => engine.snapshot().countRate < 1e5)
+    expectAccepted(engine)
+  })
+
+  it("is refused on a condition other than the first cause", () => {
+    const engine = atPower()
+    engine.send({ type: "scram" })
+    run(engine, 3)
+    // The source range block is still on, above the power at which it comes off
+    engine.send(unblockSource)
+    expect(engine.snapshot().scram).toBe("manual")
+    expectRefused(engine)
+  })
+
+  it("ignores a blocked scram", () => {
+    const engine = atPower()
+    engine.send({ type: "scram" })
+    expect(run(engine, 3).countRate).toBeGreaterThan(1e5)
+    expect(engine.snapshot().blockedScrams).toContain("source-range")
+    expectAccepted(engine)
+  })
+
+  it("ignores a scram that is not armed", () => {
+    const engine = createEngine("hot-standby")
+    engine.send({ type: "scram" })
+    for (let pump = 0; pump < 4; pump++) engine.send({ type: "switchPump", pump, on: false })
+    // Below the flow scram setpoint, which is watched only at power
+    expect(run(engine, 60).flow).toBeLessThan(90)
+    expectAccepted(engine)
+  })
+})
+
 describe("scrams and alarm on power", () => {
   const scrammed = (engine: Engine) => () => engine.snapshot().scram !== null
 

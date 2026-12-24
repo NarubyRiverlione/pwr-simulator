@@ -64,9 +64,13 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
     }
   }
 
+  // Armed, not blocked and past its setpoint
+  const stands = (scram: Scram, readings: Readings) =>
+    !blocked.has(scram.id) && scram.trips(readings, arming(readings))
+
   // Only the first cause latches
   const tripIfPast = (scram: Scram, readings: Readings) => {
-    if (cause === null && !blocked.has(scram.id) && scram.trips(readings, arming(readings))) trip(scram.name)
+    if (cause === null && stands(scram, readings)) trip(scram.name)
   }
 
   const checkScrams = (readings: Readings) => {
@@ -128,9 +132,12 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       if (cause === null) trip("manual")
       return OK
     },
-    reset: (rodsIn: boolean): Result => {
+    reset: (rodsIn: boolean, readings: Readings): Result => {
       if (cause === null) return refuse("Scram reset refused: no scram")
       if (!rodsIn) return refuse("Scram reset refused: rods not all in")
+      // Accepting it would scram again at once
+      const standing = SCRAMS.find((scram) => stands(scram, readings))
+      if (standing !== undefined) return refuse(`Scram reset refused: ${standing.name}`)
       cause = null
       record("action", "Scram reset")
       return OK
