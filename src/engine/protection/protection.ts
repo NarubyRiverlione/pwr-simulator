@@ -7,7 +7,7 @@ import { ALARMS, createAlarms } from "./alarms.ts"
 import type { Alarm, AlarmConditions } from "./alarms.ts"
 import { beyond, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
 import type { Arming, Limit } from "./limits.ts"
-import { SCRAMS } from "./scrams.ts"
+import { blockZones, SCRAMS } from "./scrams.ts"
 import type { Readings, Scram, ScramId } from "./scrams.ts"
 
 export const shortPeriodBlocks = (period: number | null) => beyond("periodShort", period)
@@ -27,7 +27,7 @@ export type ProtectionSnapshot = {
   // The startup blocks that can be set now
   readonly blockableScrams: readonly ScramId[]
   readonly alarms: readonly Alarm[]
-  // The setpoints watched now, for the bands on the gauges
+  // The setpoints watched now and the block points of the unblocked scrams, for the bands on the gauges
   readonly limits: readonly Limit[]
 }
 
@@ -160,7 +160,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       blockedScrams: [...blocked],
       blockableScrams: SCRAMS.filter((scram) => available(scram, readings)).map(({ id }) => id),
       alarms: alarms.lit(),
-      limits: watchedLimits(arming(readings)),
+      limits: [...watchedLimits(arming(readings)), ...blockZones(blocked)],
     }),
   }
 }

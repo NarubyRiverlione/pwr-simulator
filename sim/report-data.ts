@@ -2,7 +2,7 @@
  * What a report shows of a run: the values of each graph over run time, the setpoints while the engine watches them,
  * and the alarms and scrams. A value is kept per plant second and thinned out where nothing happens.
  */
-import { LIMITS } from "../src/engine/protection/limits.ts"
+import { LIMITS, readingOf } from "../src/engine/protection/limits.ts"
 import type { Gauge, Limit } from "../src/engine/protection/limits.ts"
 import type { LogEntry, Snapshot } from "../src/engine/index.ts"
 
@@ -107,9 +107,12 @@ const COLUMNS: readonly Series[] = PANELS.flatMap((panel) => panel.series)
 const same = (a: Limit) => (b: Limit) =>
   a.gauge === b.gauge && a.level === b.level && a.side === b.side && a.at === b.at
 
-// The engine's setpoints, one line each: two protections may share one
+// A graph shows a reading, so the setpoints of both gauges of reactor power go on the power graph
+const onGraph = ({ gauge, level, side, at }: Limit): Limit => ({ gauge: readingOf(gauge), level, side, at })
+
+// The engine's setpoints, one line each: two protections may share one. The block points are not among them
 export const SETPOINTS: readonly Limit[] = Object.values(LIMITS)
-  .map(({ gauge, level, side, at }): Limit => ({ gauge, level, side, at }))
+  .map(onGraph)
   .filter((limit, i, all) => all.findIndex(same(limit)) === i)
 
 export type Sample = {
@@ -151,11 +154,12 @@ export function createRecorder() {
       if (marked(entry))
         markers.push({ time: offset + entry.time, kind: entry.kind as Marker["kind"], text: entry.text })
     entries = snapshot.log.length
+    const limits = snapshot.limits.map(onGraph)
     samples.push({
       time,
       plantTime,
       values: COLUMNS.map((column) => column.value(snapshot)),
-      watched: SETPOINTS.map((setpoint) => snapshot.limits.some(same(setpoint))),
+      watched: SETPOINTS.map((setpoint) => limits.some(same(setpoint))),
     })
   }
 

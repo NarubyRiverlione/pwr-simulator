@@ -3,12 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { watchedLimits } from "../engine/protection/limits.ts"
+import { blockZones } from "../engine/protection/scrams.ts"
 import { Board } from "./Board.tsx"
 
 // At power and working pressure every setpoint is watched
 const base: Snapshot = {
   ...createEngine("hot-standby").snapshot(),
-  limits: watchedLimits({ power: 50, blockedScrams: new Set(), atWorkingPressure: true }),
+  limits: [
+    ...watchedLimits({ power: 50, blockedScrams: new Set(), atWorkingPressure: true }),
+    ...blockZones(new Set()),
+  ],
 }
 
 function show(page: string, changes: Partial<Snapshot> = {}) {
@@ -31,7 +35,10 @@ describe("gauges", () => {
   afterEach(cleanup)
 
   it.each([
-    ["#reactor", ["power", "countRate", "period", "coolantAverage", "marginToBoiling", "pressure"]],
+    [
+      "#reactor",
+      ["power", "intermediateRange", "countRate", "period", "coolantAverage", "marginToBoiling", "pressure"],
+    ],
     ["#primary", ["pressure", "flow", "coolantAverage", "marginToBoiling"]],
   ])("on %s have the bands of the snapshot's setpoints", (page, gauges) => {
     show(page)
@@ -45,6 +52,58 @@ describe("gauges", () => {
     show("#primary", { limits: [{ gauge: "flow", level: "scram", side: "below", at: 42 }] })
     expect(bands("flow")).toEqual(["scram below 42"])
     expect(bands("pressure")).toEqual([])
+  })
+
+  const zones = (gauge: string) => bands(gauge).filter((band) => !band.startsWith("alarm"))
+
+  it("shows the block zones and red bands until the scram is blocked, and again after", () => {
+    const engine = createEngine("critical")
+    const read = () => {
+      cleanup()
+      show("#reactor", engine.snapshot())
+      return ["countRate", "intermediateRange", "power"].map(zones)
+    }
+    const low = ["block above 10", "scram above 25"]
+    const source = ["block above 10000", "scram above 100000"]
+    const high = "scram above 109"
+    // The critical preset has the source range blocked
+    expect(read()).toEqual([[], low, [...low, high]])
+    engine.send({ type: "blockScram", scram: "source-range", on: false })
+    expect(read()).toEqual([source, low, [...low, high]])
+    engine.send({ type: "blockScram", scram: "source-range", on: true })
+    expect(read()).toEqual([[], low, [...low, high]])
+  })
+
+  // Left edge and width in percent of the scale
+  const span = (gauge: string, level: string) => {
+    const band = screen
+      .getByRole("img", { name: `${gauge} scale` })
+      .querySelector<HTMLElement>(`[data-level="${level}"]`)
+    return [Number.parseFloat(band?.style.left ?? ""), Number.parseFloat(band?.style.width ?? "")]
+  }
+
+  it.each(["countRate", "intermediateRange", "power"])("draws the red band of %s over its zone", (gauge) => {
+    show("#reactor")
+    const [zone = 0] = span(gauge, "block")
+    const [red = 0] = span(gauge, "scram")
+    expect(zone).toBeGreaterThan(0)
+    expect(red).toBeGreaterThan(zone)
+    const drawn = [...screen.getByRole("img", { name: `${gauge} scale` }).querySelectorAll("[data-at]")]
+    expect(drawn[0]?.getAttribute("data-level")).toBe("block")
+  })
+
+  it("reads the reactor power on a logarithmic intermediate range", () => {
+    const at = (power: number) => {
+      cleanup()
+      show("#reactor", { power })
+      const scale = screen.getByRole("img", { name: "intermediateRange scale" })
+      return Number.parseFloat(scale.querySelector<HTMLElement>(".needle")?.style.left ?? "")
+    }
+    expect(at(1e-6)).toBe(0)
+    // Each decade takes the same length
+    expect(at(1e-2) - at(1e-3)).toBeCloseTo(at(10) - at(1))
+    expect(at(100)).toBeLessThan(100)
+    expect(screen.getByLabelText("Intermediate range").textContent).toBe("100 %")
   })
 
   it("moves both period bands with their setpoints", () => {

@@ -369,7 +369,8 @@ aside {
   bottom: 0;
 }
 
-.scale .band-alarm {
+.scale .band-alarm,
+.scale .band-block {
   background: #ffd23f;
 }
 

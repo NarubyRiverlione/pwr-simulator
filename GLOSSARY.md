@@ -73,6 +73,12 @@ _Avoid_: Trip (for the insertion itself)
 **Scram block**:
 The operator's switching off of one startup scram while raising power.
 
+**Block point**:
+The reactor power above which a startup scram can be blocked; below it the block drops out.
+
+**Intermediate range**:
+The reading of reactor power over its decades, between the source range and full power.
+
 **Withdrawal block**:
 A condition under which rods can be inserted but not withdrawn.
 

@@ -14,6 +14,9 @@ export const FULL_POWER_MW = 3411
 // Source range counts/s at full power (A)
 const COUNTS_AT_FULL_POWER = 1e10
 
+// The count rate the source range reads at this reactor power in percent
+export const countRateAt = (power: number) => (power / 100) * COUNTS_AT_FULL_POWER
+
 // A longer period than this in seconds reads as infinite: the reactor is steady (A)
 const STEADY_PERIOD = 3600
 

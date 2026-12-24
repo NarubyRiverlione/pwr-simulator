@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { AlarmId } from "./alarms.ts"
+import { readingOf } from "./limits.ts"
 import type { Gauge, Limit } from "./limits.ts"
 import { createProtection, shortPeriodBlocks } from "./protection.ts"
 import type { Readings, ScramId } from "./scrams.ts"
@@ -96,6 +97,7 @@ const WARNS: Readonly<
     alarm: ({ alarms }) => alarms.includes("power-high"),
     scram: ({ scram }) => scram !== null,
   },
+  intermediateRange: { scram: ({ scram }) => scram === "intermediate range high" },
   countRate: { scram: ({ scram }) => scram === "source range high" },
   coolantAverage: {},
   pressure: {
@@ -123,11 +125,13 @@ describe("gauge bands and setpoints", () => {
 
   it.each(limits)("$gauge $level $side $at warns past the band edge and not before it", (limit) => {
     const { gauge, level, side, at } = limit
+    // A block zone warns of nothing, tried below
+    if (level === "block") return
     const warns = WARNS[gauge][level]
     // The coolant cold alarm comes on a withdrawal, which is tried in protection.test.ts
     if (warns === undefined) return
     const step = (side === "above" ? 1 : -1) * at * 1e-6
-    const past = (value: number) => warns(seen({ [gauge]: value }, [], { power: 10.1 }))
+    const past = (value: number) => warns(seen({ [readingOf(gauge)]: value }, [], { power: 10.1 }))
     expect(past(at + step)).toBe(true)
     // A limit further on may share the alarm check, never one before it
     expect(past(at - step)).toBe(limits.some((other) => sameAndNearer(limit, other)))
@@ -139,6 +143,39 @@ describe("gauge bands and setpoints", () => {
     expect(at({}, BLOCKED)).not.toContain("power scram 25")
     expect(at({}, [])).toContain("countRate scram 100000")
     expect(at({ power: 5 }, BLOCKED)).not.toContain("flow scram 90")
+  })
+})
+
+describe("block zones", () => {
+  const zones = (limits: readonly Limit[]) =>
+    limits.filter(({ level }) => level === "block").map(({ gauge, at }) => `${gauge} ${at}`)
+  const all = ["countRate 10000", "intermediateRange 10", "power 10"]
+
+  it("start at the block point of each startup scram, the source range in counts/s", () => {
+    expect(zones(seen({}, []).limits)).toEqual(all)
+  })
+
+  it("go with the block of their scram, and come back when it is removed or drops out", () => {
+    const protection = createProtection([], () => undefined)
+    const now = (power = 20) => {
+      const readings = { ...calm, power }
+      protection.update(readings, false)
+      return zones(protection.snapshot(readings).limits)
+    }
+    expect(now()).toEqual(all)
+    protection.block("intermediate-range", true, calm)
+    expect(now()).toEqual(["countRate 10000", "power 10"])
+    protection.block("intermediate-range", false, calm)
+    expect(now()).toEqual(all)
+    protection.block("power-range-low", true, calm)
+    expect(now()).toEqual(["countRate 10000", "intermediateRange 10"])
+    // Power falls below the block point
+    expect(now(5)).toEqual(all)
+  })
+
+  it("trip nothing and bring no alarm", () => {
+    const result = seen({ countRate: 5e4, power: 20 }, [])
+    expect(result).toMatchObject({ scram: null, alarms: [] })
   })
 })
 
