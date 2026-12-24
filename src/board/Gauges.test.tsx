@@ -31,7 +31,7 @@ describe("gauges", () => {
   afterEach(cleanup)
 
   it.each([
-    ["#reactor", ["power", "countRate", "coolantAverage", "marginToBoiling", "pressure"]],
+    ["#reactor", ["power", "countRate", "period", "coolantAverage", "marginToBoiling", "pressure"]],
     ["#primary", ["pressure", "flow", "coolantAverage", "marginToBoiling"]],
   ])("on %s have the bands of the snapshot's setpoints", (page, gauges) => {
     show(page)
@@ -45,6 +45,57 @@ describe("gauges", () => {
     show("#primary", { limits: [{ gauge: "flow", level: "scram", side: "below", at: 42 }] })
     expect(bands("flow")).toEqual(["scram below 42"])
     expect(bands("pressure")).toEqual([])
+  })
+
+  it("moves both period bands with their setpoints", () => {
+    show("#reactor", {
+      limits: [
+        { gauge: "period", level: "alarm", side: "below", at: 77 },
+        { gauge: "period", level: "scram", side: "below", at: 44 },
+      ],
+    })
+    expect(bands("period")).toEqual(["alarm below 77", "scram below 44"])
+  })
+
+  // Percent along the period scale, from the short end
+  const periodScale = () => screen.getByRole("img", { name: "period scale" })
+  const needle = () =>
+    Number.parseFloat(periodScale().querySelector<HTMLElement>(".needle")?.style.left ?? "")
+  const bandEnd = (level: string) =>
+    Number.parseFloat(periodScale().querySelector<HTMLElement>(`[data-level="${level}"]`)?.style.width ?? "")
+
+  it.each([
+    ["an infinite", null],
+    ["a negative", -80],
+    ["a short negative", -3],
+    ["a zero", 0],
+    ["a long", 5000],
+  ])("puts the needle of %s period at the long end", (_, period) => {
+    show("#reactor", { period })
+    expect(needle()).toBe(100)
+  })
+
+  it.each([0.5, 5])("puts the needle of a period of %s s at the short end", (period) => {
+    show("#reactor", { period })
+    expect(needle()).toBe(0)
+  })
+
+  it("puts the needle of a short period in the band it is in", () => {
+    show("#reactor", { period: 10 })
+    expect(needle()).toBeLessThan(bandEnd("scram"))
+    cleanup()
+    show("#reactor", { period: 20 })
+    expect(needle()).toBeGreaterThan(bandEnd("scram"))
+    expect(needle()).toBeLessThan(bandEnd("alarm"))
+    cleanup()
+    show("#reactor", { period: 100 })
+    expect(needle()).toBeGreaterThan(bandEnd("alarm"))
+    expect(needle()).toBeLessThan(100)
+  })
+
+  it.each(["Hot leg", "Cold leg", "Fuel temperature", "Pressurizer level"])("gives %s no scale", (name) => {
+    show("#primary")
+    expect(screen.getByLabelText(name).parentElement?.querySelector(".scale")).toBeNull()
   })
 
   it.each(["#reactor", "#primary"])("shows the margin to boiling on %s", (page) => {

@@ -21,8 +21,7 @@ type Props = Pick<
   | "limits"
 >
 
-// The period has no scale yet: it can be infinite or negative
-type Row = readonly [string, string, Exclude<Gauge, "period">?]
+type Row = readonly [string, string, Gauge?]
 
 export function NeutronReadings(snapshot: Props) {
   const { power, countRate, reactivity, period, coolantAverage, marginToBoiling, pressure, decayHeat } =
@@ -31,7 +30,7 @@ export function NeutronReadings(snapshot: Props) {
     ["Reactor power", formatPower(power), "power"],
     ["Source range", formatCountRate(countRate), "countRate"],
     ["Reactivity", formatReactivity(reactivity)],
-    ["Reactor period", formatPeriod(period)],
+    ["Reactor period", formatPeriod(period), "period"],
     ["Decay heat", formatPower(decayHeat)],
   ]
   const coolant: readonly Row[] = [
