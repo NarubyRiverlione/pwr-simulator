@@ -24,8 +24,8 @@ Next: [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner p
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#15](https://github.com/NarubyRiverlione/pwr-simulator/issues/15) Spec: PWR MVP | M1 MVP | — |  |  |  |
 | 2 | [#31](https://github.com/NarubyRiverlione/pwr-simulator/issues/31) Owner playthrough | M1 MVP | ready-for-human |  |  |  |
-| 3 | [#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38) Golden scenario from cold shutdown to full power | M1 MVP | ready-for-agent |  |  |  |
-| 4 | [#40](https://github.com/NarubyRiverlione/pwr-simulator/issues/40) Period setpoints on the graph, and a default scenario to view | M1 MVP | ready-for-agent |  |  |  |
+| 3 | [#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38) Golden scenario from cold shutdown to full power | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
+| 4 | [#40](https://github.com/NarubyRiverlione/pwr-simulator/issues/40) Period setpoints on the graph, and a default scenario to view | M1 MVP | ready-for-agent | NarubyRiverlione |  |  |
 | 5 | [#41](https://github.com/NarubyRiverlione/pwr-simulator/issues/41) Edge scenarios well within their time limit | M1 MVP | ready-for-agent |  |  |  |
 | 6 | [#42](https://github.com/NarubyRiverlione/pwr-simulator/issues/42) Refuse the scram reset while a cause stands | M1 MVP | ready-for-agent |  |  |  |
 | 7 | [#43](https://github.com/NarubyRiverlione/pwr-simulator/issues/43) Leave playback and selection entries out of the event log | M1 MVP | ready-for-agent |  |  |  |
