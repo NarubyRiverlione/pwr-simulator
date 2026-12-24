@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { AlarmId } from "./alarms.ts"
 import type { Gauge, Limit } from "./limits.ts"
-import { createProtection } from "./protection.ts"
+import { createProtection, shortPeriodBlocks } from "./protection.ts"
 import type { Readings, ScramId } from "./scrams.ts"
 
 // At power and working pressure, with nothing past a setpoint
@@ -73,6 +73,21 @@ describe("pressure, flow and margin setpoints", () => {
   })
 })
 
+describe("period setpoints", () => {
+  it.each<[number | null, boolean, string | null]>([
+    [null, false, null],
+    [-10, false, null],
+    [0, false, null],
+    [30, false, null],
+    [29.9, true, null],
+    [15, true, null],
+    [14.9, true, "short period"],
+  ])("at %s s", (period, short, scram) => {
+    expect(shortPeriodBlocks(period)).toBe(short)
+    expect(seen({ period })).toMatchObject({ scram, alarms: short ? ["short-period"] : [] })
+  })
+})
+
 // The alarm or scram each gauge limit stands for
 const WARNS: Readonly<
   Record<Gauge, Partial<Record<Limit["level"], (result: ReturnType<typeof seen>) => boolean>>>
@@ -91,6 +106,10 @@ const WARNS: Readonly<
   marginToBoiling: {
     alarm: ({ alarms }) => alarms.includes("margin-low"),
     scram: ({ scram }) => scram !== null,
+  },
+  period: {
+    alarm: ({ alarms }) => alarms.includes("short-period"),
+    scram: ({ scram }) => scram === "short period",
   },
 }
 

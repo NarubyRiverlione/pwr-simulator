@@ -48,13 +48,6 @@ export type Scram = {
 const SOURCE_RANGE_BLOCK_POWER = 0.0001
 // Percent power above which the two other startup scrams can be blocked
 const STARTUP_BLOCK_POWER = 10
-// Seconds
-const SCRAM_PERIOD = 15
-
-// A rising reactor with a period shorter than this many seconds; a falling one has a negative period
-export const periodShorterThan = (period: number | null, seconds: number) =>
-  period !== null && period > 0 && period < seconds
-
 const past = (limit: LimitId) => (readings: Readings, arming: Arming) => exceeded(limit, readings, arming)
 
 export const SCRAMS: readonly Scram[] = [
@@ -77,11 +70,7 @@ export const SCRAMS: readonly Scram[] = [
     blockAbovePower: STARTUP_BLOCK_POWER,
   },
   { id: "power-range-high", name: "power range high", trips: past("powerRangeHigh") },
-  {
-    id: "short-period",
-    name: "short period",
-    trips: ({ period }) => periodShorterThan(period, SCRAM_PERIOD),
-  },
+  { id: "short-period", name: "short period", trips: past("periodScram") },
   { id: "pressure-low", name: "pressurizer pressure low", trips: past("pressureLowScram") },
   { id: "pressure-high", name: "pressurizer pressure high", trips: past("pressureHighScram") },
   { id: "flow-low", name: "coolant flow low", trips: past("flowLowScram") },

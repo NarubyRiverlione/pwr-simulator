@@ -92,7 +92,7 @@ function timeTicks(low, high) {
   return ticks
 }
 
-// Writes each setpoint at the right end of its line in view, moved apart where two lines are close
+// Writes each setpoint at the right end of its line in view, above it, or under it where the label above is in the way
 function label(setpoints, scale, from, to, parent) {
   const places = []
   for (const setpoint of setpoints) {
@@ -103,7 +103,7 @@ function label(setpoints, scale, from, to, parent) {
   }
   let below = TOP - 2
   for (const place of places.sort((a, b) => a.y - b.y)) {
-    below = Math.max(place.y, below + 11)
+    below = place.y >= below + 11 ? place.y : Math.max(place.y + 13, below + 11)
     // A line that ends close to the left edge is labelled to the right of its end
     const left = place.at < LEFT + 90
     el("text", { class: "setpoint-label", x: place.at + (left ? 2 : -2), y: below, "text-anchor": left ? "start" : "end" }, parent, place.text)

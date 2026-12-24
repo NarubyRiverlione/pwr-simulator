@@ -22,7 +22,9 @@ function page(failure?: string) {
     if (second > 0) for (let step = 0; step < 10; step++) engine.step()
     const snapshot = engine.snapshot()
     const limits = second < 10 ? [...snapshot.limits, ...AT_POWER] : snapshot.limits
-    recorder.observe({ ...snapshot, limits }, second)
+    // One long period, so that the period axis is as wide as in a real run
+    const period = second === 30 ? 250 : snapshot.period
+    recorder.observe({ ...snapshot, limits, period }, second)
   }
   const info = { name: "demo", description: "A <demo> run", csv: "demo.csv", failure }
   return toReportHtml(info, recorder.recording())
@@ -84,6 +86,17 @@ describe("report page", () => {
     // Blocked in the critical preset until the scram takes the power down: the line starts after it
     const source = figure("Count rate").querySelector("path.setpoint.scram")?.getAttribute("d") as string
     expect(Number(source.slice(1).split(" ")[0])).toBeGreaterThan(125)
+  })
+
+  it("marks the period setpoints as alarm and scram", () => {
+    const labels = texts(figure("Reactor period"), ".setpoint-label")
+    expect(labels.sort()).toEqual(["alarm below 30", "scram below 15"])
+    // The lines are too close for both labels above: the scram's goes under its own line, not across it
+    const line = figure("Reactor period").querySelector("path.setpoint.scram")?.getAttribute("d") as string
+    const label = [...figure("Reactor period").querySelectorAll(".setpoint-label")].find((node) =>
+      node.textContent?.startsWith("scram"),
+    )
+    expect(Number(label?.getAttribute("y"))).toBeGreaterThan(Number(line.slice(1).split(/[ LMh]/)[1]) + 8)
   })
 
   it("says when a graph has no value to show", () => {

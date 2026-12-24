@@ -7,12 +7,10 @@ import { ALARMS, createAlarms } from "./alarms.ts"
 import type { Alarm, AlarmConditions } from "./alarms.ts"
 import { beyond, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
 import type { Arming, Limit } from "./limits.ts"
-import { periodShorterThan, SCRAMS } from "./scrams.ts"
+import { SCRAMS } from "./scrams.ts"
 import type { Readings, Scram, ScramId } from "./scrams.ts"
 
-// A period shorter than this many seconds blocks withdrawal
-const BLOCK_PERIOD = 30
-export const shortPeriodBlocks = (period: number | null) => periodShorterThan(period, BLOCK_PERIOD)
+export const shortPeriodBlocks = (period: number | null) => beyond("periodShort", period)
 
 export const coldBlocks = (coolantAverage: number) => beyond("coolantCold", coolantAverage)
 

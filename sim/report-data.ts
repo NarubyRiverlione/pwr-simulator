@@ -53,6 +53,7 @@ export const PANELS: readonly Panel[] = [
   {
     title: "Reactor period",
     unit: "s, gaps beyond ±300 s",
+    gauge: "period",
     within: 300,
     // An infinite period is a gap
     series: [series("period", "Period", (s) => s.period ?? Number.NaN)],

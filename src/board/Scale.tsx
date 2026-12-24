@@ -12,6 +12,7 @@ const SCALES: Readonly<Record<Gauge, { min: number; max: number; log?: boolean }
   pressure: { min: 0, max: 200 },
   flow: { min: 0, max: 100 },
   marginToBoiling: { min: 0, max: 200 },
+  period: { min: 5, max: 1000, log: true },
 }
 
 type Props = { gauge: Gauge; value: number; limits: readonly Limit[] }
