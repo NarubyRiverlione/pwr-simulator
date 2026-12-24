@@ -17,6 +17,14 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #38 Golden scenario from cold shutdown to full power
+
+- Check: `pnpm sim:view start-up`. Do the curves look believable? Rods come out from 13.7 h, critical at 14.4 h, full power at about 15 h.
+- Good to know: no alarm at all on the way. The smallest margin to boiling is 18.9 K, with the alarm at 15 K.
+- Good to know: pressure dips to about 153.5 bar at full power, with the low alarm at 150 bar.
+- Good to know: the step from heat-up to approach is only tested in the long run, which is stepped once. The playback speeds are compared from hot standby to full power.
+- Good to know: the golden suite takes about 5 s longer on DevBox (57 s to 62 s).
+
 ### #36 Land the owner's test branch
 
 - Check: decay heat reads "0 %" after loading cold shutdown.
@@ -45,5 +53,4 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## Not tested yet
 
-- One continuous run from cold shutdown to full power: each scenario starts from its own preset ([#38](https://github.com/NarubyRiverlione/pwr-simulator/issues/38)).
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30.
