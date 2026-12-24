@@ -22,6 +22,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - Check: what the playthrough turns up becomes new issues; #49 to #53 came out of it so far.
 - Good to know: `main` lacked #38 to #48 when this was closed, so play the version on `dev` or merge `dev` to `main` first.
 
+### #51 Small reactor power as a plain number
+
+- Check: the reactor power during a startup, on the reactor panel and the overview. It reads "0 %" below 0.00001 % (A), then a plain number such as "0.000078 %".
+- Check: the intermediate range gauge, new since the ticket was written, has the same format, as it reads the same power.
+- Good to know: the worker checked that the longest reading fits its LCD by putting the text in the page, not by running the plant to that power.
+
 ### #50 Block points on the scales, intermediate range gauge
 
 - Check: the yellow zones on the source range, the intermediate range and the reactor power, from the point where the scram can be blocked up to its red band. On the intermediate range the zone is narrow: 10 to 25 % on a scale of eight decades.
