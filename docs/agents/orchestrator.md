@@ -39,4 +39,4 @@ A worker sees only the brief and the repo. It contains:
 - The workers use the devboxes' default model unless the owner names one (`--model`).
 - `pnpm test` includes the golden and edge suites. Running all of them at once has caused timeouts on DevBox; there, run them one after another.
 - Remove the `coverage/` folder before `pnpm crap`: the tool can reuse old coverage from `pnpm test` and then gives wrong scores.
-- The boxes have no display. A headless Chromium has been used on devbox-02 for a look at the board.
+- The boxes have no display. Both have a headless Chromium for a look at the board, installed by Playwright in `~/.cache/ms-playwright`.
