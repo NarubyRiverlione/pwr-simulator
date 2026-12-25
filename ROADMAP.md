@@ -13,13 +13,13 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [M1.1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ✔ done | 50/50 |  |
-| [M1.2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ◐ tickets closed: close the milestone or draft more ← next | 6/6 |  |
+| [M1.2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ✔ done | 6/6 |  |
 
 ### Epic 2: Secondary loop
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ◐ in progress | 3/9 | [#74](https://github.com/NarubyRiverlione/pwr-simulator/issues/74) [#75](https://github.com/NarubyRiverlione/pwr-simulator/issues/75) [#76](https://github.com/NarubyRiverlione/pwr-simulator/issues/76) [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) [#78](https://github.com/NarubyRiverlione/pwr-simulator/issues/78) [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |
+| [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ◐ in progress ← next | 3/9 | [#74](https://github.com/NarubyRiverlione/pwr-simulator/issues/74) [#75](https://github.com/NarubyRiverlione/pwr-simulator/issues/75) [#76](https://github.com/NarubyRiverlione/pwr-simulator/issues/76) [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) [#78](https://github.com/NarubyRiverlione/pwr-simulator/issues/78) [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |
 | [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | · not drafted | 0/0 |  |
 | [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | · not drafted | 0/0 |  |
 | [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | · not drafted | 0/0 |  |
