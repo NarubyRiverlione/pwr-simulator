@@ -24,53 +24,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
-### #11 Boron: concentration, borate and dilute
-
-On the reactor page, with boron control on the right and the concentration on the left:
-
-- Hot standby, Dilute 250 L, Start: the concentration falls by about 1 ppm and settles some 40 s after the injection ends; reactivity rises by about 12 pcm.
-- Hot standby, Borate 30 L: about 1 ppm up and 11 pcm down.
-- Cold shutdown with residual heat removal off, Start: refused, and the status LCD says why. Switched off during an injection: the injection stops, is logged and does not resume.
-- Hot standby, Dilute 25000 L at 300×, repeated until about 60000 L is in: the alarm "Neutron level rising while shut down" lights and playback drops to 1×.
-
-Good to know:
-
-- Assumed (A): borate 1.9 L/s, dilute 5.0 L/s, one loop transit as the mixing lag with pumps running, 10 minutes without.
-- `scram-restart` was recorded anew with the owner's approval: the moderator now follows the concentration. The largest difference is 0.217 bar in one pressure sample; the rod positions are the same.
-- Arrow keys and Esc no longer change the page while an input has the focus.
-- The scenario reports have a boron graph.
-- CRAP above 6: `approachByDilution` 10 (a scenario operator), `perform` 7.
-
-### #65 Rod lever taps
-
-- Hot standby, SA, Fast: one click on Out gives one step. Holding Out for about 2 s keeps the rods running, and they stop on a whole step.
-- Hot standby, SA, normal speed: two quick clicks on Out give step 2; Out and then In returns to where it was.
-- Pause, SA, click Out, select bank A, resume: SA moves one step.
-- Cold shutdown, Latch on, SA, hold Out: the coolant cold alarm stands until the lever is let go.
-- Pause, Latch on, SA, press Out twice, resume: nothing moves.
-
-Good to know:
-
-- Assumed (A): a tap is shorter than 0.3 s of plant time, three engine steps.
-- A held lever waits while one of its rods still has a waiting tap.
-- A tap out on a control bank is dropped if a shutdown bank starts in during the same engine step.
-- No golden or edge run was recorded anew.
-- CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7.
-
-### #63 Reference cards
-
-On the reactor page:
-
-- "?" on Neutrons: the startup rate card opens below it, over the core display. Move rods with the card open.
-- "?" on Boron control: the boron dosing card replaces it and opens to the left. Start and stop an injection with the card open.
-- Close a card with its "?" and with its ✕. Open one, press Esc and come back: no card.
-
-Good to know:
-
-- The table text is a little smaller than on the board; otherwise the cards would cover rod control and the left column at 1280 px.
-- No golden or edge run changed.
-- CRAP: none above 6. `GaugePlate` and `reading` got no score, as the tool could not match their coverage.
-
 ### #71 Code review defects
 
 - Pause with all rods in, Latch on, SA, press Out, SCRAM, hold reset, resume: the rods stay in and the lever is released.
