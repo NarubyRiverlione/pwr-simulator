@@ -12,7 +12,7 @@ const KINDS: readonly InjectionKind[] = ["borate", "dilute"]
 
 // The litres per position: a position changes the concentration about as much either way
 const SUPPLIES = {
-  borate: { label: "Borate", supply: "boric acid", amounts: [15, 30, 150, 750, 3500] },
+  borate: { label: "Borate", supply: "acid", amounts: [15, 30, 150, 750, 3500] },
   dilute: { label: "Dilute", supply: "water", amounts: [100, 250, 1000, 5000, 25000] },
 } as const
 
@@ -31,8 +31,7 @@ export function BoronControl({ boron, injection, send }: Props) {
   // Starts from a running injection, so that leaving the page and coming back does not turn the switch
   const [picked, setPicked] = useState(running ?? { kind: "borate" as InjectionKind, position: NORMAL_TRIM })
   const { kind, position } = running ?? picked
-  const { supply, amounts } = SUPPLIES[kind]
-  const litres = amounts[position]
+  const litres = SUPPLIES[kind].amounts[position]
 
   return (
     <section className="plate boron-control">
@@ -48,6 +47,7 @@ export function BoronControl({ boron, injection, send }: Props) {
               <button
                 key={value}
                 type="button"
+                className={`supply ${SUPPLIES[value].supply}`}
                 aria-pressed={kind === value}
                 disabled={running !== null}
                 onClick={() => setPicked({ kind: value, position })}
@@ -68,8 +68,8 @@ export function BoronControl({ boron, injection, send }: Props) {
           </div>
         </div>
         <AmountSwitch
-          name={`Litres of ${supply}`}
-          amounts={amounts}
+          water={SUPPLIES.dilute.amounts}
+          acid={SUPPLIES.borate.amounts}
           position={position}
           locked={running !== null}
           onTurn={(next) => setPicked({ kind, position: next })}

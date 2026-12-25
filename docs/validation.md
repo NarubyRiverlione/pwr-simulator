@@ -62,7 +62,7 @@ Good to know:
 
 On the reactor page, the boron plate:
 
-- The switch shows 15, 30, 150, 750 and 3500 L for Borate, and 100, 250, 1000, 5000 and 25000 L for Dilute. Changing between them keeps the position.
+- Every position always shows both amounts: water in blue on the outer ring (100, 250, 1000, 5000 and 25000 L), boric acid in orange-brown on the inner ring (15, 30, 150, 750 and 3500 L). The Dilute and Borate buttons have a stripe in the same colour. Choosing one changes nothing on the switch.
 - Start: Borate, Dilute and the switch lock until the injection is done or Stop is pressed. Leaving the page and coming back during an injection keeps the setting.
 - The Injected LCD counts in whole litres and keeps its width.
 - The look of the knob, and whether the marks are easy to click.

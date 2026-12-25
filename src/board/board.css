@@ -312,7 +312,7 @@ aside {
 }
 
 .boron-control {
-  width: 36rem;
+  width: 38rem;
 }
 
 .boron-layout {
@@ -331,33 +331,65 @@ aside {
   padding: 0 4px 4px;
 }
 
+/* The colour of a supply, on its ring of the switch and on its button */
+.boron-control .water {
+  --supply: #1459a6;
+}
+
+.boron-control .acid {
+  --supply: #943f00;
+}
+
+.amount-switch .water,
+.amount-switch .acid {
+  color: var(--supply);
+  font-weight: bold;
+}
+
+.boron-control .supply {
+  padding-bottom: 6px;
+}
+
+.supply::after {
+  content: "";
+  position: absolute;
+  inset: auto 4px 2px;
+  height: 3px;
+  background: var(--supply);
+}
+
 .dial {
   position: relative;
-  width: 10.5rem;
+  width: 13.2rem;
   height: 5.6rem;
 }
 
-/* The marks stand on an arc around the knob */
-.dial label {
+/* The marks stand on two arcs around the knob */
+.dial label > span {
   position: absolute;
-  top: calc(4.2rem - 3.4rem * cos(var(--angle)));
-  left: calc(50% + 4rem * sin(var(--angle)));
-  padding: 2px 4px;
+  top: calc(4.1rem - var(--rise) * cos(var(--angle)));
+  left: calc(50% + var(--reach) * sin(var(--angle)));
+  padding: 1px 3px;
   translate: -50% -50%;
   font-size: 0.85rem;
   cursor: pointer;
 }
 
-.dial label:has(:checked) {
-  font-weight: bold;
+.dial .water {
+  --rise: 3.5rem;
+  --reach: 5.35rem;
 }
 
-.dial label:has(:focus-visible) {
+.dial .acid {
+  --rise: 2.3rem;
+  --reach: 2.75rem;
+}
+
+.dial :focus-visible ~ span {
   outline: 2px solid #1c2b3a;
 }
 
-.amount-switch:disabled label {
-  color: #777;
+.amount-switch:disabled label > span {
   cursor: default;
 }
 
@@ -369,7 +401,7 @@ aside {
 
 .knob {
   position: absolute;
-  top: 2.8rem;
+  top: 2.7rem;
   left: calc(50% - 1.4rem);
   box-sizing: border-box;
   width: 2.8rem;
