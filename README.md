@@ -22,9 +22,22 @@ The reference plant is Sizewell B, with gaps in its public data filled from comp
 
 ## Milestones
 
+The reactor:
+
 1. **MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power.
 2. **Boron:** boron concentration in the coolant, borate and dilute.
-3. **Xenon:** xenon and samarium poisoning of the core.
+
+Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). The first is the secondary loop:
+
+1. **Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and relief valves.
+2. **Condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject.
+3. **Condensate and feedwater pumps:** pumps and valves operated by hand, a stand-in heater, and a real steam generator level.
+4. **Control and protection:** automatic level control, level alarms, the low level scram and pump trips.
+5. **Complete run:** cold shutdown to about 30 % on the bypass and back down.
+
+The second epic is the turbine and generator, with the electrical side as one of its milestones. It is split up when the first is nearly done.
+
+After the epics: **Xenon**, the xenon and samarium poisoning of the core, and **Nice to have**, which adds realism but no real step to the plant run.
 
 Later, order not set: cooling down from hot standby to cold shutdown.
 
