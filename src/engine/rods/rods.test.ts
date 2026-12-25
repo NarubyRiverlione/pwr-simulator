@@ -435,6 +435,72 @@ describe("latching lever", () => {
     expect(drive.pullingOut()).toBe(false)
   })
 
+  // The drive with a scram that can be set and lifted, and the latched lever put on out and still held
+  function scrammable() {
+    let scrammed = false
+    const plant = PRESETS["hot-standby"]
+    const drive = createRodDrive(plant.rods, () => undefined, {
+      scrammed: () => scrammed,
+      period: () => null,
+      shortPeriodShown: () => false,
+    })
+    drive.setLatching(true)
+    drive.select("SC")
+    drive.move("out", plant)
+    drive.step(plant)
+    return {
+      drive,
+      scram: () => {
+        scrammed = true
+        drive.takeLever()
+      },
+      reset: () => {
+        scrammed = false
+      },
+      step: () => drive.step(plant),
+    }
+  }
+
+  it("counts as a pull after it is let go, while nothing scrams", () => {
+    const { drive, step } = scrammable()
+    drive.release()
+    step()
+    expect(drive.pullingOut()).toBe(true)
+  })
+
+  it("no longer counts as a pull after a scram, when it was let go before", () => {
+    const { drive, scram, reset, step } = scrammable()
+    drive.release()
+    scram()
+    expect(drive.pullingOut()).toBe(false)
+    step()
+    drive.takeLever()
+    reset()
+    step()
+    expect(drive.pullingOut()).toBe(false)
+  })
+
+  it("counts as a pull through a scram while held, until it is let go", () => {
+    const { drive, scram, step } = scrammable()
+    scram()
+    step()
+    drive.takeLever()
+    expect(drive.pullingOut()).toBe(true)
+    drive.release()
+    expect(drive.pullingOut()).toBe(false)
+  })
+
+  it("counts as a pull after the reset while still held, until it is let go", () => {
+    const { drive, scram, reset, step } = scrammable()
+    scram()
+    step()
+    reset()
+    step()
+    expect(drive.pullingOut()).toBe(true)
+    drive.release()
+    expect(drive.pullingOut()).toBe(false)
+  })
+
   it("springs back again after loading a preset", () => {
     const engine = latched("SC", "out")
     engine.send({ type: "loadPreset", preset: "hot-standby" })

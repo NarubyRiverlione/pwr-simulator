@@ -108,8 +108,8 @@ export function createRodDrive(
   let latching = false
   // The direction each rod group last moved in, which is where a step it has started ends
   const heading = new Map<string, number>()
-  // The lever is held on out, whether or not the rods may follow
-  let pullingOut = false
+  // Who keeps the lever on out, whether or not the rods may follow: the operator's hand, or the latch once let go
+  let pull: "held" | "latched" | null = null
 
   // The blocks that stop every rod
   const general = (plant: PlantState, shortPeriod: boolean): string[] => [
@@ -146,15 +146,16 @@ export function createRodDrive(
 
   const disengage = (): Result => {
     letGo()
-    pullingOut = false
+    pull = null
     return OK
   }
 
-  // Releases the lever and clears the waiting taps, leaving no tap behind. Whether the operator still holds it
-  // on out stays as it is, for the coolant cold alarm
+  // Releases the lever and clears the waiting taps, leaving no tap behind. A latched pull ends with it, but a
+  // lever the operator still holds on out stays a pull, for the coolant cold alarm
   const takeLever = () => {
     waiting = []
     lever = null
+    if (pull === "latched") pull = null
   }
 
   const stop = (): Result => {
@@ -286,7 +287,7 @@ export function createRodDrive(
 
   // Puts the lever in a direction, unless a withdrawal block refuses it
   const hold = (direction: Direction, rodSelection: RodSelection, plant: PlantState): Result => {
-    pullingOut = direction === "out"
+    pull = direction === "out" ? "held" : null
     const reason = direction === "out" ? block(rodSelection, plant) : undefined
     if (reason !== undefined) return refuse(reason)
     // Scrammed rods are already on their way in
@@ -329,11 +330,11 @@ export function createRodDrive(
     // Letting go of a latched lever leaves it where it is
     release: (): Result => {
       if (!latching || lever === null) return disengage()
-      pullingOut = lever.direction === "out"
+      pull = lever.direction === "out" ? "latched" : null
       return OK
     },
-    // Whether the operator is trying to withdraw
-    pullingOut: () => pullingOut,
+    // Whether the lever is on out, held or latched
+    pullingOut: () => pull !== null,
     allIn,
     // A scram takes the lever at once, as it may be reset before the next engine step
     takeLever,
