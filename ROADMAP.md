@@ -38,3 +38,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: concentration, borate and dilute | M2 Boron |
 | [#64](https://github.com/NarubyRiverlione/pwr-simulator/issues/64) Rods come to rest between two steps | M2 Boron |
 | [#65](https://github.com/NarubyRiverlione/pwr-simulator/issues/65) Rod lever: taps lost, doubled or not cancelled, and a refused withdrawal drops its alarm | M2 Boron |
+| [#66](https://github.com/NarubyRiverlione/pwr-simulator/issues/66) Boron: five-position switch for the injection amount | M2 Boron |

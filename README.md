@@ -4,7 +4,7 @@ A browser simulator of a pressurised water reactor. The first version (MVP) simu
 
 **Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
 
-Status: MVP 0.2 is live. The engine and the board work from cold shutdown to full power; see [ROADMAP.md](ROADMAP.md) for what is left.
+Status: MVP 0.2 is live. The engine and the board work from cold shutdown to full power. On `dev`, borating and diluting are in and the layout of the reactor panel is done; see [ROADMAP.md](ROADMAP.md) for what is left.
 
 Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
 

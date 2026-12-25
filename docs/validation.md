@@ -26,13 +26,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ### #11 Boron: concentration, borate and dilute
 
-On the reactor page, third row:
+On the reactor page, with boron control on the right and the concentration on the left:
 
 - Hot standby, Dilute 250 L, Start: the concentration falls by about 1 ppm and settles some 40 s after the injection ends; reactivity rises by about 12 pcm.
 - Hot standby, Borate 30 L: about 1 ppm up and 11 pcm down.
 - Cold shutdown with residual heat removal off, Start: refused, and the status LCD says why. Switched off during an injection: the injection stops, is logged and does not resume.
 - Hot standby, Dilute 25000 L at 300×, repeated until about 60000 L is in: the alarm "Neutron level rising while shut down" lights and playback drops to 1×.
-- The look of the boron plate, and of the annunciator with ten alarms, at your window size.
 
 Good to know:
 
@@ -58,21 +57,6 @@ Good to know:
 - No golden or edge run was recorded anew.
 - CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7.
 
-### #66 Five-position switch for the injection amount
-
-On the reactor page, the boron plate:
-
-- Every position always shows both amounts: water in blue on the outer ring (100, 250, 1000, 5000 and 25000 L), boric acid in orange-brown on the inner ring (15, 30, 150, 750 and 3500 L). The Dilute and Borate buttons have a stripe in the same colour. Choosing one changes nothing on the switch.
-- Start: Borate, Dilute and the switch lock until the injection is done or Stop is pressed. Leaving the page and coming back during an injection keeps the setting.
-- The Injected LCD counts in whole litres and keeps its width.
-- The look of the knob, and whether the marks are easy to click.
-
-Good to know:
-
-- The marks are clicked, not the knob itself. With a mark in focus the arrow keys turn the switch instead of changing the page.
-- The amounts are a choice for the simulator, not plant data. The table is in `docs/plant/boron-dosing.md`; the card on the board is #63.
-- The event log still shows tenths of a litre when an injection is stopped early.
-
 ## Not tested yet
 
-- The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30.
+- The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.

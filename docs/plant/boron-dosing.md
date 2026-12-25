@@ -15,7 +15,7 @@ Near 825 ppm with the plant hot:
 
 ## In the simulator
 
-The board has a switch with five fixed amounts instead of a batch counter, a simplification. A position changes the concentration about as much either way; the changes hold near 825 ppm with the plant hot:
+The board has a switch with five fixed positions instead of a batch counter, a simplification. Each position shows both amounts, joined by a line: water in blue on the outside, boric acid in orange-brown on the inside. A position changes the concentration about as much either way; the changes hold near 825 ppm with the plant hot:
 
 | Position | Dilute (water)   | Borate (boric acid) | Change             | Use                 |
 | -------- | ---------------- | ------------------- | ------------------ | ------------------- |
