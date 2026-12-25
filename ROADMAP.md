@@ -40,7 +40,7 @@ Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#71](https://github.com/NarubyRiverlione/pwr-simulator/issues/71) Code review defects: latched lever after scram, Escape on preset menu, port in use, stale refusal | Secondary loop M1 Steam and bypass | — |  |  |  |
+| 1 | [#71](https://github.com/NarubyRiverlione/pwr-simulator/issues/71) Code review defects: latched lever after scram, Escape on preset menu, port in use, stale refusal | Secondary loop M1 Steam and bypass | ready-for-agent | NarubyRiverlione |  |  |
 | 2 | [#69](https://github.com/NarubyRiverlione/pwr-simulator/issues/69) Engine: command groups in a list instead of a chain in perform | Secondary loop M1 Steam and bypass | needs-triage |  |  |  |
 | 3 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
 | 4 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
