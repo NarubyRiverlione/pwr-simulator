@@ -1,5 +1,7 @@
 # The start presets, and the steam generator pressure during heat-up
 
+**The steam generator part is replaced by [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) once M2.1 is built.**
+
 A session starts from one of six presets. The temperatures and pressures are typical PWR figures until a reference plant is chosen.
 
 - **Cold shutdown**: rods fully in, coolant about 50 °C, 26 bar with a steam bubble in the pressurizer, reactor coolant pumps off, residual heat removal running, pressure control on. Pressure stays under 30 bar until residual heat removal is off; cooling down with it is a later milestone.

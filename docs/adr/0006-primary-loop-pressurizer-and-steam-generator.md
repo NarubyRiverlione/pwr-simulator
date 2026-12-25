@@ -1,5 +1,7 @@
 # The primary loop is one lumped, liquid-only loop with a two-region pressurizer
 
+**The steam generator part is replaced by [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) once M2.1 is built.**
+
 The four loops are one: the core's average temperature (ADR 0005), a hot leg, a steam generator and a cold leg, with the legs delayed so a temperature change takes about 10 s to go round at full flow. Each running reactor coolant pump adds a quarter of the flow and about 3.5 MW of heat; flow reaches half in about 10 s after a trip, about 4 % natural circulation remains with all pumps off, and fuel-to-coolant and steam generator heat transfer drop with flow. The coolant stays liquid: no boiling in the core or loop, and no leaks or pipe breaks.
 
 The pressurizer holds steam and water apart, so they can differ in temperature and a surge gives a real pressure spike for spray and relief valves to act on. One shared saturation temperature is simpler but damps those spikes away. It always has a steam bubble: a real plant often starts full of water, which needs a second model and a bubble-drawing procedure. Its level is held automatically, and it loses a little heat to its surroundings, so pressure sags when pressure control is off.
