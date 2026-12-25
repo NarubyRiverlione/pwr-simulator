@@ -8,28 +8,32 @@ _Updated 2026-12-25 · 9 open tickets_
 
 A milestone is done when it is closed on GitHub. The counts include a wayfinder map, which is not listed as a ticket.
 
-### Reactor
+### Epic 1: Reactor
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ✔ done | 50/50 |  |
-| [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ◐ tickets closed: close the milestone or draft more ← next | 6/6 |  |
+| [M1.1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ✔ done | 50/50 |  |
+| [M1.2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ◐ tickets closed: close the milestone or draft more ← next | 6/6 |  |
 
-### Secondary loop
+### Epic 2: Secondary loop
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [Secondary loop M1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ○ drafted | 0/2 | [#69](https://github.com/NarubyRiverlione/pwr-simulator/issues/69) [#71](https://github.com/NarubyRiverlione/pwr-simulator/issues/71) |
-| [Secondary loop M2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | · not drafted | 0/0 |  |
-| [Secondary loop M3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | · not drafted | 0/0 |  |
-| [Secondary loop M4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | · not drafted | 0/0 |  |
-| [Secondary loop M5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | · not drafted | 0/0 |  |
+| [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ○ drafted | 0/2 | [#69](https://github.com/NarubyRiverlione/pwr-simulator/issues/69) [#71](https://github.com/NarubyRiverlione/pwr-simulator/issues/71) |
+| [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | · not drafted | 0/0 |  |
+| [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | · not drafted | 0/0 |  |
+| [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | · not drafted | 0/0 |  |
+| [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | · not drafted | 0/0 |  |
+
+### Epic 3: Turbine and generator
+
+Not split into milestones yet.
 
 ### After the epics
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
+| [Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 | [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ○ drafted | 0/7 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) |
 
 ## Tickets
@@ -40,8 +44,8 @@ Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#71](https://github.com/NarubyRiverlione/pwr-simulator/issues/71) Code review defects: latched lever after scram, Escape on preset menu, port in use, stale refusal | Secondary loop M1 Steam and bypass | ready-for-agent | NarubyRiverlione |  |  |
-| 2 | [#69](https://github.com/NarubyRiverlione/pwr-simulator/issues/69) Engine: command groups in a list instead of a chain in perform | Secondary loop M1 Steam and bypass | needs-triage |  |  |  |
+| 1 | [#71](https://github.com/NarubyRiverlione/pwr-simulator/issues/71) Code review defects: latched lever after scram, Escape on preset menu, port in use, stale refusal | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  |  |
+| 2 | [#69](https://github.com/NarubyRiverlione/pwr-simulator/issues/69) Engine: command groups in a list instead of a chain in perform | M2.1 Steam and bypass | needs-triage |  |  |  |
 | 3 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
 | 4 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
 | 5 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
@@ -56,7 +60,7 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 
 | Ticket | Milestone |
 | ------ | --------- |
-| [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: concentration, borate and dilute | M2 Boron |
-| [#63](https://github.com/NarubyRiverlione/pwr-simulator/issues/63) Reference cards for the operator, opened with a button | M2 Boron |
-| [#64](https://github.com/NarubyRiverlione/pwr-simulator/issues/64) Rods come to rest between two steps | M2 Boron |
-| [#65](https://github.com/NarubyRiverlione/pwr-simulator/issues/65) Rod lever: taps lost, doubled or not cancelled, and a refused withdrawal drops its alarm | M2 Boron |
+| [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: concentration, borate and dilute | M1.2 Boron |
+| [#63](https://github.com/NarubyRiverlione/pwr-simulator/issues/63) Reference cards for the operator, opened with a button | M1.2 Boron |
+| [#64](https://github.com/NarubyRiverlione/pwr-simulator/issues/64) Rods come to rest between two steps | M1.2 Boron |
+| [#65](https://github.com/NarubyRiverlione/pwr-simulator/issues/65) Rod lever: taps lost, doubled or not cancelled, and a refused withdrawal drops its alarm | M1.2 Boron |
