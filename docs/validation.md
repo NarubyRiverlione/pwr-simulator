@@ -17,6 +17,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q11.3** An injection that reaches its amount is logged ("Borating done"), and one amount field serves borate and dilute. Proposal: keep.
 - **Q11.4** The amount has no upper limit; Stop ends the injection. Proposal: keep.
 
+### #65 Rod lever taps
+
+- **Q65.1** With Latch off, the board has no button that cancels waiting taps: many quick clicks all run. Switching Latch on and off, or a scram, does clear them. Proposal: accept, and open a ticket if it bothers in use.
+- **Q65.2** Leaving the page or the window with Latch off keeps the waiting taps. Proposal: keep.
+- **Q65.3** With Latch on, a click followed by another selection before the next engine step moves nothing, as a latched press is not a tap. Proposal: keep.
+
 ## To check per ticket
 
 ### #11 Boron: concentration, borate and dilute
@@ -36,6 +42,22 @@ Good to know:
 - Arrow keys and Esc no longer change the page while an input has the focus.
 - The scenario reports have a boron graph.
 - CRAP above 6: `approachByDilution` 10 (a scenario operator), `perform` 7.
+
+### #65 Rod lever taps
+
+- Hot standby, SA, Fast: one click on Out gives one step. Holding Out for about 2 s keeps the rods running, and they stop on a whole step.
+- Hot standby, SA, normal speed: two quick clicks on Out give step 2; Out and then In returns to where it was.
+- Pause, SA, click Out, select bank A, resume: SA moves one step.
+- Cold shutdown, Latch on, SA, hold Out: the coolant cold alarm stands until the lever is let go.
+- Pause, Latch on, SA, press Out twice, resume: nothing moves.
+
+Good to know:
+
+- Assumed (A): a tap is shorter than 0.3 s of plant time, three engine steps.
+- A held lever waits while one of its rods still has a waiting tap.
+- A tap out on a control bank is dropped if a shutdown bank starts in during the same engine step.
+- No golden or edge run was recorded anew.
+- CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7.
 
 ## Not tested yet
 
