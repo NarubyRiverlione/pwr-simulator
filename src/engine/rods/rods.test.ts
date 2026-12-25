@@ -343,7 +343,7 @@ describe("latching lever", () => {
     engine.send({ type: "releaseRods" })
     return engine
   }
-  const at = (engine: Engine) => engine.snapshot().rods.SC[0] as number
+  const at = (engine: Engine, bank: "SA" | "SC" = "SC") => engine.snapshot().rods[bank][0] as number
 
   it("keeps the rods moving after it is let go, until it is pressed again", () => {
     const engine = latched("SC", "out")
@@ -395,6 +395,44 @@ describe("latching lever", () => {
   it("is not latched when the withdrawal is refused", () => {
     const engine = latched("A1", "out")
     expect(engine.snapshot().lever).toBeNull()
+  })
+
+  it("is released by a scram at once, so it stays released after a reset without a step", () => {
+    const engine = engineAt()
+    engine.send({ type: "setSpeed", speed: 0 })
+    engine.send({ type: "setRodLatch", on: true })
+    engine.send({ type: "selectRods", selection: "SA" })
+    engine.send({ type: "moveRods", direction: "out" })
+    engine.send({ type: "scram" })
+    expect(engine.send({ type: "resetScram" })).toEqual({ ok: true })
+    expect(engine.snapshot().lever).toBeNull()
+    run(engine, 30)
+    expect(engine.snapshot()).toMatchObject({ lever: null, moving: [] })
+    expect(engine.snapshot().rods.SA).toEqual([0, 0])
+    engine.send({ type: "moveRods", direction: "out" })
+    run(engine, 5)
+    expect(at(engine, "SA")).toBeGreaterThan(0)
+  })
+
+  it("keeps the pull on the lever through a scram, until it is let go", () => {
+    let scrammed = false
+    const plant = PRESETS["hot-standby"]
+    const drive = createRodDrive(plant.rods, () => undefined, {
+      scrammed: () => scrammed,
+      period: () => null,
+      shortPeriodShown: () => false,
+    })
+    drive.select("SC")
+    drive.move("out", plant)
+    scrammed = true
+    drive.takeLever()
+    expect(drive.pullingOut()).toBe(true)
+    drive.step(plant)
+    drive.takeLever()
+    drive.step(plant)
+    expect(drive.pullingOut()).toBe(true)
+    drive.release()
+    expect(drive.pullingOut()).toBe(false)
   })
 
   it("springs back again after loading a preset", () => {
@@ -809,4 +847,21 @@ describe("taps", () => {
     engine.send({ type: "releaseRods" })
     expect(alarmed()).toBe(false)
   })
+
+  it.each([false, true])(
+    "keeps the cold alarm through a scram while the lever is held, latched: %s",
+    (latch) => {
+      const engine = selecting("SA", false, engineAt("cold-shutdown"))
+      engine.send({ type: "setRodLatch", on: latch })
+      engine.send({ type: "moveRods", direction: "out" })
+      const alarmed = () =>
+        engine.snapshot().alarms.some(({ id, state }) => id === "coolant-cold" && state !== "cleared")
+      engine.send({ type: "scram" })
+      expect(alarmed()).toBe(true)
+      run(engine, 5)
+      expect(alarmed()).toBe(true)
+      engine.send({ type: "releaseRods" })
+      expect(alarmed()).toBe(false)
+    },
+  )
 })

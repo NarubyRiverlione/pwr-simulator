@@ -20,6 +20,8 @@ export function PresetMenu({ preset, send }: Props) {
     }
     const pressed = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
+      // Taken by the menu: the page keys leave it
+      event.preventDefault()
       setOpen(false)
       toggle.current?.focus()
     }

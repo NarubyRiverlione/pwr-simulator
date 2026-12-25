@@ -132,7 +132,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let rods = createRods()
   let core = createCore(plant)
 
-  // The status shows why the last command was refused, until the next one is accepted
+  // The status shows why a command was refused, until a later command that goes through here is accepted.
+  // releaseRods and stopRods leave it, so the operator can still read it after letting go of the lever.
+  // setSpeed leaves it too, and its own refusal is not shown: playback speed is the simulator's, not the plant's
   const noted = (result: CommandResult): CommandResult => {
     refusal = result.ok ? null : result.reason
     return result
@@ -187,7 +189,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
   const protect = () => {
     if (protection.update(readings(), rods.pullingOut()) && speed > 1) setSpeed(1)
-    if (protection.scrammed()) rods.clearTaps()
+    if (protection.scrammed()) rods.takeLever()
   }
 
   // Freezes the plant once a limit is reached

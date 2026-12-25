@@ -1,9 +1,11 @@
+import { execFile } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { request } from "node:http"
 import type { AddressInfo, Server } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { promisify } from "node:util"
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { newestReport, REPORTS_DIR, reportPaths } from "./report-paths.ts"
 import { namedReport } from "./serve-helpers.ts"
 import { serve } from "./serving.ts"
@@ -99,6 +101,52 @@ describe("report server", () => {
     const empty = await listening(serve(undefined, 0, join(root, "none")))
     expect(await get("/", empty)).toMatchObject({ status: 404 })
     empty.close()
+  })
+})
+
+describe("report server that cannot listen", () => {
+  const errors = vi.fn()
+  const started = async (port: number) => {
+    vi.spyOn(console, "error").mockImplementation(errors)
+    const second = serve(undefined, port, dir)
+    await new Promise((done) => second.once("error", done))
+    return second
+  }
+
+  afterEach(() => {
+    errors.mockClear()
+    process.exitCode = undefined
+  })
+
+  it("names the port and PORT when the port is in use, and fails", async () => {
+    const { port } = server.address() as AddressInfo
+    const second = await started(port)
+    expect(second.listening).toBe(false)
+    expect(errors.mock.calls).toEqual([
+      [`Port ${port} is already in use. Set the PORT environment variable to choose another.`],
+    ])
+    expect(process.exitCode).toBe(1)
+  })
+
+  it("ends a second command on that port without a stack trace", async () => {
+    const { port } = server.address() as AddressInfo
+    const failed = await promisify(execFile)(process.execPath, ["--import", "tsx", "sim/serve.ts"], {
+      env: { ...process.env, PORT: String(port) },
+    }).catch((error: { code: number; stderr: string }) => error)
+    expect(failed).toMatchObject({ code: 1 })
+    expect((failed as { stderr: string }).stderr.trim()).toBe(
+      `Port ${port} is already in use. Set the PORT environment variable to choose another.`,
+    )
+  })
+
+  it("reports another listen error as what it is", async () => {
+    const second = serve(undefined, 0, dir)
+    vi.spyOn(console, "error").mockImplementation(errors)
+    second.emit("error", Object.assign(new Error("listen EACCES: permission denied"), { code: "EACCES" }))
+    expect(errors.mock.calls).toEqual([["Cannot serve the reports: listen EACCES: permission denied"]])
+    expect(process.exitCode).toBe(1)
+    await listening(second)
+    second.close()
   })
 })
 

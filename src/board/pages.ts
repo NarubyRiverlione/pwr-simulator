@@ -46,7 +46,8 @@ const isTyped = ({ target }: KeyboardEvent) => target instanceof HTMLInputElemen
 export function usePage(): Page {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isModified(event) || isTyped(event)) return
+      // A prevented key has been used already, such as Escape on an open menu
+      if (event.defaultPrevented || isModified(event) || isTyped(event)) return
       const step = PAGE_STEPS[event.key]
       if (step !== undefined) {
         event.preventDefault()
