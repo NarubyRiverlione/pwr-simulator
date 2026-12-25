@@ -50,6 +50,7 @@ export const PANELS: readonly Panel[] = [
     series: [series("countRate", "Source range", (s) => s.countRate)],
   },
   { title: "Reactivity", unit: "pcm", series: [series("reactivity", "Reactivity", (s) => s.reactivity)] },
+  { title: "Boron concentration", unit: "ppm", series: [series("boron", "Boron", (s) => s.boron)] },
   {
     title: "Reactor period",
     unit: "s (log), gaps if negative, infinite or over 1000 s",

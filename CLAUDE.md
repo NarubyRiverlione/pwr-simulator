@@ -1,6 +1,6 @@
 # PWR Simulator
 
-Browser only. The app scaffold is in place (#17); the engine and the board are built ticket by ticket.
+Browser only. MVP 0.2 is live at <https://narubyriverlione.github.io/pwr-simulator/>; further work is done ticket by ticket.
 
 - **Stack** (as in `../steamboiler`, except lint and format): pnpm, Node 24+, React, TypeScript 7, Vite, Vitest, and Biome (`biome.json`) for linting and formatting.
 - **Layout**: app at the repo root, with `src/` (`engine/` without React, `board/` the operator board), `sim/` (headless `tsx` runner, golden and edge scenarios), `scripts/` (tooling) and `docs/{adr,agents,dev,plant,research}`. A lint rule stops `src/engine/` importing React or the board (ADR 0001).
@@ -10,11 +10,19 @@ Browser only. The app scaffold is in place (#17); the engine and the board are b
 - **Comments**: file-level doc block at the top only, single-line comments elsewhere.
 - **Readouts**: the default style for every value on the board is the LCD of the reactor panel: the name above, the value and its unit on a green LCD (`Reading` and `.lcd`; `.mimic .value` on the overview diagram). A panel adds the gauge scale where the value has one. The plant time clock in the header stays dark on purpose: it belongs to the simulator, not to the plant.
 
+- **Screen sizes**: verify a layout change in the browser on both a big and a small screen: at 1920px wide and on a laptop at 1280px. Unit tests do not see a panel that wraps.
+
 - **Scope**: the MVP is the primary loop and a simple steam generator (`docs/adr/0002`), with its own physics. It is independent of `../steamboiler` and `../ReactorSim` (the RBMK plan).
+
+## Starting work
+
+Implement or dispatch a ticket only after the owner asks for that ticket. Opening, triaging or discussing a ticket is not such a request, and neither is a ticket being `ready-for-agent`, next in the roadmap or a `bug`. When an answer could mean either, ask.
+
+When the owner asks to start dispatching the ready tickets, that request covers them all: take ticket after ticket without asking again, until none is ready or the owner says stop.
 
 ## Roadmap
 
-`ROADMAP.md` is generated from GitHub. After creating, closing, claiming or relabelling an issue, or changing a blocked-by link or milestone, run the `roadmap` skill. A new ticket gets its milestone at creation.
+`ROADMAP.md` is generated from GitHub. After creating, closing, claiming or relabelling an issue, or changing a blocked-by link or milestone, run the `roadmap` skill. A new ticket gets its milestone at creation. A fault gets the label `bug`, which puts it before every milestone ticket.
 
 ## Branches
 

@@ -1,13 +1,13 @@
 /**
- * The core display: the shutdown and control banks apart, with a segmented line per rod of each rod group and the
- * group's position. While a group moves, the next dash on each of its rods blinks.
+ * The core display: the shutdown and control banks apart and in their own colour, with a segmented line per rod of
+ * each rod group and the group's position. While a group moves, the next dash on each of its rods blinks.
  */
 import { CLUSTERS, CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 
 const SECTIONS = [
-  ["Shutdown banks", SHUTDOWN_BANKS],
-  ["Control banks", CONTROL_BANKS],
+  ["Shutdown banks", SHUTDOWN_BANKS, "shutdown-banks"],
+  ["Control banks", CONTROL_BANKS, "control-banks"],
 ] as const
 
 // Never shows 100 % for rods that are not fully out
@@ -17,13 +17,13 @@ const shown = (percent: number) => (percent < 100 ? Math.min(99, Math.round(perc
 const DASHES = 40
 const DASH_PITCH = 6
 
-type Props = Pick<Snapshot, "rods" | "moving" | "lever">
+type Props = Pick<Snapshot, "rods" | "moving" | "movingOut">
 
-export function CoreDisplay({ rods, moving, lever }: Props) {
+export function CoreDisplay({ rods, moving, movingOut }: Props) {
   return (
     <section aria-label="Core display" className="core-display">
-      {SECTIONS.map(([title, banks]) => (
-        <div key={title}>
+      {SECTIONS.map(([title, banks, kind]) => (
+        <div key={title} className={kind}>
           <h3>{title}</h3>
           <div className="banks">
             {banks.map((bank) => (
@@ -34,7 +34,7 @@ export function CoreDisplay({ rods, moving, lever }: Props) {
                     const percent = rods[bank][group] as number
                     const lit = Math.floor((percent / 100) * DASHES)
                     // Withdrawing, the next dash to light; inserting or dropping, the next to go dark
-                    const next = lever === "out" ? Math.min(lit, DASHES - 1) : Math.max(lit - 1, 0)
+                    const next = movingOut.includes(name) ? Math.min(lit, DASHES - 1) : Math.max(lit - 1, 0)
                     return (
                       <div key={name} className="rod-group">
                         {/* A bank with one group needs no number */}

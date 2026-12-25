@@ -8,6 +8,9 @@ export default defineConfig({
   // The app is published to GitHub Pages under the repository name
   base: "/pwr-simulator/",
   plugins: [react()],
+  // Never reachable from the network
+  server: { host: "localhost" },
+  preview: { host: "localhost" },
   test: {
     // Long headless scenarios exceed vitest's 5s default under coverage instrumentation
     testTimeout: 30_000,

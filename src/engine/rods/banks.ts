@@ -63,6 +63,10 @@ const convert = (rods: PlantState["rods"], change: (value: number) => number) =>
 export const fromPercent = (rods: PlantState["rods"]) =>
   convert(rods, (percent) => Math.round((percent / 100) * TRAVEL))
 
+// Every position on its nearest whole step
+export const wholeSteps = (positions: Positions) =>
+  convert(positions, (units) => Math.round(units / UNITS_PER_STEP) * UNITS_PER_STEP)
+
 export const toPercent = (positions: Positions) => convert(positions, (units) => (units / TRAVEL) * 100)
 
 export const fullyOut = (positions: Positions, bank: Bank) =>

@@ -4,6 +4,8 @@
  */
 import {
   approach,
+  approachByDilution,
+  diluteShutDown,
   heatUp,
   loseAndRestorePressureControl,
   losePump,
@@ -80,6 +82,11 @@ export const SCENARIOS = {
     seconds: 2700,
     operate: approach,
   }),
+  "dilute-to-critical": named("dilute-to-critical", "Golden: approach to critical by dilution", {
+    preset: "hot-standby",
+    seconds: 4200,
+    operate: approachByDilution,
+  }),
   "raise-power": named("raise-power", "Golden: raise power from critical to full power", {
     preset: "critical",
     seconds: HOUR,
@@ -141,6 +148,12 @@ export const SCENARIOS = {
     preset: "cold-shutdown",
     seconds: HOUR,
     operate: startPumps,
+  }),
+  "dilution-rods-in": named("dilution-rods-in", "Edge: dilution with all rods in until the alarm", {
+    preset: "hot-standby",
+    seconds: 3 * HOUR,
+    operate: diluteShutDown(60_000),
+    compareSpeeds: false,
   }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",

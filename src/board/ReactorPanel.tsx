@@ -1,29 +1,42 @@
 /**
- * The reactor panel: neutron readings, and the core display between the protections and rod control.
+ * The reactor panel in three columns: the protections and boron readings on the left, the neutron readings over the
+ * core display in the middle, and rod and boron control on the right. The coolant is under the core display in a wide
+ * window and on the left in a narrow one.
  * Temperature gauges follow later.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
+import { BoronControl } from "./BoronControl.tsx"
+import { BoronReadings } from "./BoronReadings.tsx"
 import { CoreDisplay } from "./CoreDisplay.tsx"
-import { NeutronReadings } from "./NeutronReadings.tsx"
+import { CoolantReadings, NeutronReadings } from "./NeutronReadings.tsx"
 import { Protections } from "./Protections.tsx"
 import { RodControl } from "./RodControl.tsx"
+import { useWideScreen } from "./useWideScreen.ts"
 
 export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   // A paused plant moves nothing
   const moving = snapshot.speed === 0 ? [] : snapshot.moving
+  const wide = useWideScreen()
+  const coolant = <CoolantReadings {...snapshot} />
   return (
-    <>
-      <div className="wall">
-        <NeutronReadings {...snapshot} />
-      </div>
-      <div className="core-row">
+    <div className={wide ? "reactor-columns wide" : "reactor-columns"}>
+      <div className="side-column left">
         <Protections {...snapshot} send={send} />
+        <BoronReadings {...snapshot} />
+        {!wide && coolant}
+      </div>
+      <div className="middle-column">
+        <NeutronReadings {...snapshot} />
         <div className="plate core-plate">
           <h2>Core display</h2>
-          <CoreDisplay rods={snapshot.rods} moving={moving} lever={snapshot.lever} />
+          <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
         </div>
-        <RodControl snapshot={snapshot} send={send} />
       </div>
-    </>
+      {wide && coolant}
+      <div className="side-column right">
+        <RodControl snapshot={snapshot} send={send} />
+        <BoronControl {...snapshot} send={send} />
+      </div>
+    </div>
   )
 }

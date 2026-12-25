@@ -123,7 +123,8 @@ describe("core power", () => {
 
 describe("temperature feedback", () => {
   const base = createEngine("hot-standby").snapshot()
-  const at = (coolantAverage: number, fuel: number) => reactivity({ rods: base.rods, coolantAverage, fuel })
+  const at = (coolantAverage: number, fuel: number) =>
+    reactivity({ rods: base.rods, coolantAverage, fuel, boron: base.boron })
 
   it.each([
     [50, 1.4],

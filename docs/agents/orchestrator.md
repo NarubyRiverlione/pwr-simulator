@@ -11,14 +11,14 @@ How a coordinator session sends tickets to the devboxes and lands their work. Lo
 
 ## Per ticket
 
-1. **Pick**: only when the owner asked to dispatch. Take the next `ready-for-agent` ticket in `ROADMAP.md` with nothing under "Waiting on". Hold a ticket back if it changes the same files as one that is running.
+1. **Pick**: only when the owner asked to dispatch (Starting work in `CLAUDE.md`). Take the next `ready-for-agent` ticket in `ROADMAP.md` with nothing under "Waiting on". Hold a ticket back if it changes the same files as one that is running.
 2. **Brief**: write the spec file (below).
 3. **Start**: `git fetch` on the box, then `orca orchestration worker-start --on <server> --worktree new-child --repo id:<repo id> --base-branch origin/dev --name issue-<n>-<slug> --agent claude --setup run --spec-file <file>`. Always pass `--base-branch`: the boxes' own checkouts are on an old `main`. Check that the worktree is on the expected commit.
 4. **Claim**: assign the ticket to the owner and run the `roadmap` skill.
 5. **Wait**: end the turn; Orca wakes the coordinator. Answer a worker's question when the spec, an ADR or the ticket settles it, otherwise ask the owner. A criterion is never lowered to close a ticket.
 6. **Verify**: read the diff, above all changed tests, tolerances and recorded runs, and run the checks under Branches in `CLAUDE.md` on `dev`. Confirm that the ticket is closed, its criteria are ticked and it has the `needs-validation` label.
 7. **Record**: put the worker's Check, Questions and Good to know lists in `docs/validation.md`, and run the `roadmap` skill.
-8. **Report** to the owner in a few lines, then pick again.
+8. **Report** to the owner in a few lines, then pick again if the owner asked to dispatch the ready tickets, until none is ready or the owner says stop. Otherwise wait for the owner.
 
 ## Brief
 
@@ -39,4 +39,4 @@ A worker sees only the brief and the repo. It contains:
 - The workers use the devboxes' default model unless the owner names one (`--model`).
 - `pnpm test` includes the golden and edge suites. Running all of them at once has caused timeouts on DevBox; there, run them one after another.
 - Remove the `coverage/` folder before `pnpm crap`: the tool can reuse old coverage from `pnpm test` and then gives wrong scores.
-- The boxes have no display. A headless Chromium has been used on devbox-02 for a look at the board.
+- The boxes have no display. Both have a headless Chromium for a look at the board, installed by Playwright in `~/.cache/ms-playwright`.

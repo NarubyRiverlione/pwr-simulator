@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
-import { partLamp } from "./alarmParts.ts"
+import { partCritical, partLamp } from "./alarmParts.ts"
 import type { Part } from "./alarmParts.ts"
 import { formatReactorPower } from "./format.ts"
 import type { Page } from "./pages.ts"
@@ -19,7 +19,8 @@ function Value(props: { x: number; y: number; width?: number; name?: string; chi
           {name}
         </text>
       )}
-      <rect x={x} y={y} width={width} height={26} rx={2} />
+      <rect className="screen" x={x} y={y} width={width} height={26} rx={3} stroke="url(#lcd-bezel)" />
+      <rect x={x + 1.5} y={y + 1.5} width={width - 3} height={7} fill="url(#lcd-shade)" />
       <text className="readout" x={x + 8} y={y + 19}>
         {children}
       </text>
@@ -31,7 +32,10 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
   const lamp = (part: Part, name: string, x: number, y: number) => {
     const state = partLamp(part, snapshot.alarms)
     const label = `${name} alarm: ${state}`
-    return <circle role="img" aria-label={label} className={`part-lamp ${state}`} cx={x} cy={y} r={10} />
+    const className = partCritical(part, snapshot.alarms)
+      ? `part-lamp ${state} critical`
+      : `part-lamp ${state}`
+    return <circle role="img" aria-label={label} className={className} cx={x} cy={y} r={10} />
   }
   const link = (page: Page, name: string, shape: ReactNode) => (
     <a className="part" href={`#${page}`} aria-label={name}>
@@ -41,6 +45,17 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
   const running = snapshot.pumps.filter(Boolean).length
   return (
     <svg className="mimic" viewBox="0 0 1300 580">
+      {/* The bezel and shadow of the screens, as on the LCDs of the panels */}
+      <defs>
+        <linearGradient id="lcd-bezel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#55585a" />
+          <stop offset="1" stopColor="#f2f2f2" />
+        </linearGradient>
+        <linearGradient id="lcd-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </linearGradient>
+      </defs>
       <title>Plant diagram</title>
       <path className="pipe hot" d="M330 230 H880" />
       <path className="pipe cold" d="M880 440 H330" />

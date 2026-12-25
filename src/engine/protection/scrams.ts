@@ -24,6 +24,8 @@ export type Readings = {
   readonly marginToBoiling: number
   // A relief or safety valve is open
   readonly valveOpen: boolean
+  // All rods are fully in
+  readonly rodsIn: boolean
 }
 
 export type ScramId =

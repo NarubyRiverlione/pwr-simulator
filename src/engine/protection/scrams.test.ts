@@ -11,6 +11,7 @@ const calm: Readings = {
   flow: 100,
   marginToBoiling: 50,
   valveOpen: false,
+  rodsIn: false,
 }
 
 // No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly

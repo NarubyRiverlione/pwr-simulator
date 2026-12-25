@@ -1,6 +1,6 @@
 /**
  * Which part of the plant diagram each alarm belongs to, and the lamp state that gives a part. A new alarm
- * does not type check until it has a part here.
+ * does not type check until it has a part here. Also which alarms light red; the rest light yellow-orange.
  */
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
 
@@ -11,11 +11,21 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "short-period": "reactor",
   "coolant-cold": "reactor",
   "power-high": "reactor",
+  "count-rate-rising": "reactor",
   "margin-low": "reactor",
   "pressure-low": "pressurizer",
   "pressure-high": "pressurizer",
   "flow-low": "pumps",
   "relief-or-safety-valve-open": "pressurizer",
+}
+
+// As serious as a scram. A choice of the board: the engine has no severity
+const CRITICAL: ReadonlySet<AlarmId> = new Set(["scram", "relief-or-safety-valve-open", "margin-low"])
+
+export const isCritical = (id: AlarmId): boolean => CRITICAL.has(id)
+
+export function partCritical(part: Part, alarms: Snapshot["alarms"]): boolean {
+  return alarms.some(({ id }) => ALARM_PARTS[id] === part && isCritical(id))
 }
 
 // The most urgent first: new, then cleared and still waiting for the operator, then acknowledged

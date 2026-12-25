@@ -33,6 +33,8 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
           <button
             key={speed}
             type="button"
+            // Red once pushed: a paused plant must not pass for a running one
+            className={speed === 0 ? "critical" : undefined}
             aria-pressed={snapshot.speed === speed}
             onClick={() => send({ type: "setSpeed", speed })}
           >

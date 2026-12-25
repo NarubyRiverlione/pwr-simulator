@@ -103,8 +103,13 @@ export type LimitId = keyof typeof LIMITS
 
 // Whether the value is past the setpoint, watched or not; null, an infinite period, never is
 export function beyond(id: LimitId, value: number | null): boolean {
-  const { side, at, inclusive, positive }: Watched = LIMITS[id]
-  if (value === null || (positive && value <= 0)) return false
+  const limit: Watched = LIMITS[id]
+  if (value === null || (limit.positive && value <= 0)) return false
+  return past(limit, value)
+}
+
+// Whether a real value is on the far side of the setpoint, or on it where that counts
+function past({ side, at, inclusive }: Watched, value: number): boolean {
   if (inclusive && value === at) return true
   return side === "above" ? value > at : value < at
 }

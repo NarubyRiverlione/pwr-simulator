@@ -112,6 +112,21 @@ How far the chain reaction is from critical: positive when power rises, negative
 **pcm**:
 The unit of reactivity: one hundred-thousandth.
 
+**Boron concentration**:
+How much boron is dissolved in the coolant, in ppm. More boron means less reactivity.
+
+**Borate**:
+To raise the boron concentration by injecting boric acid into the primary loop.
+
+**Dilute**:
+To lower the boron concentration by injecting pure water into the primary loop.
+
+**Injection**:
+One borating or diluting run: a set amount of boric acid or pure water that goes into the primary loop while as much coolant leaves.
+
+**Mixing lag**:
+How far the boron concentration is behind an injection, as the coolant takes time to go round.
+
 **Moderator coefficient**:
 The change in reactivity for each degree the coolant warms.
 

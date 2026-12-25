@@ -15,6 +15,7 @@ const calm: Readings = {
   flow: 100,
   marginToBoiling: 50,
   valveOpen: false,
+  rodsIn: false,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 
@@ -86,6 +87,19 @@ describe("period setpoints", () => {
   ])("at %s s", (period, short, scram) => {
     expect(shortPeriodBlocks(period)).toBe(short)
     expect(seen({ period })).toMatchObject({ scram, alarms: short ? ["short-period"] : [] })
+  })
+})
+
+describe("setpoints that trip on the value itself", () => {
+  const except = (id: ScramId) => BLOCKED.filter((other) => other !== id)
+
+  it.each<[Partial<Readings>, readonly ScramId[], string]>([
+    [{ countRate: 1e5 }, except("source-range"), "source range high"],
+    [{ power: 25 }, except("intermediate-range"), "intermediate range high"],
+    [{ power: 25 }, except("power-range-low"), "power range high, low setting"],
+    [{ power: 109 }, BLOCKED, "power range high"],
+  ])("trips at %j", (changes, blocked, scram) => {
+    expect(seen(changes, blocked).scram).toBe(scram)
   })
 })
 

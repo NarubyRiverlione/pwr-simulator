@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { newestReport, REPORTS_DIR, reportPaths } from "./report-paths.ts"
-import { lanUrls, namedReport } from "./serve-helpers.ts"
+import { namedReport } from "./serve-helpers.ts"
 import { serve } from "./serving.ts"
 
 const root = mkdtempSync(join(tmpdir(), "serve-"))
@@ -57,8 +57,8 @@ afterAll(() => {
 })
 
 describe("report server", () => {
-  it("listens on every interface", () => {
-    expect((server.address() as AddressInfo).address).toBe("0.0.0.0")
+  it("listens on this machine only", () => {
+    expect((server.address() as AddressInfo).address).toBe("127.0.0.1")
   })
 
   it("serves the newest report, or the one named", async () => {
@@ -116,19 +116,5 @@ describe("report names", () => {
     expect(namedReport(join(root, "secret.html"))).toBeUndefined()
     expect(namedReport("../secret.html")).toBeUndefined()
     expect(namedReport("heat-up.csv")).toBeUndefined()
-  })
-
-  it("are offered on the outside addresses of this machine", () => {
-    const address = (family: "IPv4" | "IPv6", ip: string, internal = false) =>
-      ({ family, address: ip, internal }) as never
-    const found = lanUrls(
-      {
-        lo: [address("IPv4", "127.0.0.1", true)],
-        eth: [address("IPv4", "10.0.0.5"), address("IPv6", "::2")],
-      },
-      4174,
-    )
-    expect(found).toEqual(["http://10.0.0.5:4174/"])
-    expect(lanUrls({ gone: undefined }, 1)).toEqual([])
   })
 })

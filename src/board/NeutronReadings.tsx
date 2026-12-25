@@ -1,5 +1,5 @@
 /**
- * The wall gauges of the reactor panel, on two plates: the neutron readings, and the coolant. A value with a setpoint
+ * The gauges of the reactor panel, on two plates: the neutron readings, and the coolant. A value with a setpoint
  * has a scale with its bands. The source range is off while its scram is blocked, as
  * that takes the high voltage off its detectors.
  */
@@ -8,54 +8,62 @@ import { formatCountRate, formatPeriod, formatReactivity, formatReactorPower } f
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
-type Props = Pick<
-  Snapshot,
-  | "power"
-  | "countRate"
-  | "reactivity"
-  | "period"
-  | "coolantAverage"
-  | "marginToBoiling"
-  | "pressure"
-  | "flow"
-  | "limits"
-  | "blockedScrams"
->
+type Limits = Pick<Snapshot, "limits">
+
+type NeutronProps = Limits & Pick<Snapshot, "power" | "countRate" | "reactivity" | "period" | "blockedScrams">
+
+type CoolantProps = Limits & Pick<Snapshot, "coolantAverage" | "pressure">
 
 // The last one says that the instrument is off
 type Row = readonly [string, string, Gauge?, number?, boolean?]
 
-export function NeutronReadings(snapshot: Props) {
-  const { power, countRate, reactivity, period, coolantAverage, marginToBoiling, pressure } = snapshot
-  const sourceOff = snapshot.blockedScrams.includes("source-range")
-  const neutrons: readonly Row[] = [
-    ["Reactor power", formatReactorPower(power), "power", power],
-    ["Source range", sourceOff ? "OFF" : formatCountRate(countRate), "countRate", countRate, sourceOff],
-    ["Intermediate range", formatReactorPower(power), "intermediateRange", power],
-    ["Reactivity ρ", formatReactivity(reactivity)],
-    ["Reactor period", formatPeriod(period), "period", period ?? undefined],
-  ]
-  const coolant: readonly Row[] = [
-    ["Coolant average", `${coolantAverage.toFixed(1)} °C`, "coolantAverage", coolantAverage],
-    ["Margin to boiling", `${marginToBoiling.toFixed(1)} K`, "marginToBoiling", marginToBoiling],
-    ["Primary pressure", `${pressure.toFixed(1)} bar`, "pressure", pressure],
-  ]
-  const plate = (label: string, title: string, rows: readonly Row[]) => (
+// The rows in `together` follow the others and wrap as one
+type PlateProps = Limits & { label: string; title: string; rows: readonly Row[]; together?: readonly Row[] }
+
+function GaugePlate({ label, title, rows, together, limits }: PlateProps) {
+  const reading = ([name, text, gauge, value, off]: Row) => (
+    <Reading key={name} name={name} value={text}>
+      {gauge && <Scale gauge={gauge} value={value ?? null} limits={limits} off={off} />}
+    </Reading>
+  )
+  return (
     <section aria-label={label} className="plate">
       <h2>{title}</h2>
       <div className="readings">
-        {rows.map(([name, text, gauge, value = null, off]) => (
-          <Reading key={name} name={name} value={text}>
-            {gauge && <Scale gauge={gauge} value={value} limits={snapshot.limits} off={off} />}
-          </Reading>
-        ))}
+        {rows.map(reading)}
+        {together && <div className="together">{together.map(reading)}</div>}
       </div>
     </section>
   )
+}
+
+export function NeutronReadings({
+  power,
+  countRate,
+  reactivity,
+  period,
+  blockedScrams,
+  limits,
+}: NeutronProps) {
+  const sourceOff = blockedScrams.includes("source-range")
+  const rows: readonly Row[] = [
+    ["Reactor power", formatReactorPower(power), "power", power],
+    ["Source range", sourceOff ? "OFF" : formatCountRate(countRate), "countRate", countRate, sourceOff],
+    ["Intermediate range", formatReactorPower(power), "intermediateRange", power],
+  ]
+  const together: readonly Row[] = [
+    ["Reactivity ρ", formatReactivity(reactivity)],
+    ["Reactor period", formatPeriod(period), "period", period ?? undefined],
+  ]
   return (
-    <>
-      {plate("Neutron readings", "Neutrons", neutrons)}
-      {plate("Coolant readings", "Coolant", coolant)}
-    </>
+    <GaugePlate label="Neutron readings" title="Neutrons" rows={rows} together={together} limits={limits} />
   )
+}
+
+export function CoolantReadings({ coolantAverage, pressure, limits }: CoolantProps) {
+  const rows: readonly Row[] = [
+    ["Coolant average", `${coolantAverage.toFixed(1)} °C`, "coolantAverage", coolantAverage],
+    ["Primary pressure", `${pressure.toFixed(1)} bar`, "pressure", pressure],
+  ]
+  return <GaugePlate label="Coolant readings" title="Coolant" rows={rows} limits={limits} />
 }

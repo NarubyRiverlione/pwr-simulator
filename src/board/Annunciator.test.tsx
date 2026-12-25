@@ -40,12 +40,19 @@ class FakeAudio {
   }
 }
 
+// A window of the given width, as far as the annunciator asks about it
+const windowOf = (width: number) =>
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: width < Number(/\(width < (\d+)px\)/.exec(query)?.[1]),
+  }))
+
 describe("Annunciator", () => {
   beforeEach(() => {
     window.location.hash = ""
     send.mockClear()
     Object.assign(horns, { started: 0, stopped: 0 })
     vi.stubGlobal("AudioContext", FakeAudio)
+    windowOf(1920)
   })
   afterEach(() => {
     cleanup()
@@ -65,6 +72,7 @@ describe("Annunciator", () => {
       ["Relief or safety valve open", "off"],
       ["Coolant flow low", "off"],
       ["Power high", "off"],
+      ["Neutron level rising while shut down", "off"],
     ])
     fireEvent.click(button("SCRAM"))
     fireEvent.click(button("Acknowledge"))
@@ -83,6 +91,7 @@ describe("Annunciator", () => {
       ["Relief or safety valve open", "off"],
       ["Coolant flow low", "off"],
       ["Power high", "off"],
+      ["Neutron level rising while shut down", "off"],
     ])
   })
 
@@ -99,7 +108,7 @@ describe("Annunciator", () => {
       ["Active", active],
     ])
     fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(9)
+    expect(lamps()).toHaveLength(10)
   })
 
   it("sounds the horn while an alarm is new, folded or not", () => {
@@ -112,9 +121,78 @@ describe("Annunciator", () => {
     expect(horns).toEqual({ started: 1, stopped: 1 })
   })
 
+  it.each(["", "#reactor", "#primary"])("starts folded in a narrow window on '%s'", (address) => {
+    window.location.hash = address
+    windowOf(1599)
+    render(board())
+    expect(lamps()).toHaveLength(2)
+    expect(button("Alarms").getAttribute("aria-expanded")).toBe("false")
+    fireEvent.click(button("Alarms"))
+    expect(lamps()).toHaveLength(10)
+  })
+
+  it.each([1600, 1920])("starts unfolded in a window %s px wide", (width) => {
+    windowOf(width)
+    render(board())
+    expect(lamps()).toHaveLength(10)
+  })
+
+  it("starts unfolded without matchMedia", () => {
+    vi.stubGlobal("matchMedia", undefined)
+    render(board())
+    expect(lamps()).toHaveLength(10)
+  })
+
+  it("keeps its fold on a resize and on another page", () => {
+    windowOf(1440)
+    const { rerender } = render(board())
+    windowOf(1920)
+    fireEvent(window, new Event("resize"))
+    rerender(board({ plantTime: 1 }))
+    expect(lamps()).toHaveLength(2)
+    fireEvent.click(button("Alarms"))
+    windowOf(1440)
+    fireEvent(window, new Event("resize"))
+    window.location.hash = "#primary"
+    fireEvent(window, new Event("hashchange"))
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Primary loop")
+    expect(lamps()).toHaveLength(10)
+  })
+
+  it("sounds the horn and lights the master lamps for a new alarm while folded from the start", () => {
+    windowOf(1440)
+    const { rerender } = render(board())
+    rerender(board(scrammed))
+    expect(horns.started).toBe(1)
+    expect(lamps()).toEqual([
+      ["Unacknowledged", "new"],
+      ["Active", "acknowledged"],
+    ])
+  })
+
   it("has the lamps alone where there is no audio", () => {
     vi.stubGlobal("AudioContext", undefined)
     render(board(scrammed))
     expect(horns.started).toBe(0)
+  })
+
+  it("marks a scram, an open valve and a low margin as critical, also on the folded lights", () => {
+    const tile = (name: RegExp) => screen.getByRole("listitem", { name })
+    render(board(scrammed))
+    expect(tile(/^Scram/).classList).toContain("critical")
+    expect(tile(/^Margin to boiling low/).classList).toContain("critical")
+    expect(tile(/^Relief or safety valve open/).classList).toContain("critical")
+    expect(tile(/^Short period/).classList).not.toContain("critical")
+
+    fireEvent.click(button("Alarms"))
+    expect(tile(/^Unacknowledged/).classList).toContain("critical")
+    expect(tile(/^Active/).classList).toContain("critical")
+  })
+
+  it("leaves the folded lights yellow for a warning alone", () => {
+    render(board({ alarms: [{ id: "flow-low", state: "new" }] }))
+    fireEvent.click(button("Alarms"))
+    expect(screen.getByRole("listitem", { name: /^Unacknowledged/ }).classList).not.toContain("critical")
+    expect(screen.getByRole("listitem", { name: /^Active/ }).classList).not.toContain("critical")
   })
 })

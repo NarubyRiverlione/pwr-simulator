@@ -99,6 +99,37 @@ export const startUp: Operate = (snapshot, send) => {
   else heatUp(snapshot, send)
 }
 
+// pcm below critical at which the rods are left and dilution takes over
+const DILUTE_FROM = -400
+// More water than is needed; the operator stops it
+const PLENTY = 20_000
+
+const diluting = ({ log }: Snapshot) => log.some((entry) => entry.text.startsWith("Diluting started"))
+
+// Shutdown banks, then the sequence until close, and the rest of the way by dilution
+export const approachByDilution: Operate = (snapshot, send) => {
+  block(snapshot, send, ["source-range"])
+  if (diluting(snapshot)) {
+    // A little above critical, so that the power climbs, and levelled off with the rods once it is high enough
+    if (snapshot.injection !== null) {
+      if (snapshot.reactivity > 30) send({ type: "stopInjection" })
+    } else lever(snapshot, send, snapshot.power >= 1.2 * HOLD_POWER && snapshot.reactivity > 0 ? "in" : null)
+    return
+  }
+  const bank = SHUTDOWN.find((name) => snapshot.rods[name].some((percent) => percent < 100))
+  select(snapshot, send, bank ?? "sequence")
+  if (bank !== undefined || snapshot.reactivity < DILUTE_FROM) return lever(snapshot, send, "out")
+  lever(snapshot, send, null)
+  if (snapshot.moving.length === 0) send({ type: "startInjection", kind: "dilute", litres: PLENTY })
+}
+
+// Dilutes with all rods in and then only watches
+export const diluteShutDown =
+  (litres: number): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime === 0) send({ type: "startInjection", kind: "dilute", litres })
+  }
+
 export const withdrawCold: Operate = (snapshot, send) => {
   if (snapshot.plantTime === 1) send({ type: "selectRods", selection: "SA" })
   if (snapshot.plantTime === 2) send({ type: "moveRods", direction: "out" })

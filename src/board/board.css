@@ -1,3 +1,21 @@
+/* The bulb behind a lit button or alarm tile, and the colour of a lit round lamp */
+:root {
+  --bulb: radial-gradient(ellipse at center, #fff6cc 0%, #ffd566 50%, #f2a33a 100%);
+  --bulb-edge: #9a6a12;
+  --bulb-glow: #ffb033aa;
+  --bulb-text: #1a1a1a;
+  --lamp: #ffc400;
+}
+
+/* An alarm as serious as a scram lights red */
+.critical {
+  --bulb: radial-gradient(ellipse at center, #ee5a45 0%, #c4201a 55%, #8c0f08 100%);
+  --bulb-edge: #5a0b0b;
+  --bulb-glow: #ff2a1aaa;
+  --bulb-text: #fff;
+  --lamp: #ff2a1a;
+}
+
 body {
   margin: 0;
   background: #2b2e31;
@@ -51,9 +69,62 @@ header .scram {
   z-index: 2;
 }
 
+button {
+  position: relative;
+  border: 2px solid #6d7072;
+  border-radius: 4px;
+  background: linear-gradient(#fbfbfb, #ccc);
+  box-shadow:
+    0 4px 0 #6d7072,
+    0 5px 6px #0006;
+  transition:
+    translate 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+/* Keeps the pointer on the button while it sinks, so a held rod lever does not let go at its top edge */
+button::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 0;
+}
+
+button:disabled {
+  color: #777;
+  box-shadow: 0 2px 0 #999;
+}
+
+/* Lit from behind by a small bulb */
 button[aria-pressed="true"] {
-  background: #1c2b3a;
-  color: #fff;
+  translate: 0 3px;
+  border-color: var(--bulb-edge);
+  background: var(--bulb);
+  color: var(--bulb-text);
+  box-shadow:
+    0 1px 0 var(--bulb-edge),
+    0 0 10px 2px var(--bulb-glow);
+  animation: warm-up 250ms ease-out;
+}
+
+button:active:enabled {
+  translate: 0 4px;
+  box-shadow: 0 0 0 #6d7072;
+}
+
+@keyframes warm-up {
+  from {
+    filter: brightness(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+
+  button[aria-pressed="true"] {
+    animation: none;
+  }
 }
 
 main {
@@ -206,10 +277,14 @@ aside {
   font-weight: bold;
 }
 
+/* Sunk into the panel: a bezel in shadow at the top, and its shadow on the screen */
 .lcd {
   box-sizing: border-box;
-  padding: 2px 8px;
-  border: 2px solid #555;
+  padding: 1px 7px;
+  border: 3px solid;
+  border-color: #55585a #b8babc #f2f2f2 #7c7f81;
+  border-radius: 4px;
+  box-shadow: inset 0 3px 5px #0006;
   background: #9db36b;
   color: #1d2a12;
   font-family: monospace;
@@ -221,18 +296,195 @@ aside {
   flex: 1 1 0;
   min-width: 20rem;
   min-height: 3rem;
-  padding-inline: 4px;
+  padding-inline: 3px;
 }
 
-.core-row {
+/* Three columns; in a window too narrow for them they wrap below each other */
+.reactor-columns {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 8px;
+  align-items: flex-start;
 }
 
-.core-plate {
+.side-column,
+.middle-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-column.left {
+  width: 17rem;
+}
+
+.side-column.right {
+  width: 20rem;
+}
+
+.middle-column {
   flex: 1;
+}
+
+/*
+ * A wide window: the coolant is under the core display. The left column ends level with the core display, the right
+ * one with the coolant.
+ */
+.reactor-columns.wide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+.wide > .left {
+  grid-area: 1 / 1;
+}
+
+.wide > .middle-column {
+  grid-area: 1 / 2;
+}
+
+.wide > [aria-label="Coolant readings"] {
+  grid-area: 2 / 2;
+}
+
+.wide > .right {
+  grid-area: 1 / 3 / 3 / 4;
+}
+
+/* The plates that take up what is left of their column */
+.wide .protections,
+.wide .boron-control {
+  flex: 1;
+}
+
+.wide .protections {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wide [aria-label="Neutron readings"] :is(.readings, .together) {
+  /* More room between the readings as the window is wider, still on one row at 1600px */
+  gap: clamp(12px, 12px + (100vw - 1600px) / 9, 48px);
+}
+
+.boron-control .readings {
+  margin-top: 8px;
+}
+
+.boron-readings .readings {
+  flex-direction: column;
+  align-items: center;
+}
+
+.plate .amount-switch {
+  width: max-content;
+  margin: 0 auto 8px;
+  padding: 0 4px 4px;
+}
+
+/* The colour of a supply, on its ring of the switch and on its button */
+.boron-control .water {
+  --supply: #1459a6;
+}
+
+.boron-control .acid {
+  --supply: #943f00;
+}
+
+.amount-switch .water,
+.amount-switch .acid {
+  color: var(--supply);
+  font-weight: bold;
+}
+
+.boron-control .supply {
+  padding-bottom: 6px;
+}
+
+.supply::after {
+  content: "";
+  position: absolute;
+  inset: auto 4px 2px;
+  height: 3px;
+  background: var(--supply);
+}
+
+.dial {
+  --centre: 4.35rem;
+
+  position: relative;
+  width: 14.2rem;
+  height: 5.7rem;
+}
+
+/* From the centre of the knob to the outer mark of a position */
+.dial label,
+.knob {
+  --across: calc(5.8rem * sin(var(--angle)));
+  --up: calc(3.9rem * cos(var(--angle)));
+}
+
+/* The notch line of a position, from the knob through the inner mark to the outer one */
+.dial label::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - var(--centre));
+  left: calc(50% - 1px);
+  width: 2px;
+  height: hypot(var(--across), var(--up));
+  background: #444;
+  rotate: atan2(var(--across), var(--up));
+  transform-origin: bottom;
+}
+
+/* The marks stand on two arcs around the knob and cover the line */
+.dial label > span {
+  position: absolute;
+  top: calc(var(--centre) - var(--ring) * var(--up));
+  left: calc(50% + var(--ring) * var(--across));
+  padding: 0 3px;
+  translate: -50% -50%;
+  background: #d4d4d4;
+  font-size: 0.85rem;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.dial .water {
+  --ring: 1;
+}
+
+.dial .acid {
+  --ring: 0.53;
+}
+
+.dial :focus-visible ~ span {
+  outline: 2px solid #1c2b3a;
+}
+
+.amount-switch:disabled label > span {
+  cursor: default;
+}
+
+.dial input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.knob {
+  position: absolute;
+  top: calc(var(--centre) - 1.3rem);
+  left: calc(50% - 1.3rem);
+  box-sizing: border-box;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #fff) top / 4px 50% no-repeat #333;
+  rotate: atan2(var(--across), var(--up));
 }
 
 .protections {
@@ -241,6 +493,74 @@ aside {
 
 .protections legend::first-letter {
   text-transform: uppercase;
+}
+
+/* The scram reset: a knob held turned from NORMAL to RESET, with its two positions printed above it */
+.reset-switch {
+  display: grid;
+  /* Equal outer columns keep the knob in the middle, with its positions at either side above it */
+  grid-template-columns: 1fr auto 1fr;
+  width: 100%;
+  column-gap: 6px;
+  justify-items: center;
+  font-size: 0.65rem;
+  font-weight: bold;
+}
+
+.reset-switch > span {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: end;
+}
+
+.reset-switch > .reset-mark {
+  grid-column: 3;
+  justify-self: start;
+}
+
+.reset-switch .reset-handle,
+.reset-switch .reset-handle:active:enabled {
+  grid-column: 2;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  translate: none;
+  border: 3px solid #6d7072;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f4f4f4, #9a9d9f);
+  box-shadow: 0 3px 6px #0008;
+  touch-action: none;
+  user-select: none;
+}
+
+.reset-handle .grip {
+  display: block;
+  width: 14px;
+  height: 46px;
+  margin: 2px auto;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #555, #222 60%, #111);
+  box-shadow: 0 1px 3px #0008;
+  /* NORMAL is at 11 o'clock */
+  rotate: -30deg;
+  /* The spring back */
+  transition: rotate 150ms ease-out;
+}
+
+/* The white line shows which way the knob points */
+.reset-handle .grip::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 14px;
+  margin: 3px auto 0;
+  background: #fff;
+}
+
+.reset-handle.turned .grip {
+  rotate: 45deg;
+  /* As long as RESET_HOLD_MS */
+  transition: rotate 1s linear;
 }
 
 .rod-control {
@@ -260,9 +580,11 @@ aside {
 }
 
 .core-display {
+  --rod: #ffd34d;
+
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 24px;
   justify-content: center;
   padding: 8px;
   border-radius: 5px;
@@ -272,7 +594,18 @@ aside {
   text-align: center;
 }
 
+/* The shutdown banks are pulled out and left there, the control banks are steered with: apart and another colour */
+.core-display .shutdown-banks {
+  --rod: #7ecbff;
+}
+
+.core-display .control-banks {
+  padding-left: 24px;
+  border-left: 1px solid #777;
+}
+
 .core-display h3 {
+  color: var(--rod);
   margin: 0 0 4px;
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -319,7 +652,20 @@ aside {
 }
 
 .rod-lit {
-  background: repeating-linear-gradient(0deg, #ffd34d 0 4px, #111 4px 6px);
+  background: repeating-linear-gradient(0deg, var(--rod) 0 4px, #111 4px 6px);
+}
+
+/* The dashes at 25, 50 and 75 % are brighter, lit or not; the pitch matches CoreDisplay */
+.rod::after {
+  --mark: linear-gradient(#fff7, #fff7);
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    var(--mark) left bottom 54px / 100% 4px no-repeat,
+    var(--mark) left bottom 114px / 100% 4px no-repeat,
+    var(--mark) left bottom 174px / 100% 4px no-repeat;
 }
 
 .rod-next {
@@ -332,7 +678,7 @@ aside {
 
 @keyframes blink {
   0% {
-    background: #ffd34d;
+    background: var(--rod);
   }
   50% {
     background: #111;
@@ -353,7 +699,9 @@ aside {
   user-select: none;
 }
 
+/* A setting, not a third direction: set apart */
 .lever .latch {
+  margin-left: 20px;
   padding: 2px 14px;
 }
 
@@ -374,8 +722,8 @@ aside {
 }
 
 .lamp.lit::before {
-  background: #ffc400;
-  box-shadow: 0 0 6px #ffc400;
+  background: var(--lamp);
+  box-shadow: 0 0 6px var(--lamp);
 }
 
 .scale {
@@ -423,6 +771,11 @@ aside {
   justify-content: center;
 }
 
+.readings .together {
+  display: flex;
+  gap: 12px;
+}
+
 .readings .lcd {
   display: block;
   min-width: 10rem;
@@ -434,13 +787,28 @@ aside {
   min-width: calc(16ch + 20px);
 }
 
+/* A laptop screen: room for more readings on a row */
+@media (width < 1600px) {
+  .reactor-columns .readings .lcd:not([aria-label="Source range"]),
+  .reactor-columns .scale {
+    min-width: 9rem;
+  }
+}
+
 button.scram {
   padding: 8px 20px;
   border: 2px solid #5a0b0b;
   border-radius: 20px;
-  background: #a01616;
+  background: linear-gradient(#c22a2a, #8c1010);
+  box-shadow:
+    0 4px 0 #5a0b0b,
+    0 5px 6px #0006;
   color: #fff;
   font-weight: bold;
+}
+
+button.scram:active:enabled {
+  box-shadow: 0 0 0 #5a0b0b;
 }
 
 .annunciator {
@@ -461,12 +829,24 @@ button.scram {
   list-style: none;
 }
 
+/* A domed lamp cover. It has no edge to sink onto, so that it does not pass for a button */
 .tile {
+  --bevel: inset 0 2px 1px #fffa, inset 0 -4px 5px #0003, 0 2px 3px #0006;
+
   flex: 1;
-  padding: 6px;
-  border: 1px solid #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 2px solid #6d7072;
+  border-radius: 5px;
+  box-shadow: var(--bevel);
   background: #e8e4d4;
+  font-family: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", sans-serif;
+  font-size: 0.85rem;
+  font-weight: bold;
   text-align: center;
+  text-transform: uppercase;
 }
 
 .tile.new {
@@ -478,15 +858,28 @@ button.scram {
 }
 
 .tile.acknowledged {
-  background: #ffd23f;
+  border-color: var(--bulb-edge);
+  background: var(--bulb);
+  color: var(--bulb-text);
+  box-shadow:
+    var(--bevel),
+    0 0 10px 2px var(--bulb-glow);
 }
 
 @keyframes flash {
   0% {
-    background: #ffd23f;
+    border-color: var(--bulb-edge);
+    background: var(--bulb);
+    color: var(--bulb-text);
+    box-shadow:
+      var(--bevel),
+      0 0 10px 2px var(--bulb-glow);
   }
   50% {
+    border-color: #6d7072;
     background: #e8e4d4;
+    color: #1a1a1a;
+    box-shadow: var(--bevel);
   }
 }
 
@@ -544,10 +937,9 @@ button.scram {
   font-size: 15px;
 }
 
-.mimic .value rect {
+.mimic .value .screen {
   fill: #9db36b;
-  stroke: #555;
-  stroke-width: 2;
+  stroke-width: 3;
 }
 
 .mimic .value .readout {
@@ -572,7 +964,11 @@ button.scram {
 }
 
 .part-lamp.acknowledged {
-  fill: #ffc400;
+  fill: var(--lamp);
+}
+
+.part-lamp.critical:not(.off) {
+  filter: drop-shadow(0 0 5px var(--lamp));
 }
 
 .part-lamp.new {
@@ -585,9 +981,34 @@ button.scram {
 
 @keyframes lamp-flash {
   0% {
-    fill: #ffc400;
+    fill: var(--lamp);
   }
   50% {
     fill: #666;
+  }
+}
+
+/* A small laptop screen: a compact core display, so the two sets of banks stay side by side */
+@media (width < 1600px) {
+  .core-display {
+    gap: 8px;
+  }
+
+  .core-display .control-banks {
+    padding-left: 8px;
+  }
+
+  .banks,
+  .groups {
+    gap: 2px;
+  }
+
+  .bank {
+    padding: 2px 1px;
+  }
+
+  .rod-group {
+    min-width: 1.9rem;
+    font-size: 11px;
   }
 }

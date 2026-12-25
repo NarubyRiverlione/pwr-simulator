@@ -43,3 +43,12 @@ export function formatReactivity(pcm: number): string {
 export function formatPeriod(seconds: number | null): string {
   return seconds === null ? "∞" : `${seconds.toFixed(0)} s`
 }
+
+export function formatBoron(ppm: number): string {
+  return `${ppm.toFixed(2)} ppm`
+}
+
+// Rounded down, so that the full amount shows only when it has gone in
+export function formatLitres(litres: number): string {
+  return `${Math.floor(litres)} L`
+}

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { RESET_HOLD_MS } from "./ResetHandle.tsx"
 
 const base = createEngine().snapshot()
 
@@ -198,9 +199,11 @@ describe("Reactor panel", () => {
     ["the top lit dash when dropping", null, 100, "234px"],
     ["the bottom dash when nearly in", "in", 1, "0px"],
     ["the top dash when nearly out", "out", 99.9, "234px"],
-  ] as const)("blinks %s", (_name, lever, percent, bottom) => {
+  ] as const)("blinks %s", (_name, direction, percent, bottom) => {
     const rods = { ...snapshot.rods, B: [percent, 0] }
-    render(<Board snapshot={{ ...snapshot, rods, lever, moving: ["B1"], speed: 1 }} send={send} />)
+    // The direction comes from the rods, not the lever: they finish a step after it has sprung back
+    const movingOut = direction === "out" ? ["B1"] : []
+    render(<Board snapshot={{ ...snapshot, rods, movingOut, moving: ["B1"], speed: 1 }} send={send} />)
     expect(blinking("B1")).toEqual([bottom, bottom, bottom, bottom])
     expect(blinking("B2")).toEqual([])
   })
@@ -267,18 +270,19 @@ describe("Reactor panel", () => {
   })
 
   it("resets the scram and sets or removes the source range block", () => {
+    vi.useFakeTimers()
     render(<Board snapshot={snapshot} send={send} />)
-    fireEvent.click(button("Reset scram"))
+    fireEvent.pointerDown(button("Reset scram"), { button: 0 })
+    act(() => vi.advanceTimersByTime(RESET_HOLD_MS))
+    vi.useRealTimers()
     fireEvent.click(button("Block source range high"))
     cleanup()
     const state = {
-      scram: "manual",
       blockedScrams: ["source-range"],
       blockableScrams: ["source-range"],
     } as const
     render(<Board snapshot={{ ...snapshot, ...state }} send={send} />)
     expect(button("Block source range high").getAttribute("aria-pressed")).toBe("true")
-    expect(screen.getByText("Scrammed").className).toContain("lit")
     const lamps = screen.getAllByText("Block available").map((lamp) => lamp.className.includes("lit"))
     expect(lamps).toEqual([true, false, false])
     fireEvent.click(button("Block source range high"))
@@ -287,5 +291,73 @@ describe("Reactor panel", () => {
       { type: "blockScram", scram: "source-range", on: true },
       { type: "blockScram", scram: "source-range", on: false },
     ])
+  })
+
+  it("reads the boron concentration, and the amount so far of an injection", () => {
+    const lcd = (name: string) => screen.getByRole("status", { name }).textContent
+    render(<Board snapshot={{ ...snapshot, boron: 824.887 }} send={send} />)
+    expect([lcd("Boron concentration"), lcd("Injected")]).toEqual(["824.89 ppm", "—"])
+    cleanup()
+    const injection = { kind: "dilute", litres: 1000, injected: 999.96 } as const
+    render(<Board snapshot={{ ...snapshot, injection }} send={send} />)
+    expect(lcd("Injected")).toBe("999 L")
+  })
+
+  const position = (water: number) =>
+    screen.getByRole<HTMLInputElement>("radio", { name: new RegExp(`^${water} L`) })
+  const positions = () => screen.getAllByRole<HTMLInputElement>("radio")
+  const marks = () => positions().map((radio) => radio.getAttribute("aria-label"))
+
+  it("starts the chosen injection with the amount of the switch, and stops it", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    const printed = [
+      "100 L of water, 15 L of boric acid",
+      "250 L of water, 30 L of boric acid",
+      "1000 L of water, 150 L of boric acid",
+      "5000 L of water, 750 L of boric acid",
+      "25000 L of water, 3500 L of boric acid",
+    ]
+    expect(marks()).toEqual(printed)
+    expect(position(250).checked).toBe(true)
+    fireEvent.click(button("Start"))
+    fireEvent.click(screen.getByText("750"))
+    fireEvent.click(button("Dilute"))
+    expect(marks()).toEqual(printed)
+    expect(position(5000).checked).toBe(true)
+    fireEvent.click(button("Start"))
+    fireEvent.click(screen.getByText("100"))
+    fireEvent.click(button("Start"))
+    fireEvent.click(button("Stop"))
+    expect(sent()).toEqual([
+      { type: "startInjection", kind: "borate", litres: 30 },
+      { type: "startInjection", kind: "dilute", litres: 5000 },
+      { type: "startInjection", kind: "dilute", litres: 100 },
+      { type: "stopInjection" },
+    ])
+  })
+
+  it("locks the switch on the running injection, and keeps its position afterwards", () => {
+    const injection = { kind: "dilute", litres: 1000, injected: 12 } as const
+    const { rerender } = render(<Board snapshot={{ ...snapshot, injection }} send={send} />)
+    const locked = () =>
+      [button("Borate"), button("Dilute"), ...positions()].map((el) => el.matches(":disabled"))
+    expect(new Set(locked())).toEqual(new Set([true]))
+    expect([pressed("Dilute"), position(1000).checked]).toEqual([true, true])
+    expect(button("Stop").matches(":disabled")).toBe(false)
+    rerender(<Board snapshot={snapshot} send={send} />)
+    expect(new Set(locked())).toEqual(new Set([false]))
+    expect([pressed("Dilute"), position(1000).checked]).toEqual([true, true])
+  })
+
+  it("points the switch at no position for an amount it does not have", () => {
+    const injection = { kind: "borate", litres: 33, injected: 1 } as const
+    render(<Board snapshot={{ ...snapshot, injection }} send={send} />)
+    expect(positions().some((radio) => radio.checked)).toBe(false)
+  })
+
+  it("keeps the page while an arrow key is used on the switch", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.keyDown(position(250), { key: "ArrowRight" })
+    expect(window.location.hash).toBe("#reactor")
   })
 })

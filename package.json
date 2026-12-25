@@ -1,14 +1,14 @@
 {
   "name": "pwr-simulator",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.2.0",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "biome check --write && tsc -b --noEmit",
     "lint:ci": "biome ci && tsc -b --noEmit",
