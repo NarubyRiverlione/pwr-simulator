@@ -1,6 +1,7 @@
 /**
  * Rewrites ROADMAP.md from the GitHub milestones, the open issues and their blocked-by links, and the closed
- * issues that still need validation, read through `gh`.
+ * issues that still need validation, read through `gh`. Only issues by the owner of the repo: it is public, and agents
+ * read the result.
  * Usage: node scripts/roadmap.ts [ROADMAP.md]
  * No dependencies: plain Node runs it, so it needs no package.json.
  */
@@ -201,9 +202,12 @@ const { nameWithOwner, url } = await gh<{ nameWithOwner: string; url: string }>(
   "--json",
   "nameWithOwner,url",
 ])
+const [owner] = nameWithOwner.split("/") as [string]
 const issues = await gh<Issue[]>([
   "issue",
   "list",
+  "--author",
+  owner,
   "--state",
   "open",
   "--limit",
@@ -223,6 +227,8 @@ const tickets: Ticket[] = await Promise.all(
 const toValidate = await gh<Issue[]>([
   "issue",
   "list",
+  "--author",
+  owner,
   "--state",
   "closed",
   "--label",
