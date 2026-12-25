@@ -12,7 +12,7 @@ Browser only. Version 0.3 (the MVP plus boron) is live at <https://narubyriverli
 
 - **Screen sizes**: verify a layout change in the browser on both a big and a small screen: at 1920px wide and on a laptop at 1280px. Unit tests do not see a panel that wraps.
 
-- **Scope**: the MVP is the primary loop and a simple steam generator (`docs/adr/0002`), with its own physics. It is independent of `../steamboiler` and `../ReactorSim` (the RBMK plan).
+- **Scope**: the whole plant, built in two epics: first the secondary loop, then the turbine and generator (`docs/adr/0012`). Ideas and equations may come from `../steamboiler`, never its code or constants. It is independent of `../ReactorSim` (the RBMK plan).
 
 ## Starting work
 
