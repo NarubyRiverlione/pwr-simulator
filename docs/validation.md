@@ -14,8 +14,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 - **Q11.1** Without pumps and without residual heat removal the mixing lag is 10 minutes (A), the same as on residual heat removal alone. Natural circulation by itself would suggest about 5 minutes. Proposal: keep 10 minutes.
 - **Q11.2** The concentration shows two decimals, so that a single litre is visible. The balanced presets therefore read a fraction off 825, such as 824.89 ppm. Proposal: keep.
-- **Q11.3** An injection that reaches its amount is logged ("Borating done"), and one amount field serves borate and dilute. Proposal: keep.
-- **Q11.4** The amount has no upper limit; Stop ends the injection. Proposal: keep.
+- **Q11.3** An injection that reaches its amount is logged ("Borating done"). Proposal: keep.
 
 ### #65 Rod lever taps
 
@@ -29,10 +28,10 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 On the reactor page, third row:
 
-- Hot standby, Dilute 245 L, Start: the concentration falls by about 1 ppm and settles some 40 s after the injection ends; reactivity rises by about 12 pcm.
-- Hot standby, Borate 33 L: about 1 ppm up and 12 pcm down.
+- Hot standby, Dilute 250 L, Start: the concentration falls by about 1 ppm and settles some 40 s after the injection ends; reactivity rises by about 12 pcm.
+- Hot standby, Borate 30 L: about 1 ppm up and 11 pcm down.
 - Cold shutdown with residual heat removal off, Start: refused, and the status LCD says why. Switched off during an injection: the injection stops, is logged and does not resume.
-- Hot standby, Dilute 60000 L at 300×: the alarm "Neutron level rising while shut down" lights and playback drops to 1×.
+- Hot standby, Dilute 25000 L at 300×, repeated until about 60000 L is in: the alarm "Neutron level rising while shut down" lights and playback drops to 1×.
 - The look of the boron plate, and of the annunciator with ten alarms, at your window size.
 
 Good to know:
@@ -58,6 +57,21 @@ Good to know:
 - A tap out on a control bank is dropped if a shutdown bank starts in during the same engine step.
 - No golden or edge run was recorded anew.
 - CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7.
+
+### #66 Five-position switch for the injection amount
+
+On the reactor page, the boron plate:
+
+- The switch shows 15, 30, 150, 750 and 3500 L for Borate, and 100, 250, 1000, 5000 and 25000 L for Dilute. Changing between them keeps the position.
+- Start: Borate, Dilute and the switch lock until the injection is done or Stop is pressed. Leaving the page and coming back during an injection keeps the setting.
+- The Injected LCD counts in whole litres and keeps its width.
+- The look of the knob, and whether the marks are easy to click.
+
+Good to know:
+
+- The marks are clicked, not the knob itself. With a mark in focus the arrow keys turn the switch instead of changing the page.
+- The amounts are a choice for the simulator, not plant data. The table is in `docs/plant/boron-dosing.md`; the card on the board is #63.
+- The event log still shows tenths of a litre when an injection is stopped early.
 
 ## Not tested yet
 
