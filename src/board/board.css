@@ -16,6 +16,11 @@
   --lamp: #ff2a1a;
 }
 
+/* Room for the scroll bar on every page, so the header is as wide on a page that scrolls as on one that does not */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: #2b2e31;
@@ -202,9 +207,17 @@ header h1 {
   margin-bottom: 8px;
 }
 
-/* The room on the bypass has three readings on its row, the other plates one */
-.wall.steam-wall {
-  grid-template-columns: 2fr 1fr 1fr;
+.steam-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.steam-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .desk {
@@ -301,12 +314,35 @@ aside {
   white-space: pre-line;
 }
 
+/* As wide on every page, also without a title, so the status LCD keeps its width; a long title takes two lines */
+.page-title {
+  flex: none;
+  width: 5.5rem;
+}
+
+.readings + fieldset {
+  margin-top: 8px;
+}
+
+.placeholder {
+  margin: 8px 0;
+  color: #555;
+  text-align: center;
+}
+
 /* Takes what the rest of the first header row leaves, so a long message cannot push the row apart */
 .status-lcd {
   flex: 1 1 0;
   min-width: 20rem;
   min-height: 3rem;
   padding-inline: 3px;
+}
+
+/* A laptop screen: the longest standing message stays on one line at 1280px */
+@media (width < 1600px) {
+  .status-lcd {
+    font-size: 0.7rem;
+  }
 }
 
 /* Three columns; in a window too narrow for them they wrap below each other */
@@ -816,6 +852,15 @@ aside {
   flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
+}
+
+.readings.stacked {
+  flex-direction: column;
+  align-items: center;
+}
+
+.readings + .readings {
+  margin-top: 10px;
 }
 
 .readings .together {

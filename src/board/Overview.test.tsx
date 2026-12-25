@@ -66,8 +66,8 @@ describe("overview diagram", () => {
     ["Pressurizer", "Primary loop"],
     ["Reactor coolant pumps", "Primary loop"],
     ["Residual heat removal", "Primary loop"],
-    ["Steam generator", "Steam"],
-    ["Bypass valve", "Steam"],
+    ["Steam generator", "Secondary loop"],
+    ["Bypass valve", "Secondary loop"],
   ])("opens a panel from the part %s", async (part, heading) => {
     show()
     // jsdom does not follow SVG links, so the test goes to the address the link holds

@@ -24,7 +24,7 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
       <button type="button" onClick={() => goTo("overview")}>
         Plant overview
       </button>
-      {page !== "overview" && <h1>{PAGE_NAMES[page]}</h1>}
+      <div className="page-title">{page !== "overview" && <h1>{PAGE_NAMES[page]}</h1>}</div>
       <StatusLcd status={snapshot.status} />
       <output aria-label="Plant time">{formatPlantTime(snapshot.plantTime)}</output>
       <fieldset>

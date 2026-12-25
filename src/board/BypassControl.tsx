@@ -1,11 +1,12 @@
 /**
- * The bypass valve on the desk: the switch for automatic and manual, what is set, and one knob. It works on the pressure
- * setpoint in automatic and on the opening in manual, as only that one moves the valve (ADR 0013).
+ * The bypass valve: the switch for automatic and manual, its opening, what is set, and one knob. The knob works on the
+ * pressure setpoint in automatic and on the opening in manual, as only that one moves the valve (ADR 0013).
  */
 import { BYPASS_SETPOINT_RANGE } from "../engine/index.ts"
 import type { BypassMode, Command, Snapshot } from "../engine/index.ts"
 import { Knob } from "./Knob.tsx"
 import { Reading } from "./Reading.tsx"
+import { Scale } from "./Scale.tsx"
 
 const MODES: readonly (readonly [BypassMode, string])[] = [
   ["automatic", "Automatic"],
@@ -17,7 +18,7 @@ const SETPOINT_RATE = 8
 const OPENING_RATE = 16
 
 export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
-  const { bypassMode, bypassSetpoint, bypassDemand } = snapshot
+  const { bypassMode, bypassOpening, bypassSetpoint, bypassDemand, limits } = snapshot
   const setpoint = `${bypassSetpoint.toFixed(1)} bar`
   const demand = bypassDemand === null ? "—" : `${bypassDemand.toFixed(0)} %`
   const release = () => send({ type: "releaseBypassKnob" })
@@ -35,6 +36,11 @@ export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (c
             {label}
           </button>
         ))}
+      </div>
+      <div className="readings">
+        <Reading name="Bypass opening" value={`${bypassOpening.toFixed(0)} %`}>
+          <Scale gauge="bypassOpening" value={bypassOpening} limits={limits} />
+        </Reading>
       </div>
       <div className="readings">
         <Reading name="Pressure setpoint" value={setpoint} />

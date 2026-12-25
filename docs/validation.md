@@ -64,7 +64,7 @@ Good to know:
 
 ### #75 Free steam pressure, held by the bypass valve
 
-- The new page "Steam" at 1920 and 1280 px: the room on the bypass first, with red on the heat scale from the bypass limit; then steam pressure and bypass opening.
+- The new page "Secondary loop" at 1920 and 1280 px: steam pressure and flow, with feedwater flow and a placeholder for the feedwater pumps below, in the first column; the bypass valve with its opening, and the room on the bypass below it, in the second, with red on the heat scale from the bypass limit; the third has placeholders for the turbine speed and the turbine valve.
 - The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The steam generator and the valve open the new page.
 - 10 % power: 76.3 bar, steam flow about 199 kg/s and the bypass 26 % open, all steady.
 - Raise power from critical to about 30 %: the pressure rises to about 77.8 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
@@ -81,7 +81,7 @@ Good to know:
 
 ### #76 Operate the bypass valve
 
-- On the Steam page, switch between Automatic and Manual: the valve does not jump, also when the pressure is far from the setpoint.
+- On the Secondary loop page, switch between Automatic and Manual: the valve does not jump, also when the pressure is far from the setpoint.
 - Turn the knob by dragging it sideways, and with the arrow keys once it has the focus. Does it feel right? It moves as fast at 60× as at 1×, and springs back to HOLD.
 - 10 % power, Manual, open the bypass from 26 to 35 %: reactor power rises to about 13 % with no rod moved, and the coolant average falls from 294 to 292 °C.
 - Hot standby, lower the setpoint to 74 bar: pressure and coolant temperature follow.

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
@@ -30,16 +30,31 @@ describe("secondary loop panel", () => {
   })
   afterEach(cleanup)
 
-  it("has the room on the bypass first on the wall, then steam pressure and bypass opening", () => {
+  it("has steam and feedwater in the first column, the bypass valve and its room in the second", () => {
     show()
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Steam")
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Secondary loop")
     const plates = screen.getAllByRole("region").map((plate) => plate.getAttribute("aria-label"))
-    expect(plates.slice(0, 3)).toEqual(["Room on the bypass", "Steam", "Bypass"])
+    expect(plates.slice(0, 4)).toEqual(["Steam", "Feedwater", "Bypass valve", "Room on the bypass"])
     expect(text("Heat to steam generators")).toBe("30.4 %")
     expect(text("Bypass limit")).toBe("39.8 %")
     expect(text("Room left")).toBe("9.4 %")
     expect(text("Steam pressure")).toBe("76.3 bar")
-    expect(text("Bypass opening")).toBe("76 %")
+    expect(text("Steam flow")).toBe("580 kg/s")
+    expect(text("Feedwater flow")).toBe("580 kg/s")
+    const valve = within(screen.getByRole("region", { name: "Bypass valve" }))
+    expect(valve.getByLabelText("Bypass opening").textContent).toBe("76 %")
+    expect(valve.getByRole("img", { name: "bypassOpening scale" })).toBeTruthy()
+  })
+
+  it.each([
+    ["region", "Turbine speed"],
+    ["region", "Turbine valve"],
+    ["group", "Feedwater pumps"],
+  ])("has a placeholder without controls: %s %s", (role, name) => {
+    show()
+    const placeholder = screen.getByRole(role, { name })
+    expect(placeholder.textContent).toContain("Not installed yet")
+    expect(within(placeholder).queryByRole("button")).toBeNull()
   })
 
   it("marks the bypass limit at this pressure on the scale of the heat", () => {
@@ -48,7 +63,7 @@ describe("secondary loop panel", () => {
     expect(scale.querySelector("[data-at]")?.getAttribute("data-at")).toBe("39.8")
   })
 
-  it("has the switch with the mode lit, the setpoint on its knob and the flows on the desk", () => {
+  it("has the switch with the mode lit and the setpoint on its knob", () => {
     show()
     expect(button("Automatic").getAttribute("aria-pressed")).toBe("true")
     expect(button("Manual").getAttribute("aria-pressed")).toBe("false")
@@ -59,11 +74,9 @@ describe("secondary loop panel", () => {
     expect(knob().getAttribute("aria-valuemax")).toBe("76.3")
     expect(knob().getAttribute("aria-valuenow")).toBe("76.3")
     expect(knob().getAttribute("aria-valuetext")).toBe("76.3 bar")
-    expect(text("Steam flow")).toBe("580 kg/s")
-    expect(text("Feedwater flow")).toBe("580 kg/s")
   })
 
-  it("has the opening on the knob in manual, apart from the opening on the wall", () => {
+  it("has the opening on the knob in manual, apart from the opening the valve has", () => {
     show({ bypassMode: "manual", bypassDemand: 40 })
     expect(button("Manual").getAttribute("aria-pressed")).toBe("true")
     expect(text("Opening by hand")).toBe("40 %")

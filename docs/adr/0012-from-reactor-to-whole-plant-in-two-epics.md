@@ -28,6 +28,16 @@ Each milestone leaves a working simulator and includes its own part of the board
 - **M2.5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
   _Done when_ the owner has done that run on the board.
 
+#### The page "Condenser"
+
+The water half of the loop gets one page of its own, beside "Secondary loop" ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). It comes with M2.2, when it has something to show, and grows with the milestones. It has three columns, in the order the water flows:
+
+1. **Condenser:** pressure and temperature, air extraction and cooling water (M2.2).
+2. **Hotwell:** level, makeup and reject (M2.2), and the condensate pumps below it (M2.3).
+3. **Feedwater heating:** the stand-in heater (M2.3), later the heaters on extraction steam (epic 3), and a deaerator if there is one (open question 4).
+
+The feedwater pumps stay on "Secondary loop", next to the feedwater flow.
+
 ### Epic 3: turbine and generator
 
 Run-up, synchronising, load and trips, with the bypass taking over when the turbine trips. The real electrical output replaces the estimate, extraction steam replaces the stand-in heater, and full power returns. The main steam isolation valves and the average temperature modes of the bypass come here too. The electrical side is a milestone of its own in this epic. The epic is split into milestones when epic 2 is nearly done.
@@ -53,6 +63,7 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** Answered in [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md).
 2. **Shrink and swell of the steam generator level (M2.3).** Leaving it out is simpler; it is also what makes level control hard in a real plant.
 3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. To be chosen when epic 3 is split up.
+4. **A deaerator (M2.3).** Steamboiler has one; this plan does not yet. It adds a tank with a level, a pressure and trips of its own, between the condensate and the feedwater pumps. The reference plant notes do not mention one, so the research for M2.3 has to find out whether the plant has it, or removes the air in the condenser. It cannot replace the feedwater heaters: it works far below the 227 °C of the feedwater.
 
 ## Consequences
 

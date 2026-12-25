@@ -11,7 +11,7 @@ export const PAGE_NAMES: Readonly<Record<Page, string>> = {
   overview: "Overview",
   reactor: "Reactor",
   primary: "Primary loop",
-  secondary: "Steam",
+  secondary: "Secondary loop",
 }
 
 const PAGE_STEPS: Readonly<Record<string, number>> = {

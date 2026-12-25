@@ -1,6 +1,6 @@
 /**
- * The secondary loop panel: the room on the bypass, steam pressure and bypass opening on the wall; on the desk the
- * bypass valve with its switch and knob, and the steam and feedwater flows (ADR 0013).
+ * The secondary loop panel in three columns: steam and feedwater, then the bypass valve with the room on the bypass.
+ * The feedwater pumps and, in the third column, the turbine speed and valve are placeholders (ADR 0013).
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { BypassControl } from "./BypassControl.tsx"
@@ -16,8 +16,30 @@ export function SecondaryLoopPanel({
 }) {
   const percent = (value: number) => `${value.toFixed(1)} %`
   return (
-    <>
-      <div className="wall steam-wall">
+    <div className="steam-columns">
+      <div className="steam-column">
+        <section aria-label="Steam" className="plate">
+          <h2>Steam</h2>
+          <div className="readings stacked">
+            <Reading name="Steam pressure" value={`${snapshot.steamPressure.toFixed(1)} bar`}>
+              <Scale gauge="steamPressure" value={snapshot.steamPressure} limits={snapshot.limits} />
+            </Reading>
+            <Reading name="Steam flow" value={`${snapshot.steamFlow.toFixed(0)} kg/s`} />
+          </div>
+        </section>
+        <section aria-label="Feedwater" className="plate">
+          <h2>Feedwater</h2>
+          <div className="readings">
+            <Reading name="Feedwater flow" value={`${snapshot.feedwaterFlow.toFixed(0)} kg/s`} />
+          </div>
+          <fieldset>
+            <legend>Feedwater pumps</legend>
+            <p className="placeholder">Not installed yet</p>
+          </fieldset>
+        </section>
+      </div>
+      <div className="steam-column">
+        <BypassControl snapshot={snapshot} send={send} />
         <section aria-label="Room on the bypass" className="plate">
           <h2>Room on the bypass</h2>
           <div className="readings">
@@ -29,37 +51,23 @@ export function SecondaryLoopPanel({
                 limit={snapshot.bypassLimit}
               />
             </Reading>
+          </div>
+          <div className="readings">
             <Reading name="Bypass limit" value={percent(snapshot.bypassLimit)} />
             <Reading name="Room left" value={percent(snapshot.bypassRoom)} />
           </div>
         </section>
-        <section aria-label="Steam" className="plate">
-          <h2>Steam</h2>
-          <div className="readings">
-            <Reading name="Steam pressure" value={`${snapshot.steamPressure.toFixed(1)} bar`}>
-              <Scale gauge="steamPressure" value={snapshot.steamPressure} limits={snapshot.limits} />
-            </Reading>
-          </div>
+      </div>
+      <div className="steam-column">
+        <section aria-label="Turbine speed" className="plate">
+          <h2>Turbine speed</h2>
+          <p className="placeholder">Not installed yet</p>
         </section>
-        <section aria-label="Bypass" className="plate">
-          <h2>Bypass</h2>
-          <div className="readings">
-            <Reading name="Bypass opening" value={`${snapshot.bypassOpening.toFixed(0)} %`}>
-              <Scale gauge="bypassOpening" value={snapshot.bypassOpening} limits={snapshot.limits} />
-            </Reading>
-          </div>
+        <section aria-label="Turbine valve" className="plate">
+          <h2>Turbine valve</h2>
+          <p className="placeholder">Not installed yet</p>
         </section>
       </div>
-      <div className="desk">
-        <BypassControl snapshot={snapshot} send={send} />
-        <section aria-label="Steam and feedwater" className="plate">
-          <h2>Steam and feedwater</h2>
-          <div className="readings">
-            <Reading name="Steam flow" value={`${snapshot.steamFlow.toFixed(0)} kg/s`} />
-            <Reading name="Feedwater flow" value={`${snapshot.feedwaterFlow.toFixed(0)} kg/s`} />
-          </div>
-        </section>
-      </div>
-    </>
+    </div>
   )
 }

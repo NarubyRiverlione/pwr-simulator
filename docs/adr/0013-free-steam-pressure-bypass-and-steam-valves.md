@@ -25,8 +25,9 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 
 ## Board
 
-- A page for the secondary loop, laid out like the primary loop panel: gauges on the wall, controls on the desk. Its title is "Steam", short enough to keep SCRAM on the first row of the header at 1280 px.
-- **"Room on the bypass" comes first**: the heat to the steam generators against the most the bypass can take at this pressure. In automatic the pressure stays flat until the valve is fully open, so a pressure gauge alone warns too late. The reactor page shows the same reading, as that is where rods are withdrawn.
+- A page for the secondary loop, in three columns: steam and feedwater, with a placeholder for the feedwater pumps; the bypass valve with the room on the bypass below it; and placeholders for the turbine speed and the turbine valve, which come with epic 3. It was first laid out like the primary loop panel, with gauges on the wall and controls on the desk. Its title is "Secondary loop". Every page gives its title the same width in the header, over two lines if needed, so the status LCD keeps its width and SCRAM stays on the first row at 1280 px.
+- **Plan for the third column in epic 3**, after the turbine panel of steamboiler: *Turbine speed* has the speed with its scale, the speed modes free, ramp up and hold, a lamp for synchronised, and buttons for the run-up points. *Turbine valve*, below it, has the opening, the steam flow to the turbine and a knob like that of the bypass valve, which works only in free, as the controller moves the valve in the other modes. Still open: the rated speed and the run-up points, which need a source; another name for the mode "hold", as the knob has a HOLD position too; and the place of the turbine trip and its reset.
+- **"Room on the bypass"** sits below the valve it is about: the heat to the steam generators against the most the bypass can take at this pressure. In automatic the pressure stays flat until the valve is fully open, so a pressure gauge alone warns too late. The reactor page shows the same reading, as that is where rods are withdrawn.
 - Setpoint and opening are changed with a **knob: LOWER, HOLD, RAISE**, faster the further it is turned, and it springs back to HOLD. There are no input fields. It works in real seconds, so a setpoint does not race away at a high playback speed.
 - Alarms: yellow for **Bypass near its limit** (heat at 80 % of what the bypass can take, A), **Bypass at its limit** (fully open with the pressure above the setpoint) and **Steam relief valve open**; red for **Steam safety valve open**. The existing alarm becomes "Pressurizer relief or safety valve open".
 
@@ -36,7 +37,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 - **No steam volume:** simpler, and at first recommended. Rejected because M2.1 rewrites this calculation anyway.
 - **A main steam isolation valve:** put off to epic 3. In M2.1 the bypass is all there is behind it and never sticks, so it would only do what closing the bypass does.
 - **A knob that stays where it is turned**, as in steamboiler: rejected. Forgotten, it runs the setpoint to its end.
-- **A single bar of heat against all valves, or a strip on the reactor page:** tried in a prototype. The usual layout won, as it matches the other panels.
+- **A single bar of heat against all valves, or a strip on the reactor page:** tried in a prototype. The usual layout with separate plates won, as it matches the other panels.
 
 ## Consequences
 
