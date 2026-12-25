@@ -10,6 +10,8 @@ Browser only. MVP 0.2 is live at <https://narubyriverlione.github.io/pwr-simulat
 - **Comments**: file-level doc block at the top only, single-line comments elsewhere.
 - **Readouts**: the default style for every value on the board is the LCD of the reactor panel: the name above, the value and its unit on a green LCD (`Reading` and `.lcd`; `.mimic .value` on the overview diagram). A panel adds the gauge scale where the value has one. The plant time clock in the header stays dark on purpose: it belongs to the simulator, not to the plant.
 
+- **Screen sizes**: verify a layout change in the browser on both a big and a small screen: at 1920px wide and on a laptop at 1280px. Unit tests do not see a panel that wraps.
+
 - **Scope**: the MVP is the primary loop and a simple steam generator (`docs/adr/0002`), with its own physics. It is independent of `../steamboiler` and `../ReactorSim` (the RBMK plan).
 
 ## Starting work
