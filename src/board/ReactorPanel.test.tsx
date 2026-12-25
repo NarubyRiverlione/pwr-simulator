@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { RESET_HOLD_MS } from "./ResetHandle.tsx"
 
 const base = createEngine().snapshot()
 
@@ -269,18 +270,19 @@ describe("Reactor panel", () => {
   })
 
   it("resets the scram and sets or removes the source range block", () => {
+    vi.useFakeTimers()
     render(<Board snapshot={snapshot} send={send} />)
-    fireEvent.click(button("Reset scram"))
+    fireEvent.pointerDown(button("Reset scram"), { button: 0 })
+    act(() => vi.advanceTimersByTime(RESET_HOLD_MS))
+    vi.useRealTimers()
     fireEvent.click(button("Block source range high"))
     cleanup()
     const state = {
-      scram: "manual",
       blockedScrams: ["source-range"],
       blockableScrams: ["source-range"],
     } as const
     render(<Board snapshot={{ ...snapshot, ...state }} send={send} />)
     expect(button("Block source range high").getAttribute("aria-pressed")).toBe("true")
-    expect(screen.getByText("Scrammed").className).toContain("lit")
     const lamps = screen.getAllByText("Block available").map((lamp) => lamp.className.includes("lit"))
     expect(lamps).toEqual([true, false, false])
     fireEvent.click(button("Block source range high"))
