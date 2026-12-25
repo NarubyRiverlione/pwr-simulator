@@ -26,7 +26,18 @@ A bank does little at the start and end of its travel. The overlap lets the next
 
 ## Whole steps
 
-Rods come to rest on a whole step only. A step that has started is finished in the direction the rods were going; they never go back. This holds however a movement ends: letting go of the lever, a second press or switching Latch off, choosing other rods, a withdrawal block, or leaving the page or the window. So a short tap moves the selected rods exactly one step, and a lever pushed the other way waits for that step before the rods turn. A scram is the exception: the rods drop.
+Rods come to rest on a whole step only. A step that has started is finished in the direction the rods were going; they never go back. This holds however a movement ends: letting go of the lever, a second press or switching Latch off, choosing other rods, a withdrawal block, or leaving the page or the window. A lever pushed the other way waits for that step before the rods turn. A scram is the exception: the rods drop.
+
+## Taps
+
+A tap is a press shorter than 0.3 s of plant time (assumed). It moves its rods exactly one step, at both rod speeds. A longer press moves the rods for as long as the lever is held; on fast they may wait on the first step until the 0.3 s have passed. With Latch on, a click is no tap: it leaves the lever engaged and the rods run until stopped.
+
+- Every tap counts, in both directions, and they are carried out in the order made. Two quick taps out give two steps; out then in returns to the start. So does a longer press made while its rods finish an earlier step: it owes a step of its own.
+- A tap moves the rods selected when it was made, whatever is selected afterwards. It does not wait for rods it does not move.
+- A lever held on rods with taps waiting follows after those taps.
+- A tap that cannot move its rods any further is used up.
+- Waiting taps are cleared by a second press on a latched lever, switching Latch off, leaving the page or the window with Latch on, and a scram. Letting the lever go does not clear them. A step that has started is still finished, except in a scram.
+- A withdrawal block drops the waiting taps out it applies to; they do not run once it lifts. Taps in are never blocked.
 
 The critical and power presets stand on the whole step nearest to critical. Each holds the boron concentration that balances it there, within a fraction of a ppm of 825 (ADR 0010).
 

@@ -187,6 +187,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
   const protect = () => {
     if (protection.update(readings(), rods.pullingOut()) && speed > 1) setSpeed(1)
+    if (protection.scrammed()) rods.clearTaps()
   }
 
   // Freezes the plant once a limit is reached
