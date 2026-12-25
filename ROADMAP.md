@@ -64,10 +64,6 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 
 | Ticket | Milestone |
 | ------ | --------- |
-| [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: concentration, borate and dilute | M1.2 Boron |
-| [#63](https://github.com/NarubyRiverlione/pwr-simulator/issues/63) Reference cards for the operator, opened with a button | M1.2 Boron |
-| [#64](https://github.com/NarubyRiverlione/pwr-simulator/issues/64) Rods come to rest between two steps | M1.2 Boron |
-| [#65](https://github.com/NarubyRiverlione/pwr-simulator/issues/65) Rod lever: taps lost, doubled or not cancelled, and a refused withdrawal drops its alarm | M1.2 Boron |
 | [#69](https://github.com/NarubyRiverlione/pwr-simulator/issues/69) Engine: command groups in a list instead of a chain in perform | M2.1 Steam and bypass |
 | [#71](https://github.com/NarubyRiverlione/pwr-simulator/issues/71) Code review defects: latched lever after scram, Escape on preset menu, port in use, stale refusal | M2.1 Steam and bypass |
 | [#73](https://github.com/NarubyRiverlione/pwr-simulator/issues/73) Rod lever: a latched lever let go before a scram still counts as held on out | M2.1 Steam and bypass |
