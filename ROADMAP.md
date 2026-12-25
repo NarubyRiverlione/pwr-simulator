@@ -44,7 +44,7 @@ Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#73](https://github.com/NarubyRiverlione/pwr-simulator/issues/73) Rod lever: a latched lever let go before a scram still counts as held on out | M2.1 Steam and bypass | needs-triage |  |  |  |
+| 1 | [#73](https://github.com/NarubyRiverlione/pwr-simulator/issues/73) Rod lever: a latched lever let go before a scram still counts as held on out | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  |  |
 | 2 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
 | 3 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
 | 4 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
