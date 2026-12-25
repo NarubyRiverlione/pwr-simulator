@@ -23,13 +23,14 @@
     "sim:serve": "tsx sim/serve.ts",
     "sim:view": "tsx sim/view.ts",
     "roadmap": "node scripts/roadmap.ts",
-    "crap": "vitest run --coverage && npx --yes @barney-media/crap-typescript"
+    "crap": "vitest run --coverage && crap-typescript"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@barney-media/crap-typescript": "2.1.0",
     "@biomejs/biome": "2.6.11",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
