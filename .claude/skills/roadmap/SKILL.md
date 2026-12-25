@@ -20,7 +20,8 @@ Report each of these, or that there is none. Fix one only when the user asks.
 - A milestone whose tickets are all closed while the milestone is open.
 - A closed ticket without a milestone that belongs to one (`gh issue list --author NarubyRiverlione --state closed --json number,title,milestone`).
 - A ticket under "Needs validation" without a section in `docs/validation.md`, or a section whose ticket no longer has the label.
-- A difference between the lists under `## Milestones` in `README.md` and the GitHub milestones: item `n` of the reactor is the milestone titled `M<n> <name>`, item `n` of an epic is `<epic> M<n> <name>`, and those after the epics are in `AFTER_EPICS` in `scripts/roadmap.ts`.
+- A difference between the lists under `## Milestones` in `README.md` and the GitHub milestones, which are named `M<epic>.<step> <name>`, or have no number when they come after the epics.
+- An epic number that is not in `EPICS` in `scripts/roadmap.ts`.
 
 ## 3. Commit
 

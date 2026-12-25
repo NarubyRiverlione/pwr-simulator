@@ -2,35 +2,35 @@
 
 **Status: accepted.** Replaces the automatic secondary side of [ADR 0002](0002-mvp-is-the-primary-loop-with-an-automatic-secondary-side.md) and changes the steam generator of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Their decisions stay in force until the milestone that rewrites them is built.
 
-Today the secondary side runs itself: the steam generator holds a set pressure, the steam flow is worked out from it, and matching feedwater appears. The reactor never feels a demand for steam. The end goal is that the operator runs the **whole plant**, from cold shutdown to delivering power and back. The way there is two epics: first a working secondary loop without a turbine, then the turbine and generator.
+Today the secondary side runs itself: the steam generator holds a set pressure, the steam flow is worked out from it, and matching feedwater appears. The reactor never feels a demand for steam. The end goal is that the operator runs the **whole plant**, from cold shutdown to delivering power and back. The way there is two epics, after the reactor as epic 1: first a working secondary loop without a turbine (epic 2), then the turbine and generator (epic 3).
 
 ## Decisions
 
 - **The operator runs the whole plant**, not only the reactor. Condenser, feedwater and turbine are things to operate, not scenery.
 - **Steam generator pressure becomes a result.** The valve position and the pressure set the steam flow; the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Taking more steam cools the coolant, and reactor power follows without a rod moving.
 - **The loop comes before the turbine.** With only a bypass valve from the steam generators to the condenser, the water loop closes early and its mass and energy balances can be checked before a turbine complicates them. It is also the order of a real start-up.
-- **The bypass carries only part of full load**, about 40 % (A, to be sourced). Above that the pressure rises until the coolant warms and reactor power falls back, with the relief valves as the backstop. Full power is therefore out of reach until epic B.
-- **A stand-in heater warms the feedwater** until turbine extraction steam replaces it in epic B. Its heat is counted openly in the energy balance.
-- **Every new system has automatic and manual**, automatic by default as pressure control is today, because one person cannot run every system by hand at once. The exception is the feedwater in M3, which is manual only until M4 adds its control.
+- **The bypass carries only part of full load**, about 40 % (A, to be sourced). Above that the pressure rises until the coolant warms and reactor power falls back, with the relief valves as the backstop. Full power is therefore out of reach until epic 3.
+- **A stand-in heater warms the feedwater** until turbine extraction steam replaces it in epic 3. Its heat is counted openly in the energy balance.
+- **Every new system has automatic and manual**, automatic by default as pressure control is today, because one person cannot run every system by hand at once. The exception is the feedwater in M2.3, which is manual only until M2.4 adds its control.
 
-### Epic A: secondary loop
+### Epic 2: secondary loop
 
 Each milestone leaves a working simulator and includes its own part of the board. Only the next milestone gets detailed tickets, after its research.
 
-- **M1, steam and bypass:** free steam pressure, the bypass valve in automatic (holding a pressure setpoint) or manual, and relief valves to the atmosphere. Bypass steam leaves the model; feedwater stays automatic.
+- **M2.1, steam and bypass:** free steam pressure, the bypass valve in automatic (holding a pressure setpoint) or manual, and relief valves to the atmosphere. Bypass steam leaves the model; feedwater stays automatic.
   _Done when_ opening the bypass at power raises reactor power without touching the rods, and hot standby holds its pressure in automatic.
-- **M2, condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject. The bypass is blocked without vacuum. The automatic feedwater now draws from the hotwell.
+- **M2.2, condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject. The bypass is blocked without vacuum. The automatic feedwater now draws from the hotwell.
   _Done when_ the water mass balances over the loop, and losing vacuum closes the bypass and leaves the pressure to the relief valves.
-- **M3, condensate and feedwater pumps:** real pumps and valves, operated by hand, and the stand-in heater. Steam generator level becomes real.
+- **M2.3, condensate and feedwater pumps:** real pumps and valves, operated by hand, and the stand-in heater. Steam generator level becomes real.
   _Done when_ the operator can hold the level by hand at steady power, and stopping the pumps makes it fall.
-- **M4, control and protection:** automatic level control for the steam generators and the hotwell, level alarms, the low level scram and pump trips.
+- **M2.4, control and protection:** automatic level control for the steam generators and the hotwell, level alarms, the low level scram and pump trips.
   _Done when_ the loop runs unattended in automatic, and a lost feedwater pump ends in a scram.
-- **M5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
+- **M2.5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
   _Done when_ the owner has done that run on the board.
 
-### Epic B: turbine and generator
+### Epic 3: turbine and generator
 
-Run-up, synchronising, load and trips, with the bypass taking over when the turbine trips. The real electrical output replaces the estimate, extraction steam replaces the stand-in heater, and full power returns. The electrical side is a milestone of its own in this epic. The epic is split into milestones when epic A is nearly done.
+Run-up, synchronising, load and trips, with the bypass taking over when the turbine trips. The real electrical output replaces the estimate, extraction steam replaces the stand-in heater, and full power returns. The electrical side is a milestone of its own in this epic. The epic is split into milestones when epic 2 is nearly done.
 
 ### After the epics
 
@@ -44,25 +44,25 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 
 - **Turbine before condenser and feedwater:** rejected. The turbine would run on a loop that is not closed, and a real one needs vacuum before it rolls.
 - **One milestone for the whole secondary loop:** rejected. It is too big to keep an overview.
-- **A bypass for 100 % load:** rejected. It would keep full power reachable during epic A, but take away the limit that gives the turbine its purpose.
+- **A bypass for 100 % load:** rejected. It would keep full power reachable during epic 2, but take away the limit that gives the turbine its purpose.
 - **Feedwater straight from the hotwell, unheated:** rejected. At about 30 °C instead of 227 °C, the same power would make about a third less steam.
 - **Finishing the open tickets first:** rejected. They add value, but none is a major step or blocks this work.
 
 ## Open questions
 
-1. **Bypass capacity, relief valve setpoints and pressure setpoint (M1).** To be sourced for the reference plant.
-2. **Shrink and swell of the steam generator level (M3).** Leaving it out is simpler; it is also what makes level control hard in a real plant.
-3. **What the electrical milestone holds (epic B).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. To be chosen when epic B is split up.
+1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** To be sourced for the reference plant.
+2. **Shrink and swell of the steam generator level (M2.3).** Leaving it out is simpler; it is also what makes level control hard in a real plant.
+3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. To be chosen when epic 3 is split up.
 
 ## Consequences
 
-- **Presets:** 100 % power is hidden during epic A. It may return in epic B for testing; some presets are test aids and go away in the final version. The 1 % and 10 % presets fit within the bypass, but need a new balanced state.
-- **Scenarios:** `hold-power-100` is parked. `raise-power`, `scram-restart` and `start-up` get a target of about 30 % until epic B. The full power targets of the spec are untested in the meantime. Other recorded runs may change with the new steam generator; each is recorded anew only with the owner's approval.
-- **Electrical output:** without a turbine there is none, so the estimate of #53 leaves the overview in M1.
+- **Presets:** 100 % power is hidden during epic 2. It may return in epic 3 for testing; some presets are test aids and go away in the final version. The 1 % and 10 % presets fit within the bypass, but need a new balanced state.
+- **Scenarios:** `hold-power-100` is parked. `raise-power`, `scram-restart` and `start-up` get a target of about 30 % until epic 3. The full power targets of the spec are untested in the meantime. Other recorded runs may change with the new steam generator; each is recorded anew only with the owner's approval.
+- **Electrical output:** without a turbine there is none, so the estimate of #53 leaves the overview in M2.1.
 - **Releases:** not tied to a milestone or epic; the owner merges to `main` when it suits. The live site may be without full power for a while.
-- **ADRs:** M1 rewrites the steam generator parts of ADR 0003 and ADR 0006. M4 rewrites ADR 0007, which leaves the level scrams out because the levels are automatic. ADR 0002 stays as the record of the MVP.
+- **ADRs:** M2.1 rewrites the steam generator parts of ADR 0003 and ADR 0006. M2.4 rewrites ADR 0007, which leaves the level scrams out because the levels are automatic. ADR 0002 stays as the record of the MVP.
 - **Research:** the reference plant notes hold almost nothing on the bypass, condenser and feedwater. Each milestone starts with its own research.
-- **Engine:** epic B needs entropy from the water module, and an answer to the moisture of saturated steam that expands in a turbine.
+- **Engine:** epic 3 needs entropy from the water module, and an answer to the moisture of saturated steam that expands in a turbine.
 - **`CLAUDE.md`:** the scope line changes from the MVP to this plan when this ADR is accepted.
-- **GitHub:** milestones are created only after acceptance, named "Secondary loop M1" and so on, as the numbers M1 to M3 are taken.
+- **GitHub:** a milestone is named `M<epic>.<step> <name>`. Epic 1 is the reactor, which came before this plan: M1.1 MVP and M1.2 Boron. What comes after the epics has no number.
 - **Glossary:** new terms (bypass valve, relief valve, condenser, hotwell, makeup) land with the tickets that build them. "Secondary side" and "Electrical output" change then.

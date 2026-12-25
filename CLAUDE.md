@@ -12,7 +12,7 @@ Browser only. Version 0.3 (the MVP plus boron) is live at <https://narubyriverli
 
 - **Screen sizes**: verify a layout change in the browser on both a big and a small screen: at 1920px wide and on a laptop at 1280px. Unit tests do not see a panel that wraps.
 
-- **Scope**: the whole plant, built in two epics: first the secondary loop, then the turbine and generator (`docs/adr/0012`). Ideas and equations may come from `../steamboiler`, never its code or constants. It is independent of `../ReactorSim` (the RBMK plan).
+- **Scope**: the whole plant, built in epics: the reactor (1), the secondary loop (2), the turbine and generator (3) (`docs/adr/0012`). A milestone is named `M<epic>.<step> <name>`. Ideas and equations may come from `../steamboiler`, never its code or constants. It is independent of `../ReactorSim` (the RBMK plan).
 
 ## Only the owner's issues and comments
 
