@@ -728,6 +728,11 @@ aside {
   justify-content: center;
 }
 
+.readings .together {
+  display: flex;
+  gap: 12px;
+}
+
 .readings .lcd {
   display: block;
   min-width: 10rem;

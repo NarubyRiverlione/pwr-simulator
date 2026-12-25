@@ -17,18 +17,21 @@ type CoolantProps = Limits & Pick<Snapshot, "coolantAverage" | "pressure">
 // The last one says that the instrument is off
 type Row = readonly [string, string, Gauge?, number?, boolean?]
 
-type PlateProps = Limits & { label: string; title: string; rows: readonly Row[] }
+// The rows in `together` follow the others and wrap as one
+type PlateProps = Limits & { label: string; title: string; rows: readonly Row[]; together?: readonly Row[] }
 
-function GaugePlate({ label, title, rows, limits }: PlateProps) {
+function GaugePlate({ label, title, rows, together, limits }: PlateProps) {
+  const reading = ([name, text, gauge, value, off]: Row) => (
+    <Reading key={name} name={name} value={text}>
+      {gauge && <Scale gauge={gauge} value={value ?? null} limits={limits} off={off} />}
+    </Reading>
+  )
   return (
     <section aria-label={label} className="plate">
       <h2>{title}</h2>
       <div className="readings">
-        {rows.map(([name, text, gauge, value = null, off]) => (
-          <Reading key={name} name={name} value={text}>
-            {gauge && <Scale gauge={gauge} value={value} limits={limits} off={off} />}
-          </Reading>
-        ))}
+        {rows.map(reading)}
+        {together && <div className="together">{together.map(reading)}</div>}
       </div>
     </section>
   )
@@ -47,10 +50,14 @@ export function NeutronReadings({
     ["Reactor power", formatReactorPower(power), "power", power],
     ["Source range", sourceOff ? "OFF" : formatCountRate(countRate), "countRate", countRate, sourceOff],
     ["Intermediate range", formatReactorPower(power), "intermediateRange", power],
+  ]
+  const together: readonly Row[] = [
     ["Reactivity ρ", formatReactivity(reactivity)],
     ["Reactor period", formatPeriod(period), "period", period ?? undefined],
   ]
-  return <GaugePlate label="Neutron readings" title="Neutrons" rows={rows} limits={limits} />
+  return (
+    <GaugePlate label="Neutron readings" title="Neutrons" rows={rows} together={together} limits={limits} />
+  )
 }
 
 export function CoolantReadings({ coolantAverage, pressure, limits }: CoolantProps) {
