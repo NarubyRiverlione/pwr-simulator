@@ -22,6 +22,10 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q65.2** Leaving the page or the window with Latch off keeps the waiting taps. Proposal: keep.
 - **Q65.3** With Latch on, a click followed by another selection before the next engine step moves nothing, as a latched press is not a tap. Proposal: keep.
 
+### #71 Code review defects
+
+- **Q71.1** With Latch on, press Out and let go, then scram: the scram takes the lever, but the engine still counts it as held on out until the next press and release. If the coolant then drops below 288 °C, the coolant cold alarm could rise with nobody on the lever. This was already so before #71. Proposal: fix it in a new ticket.
+
 ## To check per ticket
 
 ### #11 Boron: concentration, borate and dilute
@@ -70,6 +74,18 @@ Good to know:
 - The table text is a little smaller than on the board; otherwise the cards would cover rod control and the left column at 1280 px.
 - No golden or edge run changed.
 - CRAP: none above 6. `GaugePlate` and `reading` got no score, as the tool could not match their coverage.
+
+### #71 Code review defects
+
+- Pause with all rods in, Latch on, SA, press Out, SCRAM, hold reset, resume: the rods stay in and the lever is released.
+- On the reactor or primary loop page, open the preset menu and press Esc: the menu closes and the page stays. A second Esc goes to the overview.
+- Start `pnpm sim:serve` twice: the second prints one line that names the port and `PORT`.
+
+Good to know:
+
+- A refusal still stays in the status as before; only the comment in the engine changed.
+- No golden or edge run changed.
+- CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7. `speedOf` got no score, as the tool could not match its coverage.
 
 ## Not tested yet
 
