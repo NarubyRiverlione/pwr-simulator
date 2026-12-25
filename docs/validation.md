@@ -46,6 +46,21 @@ Good to know:
 - No golden or edge run changed.
 - CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `hold` and `move` 7. `hold` is new in this list, for the one branch the fix added. `speedOf` got no score, as the tool could not match its coverage.
 
+### #74 No full power until the turbine
+
+- The preset menu, and "Choose another" at the end of a session, do not offer 100 % power.
+- The overview shows no electrical output, and nothing looks missing where it was.
+- Raise power from the critical preset to about 30 %: the coolant average settles at about 297 °C and the steam pressure at about 74 bar.
+
+Good to know:
+
+- `pump-lost` was not named in the ticket, but uses the same operator: it now loses the pump at about 30 % instead of full power. Its other checks are unchanged.
+- The checks at 30 % follow from the model, with the width of the full power bands; the derivation is in `sim/golden/bands.ts` and the closing comment. #75 changes the steam pressure, so it works them out anew.
+- A scram from 30 % still gives the alarm "Pressurizer pressure low".
+- Only `raise-power`, `scram-restart` and `start-up` were recorded anew.
+- Seen, not changed: "Out of service" at the residual heat removal on the overview is slightly wider than its LCD.
+- CRAP above 6: `approachByDilution` 10, not changed by this ticket. The methods of `Overview` got no score.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
