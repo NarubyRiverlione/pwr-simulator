@@ -127,6 +127,25 @@ One borating or diluting run: a set amount of boric acid or pure water that goes
 **Mixing lag**:
 How far the boron concentration is behind an injection, as the coolant takes time to go round.
 
+**Recovery**:
+Turning the coolant displaced by injections back into pure water and boric acid.
+
+**Extraction tank**:
+The tank that holds the coolant displaced by injections until it is recovered.
+_Avoid_: Holdup tank
+
+**Evaporator**:
+The vessel that boils extracted coolant to separate its water from its boron.
+
+**Concentrate**:
+What stays in the evaporator as the water boils off.
+
+**Water tank**:
+The supply of pure water for diluting.
+
+**Boric acid tank**:
+The supply of boric acid for borating.
+
 **Moderator coefficient**:
 The change in reactivity for each degree the coolant warms.
 
