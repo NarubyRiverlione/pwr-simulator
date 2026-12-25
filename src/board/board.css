@@ -884,3 +884,28 @@ button.scram:active:enabled {
     fill: #666;
   }
 }
+
+/* A small laptop screen: a compact core display, so the two sets of banks stay side by side */
+@media (width < 1600px) {
+  .core-display {
+    gap: 8px;
+  }
+
+  .core-display .control-banks {
+    padding-left: 8px;
+  }
+
+  .banks,
+  .groups {
+    gap: 2px;
+  }
+
+  .bank {
+    padding: 2px 1px;
+  }
+
+  .rod-group {
+    min-width: 1.9rem;
+    font-size: 11px;
+  }
+}
