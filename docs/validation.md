@@ -22,6 +22,13 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q65.2** Leaving the page or the window with Latch off keeps the waiting taps. Proposal: keep.
 - **Q65.3** With Latch on, a click followed by another selection before the next engine step moves nothing, as a latched press is not a tap. Proposal: keep.
 
+### #63 Reference cards
+
+- **Q63.1** Loading a preset leaves an open card open; only its buttons and leaving the page close it. Proposal: keep.
+- **Q63.2** In a window 1280 px wide and 720 px high the board is taller than the window, as before, so the lower edge of the boron card needs a scroll, like its subpanel. At 800 px high it fits. Proposal: accept.
+- **Q63.3** In a window of 1600 px or wider the boron card covers part of the coolant readings, not only of the core display. Proposal: accept, as the card can be closed.
+- **Q63.4** The session end panel lies over an open card. Proposal: keep.
+
 ## To check per ticket
 
 ### #11 Boron: concentration, borate and dilute
@@ -56,6 +63,20 @@ Good to know:
 - A tap out on a control bank is dropped if a shutdown bank starts in during the same engine step.
 - No golden or edge run was recorded anew.
 - CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7.
+
+### #63 Reference cards
+
+On the reactor page:
+
+- "?" on Neutrons: the startup rate card opens below it, over the core display. Move rods with the card open.
+- "?" on Boron control: the boron dosing card replaces it and opens to the left. Start and stop an injection with the card open.
+- Close a card with its "?" and with its ✕. Open one, press Esc and come back: no card.
+
+Good to know:
+
+- The table text is a little smaller than on the board; otherwise the cards would cover rod control and the left column at 1280 px.
+- No golden or edge run changed.
+- CRAP: none above 6. `GaugePlate` and `reading` got no score, as the tool could not match their coverage.
 
 ## Not tested yet
 
