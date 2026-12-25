@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
 
-- **Q75.1** The new page is titled "Steam". "Secondary loop" pushed SCRAM to the second row of the header at 1280 px in the headless browser of the worker. Keep "Steam"?
+None at the moment.
 
 ## To check per ticket
 

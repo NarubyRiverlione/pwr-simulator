@@ -25,7 +25,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 
 ## Board
 
-- A page for the secondary loop, laid out like the primary loop panel: gauges on the wall, controls on the desk. Its title is short enough to keep SCRAM on the first row of the header at 1280 px.
+- A page for the secondary loop, laid out like the primary loop panel: gauges on the wall, controls on the desk. Its title is "Steam", short enough to keep SCRAM on the first row of the header at 1280 px.
 - **"Room on the bypass" comes first**: the heat to the steam generators against the most the bypass can take at this pressure. In automatic the pressure stays flat until the valve is fully open, so a pressure gauge alone warns too late. The reactor page shows the same reading, as that is where rods are withdrawn.
 - Setpoint and opening are changed with a **knob: LOWER, HOLD, RAISE**, faster the further it is turned, and it springs back to HOLD. There are no input fields. It works in real seconds, so a setpoint does not race away at a high playback speed.
 - Alarms: yellow for **Bypass near its limit** (heat at 80 % of what the bypass can take, A), **Bypass at its limit** (fully open with the pressure above the setpoint) and **Steam relief valve open**; red for **Steam safety valve open**. The existing alarm becomes "Pressurizer relief or safety valve open".
