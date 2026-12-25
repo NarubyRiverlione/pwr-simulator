@@ -40,11 +40,11 @@ Not split into milestones yet.
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
 
-Next: [#74](https://github.com/NarubyRiverlione/pwr-simulator/issues/74) No full power until the turbine: preset, electrical output and scenarios
+Next: nothing ready.
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#74](https://github.com/NarubyRiverlione/pwr-simulator/issues/74) No full power until the turbine: preset, electrical output and scenarios | M2.1 Steam and bypass | ready-for-agent |  |  | [#75](https://github.com/NarubyRiverlione/pwr-simulator/issues/75) |
+| 1 | [#74](https://github.com/NarubyRiverlione/pwr-simulator/issues/74) No full power until the turbine: preset, electrical output and scenarios | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  | [#75](https://github.com/NarubyRiverlione/pwr-simulator/issues/75) |
 | 2 | [#75](https://github.com/NarubyRiverlione/pwr-simulator/issues/75) Free steam pressure, held by the bypass valve | M2.1 Steam and bypass | ready-for-agent |  | [#74](https://github.com/NarubyRiverlione/pwr-simulator/issues/74) | [#76](https://github.com/NarubyRiverlione/pwr-simulator/issues/76) |
 | 3 | [#76](https://github.com/NarubyRiverlione/pwr-simulator/issues/76) Operate the bypass valve: automatic, manual and pressure setpoint | M2.1 Steam and bypass | ready-for-agent |  | [#75](https://github.com/NarubyRiverlione/pwr-simulator/issues/75) | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) [#78](https://github.com/NarubyRiverlione/pwr-simulator/issues/78) |
 | 4 | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) Low temperature shut-off of the bypass valve, with override | M2.1 Steam and bypass | ready-for-agent |  | [#76](https://github.com/NarubyRiverlione/pwr-simulator/issues/76) | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |
