@@ -312,7 +312,7 @@ aside {
 }
 
 .boron-control {
-  width: 38rem;
+  width: 39rem;
 }
 
 .boron-layout {
@@ -359,30 +359,52 @@ aside {
 }
 
 .dial {
+  --centre: 4.35rem;
+
   position: relative;
-  width: 13.2rem;
-  height: 5.6rem;
+  width: 14.2rem;
+  height: 5.7rem;
 }
 
-/* The marks stand on two arcs around the knob */
+/* From the centre of the knob to the outer mark of a position */
+.dial label,
+.knob {
+  --across: calc(5.8rem * sin(var(--angle)));
+  --up: calc(3.9rem * cos(var(--angle)));
+}
+
+/* The notch line of a position, from the knob through the inner mark to the outer one */
+.dial label::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - var(--centre));
+  left: calc(50% - 1px);
+  width: 2px;
+  height: hypot(var(--across), var(--up));
+  background: #444;
+  rotate: atan2(var(--across), var(--up));
+  transform-origin: bottom;
+}
+
+/* The marks stand on two arcs around the knob and cover the line */
 .dial label > span {
   position: absolute;
-  top: calc(4.1rem - var(--rise) * cos(var(--angle)));
-  left: calc(50% + var(--reach) * sin(var(--angle)));
-  padding: 1px 3px;
+  top: calc(var(--centre) - var(--ring) * var(--up));
+  left: calc(50% + var(--ring) * var(--across));
+  padding: 0 3px;
   translate: -50% -50%;
+  background: #d4d4d4;
   font-size: 0.85rem;
+  line-height: 1.1;
   cursor: pointer;
 }
 
 .dial .water {
-  --rise: 3.5rem;
-  --reach: 5.35rem;
+  --ring: 1;
 }
 
 .dial .acid {
-  --rise: 2.3rem;
-  --reach: 2.75rem;
+  --ring: 0.53;
 }
 
 .dial :focus-visible ~ span {
@@ -401,15 +423,15 @@ aside {
 
 .knob {
   position: absolute;
-  top: 2.7rem;
-  left: calc(50% - 1.4rem);
+  top: calc(var(--centre) - 1.3rem);
+  left: calc(50% - 1.3rem);
   box-sizing: border-box;
-  width: 2.8rem;
-  height: 2.8rem;
+  width: 2.6rem;
+  height: 2.6rem;
   border: 2px solid #111;
   border-radius: 50%;
   background: linear-gradient(#fff, #fff) top / 4px 50% no-repeat #333;
-  rotate: var(--angle);
+  rotate: atan2(var(--across), var(--up));
 }
 
 .core-plate {
