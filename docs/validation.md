@@ -83,6 +83,16 @@ Good to know:
 - No golden or edge run changed.
 - CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7. `speedOf` got no score, as the tool could not match its coverage.
 
+### #69 Command groups in a list
+
+- Nothing to see in the app: the behaviour is unchanged.
+
+Good to know:
+
+- `perform` went from CRAP 7 to 3; no method in `src/engine/engine.ts` is above 6 any more.
+- An unknown command had no test; it has one now.
+- No golden or edge run changed.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
