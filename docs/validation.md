@@ -8,11 +8,34 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here; there are none now.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
+
+### #11 Boron: concentration, borate and dilute
+
+- **Q11.1** Without pumps and without residual heat removal the mixing lag is 10 minutes (A), the same as on residual heat removal alone. Natural circulation by itself would suggest about 5 minutes. Proposal: keep 10 minutes.
+- **Q11.2** The concentration shows two decimals, so that a single litre is visible. The balanced presets therefore read a fraction off 825, such as 824.89 ppm. Proposal: keep.
+- **Q11.3** An injection that reaches its amount is logged ("Borating done"), and one amount field serves borate and dilute. Proposal: keep.
+- **Q11.4** The amount has no upper limit; Stop ends the injection. Proposal: keep.
 
 ## To check per ticket
 
-None now.
+### #11 Boron: concentration, borate and dilute
+
+On the reactor page, third row:
+
+- Hot standby, Dilute 245 L, Start: the concentration falls by about 1 ppm and settles some 40 s after the injection ends; reactivity rises by about 12 pcm.
+- Hot standby, Borate 33 L: about 1 ppm up and 12 pcm down.
+- Cold shutdown with residual heat removal off, Start: refused, and the status LCD says why. Switched off during an injection: the injection stops, is logged and does not resume.
+- Hot standby, Dilute 60000 L at 300×: the alarm "Neutron level rising while shut down" lights and playback drops to 1×.
+- The look of the boron plate, and of the annunciator with ten alarms, at your window size.
+
+Good to know:
+
+- Assumed (A): borate 1.9 L/s, dilute 5.0 L/s, one loop transit as the mixing lag with pumps running, 10 minutes without.
+- `scram-restart` was recorded anew with the owner's approval: the moderator now follows the concentration. The largest difference is 0.217 bar in one pressure sample; the rod positions are the same.
+- Arrow keys and Esc no longer change the page while an input has the focus.
+- The scenario reports have a boron graph.
+- CRAP above 6: `approachByDilution` 10 (a scenario operator), `perform` 7.
 
 ## Not tested yet
 
