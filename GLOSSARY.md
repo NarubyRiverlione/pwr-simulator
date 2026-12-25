@@ -167,6 +167,10 @@ The part of the reactor panel that shows how far each rod group is withdrawn.
 **Annunciator**:
 The row of alarm lamps shown on every page.
 
+**Reference card**:
+A table the operator can open beside the instruments or controls it is about.
+_Avoid_: Cheatsheet, popup
+
 ### Testing
 
 **Scenario**:
