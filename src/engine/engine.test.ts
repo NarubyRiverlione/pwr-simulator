@@ -88,6 +88,14 @@ describe("engine", () => {
     ;(snapshot.pumps as boolean[])[0] = true
     expect(engine.snapshot().pumps[0]).toBe(false)
   })
+
+  it("refuses an unknown command and changes nothing", () => {
+    const engine = createEngine()
+    const before = engine.snapshot()
+    const result = engine.send({ type: "openBypass" } as unknown as Command)
+    expect(result).toEqual({ ok: false, reason: "Unknown command" })
+    expect(engine.snapshot()).toEqual(before)
+  })
 })
 
 describe("power presets", () => {

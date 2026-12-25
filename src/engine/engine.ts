@@ -319,14 +319,23 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
-  const perform = (command: Command): CommandResult =>
-    sessionCommand(command) ??
-    leverCommand(command) ??
-    rodCommand(command) ??
-    protectionCommand(command) ??
-    equipmentCommand(command) ??
-    boronCommand(command) ??
-    refuse("Unknown command")
+  // Asked in this order; the first answer wins
+  const commandGroups = [
+    sessionCommand,
+    leverCommand,
+    rodCommand,
+    protectionCommand,
+    equipmentCommand,
+    boronCommand,
+  ]
+
+  const perform = (command: Command): CommandResult => {
+    for (const group of commandGroups) {
+      const result = group(command)
+      if (result !== undefined) return result
+    }
+    return refuse("Unknown command")
+  }
 
   return {
     send: (command) =>
