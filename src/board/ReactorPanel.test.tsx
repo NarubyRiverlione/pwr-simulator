@@ -296,33 +296,57 @@ describe("Reactor panel", () => {
     render(<Board snapshot={{ ...snapshot, boron: 824.887 }} send={send} />)
     expect([lcd("Boron concentration"), lcd("Injected")]).toEqual(["824.89 ppm", "—"])
     cleanup()
-    const injection = { kind: "dilute", litres: 250, injected: 12.34 } as const
+    const injection = { kind: "dilute", litres: 1000, injected: 999.96 } as const
     render(<Board snapshot={{ ...snapshot, injection }} send={send} />)
-    expect(lcd("Injected")).toBe("12.3 of 250 L")
-    expect(pressed("Dilute")).toBe(true)
+    expect(lcd("Injected")).toBe("999 L")
   })
 
-  it("starts the chosen injection with the set amount, and stops it", () => {
+  const position = (name: string) => screen.getByRole<HTMLInputElement>("radio", { name })
+  const positions = () => screen.getAllByRole<HTMLInputElement>("radio")
+  const marks = () => positions().map((radio) => radio.labels?.[0]?.textContent)
+
+  it("starts the chosen injection with the amount of the switch, and stops it", () => {
     render(<Board snapshot={snapshot} send={send} />)
-    const amount = (value: string) => fireEvent.change(screen.getByRole("spinbutton"), { target: { value } })
-    amount("33")
+    expect(screen.getByRole("group", { name: "Litres of boric acid" })).toBeTruthy()
+    expect(marks()).toEqual(["15", "30", "150", "750", "3500"])
+    expect(position("30").checked).toBe(true)
     fireEvent.click(button("Start"))
+    fireEvent.click(position("750"))
     fireEvent.click(button("Dilute"))
-    expect(screen.getByRole("spinbutton", { name: "Litres of water" })).toBeTruthy()
-    amount("245")
+    expect(screen.getByRole("group", { name: "Litres of water" })).toBeTruthy()
+    expect(marks()).toEqual(["100", "250", "1000", "5000", "25000"])
+    expect(position("5000").checked).toBe(true)
     fireEvent.click(button("Start"))
-    fireEvent.click(button("Borate"))
     fireEvent.click(button("Stop"))
     expect(sent()).toEqual([
-      { type: "startInjection", kind: "borate", litres: 33 },
-      { type: "startInjection", kind: "dilute", litres: 245 },
+      { type: "startInjection", kind: "borate", litres: 30 },
+      { type: "startInjection", kind: "dilute", litres: 5000 },
       { type: "stopInjection" },
     ])
   })
 
-  it("keeps the page while an arrow key is used in the amount", () => {
+  it("locks the switch on the running injection, and keeps its position afterwards", () => {
+    const injection = { kind: "dilute", litres: 1000, injected: 12 } as const
+    const { rerender } = render(<Board snapshot={{ ...snapshot, injection }} send={send} />)
+    const locked = () =>
+      [button("Borate"), button("Dilute"), ...positions()].map((el) => el.matches(":disabled"))
+    expect(new Set(locked())).toEqual(new Set([true]))
+    expect([pressed("Dilute"), position("1000").checked]).toEqual([true, true])
+    expect(button("Stop").matches(":disabled")).toBe(false)
+    rerender(<Board snapshot={snapshot} send={send} />)
+    expect(new Set(locked())).toEqual(new Set([false]))
+    expect([pressed("Dilute"), position("1000").checked]).toEqual([true, true])
+  })
+
+  it("points the switch at no position for an amount it does not have", () => {
+    const injection = { kind: "borate", litres: 33, injected: 1 } as const
+    render(<Board snapshot={{ ...snapshot, injection }} send={send} />)
+    expect(positions().some((radio) => radio.checked)).toBe(false)
+  })
+
+  it("keeps the page while an arrow key is used on the switch", () => {
     render(<Board snapshot={snapshot} send={send} />)
-    fireEvent.keyDown(screen.getByRole("spinbutton"), { key: "ArrowRight" })
+    fireEvent.keyDown(position("30"), { key: "ArrowRight" })
     expect(window.location.hash).toBe("#reactor")
   })
 })

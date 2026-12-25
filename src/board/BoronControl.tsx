@@ -1,62 +1,80 @@
 /**
- * Boron control on the reactor panel: the concentration, the choice of borate or dilute, the amount and the running
- * injection. The engine refuses what cannot be done and the status LCD says why.
+ * Boron control on the reactor panel: the concentration, the choice of borate or dilute, the switch for the amount and
+ * the running injection, which locks both choices. The engine refuses what cannot be done and the status LCD says why.
  */
 import { useState } from "react"
 import type { Command, InjectionKind, Snapshot } from "../engine/index.ts"
+import { AmountSwitch } from "./AmountSwitch.tsx"
 import { formatBoron, formatLitres } from "./format.ts"
 import { Reading } from "./Reading.tsx"
 
-const KINDS: readonly (readonly [InjectionKind, string, string])[] = [
-  ["borate", "Borate", "boric acid"],
-  ["dilute", "Dilute", "water"],
-]
+const KINDS: readonly InjectionKind[] = ["borate", "dilute"]
+
+// The litres per position: a position changes the concentration about as much either way
+const SUPPLIES = {
+  borate: { label: "Borate", supply: "boric acid", amounts: [15, 30, 150, 750, 3500] },
+  dilute: { label: "Dilute", supply: "water", amounts: [100, 250, 1000, 5000, 25000] },
+} as const
+
+const NORMAL_TRIM = 1
 
 type Props = Pick<Snapshot, "boron" | "injection"> & { send: (command: Command) => void }
 
+// The kind and switch position of an injection; -1 for an amount the switch does not have
+const settingOf = ({ kind, litres }: { kind: InjectionKind; litres: number }) => ({
+  kind,
+  position: SUPPLIES[kind].amounts.findIndex((amount) => amount === litres),
+})
+
 export function BoronControl({ boron, injection, send }: Props) {
-  const [picked, setPicked] = useState<InjectionKind>("borate")
-  const [amount, setAmount] = useState("")
-  // A running injection shows its own kind
-  const kind = injection?.kind ?? picked
-  const supply = KINDS.find(([other]) => other === kind)?.[2]
-  const running =
-    injection === null ? "—" : `${formatLitres(injection.injected)} of ${formatLitres(injection.litres)} L`
+  const running = injection && settingOf(injection)
+  // Starts from a running injection, so that leaving the page and coming back does not turn the switch
+  const [picked, setPicked] = useState(running ?? { kind: "borate" as InjectionKind, position: NORMAL_TRIM })
+  const { kind, position } = running ?? picked
+  const { supply, amounts } = SUPPLIES[kind]
+  const litres = amounts[position]
 
   return (
     <section className="plate boron-control">
       <h2>Boron</h2>
-      <div className="readings">
-        <Reading name="Boron concentration" value={formatBoron(boron)} />
-        <Reading name="Injected" value={running} />
+      <div className="boron-layout">
+        <div>
+          <div className="readings">
+            <Reading name="Boron concentration" value={formatBoron(boron)} />
+            <Reading name="Injected" value={injection ? formatLitres(injection.injected) : "—"} />
+          </div>
+          <div className="controls">
+            {KINDS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={kind === value}
+                disabled={running !== null}
+                onClick={() => setPicked({ kind: value, position })}
+              >
+                {SUPPLIES[value].label}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={litres === undefined}
+              onClick={() => litres !== undefined && send({ type: "startInjection", kind, litres })}
+            >
+              Start
+            </button>
+            <button type="button" onClick={() => send({ type: "stopInjection" })}>
+              Stop
+            </button>
+          </div>
+        </div>
+        <AmountSwitch
+          name={`Litres of ${supply}`}
+          amounts={amounts}
+          position={position}
+          locked={running !== null}
+          onTurn={(next) => setPicked({ kind, position: next })}
+        />
       </div>
-      <form
-        className="controls"
-        onSubmit={(event) => {
-          event.preventDefault()
-          send({ type: "startInjection", kind, litres: Number(amount) })
-        }}
-      >
-        {KINDS.map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={kind === value} onClick={() => setPicked(value)}>
-            {label}
-          </button>
-        ))}
-        <label>
-          Litres of {supply}{" "}
-          <input
-            type="number"
-            min="0"
-            step="any"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-        </label>
-        <button type="submit">Start</button>
-        <button type="button" onClick={() => send({ type: "stopInjection" })}>
-          Stop
-        </button>
-      </form>
     </section>
   )
 }

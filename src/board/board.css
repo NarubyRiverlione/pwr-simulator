@@ -237,11 +237,72 @@ aside {
 }
 
 .boron-control {
-  width: 34rem;
+  width: 36rem;
 }
 
-.boron-control input {
-  width: 6rem;
+.boron-layout {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.boron-layout .readings {
+  flex-wrap: nowrap;
+}
+
+.plate .amount-switch {
+  margin: 0;
+  padding: 0 4px 4px;
+}
+
+.dial {
+  position: relative;
+  width: 10.5rem;
+  height: 5.6rem;
+}
+
+/* The marks stand on an arc around the knob */
+.dial label {
+  position: absolute;
+  top: calc(4.2rem - 3.4rem * cos(var(--angle)));
+  left: calc(50% + 4rem * sin(var(--angle)));
+  padding: 2px 4px;
+  translate: -50% -50%;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dial label:has(:checked) {
+  font-weight: bold;
+}
+
+.dial label:has(:focus-visible) {
+  outline: 2px solid #1c2b3a;
+}
+
+.amount-switch:disabled label {
+  color: #777;
+  cursor: default;
+}
+
+.dial input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.knob {
+  position: absolute;
+  top: 2.8rem;
+  left: calc(50% - 1.4rem);
+  box-sizing: border-box;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #fff) top / 4px 50% no-repeat #333;
+  rotate: var(--angle);
 }
 
 .core-plate {

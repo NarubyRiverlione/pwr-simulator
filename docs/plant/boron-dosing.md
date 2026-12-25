@@ -15,4 +15,14 @@ Near 825 ppm with the plant hot:
 
 ## In the simulator
 
+The board has a switch with five fixed amounts instead of a batch counter, a simplification. A position changes the concentration about as much either way; the changes hold near 825 ppm with the plant hot:
+
+| Position | Dilute (water)   | Borate (boric acid) | Change             | Use                 |
+| -------- | ---------------- | ------------------- | ------------------ | ------------------- |
+| 1        | 100 L, 20 s      | 15 L, 8 s           | about 0.4 ppm      | fine trim           |
+| 2        | 250 L, 50 s      | 30 L, 16 s          | about 1 ppm        | normal trim         |
+| 3        | 1,000 L, 3 min   | 150 L, 1.3 min      | about 4 to 5 ppm   | adjustment          |
+| 4        | 5,000 L, 17 min  | 750 L, 7 min        | about 20 ppm       | power change        |
+| 5        | 25,000 L, 83 min | 3,500 L, 31 min     | about 100 ppm      | startup or shutdown |
+
 The operator opens this as a reference card with a button on the board. Where the button sits and how the card looks is still to be designed.
