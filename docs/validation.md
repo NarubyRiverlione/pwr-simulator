@@ -97,6 +97,18 @@ Good to know:
 - The worker saw SCRAM wrap at 1280 px with the "Cold shutdown" preset. In Chrome on the Mac it stays on the first row on every page.
 - CRAP above 6: `keyDown` 9, `control` 7, and unchanged `approachByDilution` 10 and `Board` 7. `Knob` and `seconds` got no score.
 
+### #80 Knip in lint:ci
+
+- Nothing to see in the app. `pnpm knip` reports nothing, and `pnpm lint:ci` now runs it.
+- The next deploy to Pages passes its lint step, which now includes knip.
+
+Good to know:
+
+- After pulling, run `pnpm install` once, or `pnpm lint:ci` does not find knip.
+- Besides the re-exports of the ticket, `BypassReadout` went, and the function `atWaterEnthalpy`: a leftover of the steam generator that #75 replaced.
+- Knip does not report code that only tests use.
+- No method above CRAP 6, and no recorded run changed.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
