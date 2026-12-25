@@ -1,6 +1,6 @@
 # PWR Simulator
 
-Browser only. MVP 0.2 is live at <https://narubyriverlione.github.io/pwr-simulator/>; further work is done ticket by ticket.
+Browser only. Version 0.3 (the MVP plus boron) is live at <https://narubyriverlione.github.io/pwr-simulator/>; further work is done ticket by ticket.
 
 - **Stack** (as in `../steamboiler`, except lint and format): pnpm, Node 24+, React, TypeScript 7, Vite, Vitest, and Biome (`biome.json`) for linting and formatting.
 - **Layout**: app at the repo root, with `src/` (`engine/` without React, `board/` the operator board), `sim/` (headless `tsx` runner, golden and edge scenarios), `scripts/` (tooling) and `docs/{adr,agents,dev,plant,research}`. A lint rule stops `src/engine/` importing React or the board (ADR 0001).
