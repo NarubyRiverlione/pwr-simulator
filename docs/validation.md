@@ -10,7 +10,8 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
 
-None at the moment.
+- **Q76.1** An arrow key held on the knob gives a quarter turn for 1 s, then turns further, to a full turn after 3 s. Is that right, or do you prefer a fixed speed?
+- **Q76.2** In automatic, "Opening by hand" shows "—", as nothing is asked for by hand. Is that right?
 
 ## To check per ticket
 
@@ -63,7 +64,7 @@ Good to know:
 
 ### #75 Free steam pressure, held by the bypass valve
 
-- The new page "Steam" at 1920 and 1280 px: the room on the bypass first, with red on the heat scale from the bypass limit; then steam pressure and bypass opening. The desk shows the state only, as there is nothing to operate until #76.
+- The new page "Steam" at 1920 and 1280 px: the room on the bypass first, with red on the heat scale from the bypass limit; then steam pressure and bypass opening.
 - The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The steam generator and the valve open the new page.
 - 10 % power: 76.3 bar, steam flow about 199 kg/s and the bypass 26 % open, all steady.
 - Raise power from critical to about 30 %: the pressure rises to about 77.8 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
@@ -77,6 +78,24 @@ Good to know:
 - Recorded anew: `hold-presets`, `approach-to-critical`, `dilute-to-critical`, `raise-power`, `scram-restart`, `heat-up` and `start-up`. The closing comment gives the reason for each; no tolerance changed.
 - `raise-power` got a time limit of 120 s, as its scripted operator moves the rods more often and the run takes longer.
 - CRAP above 6: `runScenario` 10, `check` 9, `play` 7, `Board` 7 and `Scale` 7. The methods of `Overview` got no score.
+
+### #76 Operate the bypass valve
+
+- On the Steam page, switch between Automatic and Manual: the valve does not jump, also when the pressure is far from the setpoint.
+- Turn the knob by dragging it sideways, and with the arrow keys once it has the focus. Does it feel right? It moves as fast at 60× as at 1×, and springs back to HOLD.
+- 10 % power, Manual, open the bypass from 26 to 35 %: reactor power rises to about 13 % with no rod moved, and the coolant average falls from 294 to 292 °C.
+- Hot standby, lower the setpoint to 74 bar: pressure and coolant temperature follow.
+
+Good to know:
+
+- There is one knob: it works on the setpoint in automatic and on the opening in manual, as only that one moves the valve.
+- A full turn changes the setpoint by 8 bar/s and the opening by 16 %/s (A). The speed goes with the square of the turn, so a small turn is fine.
+- A turn of the knob gives one line in the event log, with the value where it ended.
+- Lowering the setpoint by much at once cools the plant fast enough for the alarm "Pressurizer pressure low".
+- New recorded runs: `steam-by-hand` and `lower-setpoint`. No existing one changed.
+- At cold shutdown the heat to the steam generators can show "-0.0 %".
+- The worker saw SCRAM wrap at 1280 px with the "Cold shutdown" preset. In Chrome on the Mac it stays on the first row on every page.
+- CRAP above 6: `keyDown` 9, `control` 7, and unchanged `approachByDilution` 10 and `Board` 7. `Knob` and `seconds` got no score.
 
 ## Not tested yet
 
