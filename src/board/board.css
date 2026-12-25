@@ -326,6 +326,49 @@ aside {
   flex: 1;
 }
 
+/*
+ * A wide window: the coolant is under the core display. The left column ends level with the core display, the right
+ * one with the coolant.
+ */
+.reactor-columns.wide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+.wide > .left {
+  grid-area: 1 / 1;
+}
+
+.wide > .middle-column {
+  grid-area: 1 / 2;
+}
+
+.wide > [aria-label="Coolant readings"] {
+  grid-area: 2 / 2;
+}
+
+.wide > .right {
+  grid-area: 1 / 3 / 3 / 4;
+}
+
+/* The plates that take up what is left of their column */
+.wide .protections,
+.wide .boron-control {
+  flex: 1;
+}
+
+.wide .protections {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wide [aria-label="Neutron readings"] :is(.readings, .together) {
+  /* More room between the readings as the window is wider, still on one row at 1600px */
+  gap: clamp(12px, 12px + (100vw - 1600px) / 9, 48px);
+}
+
 .boron-control .readings {
   margin-top: 8px;
 }

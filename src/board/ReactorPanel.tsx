@@ -1,6 +1,7 @@
 /**
- * The reactor panel in three columns: the protections, boron readings and coolant on the left, the neutron readings
- * over the core display in the middle, and rod and boron control on the right.
+ * The reactor panel in three columns: the protections and boron readings on the left, the neutron readings over the
+ * core display in the middle, and rod and boron control on the right. The coolant is under the core display in a wide
+ * window and on the left in a narrow one.
  * Temperature gauges follow later.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -10,16 +11,19 @@ import { CoreDisplay } from "./CoreDisplay.tsx"
 import { CoolantReadings, NeutronReadings } from "./NeutronReadings.tsx"
 import { Protections } from "./Protections.tsx"
 import { RodControl } from "./RodControl.tsx"
+import { useWideScreen } from "./useWideScreen.ts"
 
 export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   // A paused plant moves nothing
   const moving = snapshot.speed === 0 ? [] : snapshot.moving
+  const wide = useWideScreen()
+  const coolant = <CoolantReadings {...snapshot} />
   return (
-    <div className="reactor-columns">
+    <div className={wide ? "reactor-columns wide" : "reactor-columns"}>
       <div className="side-column left">
         <Protections {...snapshot} send={send} />
         <BoronReadings {...snapshot} />
-        <CoolantReadings {...snapshot} />
+        {!wide && coolant}
       </div>
       <div className="middle-column">
         <NeutronReadings {...snapshot} />
@@ -28,6 +32,7 @@ export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (co
           <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
         </div>
       </div>
+      {wide && coolant}
       <div className="side-column right">
         <RodControl snapshot={snapshot} send={send} />
         <BoronControl {...snapshot} send={send} />
