@@ -18,7 +18,7 @@ export function Protections({ scram, blockedScrams, blockableScrams, send }: Pro
           <button type="button" aria-label="Reset scram" onClick={() => send({ type: "resetScram" })}>
             Reset
           </button>
-          <span className={scram === null ? "lamp" : "lamp lit"}>Scrammed</span>
+          <span className={scram === null ? "lamp" : "lamp lit critical"}>Scrammed</span>
         </div>
       </fieldset>
       {STARTUP_BLOCKS.map(({ id, name }) => {

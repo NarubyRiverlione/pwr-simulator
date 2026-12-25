@@ -5,13 +5,15 @@
 import { useState } from "react"
 import { ALARMS } from "../engine/index.ts"
 import type { AlarmState, Command, Snapshot } from "../engine/index.ts"
+import { isCritical } from "./alarmParts.ts"
 import { useHorn } from "./useHorn.ts"
 
 type Lamp = AlarmState | "off"
 
-function lamp(name: string, state: Lamp, text: string) {
+function lamp(name: string, state: Lamp, text: string, critical: boolean) {
+  const className = critical ? `tile ${state} critical` : `tile ${state}`
   return (
-    <li key={name} className={`tile ${state}`} data-state={state} aria-label={`${text}: ${state}`}>
+    <li key={name} className={className} data-state={state} aria-label={`${text}: ${state}`}>
       {text}
     </li>
   )
@@ -25,17 +27,22 @@ type Props = Pick<Snapshot, "alarms"> & { send: (command: Command) => void }
 export function Annunciator({ alarms, send }: Props) {
   const [folded, setFolded] = useState(startsFolded)
   const has = (...states: AlarmState[]) => alarms.some((alarm) => states.includes(alarm.state))
+  const hasCritical = (...states: AlarmState[]) =>
+    alarms.some((alarm) => states.includes(alarm.state) && isCritical(alarm.id))
   useHorn(has("new"))
 
   const tiles = ALARMS.map(({ id, name }) => {
     const alarm = alarms.find((other) => other.id === id)
     const text = alarm?.cause === undefined ? name : `${name}: ${alarm.cause}`
-    return lamp(name, alarm?.state ?? "off", text)
+    return lamp(name, alarm?.state ?? "off", text, isCritical(id))
   })
   // New or cleared waits for the operator; new or acknowledged still stands
   const unacknowledged: Lamp = has("new") ? "new" : has("cleared") ? "cleared" : "off"
   const active: Lamp = has("new", "acknowledged") ? "acknowledged" : "off"
-  const masters = [lamp("unacknowledged", unacknowledged, "Unacknowledged"), lamp("active", active, "Active")]
+  const masters = [
+    lamp("unacknowledged", unacknowledged, "Unacknowledged", hasCritical("new", "cleared")),
+    lamp("active", active, "Active", hasCritical("new", "acknowledged")),
+  ]
 
   return (
     <section className="annunciator">

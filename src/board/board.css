@@ -1,3 +1,21 @@
+/* The bulb behind a lit button or alarm tile, and the colour of a lit round lamp */
+:root {
+  --bulb: radial-gradient(ellipse at center, #fff6cc 0%, #ffd566 50%, #f2a33a 100%);
+  --bulb-edge: #9a6a12;
+  --bulb-glow: #ffb033aa;
+  --bulb-text: #1a1a1a;
+  --lamp: #ffc400;
+}
+
+/* An alarm as serious as a scram lights red */
+.critical {
+  --bulb: radial-gradient(ellipse at center, #ee5a45 0%, #c4201a 55%, #8c0f08 100%);
+  --bulb-edge: #5a0b0b;
+  --bulb-glow: #ff2a1aaa;
+  --bulb-text: #fff;
+  --lamp: #ff2a1a;
+}
+
 body {
   margin: 0;
   background: #2b2e31;
@@ -51,9 +69,62 @@ header .scram {
   z-index: 2;
 }
 
+button {
+  position: relative;
+  border: 2px solid #6d7072;
+  border-radius: 4px;
+  background: linear-gradient(#fbfbfb, #ccc);
+  box-shadow:
+    0 4px 0 #6d7072,
+    0 5px 6px #0006;
+  transition:
+    translate 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+/* Keeps the pointer on the button while it sinks, so a held rod lever does not let go at its top edge */
+button::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 0;
+}
+
+button:disabled {
+  color: #777;
+  box-shadow: 0 2px 0 #999;
+}
+
+/* Lit from behind by a small bulb */
 button[aria-pressed="true"] {
-  background: #1c2b3a;
-  color: #fff;
+  translate: 0 3px;
+  border-color: var(--bulb-edge);
+  background: var(--bulb);
+  color: var(--bulb-text);
+  box-shadow:
+    0 1px 0 var(--bulb-edge),
+    0 0 10px 2px var(--bulb-glow);
+  animation: warm-up 250ms ease-out;
+}
+
+button:active:enabled {
+  translate: 0 4px;
+  box-shadow: 0 0 0 #6d7072;
+}
+
+@keyframes warm-up {
+  from {
+    filter: brightness(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+
+  button[aria-pressed="true"] {
+    animation: none;
+  }
 }
 
 main {
@@ -206,10 +277,14 @@ aside {
   font-weight: bold;
 }
 
+/* Sunk into the panel: a bezel in shadow at the top, and its shadow on the screen */
 .lcd {
   box-sizing: border-box;
-  padding: 2px 8px;
-  border: 2px solid #555;
+  padding: 1px 7px;
+  border: 3px solid;
+  border-color: #55585a #b8babc #f2f2f2 #7c7f81;
+  border-radius: 4px;
+  box-shadow: inset 0 3px 5px #0006;
   background: #9db36b;
   color: #1d2a12;
   font-family: monospace;
@@ -221,7 +296,7 @@ aside {
   flex: 1 1 0;
   min-width: 20rem;
   min-height: 3rem;
-  padding-inline: 4px;
+  padding-inline: 3px;
 }
 
 .core-row {
@@ -334,9 +409,11 @@ aside {
 }
 
 .core-display {
+  --rod: #ffd34d;
+
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 24px;
   justify-content: center;
   padding: 8px;
   border-radius: 5px;
@@ -346,7 +423,18 @@ aside {
   text-align: center;
 }
 
+/* The shutdown banks are pulled out and left there, the control banks are steered with: apart and another colour */
+.core-display .shutdown-banks {
+  --rod: #7ecbff;
+}
+
+.core-display .control-banks {
+  padding-left: 24px;
+  border-left: 1px solid #777;
+}
+
 .core-display h3 {
+  color: var(--rod);
   margin: 0 0 4px;
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -393,7 +481,20 @@ aside {
 }
 
 .rod-lit {
-  background: repeating-linear-gradient(0deg, #ffd34d 0 4px, #111 4px 6px);
+  background: repeating-linear-gradient(0deg, var(--rod) 0 4px, #111 4px 6px);
+}
+
+/* The dashes at 25, 50 and 75 % are brighter, lit or not; the pitch matches CoreDisplay */
+.rod::after {
+  --mark: linear-gradient(#fff7, #fff7);
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    var(--mark) left bottom 54px / 100% 4px no-repeat,
+    var(--mark) left bottom 114px / 100% 4px no-repeat,
+    var(--mark) left bottom 174px / 100% 4px no-repeat;
 }
 
 .rod-next {
@@ -406,7 +507,7 @@ aside {
 
 @keyframes blink {
   0% {
-    background: #ffd34d;
+    background: var(--rod);
   }
   50% {
     background: #111;
@@ -448,8 +549,8 @@ aside {
 }
 
 .lamp.lit::before {
-  background: #ffc400;
-  box-shadow: 0 0 6px #ffc400;
+  background: var(--lamp);
+  box-shadow: 0 0 6px var(--lamp);
 }
 
 .scale {
@@ -527,9 +628,16 @@ button.scram {
   padding: 8px 20px;
   border: 2px solid #5a0b0b;
   border-radius: 20px;
-  background: #a01616;
+  background: linear-gradient(#c22a2a, #8c1010);
+  box-shadow:
+    0 4px 0 #5a0b0b,
+    0 5px 6px #0006;
   color: #fff;
   font-weight: bold;
+}
+
+button.scram:active:enabled {
+  box-shadow: 0 0 0 #5a0b0b;
 }
 
 .annunciator {
@@ -550,12 +658,24 @@ button.scram {
   list-style: none;
 }
 
+/* A domed lamp cover. It has no edge to sink onto, so that it does not pass for a button */
 .tile {
+  --bevel: inset 0 2px 1px #fffa, inset 0 -4px 5px #0003, 0 2px 3px #0006;
+
   flex: 1;
-  padding: 6px;
-  border: 1px solid #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 2px solid #6d7072;
+  border-radius: 5px;
+  box-shadow: var(--bevel);
   background: #e8e4d4;
+  font-family: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", sans-serif;
+  font-size: 0.85rem;
+  font-weight: bold;
   text-align: center;
+  text-transform: uppercase;
 }
 
 .tile.new {
@@ -567,15 +687,28 @@ button.scram {
 }
 
 .tile.acknowledged {
-  background: #ffd23f;
+  border-color: var(--bulb-edge);
+  background: var(--bulb);
+  color: var(--bulb-text);
+  box-shadow:
+    var(--bevel),
+    0 0 10px 2px var(--bulb-glow);
 }
 
 @keyframes flash {
   0% {
-    background: #ffd23f;
+    border-color: var(--bulb-edge);
+    background: var(--bulb);
+    color: var(--bulb-text);
+    box-shadow:
+      var(--bevel),
+      0 0 10px 2px var(--bulb-glow);
   }
   50% {
+    border-color: #6d7072;
     background: #e8e4d4;
+    color: #1a1a1a;
+    box-shadow: var(--bevel);
   }
 }
 
@@ -633,10 +766,9 @@ button.scram {
   font-size: 15px;
 }
 
-.mimic .value rect {
+.mimic .value .screen {
   fill: #9db36b;
-  stroke: #555;
-  stroke-width: 2;
+  stroke-width: 3;
 }
 
 .mimic .value .readout {
@@ -661,7 +793,11 @@ button.scram {
 }
 
 .part-lamp.acknowledged {
-  fill: #ffc400;
+  fill: var(--lamp);
+}
+
+.part-lamp.critical:not(.off) {
+  filter: drop-shadow(0 0 5px var(--lamp));
 }
 
 .part-lamp.new {
@@ -674,7 +810,7 @@ button.scram {
 
 @keyframes lamp-flash {
   0% {
-    fill: #ffc400;
+    fill: var(--lamp);
   }
   50% {
     fill: #666;

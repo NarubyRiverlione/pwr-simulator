@@ -175,4 +175,24 @@ describe("Annunciator", () => {
     render(board(scrammed))
     expect(horns.started).toBe(0)
   })
+
+  it("marks a scram, an open valve and a low margin as critical, also on the folded lights", () => {
+    const tile = (name: RegExp) => screen.getByRole("listitem", { name })
+    render(board(scrammed))
+    expect(tile(/^Scram/).classList).toContain("critical")
+    expect(tile(/^Margin to boiling low/).classList).toContain("critical")
+    expect(tile(/^Relief or safety valve open/).classList).toContain("critical")
+    expect(tile(/^Short period/).classList).not.toContain("critical")
+
+    fireEvent.click(button("Alarms"))
+    expect(tile(/^Unacknowledged/).classList).toContain("critical")
+    expect(tile(/^Active/).classList).toContain("critical")
+  })
+
+  it("leaves the folded lights yellow for a warning alone", () => {
+    render(board({ alarms: [{ id: "flow-low", state: "new" }] }))
+    fireEvent.click(button("Alarms"))
+    expect(screen.getByRole("listitem", { name: /^Unacknowledged/ }).classList).not.toContain("critical")
+    expect(screen.getByRole("listitem", { name: /^Active/ }).classList).not.toContain("critical")
+  })
 })
