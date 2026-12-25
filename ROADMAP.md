@@ -26,10 +26,10 @@ Next: [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor
 | 2 | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) Boron: concentration, borate and dilute | M2 Boron | ready-for-agent | NarubyRiverlione |  | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
 | 3 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | M2 Boron | needs-triage |  |  |  |
 | 4 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | M2 Boron | needs-triage |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |  |
-| 5 | [#63](https://github.com/NarubyRiverlione/pwr-simulator/issues/63) Reference cards for the operator, opened with a button | M2 Boron | needs-triage |  |  |  |
-| 6 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | M3 Xenon | ready-for-agent |  |  |  |
-| 7 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | M3 Xenon | needs-triage |  |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |
-| 8 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | M2 Boron | needs-triage |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) |  |
+| 5 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | M2 Boron | needs-triage |  | [#11](https://github.com/NarubyRiverlione/pwr-simulator/issues/11) |  |
+| 6 | [#63](https://github.com/NarubyRiverlione/pwr-simulator/issues/63) Reference cards for the operator, opened with a button | M2 Boron | needs-triage |  |  |  |
+| 7 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | M3 Xenon | ready-for-agent |  |  |  |
+| 8 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | M3 Xenon | needs-triage |  |  |  |
 
 ## Needs validation
 
