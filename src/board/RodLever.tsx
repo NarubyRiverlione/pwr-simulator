@@ -90,12 +90,12 @@ export function RodLever({ lever, latching, send, disabled }: Props) {
             {label}
           </button>
         ))}
-      </div>
-      {/* A setting of the lever, so it works before anything is selected */}
-      <div className="controls">
+        {/* A setting of the lever, so it works before anything is selected */}
         <button
           type="button"
           className="latch"
+          // Keeps the hint of the direction buttons off it
+          title=""
           aria-pressed={latching}
           onClick={() => send({ type: "setRodLatch", on: !latching })}
         >

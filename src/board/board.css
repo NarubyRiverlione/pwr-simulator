@@ -299,35 +299,45 @@ aside {
   padding-inline: 3px;
 }
 
-.core-row {
+/* Three columns; in a window too narrow for them they wrap below each other */
+.reactor-columns {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 8px;
+  align-items: flex-start;
 }
 
-.boron-row {
+.side-column,
+.middle-column {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.boron-control {
-  width: 39rem;
+.side-column.left {
+  width: 17rem;
 }
 
-.boron-layout {
-  display: flex;
-  gap: 12px;
+.side-column.right {
+  width: 20rem;
+}
+
+.middle-column {
+  flex: 1;
+}
+
+.boron-control .readings {
+  margin-top: 8px;
+}
+
+.boron-readings .readings {
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-}
-
-.boron-layout .readings {
-  flex-wrap: nowrap;
 }
 
 .plate .amount-switch {
-  margin: 0;
+  width: max-content;
+  margin: 0 auto 8px;
   padding: 0 4px 4px;
 }
 
@@ -432,10 +442,6 @@ aside {
   border-radius: 50%;
   background: linear-gradient(#fff, #fff) top / 4px 50% no-repeat #333;
   rotate: atan2(var(--across), var(--up));
-}
-
-.core-plate {
-  flex: 1;
 }
 
 .protections {
@@ -650,7 +656,9 @@ aside {
   user-select: none;
 }
 
+/* A setting, not a third direction: set apart */
 .lever .latch {
+  margin-left: 20px;
   padding: 2px 14px;
 }
 
@@ -731,18 +739,11 @@ aside {
   min-width: calc(16ch + 20px);
 }
 
-/* A laptop screen: the reactor panel's readings on one row, neutrons 2/3 wide and coolant 1/3 */
+/* A laptop screen: room for more readings on a row */
 @media (width < 1600px) {
-  .reactor-wall .readings .lcd:not([aria-label="Source range"]),
-  .reactor-wall .scale {
+  .reactor-columns .readings .lcd:not([aria-label="Source range"]),
+  .reactor-columns .scale {
     min-width: 9rem;
-  }
-}
-
-/* Narrower than this a third is under 20rem, so the plates stack as at any width */
-@media (62rem <= width < 1600px) {
-  .reactor-wall {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
 
