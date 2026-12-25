@@ -22,13 +22,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q65.2** Leaving the page or the window with Latch off keeps the waiting taps. Proposal: keep.
 - **Q65.3** With Latch on, a click followed by another selection before the next engine step moves nothing, as a latched press is not a tap. Proposal: keep.
 
-### #63 Reference cards
-
-- **Q63.1** Loading a preset leaves an open card open; only its buttons and leaving the page close it. Proposal: keep.
-- **Q63.2** In a window 1280 px wide and 720 px high the board is taller than the window, as before, so the lower edge of the boron card needs a scroll, like its subpanel. At 800 px high it fits. Proposal: accept.
-- **Q63.3** In a window of 1600 px or wider the boron card covers part of the coolant readings, not only of the core display. Proposal: accept, as the card can be closed.
-- **Q63.4** The session end panel lies over an open card. Proposal: keep.
-
 ## To check per ticket
 
 ### #11 Boron: concentration, borate and dilute
