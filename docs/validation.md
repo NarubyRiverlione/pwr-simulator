@@ -10,17 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
 
-### #11 Boron: concentration, borate and dilute
-
-- **Q11.1** Without pumps and without residual heat removal the mixing lag is 10 minutes (A), the same as on residual heat removal alone. Natural circulation by itself would suggest about 5 minutes. Proposal: keep 10 minutes.
-- **Q11.2** The concentration shows two decimals, so that a single litre is visible. The balanced presets therefore read a fraction off 825, such as 824.89 ppm. Proposal: keep.
-- **Q11.3** An injection that reaches its amount is logged ("Borating done"). Proposal: keep.
-
-### #65 Rod lever taps
-
-- **Q65.1** With Latch off, the board has no button that cancels waiting taps: many quick clicks all run. Switching Latch on and off, or a scram, does clear them. Proposal: accept, and open a ticket if it bothers in use.
-- **Q65.2** Leaving the page or the window with Latch off keeps the waiting taps. Proposal: keep.
-- **Q65.3** With Latch on, a click followed by another selection before the next engine step moves nothing, as a latched press is not a tap. Proposal: keep.
+None at the moment.
 
 ## To check per ticket
 
