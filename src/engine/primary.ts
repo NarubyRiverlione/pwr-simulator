@@ -1,9 +1,10 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator and the energy totals. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass valve and the energy totals. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { activeAlarms } from "./alarms.ts"
+import { BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { longRunLevel } from "./core/decayHeat.ts"
 import {
@@ -22,7 +23,7 @@ import { pressureSetpoint } from "./pressureControl.ts"
 import { createPressurizer } from "./pressurizer.ts"
 import type { PressurizerReadout } from "./pressurizer.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
-import { createSteamGenerator, steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
+import { createSteamGenerator, FEEDWATER_ENTHALPY, steamGeneratorConductance } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
 
@@ -37,6 +38,7 @@ export type PrimaryReadout = Pick<
 > &
   PressurizerReadout &
   SteamGeneratorReadout &
+  BypassReadout &
   Pick<PlantState, "pressureControl"> & {
     // bar
     readonly pressureSetpoint: number
@@ -48,6 +50,18 @@ export type PrimaryReadout = Pick<
     // MW at the last step
     readonly heat: Heat
   }
+
+export type BypassReadout = {
+  // Percent open
+  readonly bypassOpening: number
+  // bar
+  readonly bypassSetpoint: number
+  // Percent of full power: the heat to the steam generators, the most the bypass takes at this pressure, and the
+  // room between them
+  readonly steamGeneratorHeat: number
+  readonly bypassLimit: number
+  readonly bypassRoom: number
+}
 
 const NO_HEAT: Heat = { core: 0, pumps: 0, residualHeatRemoval: 0, steamGenerator: 0 }
 
@@ -63,12 +77,16 @@ export function createPrimaryLoop(start: PlantState) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
   let residualHeatRemoval = start.residualHeatRemoval
-  // At rest the steam generator is as warm as the coolant, or held at working temperature with the heat arriving
+  // At rest the steam generator is as warm as the coolant, or held at the bypass setpoint with the heat arriving
   const fromCore = longRunLevel(start.decayHeat / 100) * FULL_POWER_MW
-  const arriving = running() * PUMP_HEAT_MW + fromCore
-  const boiling = Math.min(start.coolantAverage, workingTemperature(arriving))
+  const held = atPressure(BYPASS_SETPOINT)
+  const boiling = Math.min(start.coolantAverage, held.temperature)
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
-  const steamGenerator = createSteamGenerator(boiling, atStart)
+  // Where the setpoint is reached, the bypass stands open enough to take what arrives, as far as it can
+  const passes = (bypassFlow(1, BYPASS_SETPOINT) * (held.steamEnthalpy - FEEDWATER_ENTHALPY)) / 1000
+  const bypass = createBypass(boiling < start.coolantAverage ? atStart / passes : 0)
+  const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
+  const steamGenerator = createSteamGenerator(boiling, atStart, leaving)
   let loop: LoopState = loopAtRest(
     start.coolantAverage,
     start.fuel,
@@ -86,6 +104,22 @@ export function createPrimaryLoop(start: PlantState) {
   // The saturation table ends where the water data does, so no pressure or temperature can make this fail
   const marginToBoiling = () => atPressure(pressurizer.pressure()).temperature - loop.core
 
+  const bypassReadout = (): BypassReadout => {
+    const pressure = steamGenerator.pressure()
+    const takes = bypassFlow(1, pressure) * (atPressure(pressure).steamEnthalpy - FEEDWATER_ENTHALPY)
+    const arriving =
+      steamGeneratorConductance(loop.flow) * (coolantAverage(loop) - steamGenerator.temperature())
+    const steamGeneratorHeat = (arriving / FULL_POWER_MW) * 100
+    const bypassLimit = (takes / 1000 / FULL_POWER_MW) * 100
+    return {
+      bypassOpening: bypass.opening() * 100,
+      bypassSetpoint: bypass.setpoint(),
+      steamGeneratorHeat,
+      bypassLimit,
+      bypassRoom: bypassLimit - steamGeneratorHeat,
+    }
+  }
+
   return {
     // Takes the MW the core produces
     step: (dt: number, core: number) => {
@@ -102,7 +136,9 @@ export function createPrimaryLoop(start: PlantState) {
       }
       const { state, stored } = stepLoop(loop, heat, running(), pressure, dt)
       loop = state
-      const steamed = steamGenerator.step(heat.steamGenerator, dt)
+      const inSteam = steamGenerator.pressure()
+      bypass.step(inSteam, dt)
+      const steamed = steamGenerator.step(heat.steamGenerator, bypassFlow(bypass.opening(), inSteam), dt)
       const average = coolantAverage(loop)
       const before = mass
       mass = loopMass(average)
@@ -161,6 +197,7 @@ export function createPrimaryLoop(start: PlantState) {
       return {
         ...vessel,
         ...steamGenerator.readout(),
+        ...bypassReadout(),
         pressureControl,
         pressureSetpoint: pressureSetpoint(coolantAverage(loop)),
         alarms: activeAlarms(vessel),

@@ -38,6 +38,7 @@ describe("scenario runner", () => {
     ["a negative power", () => ({ power: -1 }), /Negative power/],
     ["a negative count rate", () => ({ countRate: -1 }), /Negative countRate/],
     ["lost energy", () => ({ energy: { added: 100, removed: 0, stored: 98 } }), /Energy balance/],
+    ["lost water", () => ({ steamWater: { fed: 100, steamed: 0, held: 0 } }), /Water and steam balance/],
     ["a speed-dependent plant", (s: Snapshot) => ({ power: s.speed }), /Different result at 10×/],
   ])("fails on %s", (_name, bend, message) => {
     expect(() => runScenario(scenario, broken(bend))).toThrow(message)

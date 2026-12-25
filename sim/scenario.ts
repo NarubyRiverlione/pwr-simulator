@@ -1,6 +1,6 @@
 /**
  * The headless scenario runner: drives the engine through commands and snapshots only (ADR 0009).
- * Every scenario is checked for invalid numbers, physical ranges, energy balance and, unless it says otherwise,
+ * Every scenario is checked for invalid numbers, physical ranges, energy balance, water and steam balance and, unless it says otherwise,
  * the same result at every playback speed.
  */
 import { isDeepStrictEqual } from "node:util"
@@ -41,8 +41,11 @@ const RANGES = {
   steamPressure: [0.02, 221],
 } as const
 
-// Energy balance closes within this fraction (spec)
+// Energy balance closes within this fraction (spec), and so does the balance of water and steam
 const ENERGY_TOLERANCE = 0.01
+const WATER_TOLERANCE = 0.01
+// kg by which rounding may leave the water balance of a run that has fed almost nothing
+const WATER_ROUNDING = 1
 
 // Whether every number in it is finite; written without building lists, as it runs on every snapshot
 function finite(value: unknown): boolean {
@@ -68,6 +71,12 @@ export function check(start: Snapshot, now: Snapshot): void {
   const stored = now.energy.stored - start.energy.stored
   const scale = Math.max(Math.abs(added), Math.abs(removed), Math.abs(stored))
   if (Math.abs(added - removed - stored) > ENERGY_TOLERANCE * scale) fail("Energy balance does not close")
+  const fed = now.steamWater.fed - start.steamWater.fed
+  const steamed = now.steamWater.steamed - start.steamWater.steamed
+  const held = now.steamWater.held - start.steamWater.held
+  const moved = Math.max(Math.abs(fed), Math.abs(steamed), Math.abs(held))
+  if (Math.abs(fed - steamed - held) > WATER_TOLERANCE * moved + WATER_ROUNDING)
+    fail("Water and steam balance does not close")
 }
 
 // What must not depend on the playback speed: everything but the speed itself

@@ -44,6 +44,11 @@ header output[aria-label="Plant time"] {
   font-size: 1.2rem;
 }
 
+/* The four pixels of the default margins would push SCRAM off the first row at 1280px */
+header fieldset {
+  margin-inline: 0;
+}
+
 .preset-menu {
   position: relative;
 }
@@ -195,6 +200,11 @@ header h1 {
   grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: 8px;
   margin-bottom: 8px;
+}
+
+/* The room on the bypass has three readings on its row, the other plates one */
+.wall.steam-wall {
+  grid-template-columns: 2fr 1fr 1fr;
 }
 
 .desk {

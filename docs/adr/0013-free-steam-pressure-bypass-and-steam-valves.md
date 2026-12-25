@@ -1,6 +1,6 @@
 # Free steam pressure, with a bypass valve and steam relief and safety valves
 
-**Status: accepted, to be built in M2.1.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md) once built. Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
+**Status: accepted, being built in M2.1. Built so far: the free steam pressure and the bypass valve in automatic at its starting setpoint.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
 
 Until now the steam generator held a set pressure and made whatever steam flow that took. In M2.1 the pressure becomes a result: the valves set the steam flow, and the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Feedwater stays automatic, and the steam that leaves is gone from the model.
 

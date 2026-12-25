@@ -296,8 +296,11 @@ describe("scrams and alarm on power", () => {
   })
 
   it("alarms above 103 % and scrams at 109 % as rods keep coming out at power", () => {
-    const engine = createEngine("critical")
-    raise(engine, 100, BOTH, () => engine.snapshot().power > 99)
+    // From the full power preset, as the bypass takes only 40 % and power cannot be raised there (ADR 0012)
+    // Fast rods, as the warming coolant holds back slow ones
+    const engine = createEngine("power-100")
+    engine.send({ type: "setRodSpeed", fast: true })
+    engine.send({ type: "selectRods", selection: "sequence" })
     engine.send({ type: "moveRods", direction: "out" })
     until(engine, () => alarm(engine, "power-high") === "new")
     expect(engine.snapshot().power).toBeGreaterThan(103)

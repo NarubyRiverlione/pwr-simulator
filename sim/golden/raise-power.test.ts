@@ -7,7 +7,8 @@ import { expectRaisedPlant, expectRaisedPower } from "./bands.ts"
 const STARTUP = ["intermediate-range", "power-range-low"] as const
 
 describe("golden: raise power from critical to about 30 %", () => {
-  it("reaches about 30 % without an alarm or a scram", () => {
+  // The operator's rod moves make a long event log, which every playback speed copies and compares each second
+  it("reaches about 30 % without an alarm or a scram", { timeout: 120_000 }, () => {
     const { final, samples } = runScenario(SCENARIOS["raise-power"])
 
     expect(final.scram).toBeNull()

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { bypassFlow } from "./bypass.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
+import { atPressure } from "./saturation.ts"
+import { createSteamGenerator, FEEDWATER_ENTHALPY } from "./steamGenerator.ts"
 import { saturationPressure } from "./water/index.ts"
 
 function run(engine: Engine, seconds: number) {
@@ -21,6 +24,67 @@ function heatingUp() {
 }
 
 const balance = ({ energy }: Snapshot) => energy.added - energy.removed - energy.stored
+
+// The water and steam balance: what was fed less what steamed off is what is held more
+const water = ({ steamWater }: Snapshot, { steamWater: start }: Snapshot) =>
+  steamWater.fed - steamWater.steamed - (steamWater.held - start.held)
+
+describe("steam pressure", () => {
+  // Heat and steam flow apart by 1 % of full load, 34.25 MW
+  it.each([
+    ["heat without steam", 34.25, 0, 1],
+    ["steam without heat", 0, 1, -1],
+  ])("moves by about 0.026 bar/s at 76 bar for %s", (_, heat, part, sign) => {
+    const generator = createSteamGenerator(atPressure(76).temperature, 0)
+    const { steamEnthalpy } = atPressure(76)
+    const steam = (part * 34_250) / (steamEnthalpy - FEEDWATER_ENTHALPY)
+    const start = generator.pressure()
+    for (let i = 0; i < 100; i++) generator.step(heat, steam, 0.1)
+    expect((sign * (generator.pressure() - start)) / 10).toBeCloseTo(0.026, 3)
+  })
+
+  it("gives no invalid numbers with the bypass fully open, however much heat arrives", () => {
+    const generator = createSteamGenerator(atPressure(76.3).temperature, 0)
+    for (let i = 0; i < 6000; i++) {
+      const pressure = generator.pressure()
+      generator.step(2000, bypassFlow(1, pressure), 0.1)
+    }
+    const { steamPressure, steamFlow, steamWater } = generator.readout()
+    for (const value of [steamPressure, steamFlow, steamWater.held]) expect(Number.isFinite(value)).toBe(true)
+    expect(steamPressure).toBeGreaterThan(86)
+  })
+})
+
+describe("hot presets", () => {
+  it.each(["hot-standby", "critical", "power-1", "power-10"] as const)(
+    "%s holds 76.3 bar for an hour",
+    (preset) => {
+      const engine = createEngine(preset)
+      const start = engine.snapshot()
+      let most = 0
+      for (let i = 0; i < 36_000; i++) {
+        engine.step()
+        if (i % 600 === 0) most = Math.max(most, Math.abs(engine.snapshot().steamPressure - 76.3))
+      }
+      const later = engine.snapshot()
+      expect(most).toBeLessThan(0.01)
+      expect(later.steamPressure).toBeCloseTo(76.3, 2)
+      expect(later.bypassOpening).toBeCloseTo(start.bypassOpening, 1)
+      expect(water(later, start)).toBeCloseTo(0, 3)
+      expect(balance(later)).toBeCloseTo(0, 1)
+    },
+  )
+
+  it("gives the heat, the limit of the bypass and the room between them in % of full power", () => {
+    const snapshot = createEngine("power-10").snapshot()
+    // 355 MW of the 3411; 760 kg/s from feedwater to steam at 76.3 bar is 39.8 %
+    expect(snapshot.steamGeneratorHeat).toBeCloseTo((355.1 / 3411) * 100, 1)
+    expect(snapshot.bypassLimit).toBeCloseTo(39.8, 1)
+    expect(snapshot.bypassRoom).toBeCloseTo(snapshot.bypassLimit - snapshot.steamGeneratorHeat, 9)
+    expect(snapshot.bypassOpening).toBeCloseTo((snapshot.steamGeneratorHeat / snapshot.bypassLimit) * 100, 1)
+    expect(snapshot.bypassSetpoint).toBe(76.3)
+  })
+})
 
 describe("steam generator", () => {
   it("is cold with the loop in cold shutdown, and gives no steam", () => {
@@ -47,10 +111,10 @@ describe("steam generator", () => {
     const snapshot = run(engine, 3600)
     // The core's trace of heat at critical warms the plant by less than a thousandth of a degree
     expect(snapshot.coolantAverage).toBeCloseTo(start.coolantAverage, preset === "critical" ? 3 : 6)
-    expect(snapshot.coolantAverage).toBeCloseTo(291.5, 1)
+    // 291.7 °C of the water at 76.3 bar, and 14 MW over 150 MW/K
+    expect(snapshot.coolantAverage).toBeCloseTo(291.8, 1)
     expect(snapshot.pressure).toBeCloseTo(155, 3)
-    // Just below the no-load pressure of 76 bar, as 14 MW of pump heat arrives
-    expect(snapshot.steamPressure).toBeCloseTo(75.975, 2)
+    expect(snapshot.steamPressure).toBeCloseTo(76.3, 2)
     expect(snapshot.heat.pumps).toBe(14)
     // With it what the core gives: nothing to speak of in hot standby, some tens of kW at critical
     const { core } = snapshot.heat

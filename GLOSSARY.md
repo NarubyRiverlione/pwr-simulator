@@ -47,7 +47,14 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the steam generator: feedwater in, steam out.
+The water and steam side of the plant: feedwater into the steam generator, steam out of it through the bypass valve.
+
+**Bypass valve**:
+The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint.
+_Avoid_: Steam dump, dump valve
+
+**Room on the bypass**:
+How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.

@@ -74,7 +74,7 @@ export const SCENARIOS = {
   }),
   "heat-up": named("heat-up", "Golden: heat up from cold shutdown to hot standby on pump heat", {
     preset: "cold-shutdown",
-    seconds: 14.5 * HOUR,
+    seconds: 15 * HOUR,
     operate: heatUp,
   }),
   "approach-to-critical": named("approach-to-critical", "Golden: approach to critical from hot standby", {

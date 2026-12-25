@@ -29,14 +29,14 @@ describe("engine", () => {
 
   it.each([
     ["hot-standby", 0, 0],
-    ["critical", 100, (71 / 228) * 100],
+    ["critical", 100, (72 / 228) * 100],
   ] as const)("loads %s hot, at pressure, with the pumps running", (preset, shutdown, bankC) => {
     const engine = createEngine()
     engine.send({ type: "loadPreset", preset })
     const snapshot = engine.snapshot()
     expect(snapshot).toMatchObject({ pressure: 155, residualHeatRemoval: false })
     // As far above the steam generator's temperature as passes the pump heat on
-    expect(snapshot.coolantAverage).toBeCloseTo(291.5, 1)
+    expect(snapshot.coolantAverage).toBeCloseTo(291.8, 1)
     expect(snapshot.pumps).toEqual([true, true, true, true])
     expect(snapshot.rods.SA).toEqual([shutdown, shutdown])
     for (const group of snapshot.rods.C) expect(group).toBeCloseTo(bankC, 1)
@@ -102,8 +102,23 @@ describe("power presets", () => {
   it.each([
     ["power-1", 1],
     ["power-10", 10],
-    ["power-100", 100],
-  ] as const)("%s opens critical and steady at %i %", (preset, power) => {
+  ] as const)("%s opens critical and steady at %i %", opensSteady)
+
+  // Parked: the bypass takes only 40 %, and full power waits for the turbine of epic 3 (ADR 0012)
+  it.skip.each([["power-100", 100]] as const)(
+    "%s opens critical and steady at %i %% (parked until epic 3, ADR 0012)",
+    opensSteady,
+  )
+
+  it("power-100 starts critical at 100 %, with the bypass fully open at its setpoint", () => {
+    const snapshot = createEngine("power-100").snapshot()
+    expect(Math.abs(snapshot.reactivity)).toBeLessThan(0.5)
+    expect(snapshot.power).toBe(100)
+    expect(snapshot.steamPressure).toBeCloseTo(76.3, 6)
+    expect(snapshot.bypassOpening).toBe(100)
+  })
+
+  function opensSteady(preset: "power-1" | "power-10" | "power-100", power: number) {
     const engine = createEngine(preset)
     const start = engine.snapshot()
     for (let i = 0; i < 600; i++) engine.step()
@@ -113,5 +128,5 @@ describe("power presets", () => {
     expect(later.decayHeat / start.decayHeat).toBeCloseTo(1, 3)
     expect(later.coolantAverage).toBeCloseTo(start.coolantAverage, 2)
     expect(later.pressure).toBeCloseTo(155, 2)
-  })
+  }
 })

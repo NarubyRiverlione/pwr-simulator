@@ -3,12 +3,21 @@
  * and a needle at the value. A yellow zone also runs from the point where a startup scram can be blocked up to its red
  * band. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
  * negative or zero is not a short one, as to the protections, and sits at the long end. The scale of an
- * instrument that is off is grey, with no needle and no bands, and keeps its place.
+ * instrument that is off is grey, with no needle and no bands, and keeps its place. A scale can also be red from the most
+ * the equipment can take.
  */
 import type { Gauge, Limit } from "../engine/index.ts"
 
+// Gauges of the secondary loop, which no protection watches
+type SteamGauge = "bypassHeat" | "steamPressure" | "bypassOpening"
+
 // The ends of each scale; the source range runs over decades
-const SCALES: Readonly<Record<Gauge, { min: number; max: number; log?: boolean }>> = {
+const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
+  // Percent of full power, about half again what the bypass takes (A)
+  bypassHeat: { min: 0, max: 60 },
+  // Past the highest steam safety valve (A)
+  steamPressure: { min: 0, max: 100 },
+  bypassOpening: { min: 0, max: 100 },
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A)
   intermediateRange: { min: 1e-6, max: 120, log: true },
@@ -24,9 +33,16 @@ const SCALES: Readonly<Record<Gauge, { min: number; max: number; log?: boolean }
 const DRAWN: readonly Limit["level"][] = ["block", "alarm", "scram"]
 
 // Only the period can be null, which is infinite
-type Props = { gauge: Gauge; value: number | null; limits: readonly Limit[]; off?: boolean }
+type Props = {
+  gauge: Gauge | SteamGauge
+  value: number | null
+  limits: readonly Limit[]
+  off?: boolean
+  // What the equipment can take at most, which is no setpoint: red from there up
+  limit?: number
+}
 
-export function Scale({ gauge, value, limits, off }: Props) {
+export function Scale({ gauge, value, limits, off, limit: most }: Props) {
   const name = `${gauge} scale`
   if (off) return <span className="scale off" role="img" aria-label={name} style={{ display: "block" }} />
   const { min, max, log } = SCALES[gauge]
@@ -54,6 +70,13 @@ export function Scale({ gauge, value, limits, off }: Props) {
           />
         )
       })}
+      {most !== undefined && (
+        <span
+          className="band-scram"
+          data-at={most}
+          style={{ left: `${at(most)}%`, width: `${100 - at(most)}%` }}
+        />
+      )}
       <span className="needle" style={{ left: `${at(needle)}%` }} />
     </span>
   )

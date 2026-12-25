@@ -1,6 +1,6 @@
 /**
  * The plant overview: a diagram of the plant with live values. A part with a panel is a link to it, and every
- * part has a lamp for its alarms. The steam generator has no panel.
+ * part has a lamp for its alarms.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -61,9 +61,9 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe cold" d="M880 440 H330" />
       <path className="pipe hot" d="M560 230 V180" />
       <path className="pipe branch" d="M430 230 V440" />
-      <path className="pipe steam" d="M955 140 V100 H1150" />
+      <path className="pipe steam" d="M955 140 V100 H1212" />
       <path className="pipe cold" d="M1150 560 H955 V480" />
-      <text x={1160} y={105}>
+      <text x={1218} y={105}>
         steam out
       </text>
       <text x={1160} y={565}>
@@ -164,19 +164,29 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       {lamp("pumps", "Reactor coolant pumps", 795, 410)}
 
-      <rect className="body" x={880} y={140} width={150} height={340} rx={60} />
-      <text className="name" x={955} y={190}>
-        Steam
-      </text>
-      <text className="name" x={955} y={210}>
-        generator
-      </text>
+      {link(
+        "secondary",
+        "Steam generator",
+        <>
+          <rect className="body" x={880} y={140} width={150} height={340} rx={60} />
+          <text className="name" x={955} y={190}>
+            Steam
+          </text>
+          <text className="name" x={955} y={210}>
+            generator
+          </text>
+        </>,
+      )}
       {lamp("steamGenerator", "Steam generator", 1005, 160)}
-      <Value x={1060} y={200} name="Steam pressure">
+      <Value x={875} y={46} width={115} name="Steam pressure">
         {`${snapshot.steamPressure.toFixed(1)} bar`}
       </Value>
-      <Value x={1060} y={255} name="Steam flow">
+      <Value x={1005} y={46} width={115} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
+      </Value>
+      {link("secondary", "Bypass valve", <path className="body" d="M1147 87 L1183 113 V87 L1147 113 Z" />)}
+      <Value x={1120} y={145} width={90} name="Bypass valve">
+        {`${snapshot.bypassOpening.toFixed(0)} %`}
       </Value>
     </svg>
   )

@@ -10,6 +10,7 @@ import { Overview } from "./Overview.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
 import { PAGE_NAMES, usePage } from "./pages.ts"
 import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
+import { SecondaryLoopPanel } from "./SecondaryLoopPanel.tsx"
 import { SessionEndPanel } from "./SessionEndPanel.tsx"
 import { useOpenCard } from "./useOpenCard.ts"
 import "./board.css"
@@ -39,6 +40,7 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
       <main>
         {snapshot.end && <SessionEndPanel end={snapshot.end} snapshot={snapshot} send={dispatch} />}
         {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
+        {page === "secondary" && <SecondaryLoopPanel snapshot={snapshot} />}
         {page === "overview" && (
           <div className="plate overview">
             <h1>{PAGE_NAMES[page]}</h1>

@@ -3,13 +3,15 @@
  */
 
 import { FULL_POWER_MW } from "./core/core.ts"
+import { BYPASS_SETPOINT } from "./bypass.ts"
 import { solveCritical, solveCriticalInSequence } from "./core/critical.ts"
 import { DECAY_SHARE } from "./core/decayHeat.ts"
 import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
 import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
-import { steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
+import { atPressure } from "./saturation.ts"
+import { steamGeneratorConductance } from "./steamGenerator.ts"
 
 export type PresetId = "cold-shutdown" | "hot-standby" | "critical" | "power-1" | "power-10" | "power-100"
 
@@ -78,9 +80,10 @@ const COMMON = {
   blockedScrams: [],
 }
 
-// The hot presets rest on the steam generator: as far above its working temperature as passes the heat on
+// The hot presets rest on the steam generator, at the bypass setpoint: as far above its temperature as passes the heat on
 const PUMP_HEAT = PUMP_COUNT * PUMP_HEAT_MW
-const coolantPassing = (heat: number) => workingTemperature(heat) + heat / steamGeneratorConductance(1)
+const coolantPassing = (heat: number) =>
+  atPressure(BYPASS_SETPOINT).temperature + heat / steamGeneratorConductance(1)
 
 const HOT = {
   ...COMMON,

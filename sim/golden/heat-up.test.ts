@@ -8,13 +8,23 @@ import { SCENARIOS } from "../scenarios.ts"
 const HOUR = 3600
 
 // What has been seen on the way; reset at the start, as the runner replays the scenario at every speed
-type Seen = { reached: number | null; margin: number; valveOpened: boolean }
+type Seen = {
+  reached: number | null
+  margin: number
+  valveOpened: boolean
+  // bar of steam when the bypass first opened, and the most it came to
+  opened: number | null
+  most: number
+}
 
 // The scenario's operator, watched over the shoulder
 function watched(seen: Seen) {
   const { operate } = SCENARIOS["heat-up"]
   return (snapshot: Snapshot, send: Parameters<NonNullable<typeof operate>>[1]) => {
-    if (snapshot.plantTime === 0) Object.assign(seen, { reached: null, margin: Infinity, valveOpened: false })
+    if (snapshot.plantTime === 0)
+      Object.assign(seen, { reached: null, margin: Infinity, valveOpened: false, opened: null, most: 0 })
+    seen.most = Math.max(seen.most, snapshot.steamPressure)
+    if (snapshot.bypassOpening > 0) seen.opened ??= snapshot.steamPressure
     seen.margin = Math.min(seen.margin, saturationTemperature(snapshot.pressure) - snapshot.hotLeg)
     seen.valveOpened ||= snapshot.reliefValvesOpen || snapshot.safetyValvesOpen
     // Hot standby: the steam generator steams and the pressure has arrived
@@ -26,16 +36,19 @@ function watched(seen: Seen) {
 
 describe("golden: heat up from cold shutdown to hot standby", () => {
   it("arrives on pump heat in 14 ± 3 hours without boiling, an alarm or an open valve", () => {
-    const seen: Seen = { reached: null, margin: Infinity, valveOpened: false }
+    const seen: Seen = { reached: null, margin: Infinity, valveOpened: false, opened: null, most: 0 }
     const { final, samples } = runScenario({ ...SCENARIOS["heat-up"], operate: watched(seen) })
 
     expect(seen.reached).toBeGreaterThan(11 * HOUR)
     expect(seen.reached).toBeLessThan(17 * HOUR)
     expect(seen.margin).toBeGreaterThan(15)
     expect(seen.valveOpened).toBe(false)
+    // The bypass stays shut until the setpoint, then takes over short of the steam relief valves
+    expect(seen.opened).toBeGreaterThanOrEqual(76.3)
+    expect(seen.most).toBeLessThan(78.6)
     expect(final.alarms).toEqual([])
     expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toEqual([])
-    expect(final.coolantAverage).toBeCloseTo(291.5, 1)
+    expect(final.coolantAverage).toBeCloseTo(291.8, 1)
     expect(final.pressure).toBeCloseTo(155, 0)
     expect(final.steamPressure).toBeCloseTo(76, 0)
     expect(final.steamFlow).toBeCloseTo(7.8, 0)
@@ -51,6 +64,6 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
       reactivity: { value: (s) => s.reactivity, within: 5 },
     })
     expect(differences).toEqual([])
-    // Fourteen plant hours at every speed
+    // Fifteen plant hours at every speed
   }, 1_800_000)
 })

@@ -30,7 +30,7 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#reactor", "#primary"])("has the header on page '%s'", (address) => {
+  it.each(["", "#reactor", "#primary", "#secondary"])("has the header on page '%s'", (address) => {
     window.location.hash = address
     render(<Board snapshot={snapshot} send={send} />)
     expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
@@ -77,8 +77,8 @@ describe("Board", () => {
   it.each([
     ["ArrowRight", "#reactor"],
     ["PageDown", "#reactor"],
-    ["ArrowLeft", "#primary"],
-    ["PageUp", "#primary"],
+    ["ArrowLeft", "#secondary"],
+    ["PageUp", "#secondary"],
   ])("moves with %s from the overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)

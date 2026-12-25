@@ -1,6 +1,6 @@
 # The start presets, and the steam generator pressure during heat-up
 
-**The steam generator part is replaced by [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) once M2.1 is built.**
+**The steam generator part is replaced by [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md).**
 
 A session starts from one of six presets. The temperatures and pressures are typical PWR figures until a reference plant is chosen.
 
