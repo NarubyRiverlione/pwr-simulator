@@ -8,21 +8,33 @@ _Updated 2026-12-25 · 6 open tickets_
 
 A milestone is done when it is closed on GitHub. The counts include a wayfinder map, which is not listed as a ticket.
 
+### Reactor
+
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [M1 MVP](https://github.com/NarubyRiverlione/pwr-simulator/milestone/1) | ✔ done | 50/50 |  |
 | [M2 Boron](https://github.com/NarubyRiverlione/pwr-simulator/milestone/2) | ◐ tickets closed: close the milestone or draft more ← next | 6/6 |  |
-| [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
+
+### Secondary loop
+
+| Milestone | Status | Closed/total | Open tickets |
+| --------- | ------ | ------------ | ------------ |
 | [Secondary loop M1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | · not drafted | 0/0 |  |
 | [Secondary loop M2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | · not drafted | 0/0 |  |
 | [Secondary loop M3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | · not drafted | 0/0 |  |
 | [Secondary loop M4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | · not drafted | 0/0 |  |
 | [Secondary loop M5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | · not drafted | 0/0 |  |
+
+### After the epics
+
+| Milestone | Status | Closed/total | Open tickets |
+| --------- | ------ | ------------ | ------------ |
+| [M3 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
 | [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ○ drafted | 0/6 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
 
 ## Tickets
 
-A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone, then number.
+A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
 
 Next: nothing ready.
 
