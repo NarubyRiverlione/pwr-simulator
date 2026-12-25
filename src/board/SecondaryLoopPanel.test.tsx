@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
@@ -16,12 +16,17 @@ const snapshot: Snapshot = {
   feedwaterFlow: 579.6,
 }
 
-const show = () => render(<Board snapshot={snapshot} send={vi.fn()} />)
+const send = vi.fn()
+const show = (changes: Partial<Snapshot> = {}) =>
+  render(<Board snapshot={{ ...snapshot, ...changes }} send={send} />)
+const button = (name: string) => screen.getByRole("button", { name })
+const knob = () => screen.getByRole("slider")
 const text = (name: string) => screen.getByLabelText(name).textContent
 
 describe("secondary loop panel", () => {
   beforeEach(() => {
     window.location.hash = "#secondary"
+    send.mockClear()
   })
   afterEach(cleanup)
 
@@ -43,13 +48,57 @@ describe("secondary loop panel", () => {
     expect(scale.querySelector("[data-at]")?.getAttribute("data-at")).toBe("39.8")
   })
 
-  it("shows what the controller holds and the flows on the desk, with nothing to operate", () => {
+  it("has the switch with the mode lit, the setpoint on its knob and the flows on the desk", () => {
     show()
-    expect(text("Bypass mode lamp")).toBe("Automatic")
+    expect(button("Automatic").getAttribute("aria-pressed")).toBe("true")
+    expect(button("Manual").getAttribute("aria-pressed")).toBe("false")
     expect(text("Pressure setpoint")).toBe("76.3 bar")
+    expect(text("Opening by hand")).toBe("—")
+    expect(screen.getByRole("slider", { name: "Pressure setpoint knob" })).toBe(knob())
+    expect(knob().getAttribute("aria-valuemin")).toBe("5")
+    expect(knob().getAttribute("aria-valuemax")).toBe("76.3")
+    expect(knob().getAttribute("aria-valuenow")).toBe("76.3")
+    expect(knob().getAttribute("aria-valuetext")).toBe("76.3 bar")
     expect(text("Steam flow")).toBe("580 kg/s")
     expect(text("Feedwater flow")).toBe("580 kg/s")
-    const desk = screen.getByRole("region", { name: "Bypass valve" }).parentElement as HTMLElement
-    expect(within(desk).queryAllByRole("button")).toEqual([])
+  })
+
+  it("has the opening on the knob in manual, apart from the opening on the wall", () => {
+    show({ bypassMode: "manual", bypassDemand: 40 })
+    expect(button("Manual").getAttribute("aria-pressed")).toBe("true")
+    expect(text("Opening by hand")).toBe("40 %")
+    expect(text("Bypass opening")).toBe("76 %")
+    expect(screen.getByRole("slider", { name: "Opening knob" })).toBe(knob())
+    expect(knob().getAttribute("aria-valuemax")).toBe("100")
+    expect(knob().getAttribute("aria-valuetext")).toBe("40 %")
+  })
+
+  it("sends the mode from the switch", () => {
+    show()
+    fireEvent.click(button("Manual"))
+    fireEvent.click(button("Automatic"))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "setBypassMode", mode: "manual" },
+      { type: "setBypassMode", mode: "automatic" },
+    ])
+  })
+
+  it.each([
+    [{}, "ArrowLeft", { type: "setBypassSetpoint", held: true }],
+    [
+      { bypassMode: "manual", bypassDemand: 40 } as const,
+      "ArrowRight",
+      { type: "setBypassOpening", held: true },
+    ],
+  ])("sends what the knob turns and its release, without leaving the page", (changes, key, sent) => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] })
+    show(changes)
+    fireEvent.keyDown(knob(), { key })
+    vi.advanceTimersByTime(2000)
+    fireEvent.keyUp(knob(), { key })
+    vi.useRealTimers()
+    expect(window.location.hash).toBe("#secondary")
+    expect(send.mock.calls[0]?.[0]).toMatchObject(sent)
+    expect(send.mock.lastCall?.[0]).toEqual({ type: "releaseBypassKnob" })
   })
 })

@@ -9,11 +9,13 @@ import {
   heatUp,
   loseAndRestorePressureControl,
   losePump,
+  lowerSetpoint,
   raise,
   scramAndRestart,
   startPumps,
   startUp,
   swapPreset,
+  takeMoreSteam,
   withdrawCold,
   withdrawContinuously,
 } from "./operators.ts"
@@ -113,6 +115,16 @@ export const SCENARIOS = {
     preset: "hot-standby",
     seconds: SHORT_START_UP_SECONDS,
     operate: startUp,
+  }),
+  "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
+    preset: "power-10",
+    seconds: HOUR,
+    operate: takeMoreSteam,
+  }),
+  "lower-setpoint": named("lower-setpoint", "Golden: bypass setpoint lowered with the reactor shut down", {
+    preset: "hot-standby",
+    seconds: HOUR,
+    operate: lowerSetpoint,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",

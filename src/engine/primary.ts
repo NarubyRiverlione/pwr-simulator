@@ -5,6 +5,7 @@
  */
 import { activeAlarms } from "./alarms.ts"
 import { BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
+import type { BypassMode } from "./bypass.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { longRunLevel } from "./core/decayHeat.ts"
 import {
@@ -54,8 +55,11 @@ export type PrimaryReadout = Pick<
 export type BypassReadout = {
   // Percent open
   readonly bypassOpening: number
+  readonly bypassMode: BypassMode
   // bar
   readonly bypassSetpoint: number
+  // Percent open asked for by hand; null in automatic
+  readonly bypassDemand: number | null
   // Percent of full power: the heat to the steam generators, the most the bypass takes at this pressure, and the
   // room between them
   readonly steamGeneratorHeat: number
@@ -73,7 +77,7 @@ function isPump(pump: number): boolean {
   return Number.isInteger(pump) && pump >= 0 && pump < PUMP_COUNT
 }
 
-export function createPrimaryLoop(start: PlantState) {
+export function createPrimaryLoop(start: PlantState, record?: (text: string) => void) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
   let residualHeatRemoval = start.residualHeatRemoval
@@ -84,7 +88,7 @@ export function createPrimaryLoop(start: PlantState) {
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
   // Where the setpoint is reached, the bypass stands open enough to take what arrives, as far as it can
   const passes = (bypassFlow(1, BYPASS_SETPOINT) * (held.steamEnthalpy - FEEDWATER_ENTHALPY)) / 1000
-  const bypass = createBypass(boiling < start.coolantAverage ? atStart / passes : 0)
+  const bypass = createBypass(boiling < start.coolantAverage ? atStart / passes : 0, record)
   const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, atStart, leaving)
   let loop: LoopState = loopAtRest(
@@ -104,6 +108,11 @@ export function createPrimaryLoop(start: PlantState) {
   // The saturation table ends where the water data does, so no pressure or temperature can make this fail
   const marginToBoiling = () => atPressure(pressurizer.pressure()).temperature - loop.core
 
+  const demandPercent = () => {
+    const demand = bypass.demand()
+    return demand === null ? null : demand * 100
+  }
+
   const bypassReadout = (): BypassReadout => {
     const pressure = steamGenerator.pressure()
     const takes = bypassFlow(1, pressure) * (atPressure(pressure).steamEnthalpy - FEEDWATER_ENTHALPY)
@@ -113,7 +122,9 @@ export function createPrimaryLoop(start: PlantState) {
     const bypassLimit = (takes / 1000 / FULL_POWER_MW) * 100
     return {
       bypassOpening: bypass.opening() * 100,
+      bypassMode: bypass.mode(),
       bypassSetpoint: bypass.setpoint(),
+      bypassDemand: demandPercent(),
       steamGeneratorHeat,
       bypassLimit,
       bypassRoom: bypassLimit - steamGeneratorHeat,
@@ -178,6 +189,10 @@ export function createPrimaryLoop(start: PlantState) {
       residualHeatRemoval = on
       return null
     },
+    switchBypassMode: (mode: BypassMode) => bypass.setMode(mode, steamGenerator.pressure()),
+    setBypassSetpoint: bypass.setSetpoint,
+    setBypassOpening: bypass.setOpening,
+    releaseBypassKnob: bypass.release,
     coolant: () => coolantAverage(loop),
     flow: () => loop.flow * 100,
     // Temperature of the coolant leaving the core

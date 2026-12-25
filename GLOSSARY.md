@@ -50,7 +50,7 @@ The fixed order and overlap in which the control banks are withdrawn and inserte
 The water and steam side of the plant: feedwater into the steam generator, steam out of it through the bypass valve.
 
 **Bypass valve**:
-The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint.
+The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
 _Avoid_: Steam dump, dump valve
 
 **Room on the bypass**:
@@ -189,6 +189,10 @@ The part of the reactor panel that shows how far each rod group is withdrawn.
 
 **Annunciator**:
 The row of alarm lamps shown on every page.
+
+**Knob**:
+A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, the faster the value changes, in real seconds, and it springs back to HOLD when let go.
+_Avoid_: Dial, slider
 
 **Reference card**:
 A table the operator can open beside the instruments or controls it is about.

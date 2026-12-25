@@ -1,0 +1,72 @@
+/**
+ * The bypass valve on the desk: the switch for automatic and manual, what is set, and one knob. It works on the pressure
+ * setpoint in automatic and on the opening in manual, as only that one moves the valve (ADR 0013).
+ */
+import { BYPASS_SETPOINT_RANGE } from "../engine/index.ts"
+import type { BypassMode, Command, Snapshot } from "../engine/index.ts"
+import { Knob } from "./Knob.tsx"
+import { Reading } from "./Reading.tsx"
+
+const MODES: readonly (readonly [BypassMode, string])[] = [
+  ["automatic", "Automatic"],
+  ["manual", "Manual"],
+]
+
+// Change per second with the knob turned fully, in bar and in percent open (A)
+const SETPOINT_RATE = 8
+const OPENING_RATE = 16
+
+export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
+  const { bypassMode, bypassSetpoint, bypassDemand } = snapshot
+  const setpoint = `${bypassSetpoint.toFixed(1)} bar`
+  const demand = bypassDemand === null ? "—" : `${bypassDemand.toFixed(0)} %`
+  const release = () => send({ type: "releaseBypassKnob" })
+  return (
+    <section aria-label="Bypass valve" className="plate">
+      <h2>Bypass valve</h2>
+      <div className="controls">
+        {MODES.map(([mode, label]) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={bypassMode === mode}
+            onClick={() => send({ type: "setBypassMode", mode })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="readings">
+        <Reading name="Pressure setpoint" value={setpoint} />
+        <Reading name="Opening by hand" value={demand} />
+      </div>
+      {bypassDemand === null ? (
+        <Knob
+          key="setpoint"
+          label="Pressure setpoint knob"
+          value={bypassSetpoint}
+          text={setpoint}
+          min={BYPASS_SETPOINT_RANGE[0]}
+          max={BYPASS_SETPOINT_RANGE[1]}
+          step={0.1}
+          rate={SETPOINT_RATE}
+          onChange={(bar) => send({ type: "setBypassSetpoint", bar, held: true })}
+          onRelease={release}
+        />
+      ) : (
+        <Knob
+          key="opening"
+          label="Opening knob"
+          value={bypassDemand}
+          text={demand}
+          min={0}
+          max={100}
+          step={1}
+          rate={OPENING_RATE}
+          onChange={(percent) => send({ type: "setBypassOpening", percent, held: true })}
+          onRelease={release}
+        />
+      )}
+    </section>
+  )
+}

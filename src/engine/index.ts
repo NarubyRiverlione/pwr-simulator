@@ -1,4 +1,6 @@
 export type { Injection, InjectionKind } from "./boron.ts"
+export { BYPASS_SETPOINT_RANGE } from "./bypass.ts"
+export type { BypassMode } from "./bypass.ts"
 export type { CoreSnapshot } from "./core/core.ts"
 export { createClock } from "./clock.ts"
 export type { Clock } from "./clock.ts"

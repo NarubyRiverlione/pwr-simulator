@@ -77,6 +77,10 @@ describe("the end of a session in the engine", () => {
     { type: "switchPressureControl", on: true },
     { type: "scram" },
     { type: "resetScram" },
+    { type: "setBypassMode", mode: "manual" },
+    { type: "setBypassSetpoint", bar: 60 },
+    { type: "setBypassOpening", percent: 50 },
+    { type: "releaseBypassKnob" },
     { type: "blockScram", scram: "source-range", on: true },
   ])("refuses $type and changes nothing but the status", (command) => {
     expect(engine.send(command)).toEqual(REFUSED)

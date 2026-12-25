@@ -184,3 +184,26 @@ export const losePump =
       send({ type: "switchPump", pump: 0, on: false })
     }
   }
+
+// kg/s of steam the operator takes by hand at 10 %: the preset's 198.75 and 57 more, which is 3 % of full load
+export const STEAM_BY_HAND = 255.75
+// Plant time at which the bypass is operated, and how often the opening is trimmed after that, both in seconds
+export const BY_HAND_AT = 60
+const TRIM_EVERY = 300
+
+// Takes the bypass in manual and trims its opening until the steam flow is as wanted. The pressure falls as more is
+// taken, so one setting is not enough
+export const takeMoreSteam: Operate = (snapshot, send) => {
+  const since = Math.round(snapshot.plantTime) - BY_HAND_AT
+  if (since < 0 || since % TRIM_EVERY !== 0) return
+  if (snapshot.bypassMode !== "manual") send({ type: "setBypassMode", mode: "manual" })
+  const percent = (snapshot.bypassOpening * STEAM_BY_HAND) / snapshot.steamFlow
+  send({ type: "setBypassOpening", percent })
+}
+
+// bar the operator lowers the setpoint to: its saturation temperature stays above 289.4 °C
+export const LOWERED_SETPOINT = 74
+
+export const lowerSetpoint: Operate = (snapshot, send) => {
+  if (snapshot.plantTime === BY_HAND_AT) send({ type: "setBypassSetpoint", bar: LOWERED_SETPOINT })
+}

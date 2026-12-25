@@ -497,6 +497,43 @@ aside {
   rotate: atan2(var(--across), var(--up));
 }
 
+/* Clear of the mode switch above it */
+[aria-label="Bypass valve"] .readings {
+  margin-top: 10px;
+}
+
+/* LOWER, HOLD and RAISE above the knob, and what it works on below */
+.turn-knob {
+  display: grid;
+  grid-template-columns: repeat(3, 4.5rem);
+  justify-content: center;
+  justify-items: center;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.turn-knob-grip {
+  grid-column: 2;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 3px solid #6d7072;
+  border-radius: 50%;
+  background: linear-gradient(#111, #111) top 3px center / 4px 45% no-repeat,
+    radial-gradient(circle at 35% 30%, #f4f4f4, #9a9d9f);
+  box-shadow: 0 3px 6px #0008;
+  rotate: var(--turned);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.turn-knob-label {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
 .protections {
   width: 17rem;
 }

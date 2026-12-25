@@ -5,7 +5,10 @@
  * those of the full power targets of the spec, which wait for epic 3.
  */
 import { expect } from "vitest"
+import { FULL_POWER_MW } from "../../src/engine/core/core.ts"
 import type { Snapshot } from "../../src/engine/index.ts"
+import { atPressure } from "../../src/engine/saturation.ts"
+import { FEEDWATER_ENTHALPY } from "../../src/engine/steamGenerator.ts"
 import { RAISED_POWER } from "../operators.ts"
 
 export const expectRaisedPower = ({ power }: Snapshot) =>
@@ -17,4 +20,18 @@ export function expectRaisedPlant(snapshot: Snapshot) {
   expect(Math.abs(snapshot.coldLeg - 293)).toBeLessThanOrEqual(4)
   expect(Math.abs(snapshot.steamPressure - 76.3)).toBeLessThanOrEqual(1)
   expect(Math.abs(snapshot.fuel - 461)).toBeLessThanOrEqual(50)
+}
+
+// kg/s of steam at full load: 3425 MW, 70 bar, feedwater at 227 °C (docs/research/steam-and-bypass.md)
+const FULL_LOAD_STEAM = 1908
+
+// Reactor power follows the steam taken. The extra heat is the extra flow times what each kg takes, steam at the new
+// pressure less feedwater: 57 kg/s × 1.79 MJ/kg = 102 MW, 3.0 % of full power. The width covers the decay heat of the
+// extra power, about 6 % of it (0.2 points), which builds up over days while the neutron level stands in for it
+export function expectPowerToFollowSteam(before: Snapshot, after: Snapshot) {
+  const more = after.steamFlow - before.steamFlow
+  expect(Math.abs((more / FULL_LOAD_STEAM) * 100 - 3)).toBeLessThanOrEqual(0.1)
+  const perKg = atPressure(after.steamPressure).steamEnthalpy - FEEDWATER_ENTHALPY
+  const heat = ((more * perKg) / 1000 / FULL_POWER_MW) * 100
+  expect(Math.abs(after.power - before.power - heat)).toBeLessThanOrEqual(0.3)
 }

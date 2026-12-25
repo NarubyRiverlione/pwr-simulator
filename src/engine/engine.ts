@@ -4,6 +4,7 @@
  * and the protections have their own modules.
  */
 import { createBoron } from "./boron.ts"
+import type { BypassMode } from "./bypass.ts"
 import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
@@ -43,6 +44,11 @@ export type Command =
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
+  | { readonly type: "setBypassMode"; readonly mode: BypassMode }
+  // bar and percent open. Held while a knob turns: the log then waits for the release
+  | { readonly type: "setBypassSetpoint"; readonly bar: number; readonly held?: boolean }
+  | { readonly type: "setBypassOpening"; readonly percent: number; readonly held?: boolean }
+  | { readonly type: "releaseBypassKnob" }
   // Litres of boric acid or of pure water
   | { readonly type: "startInjection"; readonly kind: InjectionKind; readonly litres: number }
   | { readonly type: "stopInjection" }
@@ -102,7 +108,7 @@ const START_SPEED: PlaybackSpeed = 1
 export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let preset = initial
   let plant = PRESETS[initial]
-  let primary = createPrimaryLoop(plant)
+  let primary = createPrimaryLoop(plant, (text) => record("action", text))
   let steps = 0
   let speed: PlaybackSpeed = START_SPEED
   let log: LogEntry[] = []
@@ -148,7 +154,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     if (!Object.keys(PRESETS).includes(next)) return refuse(`No preset ${next}`)
     preset = next
     plant = PRESETS[next]
-    primary = createPrimaryLoop(plant)
+    primary = createPrimaryLoop(plant, (text) => record("action", text))
     steps = 0
     speed = START_SPEED
     log = []
@@ -316,6 +322,25 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const bypassCommand = (command: Command): CommandResult | undefined => {
+    const answer = (reason: string | null) => noted(reason === null ? OK : refuse(reason))
+    switch (command.type) {
+      case "setBypassMode":
+        primary.switchBypassMode(command.mode)
+        return noted(OK)
+      case "setBypassSetpoint":
+        return answer(primary.setBypassSetpoint(command.bar, command.held))
+      case "setBypassOpening":
+        return answer(primary.setBypassOpening(command.percent, command.held))
+      // Like letting go of the rod lever, it leaves the status, so that a refusal can still be read
+      case "releaseBypassKnob":
+        primary.releaseBypassKnob()
+        return OK
+      default:
+        return undefined
+    }
+  }
+
   // Asked in this order; the first answer wins
   const commandGroups = [
     sessionCommand,
@@ -324,6 +349,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     protectionCommand,
     equipmentCommand,
     boronCommand,
+    bypassCommand,
   ]
 
   const perform = (command: Command): CommandResult => {
