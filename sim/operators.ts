@@ -12,6 +12,8 @@ const SHUTDOWN = ["SA", "SB", "SC", "SD", "SE"] as const
 
 // Percent power at which the operator stops and holds the reactor critical, as in the critical preset
 export const HOLD_POWER = 0.001
+// Percent power the operator raises to: full power waits for the turbine (ADR 0012)
+export const RAISED_POWER = 30
 
 type Lever = "in" | "out" | null
 
@@ -52,21 +54,22 @@ export const approach: Operate = (snapshot, send) => {
   lever(snapshot, send, bank === undefined ? towardsCritical(snapshot) : "out")
 }
 
-function towardsFullPower(snapshot: Snapshot): Lever {
+function towardsRaisedPower(snapshot: Snapshot): Lever {
   // pcm the operator aims for: three per percent still to go, at most 40
-  const target = Math.min(3 * (100 - snapshot.power), 40)
-  if (snapshot.reactivity < target - 1 && snapshot.power < 99.5 && !rising(snapshot)) return "out"
-  return snapshot.reactivity > target + 5 || snapshot.power > 100.5 ? "in" : null
+  const target = Math.min(3 * (RAISED_POWER - snapshot.power), 40)
+  if (snapshot.reactivity < target - 1 && snapshot.power < RAISED_POWER - 0.5 && !rising(snapshot))
+    return "out"
+  return snapshot.reactivity > target + 5 || snapshot.power > RAISED_POWER + 0.5 ? "in" : null
 }
 
-// Raises to full power with the startup scrams blocked and holds it there, trimming as the decay heat builds up
+// Raises to about 30 % with the startup scrams blocked and holds it there, trimming as the decay heat builds up
 export const raise: Operate = (snapshot, send) => {
   block(snapshot, send, STARTUP)
   select(snapshot, send, "sequence")
-  lever(snapshot, send, towardsFullPower(snapshot))
+  lever(snapshot, send, towardsRaisedPower(snapshot))
 }
 
-// Full power until the manual scram; resets once the rods are in and, after the wait, goes back to critical
+// Raised power until the manual scram; resets once the rods are in and, after the wait, goes back to critical
 export const scramAndRestart =
   (scramAt: number, restartAfter: number): Operate =>
   (snapshot, send) => {
@@ -89,7 +92,7 @@ export const heatUp: Operate = (snapshot, send) => {
 // bar the pressure has arrived at once the heat-up is over
 const ARRIVED = 154
 
-// Cold shutdown to full power: heats up, approaches critical from hot standby, then raises and holds. The stage follows
+// Cold shutdown to about 30 %: heats up, approaches critical from hot standby, then raises and holds. The stage follows
 // from the snapshot: once a shutdown bank has left the bottom or the reactor is critical, nothing leads back
 export const startUp: Operate = (snapshot, send) => {
   if (snapshot.power >= HOLD_POWER) return raise(snapshot, send)

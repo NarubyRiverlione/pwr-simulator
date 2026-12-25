@@ -28,11 +28,11 @@ export const SCRAM_AT = 48 * HOUR
 // The operator resets as soon as the rods are in, and waits for the decay heat check before pulling again
 export const RESTART_AFTER = HOUR
 export const END_AFTER = RESTART_AFTER + 0.75 * HOUR
-// The shorter run that compares the playback speeds: long enough to reach full power and hold it
+// The shorter run that compares the playback speeds: long enough to reach about 30 % and hold it
 export const SHORT_SCRAM_AT = 3 * HOUR
-// Full power comes after about 15 h from cold, and is then held for an hour
+// About 30 % comes after about 15 h from cold, and is then held for an hour
 export const START_UP_SECONDS = 16 * HOUR
-// The shorter run that compares the playback speeds starts hot: through approach and raise to full power
+// The shorter run that compares the playback speeds starts hot: through approach and raise to about 30 %
 export const SHORT_START_UP_SECONDS = 1.5 * HOUR
 // Plant time at which pressure control is switched on again
 export const RESTORE_AT = HOUR
@@ -87,29 +87,29 @@ export const SCENARIOS = {
     seconds: 4200,
     operate: approachByDilution,
   }),
-  "raise-power": named("raise-power", "Golden: raise power from critical to full power", {
+  "raise-power": named("raise-power", "Golden: raise power from critical to about 30 %", {
     preset: "critical",
     seconds: HOUR,
     operate: raise,
   }),
-  "scram-restart": named("scram-restart", "Golden: 48 hours at full power, scram and restart", {
+  "scram-restart": named("scram-restart", "Golden: 48 hours at about 30 %, scram and restart", {
     preset: "critical",
     seconds: SCRAM_AT + END_AFTER,
     operate: scramAndRestart(SCRAM_AT, RESTART_AFTER),
     compareSpeeds: false,
   }),
-  "scram-restart-short": named("scram-restart-short", "Golden: 3 hours to full power, scram and restart", {
+  "scram-restart-short": named("scram-restart-short", "Golden: 3 hours to about 30 %, scram and restart", {
     preset: "critical",
     seconds: SHORT_SCRAM_AT + END_AFTER,
     operate: scramAndRestart(SHORT_SCRAM_AT, RESTART_AFTER),
   }),
-  "start-up": named("start-up", "Golden: cold shutdown to full power in one session", {
+  "start-up": named("start-up", "Golden: cold shutdown to about 30 % in one session", {
     preset: "cold-shutdown",
     seconds: START_UP_SECONDS,
     operate: startUp,
     compareSpeeds: false,
   }),
-  "start-up-short": named("start-up-short", "Golden: hot standby to full power with the start-up operator", {
+  "start-up-short": named("start-up-short", "Golden: hot standby to about 30 % with the start-up operator", {
     preset: "hot-standby",
     seconds: SHORT_START_UP_SECONDS,
     operate: startUp,

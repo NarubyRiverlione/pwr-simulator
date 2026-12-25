@@ -114,7 +114,7 @@ describe("Reference cards", () => {
   it("stays open when a preset is loaded", () => {
     fireEvent.click(button(BORON))
     fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(screen.getByRole("button", { name: "100 % power" }))
+    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
     expect(card(BORON)).not.toBeNull()
   })
 })

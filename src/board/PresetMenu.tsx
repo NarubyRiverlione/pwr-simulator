@@ -1,10 +1,11 @@
 /**
- * The preset button in the header and the dropdown it opens with every preset, the current one marked. A choice,
+ * The preset button in the header and the dropdown it opens with the offered presets, the current one marked. A choice,
  * Escape or a press outside closes it.
  */
 import { useEffect, useRef, useState } from "react"
 import { PRESET_NAMES } from "../engine/index.ts"
 import type { Command, PresetId } from "../engine/index.ts"
+import { OFFERED_PRESETS } from "./offeredPresets.ts"
 
 type Props = { preset: PresetId; send: (command: Command) => void }
 
@@ -47,7 +48,7 @@ export function PresetMenu({ preset, send }: Props) {
       {open && (
         <fieldset>
           <legend>Preset</legend>
-          {(Object.keys(PRESET_NAMES) as PresetId[]).map((id) => (
+          {OFFERED_PRESETS.map((id) => (
             <button key={id} type="button" aria-pressed={id === preset} onClick={() => load(id)}>
               {PRESET_NAMES[id]}
             </button>

@@ -59,6 +59,7 @@ describe("end of a session", () => {
     show(ended)
     fireEvent.click(button("Choose another"))
     expect(screen.queryByRole("button", { name: "Load Hot standby" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Load 100 % power" })).toBeNull()
     fireEvent.click(button("Load Cold shutdown"))
     fireEvent.click(button("Load Critical"))
     expect(send.mock.calls.map(([command]) => command)).toEqual([

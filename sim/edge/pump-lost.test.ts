@@ -29,7 +29,7 @@ describe("edge: a pump lost at power", () => {
     const { final } = runScenario({ ...SCENARIOS["pump-lost"], operate: watched(seen) })
 
     expect(seen.before).toMatchObject({ scram: null, alarms: [] })
-    expect(seen.before?.power).toBeGreaterThan(95)
+    expect(seen.before?.power).toBeGreaterThan(29)
     expect(seen.scrammed?.scram).toBe("coolant flow low")
     // Flow is below 90 % some seconds after the pump stops
     expect(seen.scrammed?.plantTime).toBeLessThanOrEqual(LOST + 15)

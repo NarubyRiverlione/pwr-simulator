@@ -4,7 +4,7 @@ A browser simulator of a pressurised water reactor. The first version (MVP) simu
 
 **Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
 
-Status: version 0.3 is live. The engine and the board work from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel. See [ROADMAP.md](ROADMAP.md) for what is left.
+Status: version 0.3 is live. It works from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel. On the `dev` branch, not yet live: full power and the 100 % power preset wait for the turbine of epic 3, and the electrical output estimate is gone. See [ROADMAP.md](ROADMAP.md) for what is left.
 
 Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
 
@@ -26,7 +26,7 @@ A milestone is numbered by its epic and its step.
 
 Epic 1, the reactor:
 
-- **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power.
+- **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power (100 % waits for epic 3).
 - **M1.2 Boron:** boron concentration in the coolant, borate and dilute.
 
 Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop:
@@ -37,7 +37,7 @@ Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-
 - **M2.4 Control and protection:** automatic level control, level alarms, the low level scram and pump trips.
 - **M2.5 Complete run:** cold shutdown to about 30 % on the bypass and back down.
 
-Epic 3 is the turbine and generator, with the electrical side as one of its milestones. It is split up when epic 2 is nearly done.
+Epic 3 is the turbine and generator, with the electrical side as one of its milestones. Full power returns with it. It is split up when epic 2 is nearly done.
 
 After the epics: **Xenon**, the xenon and samarium poisoning of the core, and **Nice to have**, which adds realism but no real step to the plant run.
 

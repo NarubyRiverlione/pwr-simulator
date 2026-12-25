@@ -52,9 +52,6 @@ The water and steam side of the steam generator: feedwater in, steam out.
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
 
-**Electrical output**:
-What the plant would deliver to the grid, in MWe. Only an estimate from the heat the steam generators carry off: no turbine or generator is simulated. It is nothing while scrammed, at low reactor power or without steam.
-
 **Decay heat**:
 The heat the fuel keeps producing after the chain reaction has stopped.
 
@@ -170,7 +167,7 @@ The preset with a cold, subcritical reactor and the pumps off.
 The preset at working temperature and pressure with all rods in.
 
 **Power preset**:
-A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there.
+A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The board does not offer 100 % until the turbine is built.
 
 ### Board
 
@@ -196,7 +193,7 @@ _Avoid_: Cheatsheet, popup
 A scripted run of the plant without a screen, with checks on what happens.
 
 **Golden path**:
-The scenarios of normal operation, from cold shutdown to full power and back to a scram.
+The scenarios of normal operation, from cold shutdown to about 30 % of full power and back to a scram. It reaches full power again once the turbine is built.
 
 ### Boundary
 

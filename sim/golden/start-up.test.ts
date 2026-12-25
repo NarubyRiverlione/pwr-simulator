@@ -5,6 +5,7 @@ import { compareRecorded } from "../recorded.ts"
 import { runScenario } from "../scenario.ts"
 import type { NamedScenario } from "../scenarios.ts"
 import { SCENARIOS } from "../scenarios.ts"
+import { expectRaisedPlant, expectRaisedPower } from "./bands.ts"
 
 const STARTUP = ["intermediate-range", "power-range-low"] as const
 // No alarm is expected on the way: any alarm in the log or lit fails the run
@@ -30,22 +31,18 @@ function watch(scenario: NamedScenario) {
   return run
 }
 
-// The full power targets of the spec, settled there for the last ten minutes
-function expectFullPower(final: Snapshot, samples: readonly Snapshot[]) {
-  for (const sample of samples.slice(-10)) expect(Math.abs(sample.power - 100)).toBeLessThan(1)
-  expect(Math.abs(final.coolantAverage - 309)).toBeLessThanOrEqual(2)
-  expect(Math.abs(final.hotLeg - 325)).toBeLessThanOrEqual(4)
-  expect(Math.abs(final.coldLeg - 290)).toBeLessThanOrEqual(4)
-  expect(Math.abs(final.steamPressure - 70)).toBeLessThanOrEqual(1)
-  expect(Math.abs(final.fuel - 850)).toBeLessThanOrEqual(50)
+// Settled at about 30 % for the last ten minutes
+function expectSettled(final: Snapshot, samples: readonly Snapshot[]) {
+  for (const sample of samples.slice(-10)) expectRaisedPower(sample)
+  expectRaisedPlant(final)
 }
 
-describe("golden: start up from cold shutdown to full power", () => {
+describe("golden: start up from cold shutdown to about 30 %", () => {
   // Sixteen hours of plant time, stepped once
-  it("heats up, goes critical and holds full power in one session", { timeout: 600_000 }, () => {
+  it("heats up, goes critical and holds about 30 % in one session", { timeout: 600_000 }, () => {
     const { final, samples } = watch(SCENARIOS["start-up"])
 
-    expectFullPower(final, samples)
+    expectSettled(final, samples)
 
     // Every half hour of the heat-up, then every minute from just before the rods move
     const kept = samples.filter((_, minute) => minute % 30 === 0 || minute >= 13.5 * 60)
@@ -66,6 +63,6 @@ describe("golden: start up from cold shutdown to full power", () => {
   // The runner itself throws when a playback speed gives another result
   it("runs the same at every playback speed", { timeout: 120_000 }, () => {
     const { final, samples } = watch(SCENARIOS["start-up-short"])
-    expectFullPower(final, samples)
+    expectSettled(final, samples)
   })
 })

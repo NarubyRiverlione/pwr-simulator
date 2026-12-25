@@ -20,7 +20,6 @@ const snapshot: Snapshot = {
   residualHeatRemoval: false,
   steamPressure: 70.04,
   steamFlow: 1890.4,
-  electricalOutput: 1198.6,
 }
 
 const PARTS = ["Reactor", "Pressurizer", "Reactor coolant pumps", "Residual heat removal", "Steam generator"]
@@ -52,31 +51,12 @@ describe("overview diagram", () => {
       ["Coolant flow", "100 %"],
       ["Steam pressure", "70.0 bar"],
       ["Steam flow", "1890 kg/s"],
-      ["Electrical output (estimate)", "1199 MWe"],
     ] as const)
       expect(screen.getByRole("group", { name }).textContent).toBe(`${name}${value}`)
     expect(screen.getByText("Out of service")).toBeTruthy()
     cleanup()
     show({ residualHeatRemoval: true })
     expect(screen.getByText("In service")).toBeTruthy()
-  })
-
-  it("puts the electrical output directly below the steam flow", () => {
-    show()
-    const place = (name: string) => {
-      const box = screen.getByRole("group", { name }).querySelector("rect")
-      return { x: Number(box?.getAttribute("x")), y: Number(box?.getAttribute("y")) }
-    }
-    const flow = place("Steam flow")
-    const output = place("Electrical output (estimate)")
-    expect(output.x).toBe(flow.x)
-    expect(output.y).toBeGreaterThan(flow.y)
-    const between = screen
-      .getAllByRole("group")
-      .map((group) => group.querySelector("rect"))
-      .filter((box) => Number(box?.getAttribute("x")) === flow.x)
-      .filter((box) => Number(box?.getAttribute("y")) > flow.y && Number(box?.getAttribute("y")) < output.y)
-    expect(between).toEqual([])
   })
 
   it.each([
