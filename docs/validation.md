@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
 
-None at the moment.
+- **Q75.1** The new page is titled "Steam". "Secondary loop" pushed SCRAM to the second row of the header at 1280 px in the headless browser of the worker. Keep "Steam"?
 
 ## To check per ticket
 
@@ -55,11 +55,28 @@ Good to know:
 Good to know:
 
 - `pump-lost` was not named in the ticket, but uses the same operator: it now loses the pump at about 30 % instead of full power. Its other checks are unchanged.
-- The checks at 30 % follow from the model, with the width of the full power bands; the derivation is in `sim/golden/bands.ts` and the closing comment. #75 changes the steam pressure, so it works them out anew.
+- The checks at 30 % follow from the model, with the width of the full power bands; the derivation is in `sim/golden/bands.ts` and the closing comment. #75 worked them out anew for its steam pressure, so the values above are now about 298.5 °C and 76.3 bar.
 - A scram from 30 % still gives the alarm "Pressurizer pressure low".
 - Only `raise-power`, `scram-restart` and `start-up` were recorded anew.
 - Seen, not changed: "Out of service" at the residual heat removal on the overview is slightly wider than its LCD.
 - CRAP above 6: `approachByDilution` 10, not changed by this ticket. The methods of `Overview` got no score.
+
+### #75 Free steam pressure, held by the bypass valve
+
+- The new page "Steam" at 1920 and 1280 px: the room on the bypass first, with red on the heat scale from the bypass limit; then steam pressure and bypass opening. The desk shows the state only, as there is nothing to operate until #76.
+- The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The steam generator and the valve open the new page.
+- 10 % power: 76.3 bar, steam flow about 199 kg/s and the bypass 26 % open, all steady.
+- Raise power from critical to about 30 %: the pressure rises to about 77.8 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
+
+Good to know:
+
+- After a scram from 30 % the bypass closes with a lag. The coolant dips to about 289.0 °C and the primary pressure to 139 bar (147 bar before). The low temperature shut-off of #77 acts below 289.4 °C, so it will act there; ADR 0013 asks for that.
+- Hot standby comes about half an hour later in a heat-up, after about 14.25 hours: filling the steam space evaporates about 16 t of water. The heat-up scenario runs 15 hours instead of 14.5; its checks are unchanged.
+- The hidden 100 % preset no longer holds steady, as the bypass takes 40 %. That check is parked until epic 3. The test of the scram at 109 % now starts from this preset.
+- Until #78 nothing limits the steam pressure once the bypass is fully open.
+- Recorded anew: `hold-presets`, `approach-to-critical`, `dilute-to-critical`, `raise-power`, `scram-restart`, `heat-up` and `start-up`. The closing comment gives the reason for each; no tolerance changed.
+- `raise-power` got a time limit of 120 s, as its scripted operator moves the rods more often and the run takes longer.
+- CRAP above 6: `runScenario` 10, `check` 9, `play` 7, `Board` 7 and `Scale` 7. The methods of `Overview` got no score.
 
 ## Not tested yet
 
