@@ -4,7 +4,7 @@ A browser simulator of a pressurised water reactor. The first version (MVP) simu
 
 **Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
 
-Status: MVP 0.2 is live. The engine and the board work from cold shutdown to full power. On `dev`, borating and diluting are in and the layout of the reactor panel is done; see [ROADMAP.md](ROADMAP.md) for what is left.
+Status: version 0.3 is live. The engine and the board work from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel. See [ROADMAP.md](ROADMAP.md) for what is left.
 
 Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
 
@@ -22,9 +22,24 @@ The reference plant is Sizewell B, with gaps in its public data filled from comp
 
 ## Milestones
 
-1. **MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power.
-2. **Boron:** boron concentration in the coolant, borate and dilute.
-3. **Xenon:** xenon and samarium poisoning of the core.
+A milestone is numbered by its epic and its step.
+
+Epic 1, the reactor:
+
+- **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power.
+- **M1.2 Boron:** boron concentration in the coolant, borate and dilute.
+
+Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop:
+
+- **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and relief valves.
+- **M2.2 Condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject.
+- **M2.3 Condensate and feedwater pumps:** pumps and valves operated by hand, a stand-in heater, and a real steam generator level.
+- **M2.4 Control and protection:** automatic level control, level alarms, the low level scram and pump trips.
+- **M2.5 Complete run:** cold shutdown to about 30 % on the bypass and back down.
+
+Epic 3 is the turbine and generator, with the electrical side as one of its milestones. It is split up when epic 2 is nearly done.
+
+After the epics: **Xenon**, the xenon and samarium poisoning of the core, and **Nice to have**, which adds realism but no real step to the plant run.
 
 Later, order not set: cooling down from hot standby to cold shutdown.
 

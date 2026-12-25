@@ -3,9 +3,12 @@
  * has a scale with its bands. The source range is off while its scram is blocked, as
  * that takes the high voltage off its detectors.
  */
+import type { ReactNode } from "react"
 import type { Gauge, Snapshot } from "../engine/index.ts"
 import { formatCountRate, formatPeriod, formatReactivity, formatReactorPower } from "./format.ts"
 import { Reading } from "./Reading.tsx"
+import { ReferenceCard } from "./ReferenceCard.tsx"
+import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 
 type Limits = Pick<Snapshot, "limits">
@@ -18,9 +21,15 @@ type CoolantProps = Limits & Pick<Snapshot, "coolantAverage" | "pressure">
 type Row = readonly [string, string, Gauge?, number?, boolean?]
 
 // The rows in `together` follow the others and wrap as one
-type PlateProps = Limits & { label: string; title: string; rows: readonly Row[]; together?: readonly Row[] }
+type PlateProps = Limits & {
+  label: string
+  title: string
+  rows: readonly Row[]
+  together?: readonly Row[]
+  corner?: ReactNode
+}
 
-function GaugePlate({ label, title, rows, together, limits }: PlateProps) {
+function GaugePlate({ label, title, rows, together, corner, limits }: PlateProps) {
   const reading = ([name, text, gauge, value, off]: Row) => (
     <Reading key={name} name={name} value={text}>
       {gauge && <Scale gauge={gauge} value={value ?? null} limits={limits} off={off} />}
@@ -29,6 +38,7 @@ function GaugePlate({ label, title, rows, together, limits }: PlateProps) {
   return (
     <section aria-label={label} className="plate">
       <h2>{title}</h2>
+      {corner}
       <div className="readings">
         {rows.map(reading)}
         {together && <div className="together">{together.map(reading)}</div>}
@@ -44,7 +54,9 @@ export function NeutronReadings({
   period,
   blockedScrams,
   limits,
-}: NeutronProps) {
+  openCard,
+  showCard,
+}: NeutronProps & CardState) {
   const sourceOff = blockedScrams.includes("source-range")
   const rows: readonly Row[] = [
     ["Reactor power", formatReactorPower(power), "power", power],
@@ -56,7 +68,14 @@ export function NeutronReadings({
     ["Reactor period", formatPeriod(period), "period", period ?? undefined],
   ]
   return (
-    <GaugePlate label="Neutron readings" title="Neutrons" rows={rows} together={together} limits={limits} />
+    <GaugePlate
+      label="Neutron readings"
+      title="Neutrons"
+      rows={rows}
+      together={together}
+      corner={<ReferenceCard card="startup-rate" openCard={openCard} showCard={showCard} />}
+      limits={limits}
+    />
   )
 }
 

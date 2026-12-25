@@ -150,13 +150,15 @@ export function createRodDrive(
     return OK
   }
 
-  const clearTaps = () => {
+  // Releases the lever and clears the waiting taps, leaving no tap behind. Whether the operator still holds it
+  // on out stays as it is, for the coolant cold alarm
+  const takeLever = () => {
     waiting = []
-    if (lever !== null) lever.owed = false
+    lever = null
   }
 
   const stop = (): Result => {
-    clearTaps()
+    takeLever()
     return disengage()
   }
 
@@ -165,8 +167,7 @@ export function createRodDrive(
 
   // The rod drop of a scram: every rod falls, whatever the lever and the selection say
   const drop = () => {
-    lever = null
-    waiting = []
+    takeLever()
     if (allIn()) return
     moving = ROD_GROUPS.filter(({ bank, group }) => (positions[bank][group] as number) > 0).map(
       ({ name }) => name,
@@ -334,8 +335,8 @@ export function createRodDrive(
     // Whether the operator is trying to withdraw
     pullingOut: () => pullingOut,
     allIn,
-    // A scram clears the waiting taps at once, as it may be reset before the next engine step
-    clearTaps,
+    // A scram takes the lever at once, as it may be reset before the next engine step
+    takeLever,
     step: (plant: PlantState) => {
       if (!interlocks.scrammed()) return drive(plant)
       moving = []

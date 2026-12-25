@@ -4,7 +4,8 @@ import { createEngine } from "../engine/index.ts"
 import { ReactorPanel } from "./ReactorPanel.tsx"
 
 const snapshot = createEngine().snapshot()
-const panel = () => render(<ReactorPanel snapshot={snapshot} send={vi.fn()} />)
+const panel = () =>
+  render(<ReactorPanel snapshot={snapshot} send={vi.fn()} openCard={null} showCard={vi.fn()} />)
 const column = () => screen.getByRole("region", { name: "Coolant readings" }).parentElement?.className
 
 // A window that can be resized, as far as the hook asks about it

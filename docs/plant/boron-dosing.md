@@ -25,4 +25,4 @@ The board has a switch with five fixed positions instead of a batch counter, a s
 | 4        | 5,000 L, 17 min  | 750 L, 7 min        | about 20 ppm       | power change        |
 | 5        | 25,000 L, 83 min | 3,500 L, 31 min     | about 100 ppm      | startup or shutdown |
 
-The operator opens this as a reference card with a button on the board. Where the button sits and how the card looks is still to be designed.
+On the board this is a reference card: the "?" button on the Boron control subpanel of the reactor page opens it to the left of that subpanel.

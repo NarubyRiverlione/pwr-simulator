@@ -16,10 +16,12 @@ GitHub is the source of truth; `ROADMAP.md` is generated from it. To change the 
 Report each of these, or that there is none. Fix one only when the user asks.
 
 - An open issue without a milestone.
+- An open issue by someone else, which the roadmap leaves out: only its number and author, with the command in `docs/agents/issue-tracker.md`.
 - A milestone whose tickets are all closed while the milestone is open.
-- A closed ticket without a milestone that belongs to one (`gh issue list --state closed --json number,title,milestone`).
+- A closed ticket without a milestone that belongs to one (`gh issue list --author NarubyRiverlione --state closed --json number,title,milestone`).
 - A ticket under "Needs validation" without a section in `docs/validation.md`, or a section whose ticket no longer has the label.
-- A difference between the numbered list under `## Milestones` in `README.md` and the GitHub milestones: README item `n` is the milestone titled `M<n> <name>`.
+- A difference between the lists under `## Milestones` in `README.md` and the GitHub milestones, which are named `M<epic>.<step> <name>`, or have no number when they come after the epics.
+- An epic number that is not in `EPICS` in `scripts/roadmap.ts`.
 
 ## 3. Commit
 

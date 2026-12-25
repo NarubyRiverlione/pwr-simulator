@@ -1,6 +1,7 @@
 /**
  * Rewrites ROADMAP.md from the GitHub milestones, the open issues and their blocked-by links, and the closed
- * issues that still need validation, read through `gh`.
+ * issues that still need validation, read through `gh`. Only issues by the owner of the repo: it is public, and agents
+ * read the result.
  * Usage: node scripts/roadmap.ts [ROADMAP.md]
  * No dependencies: plain Node runs it, so it needs no package.json.
  */
@@ -33,8 +34,14 @@ const BUG_LABEL = "bug"
 // On a closed ticket: the work is on dev, but the owner still has to check it.
 const VALIDATION_LABEL = "needs-validation"
 const TRIAGE_LABELS = ["needs-triage", "needs-info", "ready-for-agent", "ready-for-human", "wontfix"]
-// Sorts milestones off the `M<n> <name>` pattern, and tickets without a milestone, after the rest.
-const LAST = 999
+// `M<epic>.<step> <name>`; a milestone without a number comes after the epics (ADR 0012).
+const STEP_TITLE = /^M(\d+)\.(\d+) /
+const EPICS = new Map([
+  [1, "Reactor"],
+  [2, "Secondary loop"],
+  [3, "Turbine and generator"],
+])
+const AFTER = Number.MAX_SAFE_INTEGER
 
 const run = promisify(execFile)
 
@@ -43,7 +50,20 @@ async function gh<T>(args: string[]): Promise<T> {
   return JSON.parse(stdout) as T
 }
 
-const stepOf = (title: string | undefined): number => Number(/^M(\d+) /.exec(title ?? "")?.[1] ?? LAST)
+const epicOf = (title: string): number => Number(STEP_TITLE.exec(title)?.[1] ?? AFTER)
+
+const stepOf = (title: string): number => Number(STEP_TITLE.exec(title)?.[2] ?? 0)
+
+function headingOf(epic: number): string {
+  if (epic === AFTER) return "After the epics"
+  const name = EPICS.get(epic)
+  return `Epic ${String(epic)}${name === undefined ? "" : `: ${name}`}`
+}
+
+const inOrder = (milestones: Milestone[]): Milestone[] =>
+  [...milestones].sort(
+    (a, b) => epicOf(a.title) - epicOf(b.title) || stepOf(a.title) - stepOf(b.title) || a.number - b.number,
+  )
 
 const labelsOf = (t: Issue): string[] => t.labels.map((l) => l.name)
 
@@ -55,12 +75,13 @@ const isReady = (t: Ticket): boolean =>
   t.blockedBy.length === 0 &&
   t.assignees.length === 0
 
-// A ticket comes after its open blockers; otherwise bugs first, then by milestone, then number.
-function order(tickets: Ticket[]): Ticket[] {
+// A ticket comes after its open blockers; otherwise bugs first, then by milestone (none is last), then number.
+function order(tickets: Ticket[], steps: Milestone[]): Ticket[] {
+  const position = new Map(steps.map((m, index) => [m.title, index]))
   const remaining = new Map(tickets.map((t) => [t.number, t]))
   const rank = (t: Ticket): number =>
     (labelsOf(t).includes(BUG_LABEL) ? 0 : 1) * 1_000_000_000 +
-    stepOf(t.milestone?.title) * 1_000_000 +
+    (position.get(t.milestone?.title ?? "") ?? steps.length) * 1_000_000 +
     t.number
   const ordered: Ticket[] = []
   while (remaining.size > 0) {
@@ -99,9 +120,13 @@ function render(
       .join(" ")
   const title = (t: Issue): string => t.title.replaceAll("|", "\\|")
 
-  const steps = [...milestones].sort((a, b) => stepOf(a.title) - stepOf(b.title) || a.number - b.number)
+  const steps = inOrder(milestones)
+  const epics = [...new Set([...EPICS.keys(), ...steps.map((m) => epicOf(m.title))])].sort((a, b) => a - b)
   const nextStep = steps.find((m) => m.state !== "closed")
-  const tickets = order(issues.filter((t) => !labelsOf(t).includes(MAP_LABEL)))
+  const tickets = order(
+    issues.filter((t) => !labelsOf(t).includes(MAP_LABEL)),
+    steps,
+  )
   const pick = tickets.find(isReady)
 
   const milestoneRow = (m: Milestone): string => {
@@ -130,13 +155,21 @@ function render(
     "",
     "A milestone is done when it is closed on GitHub. The counts include a wayfinder map, which is not listed as a ticket.",
     "",
-    "| Milestone | Status | Closed/total | Open tickets |",
-    "| --------- | ------ | ------------ | ------------ |",
-    ...steps.map(milestoneRow),
-    "",
+    ...epics.flatMap((epic) => {
+      const ofEpic = steps.filter((m) => epicOf(m.title) === epic)
+      if (ofEpic.length === 0) return [`### ${headingOf(epic)}`, "", "Not split into milestones yet.", ""]
+      return [
+        `### ${headingOf(epic)}`,
+        "",
+        "| Milestone | Status | Closed/total | Open tickets |",
+        "| --------- | ------ | ------------ | ------------ |",
+        ...ofEpic.map(milestoneRow),
+        "",
+      ]
+    }),
     "## Tickets",
     "",
-    "A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone, then number.",
+    "A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.",
     "",
     pick ? `Next: ${link(pick.number)} ${title(pick)}` : "Next: nothing ready.",
     "",
@@ -166,9 +199,12 @@ const { nameWithOwner, url } = await gh<{ nameWithOwner: string; url: string }>(
   "--json",
   "nameWithOwner,url",
 ])
+const [owner] = nameWithOwner.split("/") as [string]
 const issues = await gh<Issue[]>([
   "issue",
   "list",
+  "--author",
+  owner,
   "--state",
   "open",
   "--limit",
@@ -188,6 +224,8 @@ const tickets: Ticket[] = await Promise.all(
 const toValidate = await gh<Issue[]>([
   "issue",
   "list",
+  "--author",
+  owner,
   "--state",
   "closed",
   "--label",

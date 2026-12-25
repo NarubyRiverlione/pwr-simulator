@@ -96,6 +96,22 @@ describe("Board", () => {
     expect(heading()).toBe("Overview")
   })
 
+  it("only closes the preset menu with Esc, and goes to the overview with the next one", async () => {
+    window.location.hash = "#primary"
+    render(<Board snapshot={snapshot} send={send} />)
+    const toggle = screen.getByRole("button", { name: /^Preset:/ })
+    fireEvent.click(toggle)
+    const inMenu = screen.getByRole("group", { name: "Preset" }).querySelector("button") as HTMLElement
+    inMenu.focus()
+    fireEvent.keyDown(inMenu, { key: "Escape" })
+    await settle()
+    expect(screen.queryByRole("group", { name: "Preset" })).toBeNull()
+    expect(document.activeElement).toBe(toggle)
+    expect(window.location.hash).toBe("#primary")
+    await press("Escape")
+    expect(heading()).toBe("Overview")
+  })
+
   it("leaves modified and other keys to the browser", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     await press("ArrowLeft", { altKey: true })
