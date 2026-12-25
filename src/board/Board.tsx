@@ -11,6 +11,7 @@ import { ReactorPanel } from "./ReactorPanel.tsx"
 import { PAGE_NAMES, usePage } from "./pages.ts"
 import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
 import { SessionEndPanel } from "./SessionEndPanel.tsx"
+import { useOpenCard } from "./useOpenCard.ts"
 import "./board.css"
 
 export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
@@ -18,6 +19,7 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
   const [logOpen, setLogOpen] = useState(false)
   // Counts preset loads, so the reactor panel starts afresh and forgets a half-made selection
   const [loads, setLoads] = useState(0)
+  const [openCard, showCard] = useOpenCard(page)
   const dispatch = useCallback(
     (command: Command) => {
       if (command.type === "loadPreset") setLoads((count) => count + 1)
@@ -43,7 +45,9 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
             <Overview snapshot={snapshot} />
           </div>
         )}
-        {page === "reactor" && <ReactorPanel key={loads} snapshot={snapshot} send={send} />}
+        {page === "reactor" && (
+          <ReactorPanel key={loads} snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+        )}
       </main>
       {logOpen && (
         <aside aria-label="Event log">

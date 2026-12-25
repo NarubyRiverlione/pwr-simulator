@@ -10,10 +10,13 @@ import { BoronReadings } from "./BoronReadings.tsx"
 import { CoreDisplay } from "./CoreDisplay.tsx"
 import { CoolantReadings, NeutronReadings } from "./NeutronReadings.tsx"
 import { Protections } from "./Protections.tsx"
+import type { CardState } from "./ReferenceCard.tsx"
 import { RodControl } from "./RodControl.tsx"
 import { useWideScreen } from "./useWideScreen.ts"
 
-export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
+type Props = CardState & { snapshot: Snapshot; send: (command: Command) => void }
+
+export function ReactorPanel({ snapshot, send, openCard, showCard }: Props) {
   // A paused plant moves nothing
   const moving = snapshot.speed === 0 ? [] : snapshot.moving
   const wide = useWideScreen()
@@ -26,7 +29,7 @@ export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (co
         {!wide && coolant}
       </div>
       <div className="middle-column">
-        <NeutronReadings {...snapshot} />
+        <NeutronReadings {...snapshot} openCard={openCard} showCard={showCard} />
         <div className="plate core-plate">
           <h2>Core display</h2>
           <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
@@ -35,7 +38,7 @@ export function ReactorPanel({ snapshot, send }: { snapshot: Snapshot; send: (co
       {wide && coolant}
       <div className="side-column right">
         <RodControl snapshot={snapshot} send={send} />
-        <BoronControl {...snapshot} send={send} />
+        <BoronControl {...snapshot} send={send} openCard={openCard} showCard={showCard} />
       </div>
     </div>
   )
