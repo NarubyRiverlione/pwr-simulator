@@ -11,6 +11,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "short-period": "reactor",
   "coolant-cold": "reactor",
   "power-high": "reactor",
+  "count-rate-rising": "reactor",
   "margin-low": "reactor",
   "pressure-low": "pressurizer",
   "pressure-high": "pressurizer",

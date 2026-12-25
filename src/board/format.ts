@@ -43,3 +43,12 @@ export function formatReactivity(pcm: number): string {
 export function formatPeriod(seconds: number | null): string {
   return seconds === null ? "∞" : `${seconds.toFixed(0)} s`
 }
+
+export function formatBoron(ppm: number): string {
+  return `${ppm.toFixed(2)} ppm`
+}
+
+// To a tenth of a litre, without a trailing zero
+export function formatLitres(litres: number): string {
+  return String(Math.round(litres * 10) / 10)
+}

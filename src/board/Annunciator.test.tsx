@@ -72,6 +72,7 @@ describe("Annunciator", () => {
       ["Relief or safety valve open", "off"],
       ["Coolant flow low", "off"],
       ["Power high", "off"],
+      ["Neutron level rising while shut down", "off"],
     ])
     fireEvent.click(button("SCRAM"))
     fireEvent.click(button("Acknowledge"))
@@ -90,6 +91,7 @@ describe("Annunciator", () => {
       ["Relief or safety valve open", "off"],
       ["Coolant flow low", "off"],
       ["Power high", "off"],
+      ["Neutron level rising while shut down", "off"],
     ])
   })
 
@@ -106,7 +108,7 @@ describe("Annunciator", () => {
       ["Active", active],
     ])
     fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(9)
+    expect(lamps()).toHaveLength(10)
   })
 
   it("sounds the horn while an alarm is new, folded or not", () => {
@@ -126,19 +128,19 @@ describe("Annunciator", () => {
     expect(lamps()).toHaveLength(2)
     expect(button("Alarms").getAttribute("aria-expanded")).toBe("false")
     fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(9)
+    expect(lamps()).toHaveLength(10)
   })
 
   it.each([1600, 1920])("starts unfolded in a window %s px wide", (width) => {
     windowOf(width)
     render(board())
-    expect(lamps()).toHaveLength(9)
+    expect(lamps()).toHaveLength(10)
   })
 
   it("starts unfolded without matchMedia", () => {
     vi.stubGlobal("matchMedia", undefined)
     render(board())
-    expect(lamps()).toHaveLength(9)
+    expect(lamps()).toHaveLength(10)
   })
 
   it("keeps its fold on a resize and on another page", () => {
@@ -154,7 +156,7 @@ describe("Annunciator", () => {
     window.location.hash = "#primary"
     fireEvent(window, new Event("hashchange"))
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Primary loop")
-    expect(lamps()).toHaveLength(9)
+    expect(lamps()).toHaveLength(10)
   })
 
   it("sounds the horn and lights the master lamps for a new alarm while folded from the start", () => {

@@ -34,7 +34,7 @@ export type PlantState = {
   readonly hotLeg: number
   readonly coldLeg: number
   readonly fuel: number
-  // Boron concentration in the coolant in ppm; a preset holds it until another is loaded
+  // Boron concentration in the coolant in ppm; borating and diluting move it from the preset's value
   readonly boron: number
   // Primary pressure in bar
   readonly pressure: number

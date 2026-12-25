@@ -15,6 +15,7 @@ const calm: Readings = {
   flow: 100,
   marginToBoiling: 50,
   valveOpen: false,
+  rodsIn: false,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 

@@ -31,6 +31,9 @@ export type ProtectionSnapshot = {
   readonly limits: readonly Limit[]
 }
 
+// The count rate has risen this many times from its lowest with all rods in
+const RISEN = 2
+
 type Recorder = (kind: "action" | "alarm" | "scram", text: string) => void
 
 const available = ({ blockAbovePower }: Scram, { power }: Readings) =>
@@ -44,6 +47,12 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
   const trip = (by: string) => {
     cause = by
     record("scram", `SCRAM: ${by}`)
+  }
+
+  // The lowest count rate since all rods came to be in, null while any rod is out
+  let lowestCountRate: number | null = null
+  const followCountRate = ({ rodsIn, countRate }: Readings) => {
+    lowestCountRate = rodsIn ? Math.min(lowestCountRate ?? countRate, countRate) : null
   }
 
   let shortPeriod = false
@@ -97,6 +106,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       [VALVE_ALARM]: readings.valveOpen,
       "flow-low": exceeded("flowLowAlarm", readings, armed),
       "power-high": exceeded("powerHigh", readings, armed),
+      "count-rate-rising": lowestCountRate !== null && readings.countRate >= RISEN * lowestCountRate,
     }
   }
 
@@ -111,6 +121,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
     wasAtWorkingPressure = arming(readings).atWorkingPressure
     checkScrams(readings)
     holdShortPeriod(readings, pullingOut)
+    followCountRate(readings)
     const came = alarms.update(alarmConditions(readings, pullingOut))
     recordAlarms(came)
     return came.length > 0

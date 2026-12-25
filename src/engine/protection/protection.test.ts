@@ -400,6 +400,7 @@ describe("relief or safety valve alarm", () => {
       flow: 100,
       marginToBoiling: 50,
       valveOpen: false,
+      rodsIn: false,
     }
     const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
     came.push(protection.update({ ...calm, valveOpen: true }, false))

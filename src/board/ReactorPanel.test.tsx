@@ -290,4 +290,39 @@ describe("Reactor panel", () => {
       { type: "blockScram", scram: "source-range", on: false },
     ])
   })
+
+  it("reads the boron concentration, and the amount so far of an injection", () => {
+    const lcd = (name: string) => screen.getByRole("status", { name }).textContent
+    render(<Board snapshot={{ ...snapshot, boron: 824.887 }} send={send} />)
+    expect([lcd("Boron concentration"), lcd("Injected")]).toEqual(["824.89 ppm", "—"])
+    cleanup()
+    const injection = { kind: "dilute", litres: 250, injected: 12.34 } as const
+    render(<Board snapshot={{ ...snapshot, injection }} send={send} />)
+    expect(lcd("Injected")).toBe("12.3 of 250 L")
+    expect(pressed("Dilute")).toBe(true)
+  })
+
+  it("starts the chosen injection with the set amount, and stops it", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    const amount = (value: string) => fireEvent.change(screen.getByRole("spinbutton"), { target: { value } })
+    amount("33")
+    fireEvent.click(button("Start"))
+    fireEvent.click(button("Dilute"))
+    expect(screen.getByRole("spinbutton", { name: "Litres of water" })).toBeTruthy()
+    amount("245")
+    fireEvent.click(button("Start"))
+    fireEvent.click(button("Borate"))
+    fireEvent.click(button("Stop"))
+    expect(sent()).toEqual([
+      { type: "startInjection", kind: "borate", litres: 33 },
+      { type: "startInjection", kind: "dilute", litres: 245 },
+      { type: "stopInjection" },
+    ])
+  })
+
+  it("keeps the page while an arrow key is used in the amount", () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.keyDown(screen.getByRole("spinbutton"), { key: "ArrowRight" })
+    expect(window.location.hash).toBe("#reactor")
+  })
 })

@@ -1,8 +1,10 @@
 /**
  * The engine: a plain step of plant time behind commands and snapshots (ADR 0001, 0008).
- * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core, the primary loop and the
- * protections have their own modules.
+ * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core, the primary loop, the boron
+ * and the protections have their own modules.
  */
+import { createBoron } from "./boron.ts"
+import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
 import { electricalOutput } from "./electricalOutput.ts"
@@ -42,6 +44,9 @@ export type Command =
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
+  // Litres of boric acid or of pure water
+  | { readonly type: "startInjection"; readonly kind: InjectionKind; readonly litres: number }
+  | { readonly type: "stopInjection" }
   | { readonly type: "scram" }
   | { readonly type: "resetScram" }
   | { readonly type: "blockScram"; readonly scram: ScramId; readonly on: boolean }
@@ -61,6 +66,8 @@ export type Snapshot = PlantState &
   PrimaryReadout &
   CoreSnapshot &
   ProtectionSnapshot & {
+    // The running injection, or null
+    readonly injection: Injection | null
     // Estimate in MWe
     readonly electricalOutput: number
     // Why something is blocked or was refused; empty when there is nothing to report
@@ -119,6 +126,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       period: () => core.snapshot().period,
       shortPeriodShown: () => protection.shortPeriod(),
     })
+  const createCoolantBoron = () => createBoron(plant.boron, (text) => record("action", text))
+  let boron = createCoolantBoron()
   let protection = createProtections()
   let rods = createRods()
   let core = createCore(plant)
@@ -149,6 +158,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     protection = createProtections()
     rods = createRods()
     core = createCore(plant)
+    boron = createCoolantBoron()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
     return OK
   }
@@ -159,7 +169,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     coolantAverage: primary.coolant(),
     fuel: primary.fuel(),
     pressure: primary.pressure(),
+    boron: boron.concentration(),
   })
+
+  const circulation = () => ({ pumps: primary.runningPumps(), residualHeatRemoval: primary.inService() })
 
   const readings = (): Readings => ({
     ...core.snapshot(),
@@ -168,6 +181,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     flow: primary.flow(),
     marginToBoiling: primary.marginToBoiling(),
     valveOpen: primary.valveOpen(),
+    rodsIn: rods.allIn(),
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
@@ -288,12 +302,27 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const boronCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "startInjection": {
+        const reason = boron.start(command.kind, command.litres, circulation())
+        return noted(reason === null ? OK : refuse(reason))
+      }
+      case "stopInjection":
+        boron.stop()
+        return noted(OK)
+      default:
+        return undefined
+    }
+  }
+
   const perform = (command: Command): CommandResult =>
     sessionCommand(command) ??
     leverCommand(command) ??
     rodCommand(command) ??
     protectionCommand(command) ??
     equipmentCommand(command) ??
+    boronCommand(command) ??
     refuse("Unknown command")
 
   return {
@@ -304,6 +333,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       steps += 1
       rods.step(live())
       primary.step(STEP_SECONDS, core.heat())
+      // The status says why an injection stopped by itself
+      refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
       core.step({ ...live(), rods: rods.positions() }, STEP_SECONDS)
       protect()
       endPastLimit()
@@ -321,9 +352,11 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         scrammed: protection.scrammed(),
       })
       const derived = { ...own, electricalOutput: output }
+      const boronNow = { boron: boron.concentration(), injection: boron.injection() }
       const state = structuredClone({
         ...plant,
         ...equipment,
+        ...boronNow,
         ...protection.snapshot(readings()),
         ...derived,
       })

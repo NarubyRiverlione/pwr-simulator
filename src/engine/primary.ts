@@ -149,6 +149,9 @@ export function createPrimaryLoop(start: PlantState) {
     marginToBoiling,
     fuel: () => loop.fuel,
     running: (pump: number) => pumps[pump] === true,
+    runningPumps: running,
+    // kg of coolant in the loop, without the pressurizer
+    coolantMass: () => mass,
     inService: () => residualHeatRemoval,
     controlling: () => pressureControl,
     valveOpen: () => activeAlarms(pressurizer.readout()).length > 0,

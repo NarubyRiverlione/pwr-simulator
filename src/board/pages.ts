@@ -39,11 +39,14 @@ function subscribe(changed: () => void) {
   return () => window.removeEventListener("hashchange", changed)
 }
 
+// Arrows and Escape in an input are for what is typed there
+const isTyped = ({ target }: KeyboardEvent) => target instanceof HTMLInputElement
+
 // The page from the address; arrow keys and Page Up/Down move between pages, Esc goes to the overview
 export function usePage(): Page {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isModified(event)) return
+      if (isModified(event) || isTyped(event)) return
       const step = PAGE_STEPS[event.key]
       if (step !== undefined) {
         event.preventDefault()

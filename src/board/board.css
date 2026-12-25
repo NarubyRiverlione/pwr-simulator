@@ -231,6 +231,19 @@ aside {
   margin-bottom: 8px;
 }
 
+.boron-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.boron-control {
+  width: 34rem;
+}
+
+.boron-control input {
+  width: 6rem;
+}
+
 .core-plate {
   flex: 1;
 }
