@@ -1,5 +1,5 @@
 /**
- * The saturation line as a table, so that the pressurizer and the steam generator can look it up by temperature, pressure, enthalpy or density
+ * The saturation line as a table, so that the pressurizer and the steam generator can look it up by temperature, pressure or density
  * without iterating on the water equations at every step. Built once from water/; linear between the points.
  */
 import { saturationAtTemperature } from "./water/index.ts"
@@ -48,7 +48,7 @@ function between(below: number, part: number): SaturationPoint {
 }
 
 // The keys rise along the table; a value beyond it gives the point at that end
-function search(key: "pressure" | "steamDensity" | "waterEnthalpy", value: number): SaturationPoint {
+function search(key: "pressure" | "steamDensity", value: number): SaturationPoint {
   let below = 0
   let above = TABLE.length - 1
   while (above - below > 1) {
@@ -68,5 +68,4 @@ export function atTemperature(temperature: number): SaturationPoint {
 }
 
 export const atPressure = (pressure: number) => search("pressure", pressure)
-export const atWaterEnthalpy = (enthalpy: number) => search("waterEnthalpy", enthalpy)
 export const atSteamDensity = (density: number) => search("steamDensity", density)
