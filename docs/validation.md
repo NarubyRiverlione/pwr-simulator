@@ -22,10 +22,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q65.2** Leaving the page or the window with Latch off keeps the waiting taps. Proposal: keep.
 - **Q65.3** With Latch on, a click followed by another selection before the next engine step moves nothing, as a latched press is not a tap. Proposal: keep.
 
-### #71 Code review defects
-
-- **Q71.1** With Latch on, press Out and let go, then scram: the scram takes the lever, but the engine still counts it as held on out until the next press and release. If the coolant then drops below 288 °C, the coolant cold alarm could rise with nobody on the lever. This was already so before #71. Proposal: fix it in a new ticket.
-
 ## To check per ticket
 
 ### #11 Boron: concentration, borate and dilute
