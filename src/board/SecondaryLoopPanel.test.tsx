@@ -181,4 +181,12 @@ describe("bypass shut-off and override on the panel", () => {
     show({ bypassRoom })
     expect(text("Room left")).toBe(written)
   })
+
+  it.each([
+    [-0.02, "0.0 %"],
+    [-0.61, "-0.6 %"],
+  ])("writes a heat to the steam generators of %f %% as %s", (steamGeneratorHeat, written) => {
+    show({ steamGeneratorHeat })
+    expect(text("Heat to steam generators")).toBe(written)
+  })
 })

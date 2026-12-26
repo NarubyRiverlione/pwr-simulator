@@ -41,6 +41,17 @@ describe("primary loop panel", () => {
     expect(text("Heat stored")).toBe("7.8 GJ")
   })
 
+  it("shows a value just below zero without a minus sign, and keeps the sign of a real one", () => {
+    show({ energy: { added: 0, removed: -20, stored: -20 }, marginToBoiling: -0.02 })
+    expect(text("Heat removed")).toBe("0.0 GJ")
+    expect(text("Heat stored")).toBe("0.0 GJ")
+    expect(text("Margin to boiling")).toBe("0.0 K")
+    cleanup()
+    show({ energy: { added: 0, removed: -1200, stored: -1200 } })
+    expect(text("Heat removed")).toBe("-1.2 GJ")
+    expect(text("Heat stored")).toBe("-1.2 GJ")
+  })
+
   it.each([true, false])("reads decay heat on the RHR plate, in service %s", (residualHeatRemoval) => {
     show({ decayHeat: 1.3, residualHeatRemoval })
     const plate = screen.getByRole("region", { name: "Residual heat removal" })

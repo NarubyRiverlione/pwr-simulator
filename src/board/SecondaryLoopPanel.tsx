@@ -4,6 +4,7 @@
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { BypassControl } from "./BypassControl.tsx"
+import { formatFixed } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
@@ -15,8 +16,7 @@ export function SecondaryLoopPanel({
   snapshot: Snapshot
   send: (command: Command) => void
 }) {
-  // Adding zero turns a rounded -0 into 0: the room is below zero only when heat finds no way out
-  const percent = (value: number) => `${(Math.round(value * 10) / 10 + 0).toFixed(1)} %`
+  const percent = (value: number) => `${formatFixed(value, 1)} %`
   return (
     <div className="steam-columns">
       <div className="steam-column">

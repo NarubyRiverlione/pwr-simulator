@@ -11,6 +11,12 @@ export function formatPlantTime(seconds: number): string {
     .join(":")
 }
 
+// Fixed decimals, without the minus sign of a value that rounds to zero
+export function formatFixed(value: number, decimals: number): string {
+  const text = value.toFixed(decimals)
+  return Number(text) === 0 ? text.replace("-", "") : text
+}
+
 // Two significant digits, whole numbers from 99.5, where two digits would give 1.0e+2
 function twoDigits(percent: number): string {
   return Math.abs(percent) >= 99.5 ? percent.toFixed(0) : percent.toPrecision(2)
@@ -41,7 +47,7 @@ export function formatReactivity(pcm: number): string {
 }
 
 export function formatPeriod(seconds: number | null): string {
-  return seconds === null ? "∞" : `${seconds.toFixed(0)} s`
+  return seconds === null ? "∞" : `${formatFixed(seconds, 0)} s`
 }
 
 export function formatBoron(ppm: number): string {

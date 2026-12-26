@@ -4,7 +4,7 @@
  * Lamps show the state of the equipment from the snapshot, not the last command.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
-import { formatPower } from "./format.ts"
+import { formatFixed, formatPower } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { PressurizerControls, PressurizerReadings } from "./PressurizerSection.tsx"
 import { Reading } from "./Reading.tsx"
@@ -32,7 +32,7 @@ export function PrimaryLoopPanel({
             <Reading name="Coolant average" value={`${snapshot.coolantAverage.toFixed(1)} °C`}>
               <Scale gauge="coolantAverage" value={snapshot.coolantAverage} limits={snapshot.limits} />
             </Reading>
-            <Reading name="Margin to boiling" value={`${snapshot.marginToBoiling.toFixed(1)} K`}>
+            <Reading name="Margin to boiling" value={`${formatFixed(snapshot.marginToBoiling, 1)} K`}>
               <Scale gauge="marginToBoiling" value={snapshot.marginToBoiling} limits={snapshot.limits} />
             </Reading>
             <Reading name="Fuel temperature" value={`${snapshot.fuel.toFixed(1)} °C`} />
@@ -41,9 +41,9 @@ export function PrimaryLoopPanel({
         <section aria-label="Energy" className="plate">
           <h2>Energy since the preset</h2>
           <div className="readings">
-            <Reading name="Heat added" value={`${(snapshot.energy.added / 1000).toFixed(1)} GJ`} />
-            <Reading name="Heat removed" value={`${(snapshot.energy.removed / 1000).toFixed(1)} GJ`} />
-            <Reading name="Heat stored" value={`${(snapshot.energy.stored / 1000).toFixed(1)} GJ`} />
+            <Reading name="Heat added" value={`${formatFixed(snapshot.energy.added / 1000, 1)} GJ`} />
+            <Reading name="Heat removed" value={`${formatFixed(snapshot.energy.removed / 1000, 1)} GJ`} />
+            <Reading name="Heat stored" value={`${formatFixed(snapshot.energy.stored / 1000, 1)} GJ`} />
           </div>
         </section>
       </div>

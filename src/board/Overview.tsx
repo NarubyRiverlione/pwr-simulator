@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
 import { partCritical, partLamp } from "./alarmParts.ts"
 import type { Part } from "./alarmParts.ts"
-import { formatReactorPower } from "./format.ts"
+import { formatFixed, formatReactorPower } from "./format.ts"
 import type { Page } from "./pages.ts"
 
 // A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
@@ -92,7 +92,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         {`${snapshot.coolantAverage.toFixed(0)} °C`}
       </Value>
       <Value x={125} y={427} name="Margin to boiling">
-        {`${snapshot.marginToBoiling.toFixed(0)} K`}
+        {`${formatFixed(snapshot.marginToBoiling, 0)} K`}
       </Value>
       {lamp("reactor", "Reactor", 305, 205)}
 
@@ -134,7 +134,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={385} y={344} width={150}>
+      <Value x={375} y={344} width={170}>
         {snapshot.residualHeatRemoval ? "In service" : "Out of service"}
       </Value>
       {lamp("residualHeatRemoval", "Residual heat removal", 535, 305)}
@@ -191,7 +191,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         "Steam relief valve",
         <path className="body" d="M1072 217 L1108 243 V217 L1072 243 Z" />,
       )}
-      <Value x={1140} y={217} width={125} name="Steam relief valve">
+      <Value x={1140} y={217} width={135} name="Steam relief valve">
         {snapshot.steamReliefValveOpening > 0
           ? `open ${Math.max(snapshot.steamReliefValveOpening, 1).toFixed(0)} %`
           : "shut"}
@@ -201,7 +201,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         "Steam safety valve",
         <path className="body" d="M1072 307 L1108 333 V307 L1072 333 Z" />,
       )}
-      <Value x={1140} y={307} width={125} name="Steam safety valve">
+      <Value x={1140} y={307} width={135} name="Steam safety valve">
         {snapshot.steamSafetyValvesOpen > 0 ? `${snapshot.steamSafetyValvesOpen} of 5 open` : "shut"}
       </Value>
       {link("secondary", "Bypass valve", <path className="body" d="M1147 87 L1183 113 V87 L1147 113 Z" />)}

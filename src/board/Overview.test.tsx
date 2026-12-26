@@ -61,6 +61,11 @@ describe("overview diagram", () => {
     expect(screen.getByText("In service")).toBeTruthy()
   })
 
+  it("shows a margin to boiling just below zero without a minus sign", () => {
+    show({ marginToBoiling: -0.2 })
+    expect(screen.getByRole("group", { name: "Margin to boiling" }).textContent).toBe("Margin to boiling0 K")
+  })
+
   it.each([
     ["Reactor", "Reactor"],
     ["Pressurizer", "Primary loop"],
