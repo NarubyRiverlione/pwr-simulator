@@ -403,6 +403,16 @@ Good to know:
 - New golden run `pull-vacuum` and edge run `heat-up-no-vacuum`. No existing recorded run or expected value changed.
 - CRAP above 6: `approachByDilution` 10, `control` and `Scale` 7. `unblocked` got no score, as the tool could not match its coverage.
 
+### #111 No steam relief flow below atmospheric pressure
+
+- Cold shutdown, secondary loop page: switch the steam relief valve to manual and open it. The opening, the lamp and the alarm show an open valve, the steam flow stays 0 and the pressure does not fall because of it.
+
+Good to know:
+
+- The flow fades in over the first 0.001 bar above 1.013 bar (A). With a plain cut-off the steam and feedwater flow on the board switched between 0 and about 4 kg/s several times a second on a heated plant at the atmosphere. The coordinator chose this; ADR 0013 has the reason.
+- No recorded run and no expected value of a golden or edge run changed.
+- CRAP: no method above 6.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
