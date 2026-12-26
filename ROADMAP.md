@@ -47,7 +47,7 @@ Next: [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) Engine:
 | 1 | [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) Feedwater temperature follows the load | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) |
 | 2 | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) Low temperature shut-off of the bypass valve, with override | M2.1 Steam and bypass | ready-for-agent |  | [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |
 | 3 | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) Bypass alarms, and the room on the bypass on the reactor page | M2.1 Steam and bypass | ready-for-agent |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) |
-| 4 | [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) Engine: remove stale and duplicate state | M2.1 Steam and bypass | ready-for-agent |  |  |  |
+| 4 | [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) Engine: remove stale and duplicate state | M2.1 Steam and bypass | ready-for-agent |  |  | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) |
 | 5 | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) Board: split board.css by panel | M2.1 Steam and bypass | ready-for-agent |  | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |  |
 | 6 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
 | 7 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
@@ -55,7 +55,7 @@ Next: [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) Engine:
 | 9 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | Nice to have | needs-triage |  |  |  |
 | 10 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | Nice to have | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
 | 11 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | Nice to have | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
-| 12 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | needs-triage |  |  |  |
+| 12 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | ready-for-agent |  | [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) |  |
 | 13 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | Nice to have | needs-triage |  |  |  |
 
 ## Needs validation
