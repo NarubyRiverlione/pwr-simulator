@@ -111,6 +111,10 @@ A condition under which rods can be inserted but not withdrawn.
 **Alarm**:
 A warning the operator has to acknowledge.
 
+**Clearing point**:
+The value at which the condition of an alarm on a measured value ends, a little back past the setpoint where it came on.
+_Avoid_: Margin (that is the margin to boiling), hysteresis
+
 **Acknowledge**:
 The operator's sign that an alarm has been seen; it silences the horn and changes nothing in the plant.
 

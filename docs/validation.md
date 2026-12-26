@@ -8,11 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76 and #78 in ADR 0007 and ADR 0013. New ones are listed here.
 
-- **Q76.1** An arrow key held on the knob gives a quarter turn for 1 s, then turns further, to a full turn after 3 s. Is that right, or do you prefer a fixed speed?
-- **Q76.2** In automatic, "Opening by hand" shows "—", as nothing is asked for by hand. Is that right?
-- **Q78.1** When the steam pressure is moved back and forth across 78.6 bar by hand, the alarm "Steam relief valve open" comes back as new at each crossing, also after it was acknowledged. It follows the valve, as the spec asks. Keep that, or let the alarm stay until the pressure is below 78.1 bar (a new assumed value)?
+None at the moment.
 
 ## To check per ticket
 
@@ -28,16 +26,6 @@ Good to know:
 - No golden or edge run changed.
 - CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7. `speedOf` got no score, as the tool could not match its coverage.
 
-### #69 Command groups in a list
-
-- Nothing to see in the app: the behaviour is unchanged.
-
-Good to know:
-
-- `perform` went from CRAP 7 to 3; no method in `src/engine/engine.ts` is above 6 any more.
-- An unknown command had no test; it has one now.
-- No golden or edge run changed.
-
 ### #73 Latched lever let go before a scram
 
 - Hot standby, Latch on, SC, press Out and let go, SCRAM, hold reset: the lever is released, and a new press moves the rods as usual.
@@ -52,12 +40,12 @@ Good to know:
 
 - The preset menu, and "Choose another" at the end of a session, do not offer 100 % power.
 - The overview shows no electrical output, and nothing looks missing where it was.
-- Raise power from the critical preset to about 30 %: the coolant average settles at about 297 °C and the steam pressure at about 74 bar.
+- Raise power from the critical preset to about 30 %: the coolant average settles at about 298.5 °C and the steam pressure at 76.3 bar.
 
 Good to know:
 
 - `pump-lost` was not named in the ticket, but uses the same operator: it now loses the pump at about 30 % instead of full power. Its other checks are unchanged.
-- The checks at 30 % follow from the model, with the width of the full power bands; the derivation is in `sim/golden/bands.ts` and the closing comment. #75 worked them out anew for its steam pressure, so the values above are now about 298.5 °C and 76.3 bar.
+- The checks at 30 % follow from the model, with the width of the full power bands; the derivation is in `sim/golden/bands.ts` and the closing comment. #75 worked them out anew for its steam pressure.
 - A scram from 30 % still gives the alarm "Pressurizer pressure low".
 - Only `raise-power`, `scram-restart` and `start-up` were recorded anew.
 - Seen, not changed: "Out of service" at the residual heat removal on the overview is slightly wider than its LCD.
@@ -67,13 +55,13 @@ Good to know:
 
 - The new page "Secondary loop" at 1920 and 1280 px: steam pressure and flow, with feedwater flow and a placeholder for the feedwater pumps below, in the first column; the bypass valve with its opening, and the room on the bypass below it, in the second, with red on the heat scale from the bypass limit; the third has placeholders for the turbine speed and the turbine valve.
 - The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The steam generator and the valve open the new page.
-- 10 % power: 76.3 bar, steam flow about 199 kg/s and the bypass 26 % open, all steady.
-- Raise power from critical to about 30 %: the pressure rises to about 77.8 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
+- 10 % power: 76.3 bar, steam flow about 158 kg/s and the bypass 21 % open, all steady.
+- Raise power from critical to about 30 %: the pressure rises to about 77.7 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
 
 Good to know:
 
-- After a scram from 30 % the bypass closes with a lag. The coolant dips to about 289.0 °C and the primary pressure to 139 bar (147 bar before). The low temperature shut-off of #77 acts below 289.4 °C, so it will act there; ADR 0013 asks for that.
-- Hot standby comes about half an hour later in a heat-up, after about 14.25 hours: filling the steam space evaporates about 16 t of water. The heat-up scenario runs 15 hours instead of 14.5; its checks are unchanged.
+- After a scram from 30 % the bypass closes with a lag. The coolant dips to about 289.1 °C and the primary pressure to 139 bar (147 bar before). The low temperature shut-off of #77 acts below 289.4 °C, so it will act there; ADR 0013 asks for that.
+- Hot standby comes about half an hour later in a heat-up, after about 14.5 hours, with the colder feedwater of #81: filling the steam space evaporates about 16 t of water. The heat-up scenario runs 15 hours instead of 14.5; its checks are unchanged.
 - The hidden 100 % preset no longer holds steady, as the bypass takes 40 %. That check is parked until epic 3. The test of the scram at 109 % now starts from this preset.
 - Until #78 nothing limits the steam pressure once the bypass is fully open.
 - Recorded anew: `hold-presets`, `approach-to-critical`, `dilute-to-critical`, `raise-power`, `scram-restart`, `heat-up` and `start-up`. The closing comment gives the reason for each; no tolerance changed.
@@ -84,7 +72,7 @@ Good to know:
 
 - On the Secondary loop page, switch between Automatic and Manual: the valve does not jump, also when the pressure is far from the setpoint.
 - Turn the knob by dragging it sideways, and with the arrow keys once it has the focus. Does it feel right? It moves as fast at 60× as at 1×, and springs back to HOLD.
-- 10 % power, Manual, open the bypass from 26 to 35 %: reactor power rises to about 13 % with no rod moved, and the coolant average falls from 294 to 292 °C.
+- 10 % power, Manual, open the bypass from 21 to 30 %: reactor power rises to about 13.5 % with no rod moved, and the coolant average falls from 294 to about 291.6 °C.
 - Hot standby, lower the setpoint to 74 bar: pressure and coolant temperature follow.
 
 Good to know:
@@ -113,13 +101,13 @@ Good to know:
 ### #78 Steam relief and safety valves
 
 - 10 % power, Manual, shut the bypass: within a minute at 60× the steam relief valve opens, with a yellow alarm, and holds the pressure at about 79 bar.
-- Raise power to about 30 % and shut the bypass by hand: the steam relief valve opens, then a steam safety valve, with a red alarm. The reactor settles at about 26 % by itself. With a scram at the same moment only the relief valve opens.
+- Raise power to about 30 % and shut the bypass by hand: the steam relief valve opens, then a steam safety valve, with a red alarm. The reactor settles at about 26.5 % by itself. With a scram at the same moment only the relief valve opens.
 - The overview shows both valves on the steam line, and each opens the Secondary loop page.
 - The annunciator has twelve tiles, and the pressurizer alarm now says "Pressurizer relief or safety valve open".
 
 Good to know:
 
-- The steam pressure peaks at 79.43 bar after the scram, and at 82.71 bar without one.
+- The steam pressure peaks at about 79.2 bar after the scram, and at about 82.7 bar without one.
 - "Steam flow" is all the steam that leaves the steam generators, through every valve.
 - Past about 40 % power the bypass cannot take the heat, so the steam relief valve alarm comes on.
 - In the mockup of the plant overview the auxiliary steam line and the bypass branch moved a little to make room.
@@ -131,25 +119,15 @@ Good to know:
 
 - On the Secondary loop page, "Feedwater temperature" reads 30 °C at cold shutdown, 40 °C in hot standby and 123 °C at 10 % power.
 - The bypass limit is now 44.3 % of full power at 76.3 bar; it was 39.8 %.
-- 10 % power, Manual, open the bypass from 21 to 30 %: reactor power rises to about 13.5 % with no rod moved. This replaces the numbers under #76.
 
 Good to know:
 
 - Recorded anew with the owner's approval: `heat-up`, `start-up`, `lower-setpoint`, `raise-power`, `scram-restart` and `steam-by-hand`. No tolerance changed.
 - A heat-up reaches hot standby about 16 minutes later, as the water that fills the steam generators is colder.
 - 3 % more steam by hand now raises the power by 3.55 points; it was 3.06.
-- After a scram with the bypass shut, the cold refill shuts the steam relief valve at 41 s and it opens again at 179 s, so its alarm comes twice with no hand on the bypass (see Q78.1).
+- After a scram with the bypass shut, the cold refill shuts the steam relief valve at 41 s and it opens again at 179 s, so its alarm comes twice with no hand on the bypass. That is meant (ADR 0007).
 - The bypass opening is no longer the heat divided by the bypass limit: the limit uses the warmer feedwater of a fully open valve.
 - CRAP above 6: only the unchanged `approachByDilution` 10.
-
-### #83 Engine: stale and duplicate state
-
-- Nothing to see in the app: it behaves as before.
-
-Good to know:
-
-- No recorded run changed. The coordinator compared the runs `raise-power`, `steam-by-hand`, `lower-setpoint` and `bypass-shut` before and after: identical to the last digit.
-- CRAP above 6, all in `src/engine/rods/drive.ts` and only touched in a parameter type: `driveLever` 10, `driveGroup`, `advance`, `hold` and `move` 7. `driveLever` is the subject of #70.
 
 ## Not tested yet
 
