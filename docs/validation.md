@@ -306,6 +306,16 @@ Good to know:
 
 - The panel is 779 px wide. At 1280 px a row can have six tiles before it reaches rod control; the longest now has five, in the primary loop row. A seventh warning in one row needs another layout.
 
+### #98 A key press on the bypass knob always shows a change
+
+- Secondary loop page, 10 % power: switch the bypass to manual, click the knob and tap an arrow key. "Opening by hand" changes by exactly 1 % at every tap, and the pressure setpoint by 0.1 bar.
+
+Good to know:
+
+- A press counts from what the board reads, not from the exact value behind it. From 21.4 %, which reads 21 %, it goes up to 22 % and down to 20 %.
+- At the end of the range nothing changes, as before.
+- CRAP above 6: the unchanged `keyDown` 9.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
