@@ -67,7 +67,6 @@ const BYPASS_LIMIT = (
         ["10 bar", "100 kg/s", "6.8 %"],
       ]}
     />
-    <p>Rule of thumb: about 0.6 % of full power per bar.</p>
     <p>
       Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls, even at
       constant power.

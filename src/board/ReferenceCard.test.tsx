@@ -99,13 +99,13 @@ describe("Reference cards", () => {
     const text = card(BYPASS)?.textContent
     for (const figure of [
       "most heat the bypass valve can take fully open, in % of full power",
-      "about 0.6 % of full power per bar",
       "Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls",
       "coolant below 289.4 °C: the limit is nothing",
       "opens a quarter. That takes a little more than a quarter of the heat",
       `${takes(0.25, 40).toFixed(1)} % at 40 bar`,
     ])
       expect(text).toContain(figure)
+    expect(text).not.toMatch(/rule of thumb|per bar/i)
   })
 
   it("has the figures of the engine in the bypass limit table", () => {
@@ -123,9 +123,7 @@ describe("Reference cards", () => {
     expect(takes(1, 76.3).toFixed(1)).toBe(createEngine("power-10").snapshot().bypassLimit.toFixed(1))
   })
 
-  it("has a rule of thumb within 1.5 % of full power from 10 to 76.3 bar", () => {
-    for (let pressure = 10; pressure <= 76.3; pressure += 0.1)
-      expect(Math.abs(0.6 * pressure - takes(1, pressure))).toBeLessThan(1.5)
+  it("takes more than a quarter of the heat with a quarter of the bypass opening", () => {
     expect(takes(0.25, 40)).toBeGreaterThan(takes(1, 40) / 4)
   })
 

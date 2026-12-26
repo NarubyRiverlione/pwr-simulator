@@ -19,9 +19,9 @@ Why "Bypass limit" and "Room left" move while nothing is done on the bypass. The
 
 The figures come from the engine with its water data; a test compares the card with it.
 
-## Rule of thumb
+## Per bar
 
-About 0.6 % of full power per bar. The largest error from 10 to 76.3 bar is 1.5 % of full power, at 76.3 bar, where the rule gives 45.8 % for 44.3 %: more than there is. It is not one fixed figure per bar, as the feedwater is colder at a lower flow: from 0.58 at 76.3 bar to 0.68 at 10 bar.
+The limit is not one fixed figure per bar, as the feedwater is colder at a lower flow: from 0.58 % of full power per bar at 76.3 bar to 0.68 at 10 bar.
 
 ## In the simulator
 
