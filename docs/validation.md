@@ -14,7 +14,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q79.1** "Bypass at its limit" does not come on while the bypass is shut off by the low temperature: the status LCD gives the reason, and the steam relief valve alarm follows. Agreed?
 - **Q79.2** In a cooldown with the override, "Bypass at its limit" comes on at each step down of the setpoint, 15 times in the scenario. Each time the horn sounds and the playback speed goes back to 1×. Keep that, or leave this alarm off while the override limits the valve to a quarter?
 - **Q79.3** When power rises as fast as in the golden path, the bypass controller lags: the steam relief valve opens before the bypass is fully open, so "Bypass at its limit" comes after it. "Bypass near its limit" is on by then. Accept that, or a ticket on the controller?
-- **Q79.4** With all tests at once, two long ones pass their 30 s limit on the devboxes: `dilute-to-critical` and the 11 hour run of #95. With four test files at a time everything passes. Limit the number in the test settings, or shorten `dilute-to-critical` in a ticket of its own?
+- **Q79.4** With all tests at once, `dilute-to-critical` passed its 30 s limit on one of the devboxes, and everything passed with four test files at a time. The other slow test is solved by #95, and `pnpm test` now passes on `DevBox` with the default settings. Limit the number of test files at a time, shorten `dilute-to-critical` in a ticket of its own, or wait until it happens again?
 
 ## To check per ticket
 
@@ -198,6 +198,15 @@ Good to know:
 - The bypass limit reads the feedwater enthalpy from a table, within 0.01 kJ/kg: without it every engine step took 25 % longer. Nothing in the plant follows from it.
 - No recorded run changed. The list of alarms of `cool-down` did (Q79.2).
 - CRAP above 6: the unchanged `approachByDilution` 10, and `Scale` 7.
+
+### #95 Long engine runs in the tests
+
+- Nothing to see in the app: only `src/engine/primary.test.ts` changed.
+
+Good to know:
+
+- On `DevBox` with coverage, the hot range test went from 32.5 s to 2.0 s and the withdrawal block test from 22.7 s to 0.3 s. Both start warm, as the ticket asks, and both were seen to fail when the engine was made wrong on purpose.
+- `pnpm test` as a whole takes as long as before there, about 5.5 minutes: the golden scenarios set its length.
 
 ## Not tested yet
 
