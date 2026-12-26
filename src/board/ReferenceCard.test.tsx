@@ -226,12 +226,8 @@ describe("Reference cards", () => {
     expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
       ["1", "Pressure control on", "Pressure at 25 bar or more"],
       ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-      ["3", "Start the four cooling water pumps (page Condenser)", "Cooling water flow rises to 51.5 m³/s"],
-      [
-        "4",
-        "Start the three vacuum pumps (page Condenser)",
-        "Condenser pressure is below 150 mbar after about an hour",
-      ],
+      ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
+      ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
       ["5", "RHR off", "Coolant average starts to rise"],
       ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
     ])
