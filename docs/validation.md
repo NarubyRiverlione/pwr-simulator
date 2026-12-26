@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, and those of #86, #90, #91 and #93 in #97, #100, #99 and #98. New ones are listed here.
 
-None now.
+- **Q104.1** Should the steam relief valves stop passing steam below atmospheric pressure? The flow is in proportion to the absolute steam pressure (ADR 0013), so opened by hand on a cold plant they still let a little out, less than 1 kg/s at 0.1 bar. A real valve would let air in instead. Recommended: no flow below 1.013 bar, as a small ticket.
 
 ## To check per ticket
 
@@ -361,6 +361,19 @@ Good to know:
 - The lamp of the condenser on the overview has no alarm yet; that comes with #103.
 - No recorded run and no expected value of a golden or edge run changed.
 - CRAP above 6: `approachByDilution` 10, `Board` 8, `control` and `Scale` 7. `Overview`, `lamp` and `link` got no score, as the tool could not match their coverage.
+
+### #104 Steam relief valves by hand
+
+- Secondary loop page, plate "Steam relief valve" at the top of the third column, at 1920 and 1280 px: in automatic the line "Opens by itself from 78.6 bar", in manual the knob.
+- Hot standby, switch to manual and open the valve: steam pressure and coolant temperature fall, and the lamp and the alarm "Steam relief valve open" come on.
+- Back to automatic below 78.6 bar: the valve shuts at once.
+
+Good to know:
+
+- The alarm of a valve opened by hand sets the playback speed back to 1×, as every new alarm does.
+- The valve has no travel time, by hand or in automatic.
+- No recorded run and no expected value of a golden or edge run changed.
+- CRAP above 6: `control` and `Scale` 7, both not changed in what they do.
 
 ## Not tested yet
 
