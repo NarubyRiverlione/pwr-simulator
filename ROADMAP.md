@@ -19,7 +19,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ◐ in progress ← next | 9/14 | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) |
+| [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ◐ in progress ← next | 10/14 | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) |
 | [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | · not drafted | 0/0 |  |
 | [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | · not drafted | 0/0 |  |
 | [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | · not drafted | 0/0 |  |
@@ -34,33 +34,33 @@ Not split into milestones yet.
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
-| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 1/13 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#87](https://github.com/NarubyRiverlione/pwr-simulator/issues/87) [#88](https://github.com/NarubyRiverlione/pwr-simulator/issues/88) [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) [#90](https://github.com/NarubyRiverlione/pwr-simulator/issues/90) |
+| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 1/14 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#87](https://github.com/NarubyRiverlione/pwr-simulator/issues/87) [#88](https://github.com/NarubyRiverlione/pwr-simulator/issues/88) [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) [#90](https://github.com/NarubyRiverlione/pwr-simulator/issues/90) [#91](https://github.com/NarubyRiverlione/pwr-simulator/issues/91) |
 
 ## Tickets
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
 
-Next: [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) Low temperature shut-off of the bypass valve, with override
+Next: [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) Low temperature shut-off of the bypass valve, with override | M2.1 Steam and bypass | ready-for-agent |  |  | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) |
+| 1 | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) Low temperature shut-off of the bypass valve, with override | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) |
 | 2 | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) Bypass alarms, and the room on the bypass on the reactor page | M2.1 Steam and bypass | ready-for-agent |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) |
-| 3 | [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) Engine: remove stale and duplicate state | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) |
-| 4 | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) Board: split board.css by panel | M2.1 Steam and bypass | ready-for-agent |  | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |  |
-| 5 | [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) Reference card: why the bypass limit varies | M2.1 Steam and bypass | ready-for-agent |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) |  |
-| 6 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
-| 7 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
-| 8 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
-| 9 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | Nice to have | needs-triage |  |  |  |
-| 10 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | Nice to have | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
-| 11 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | Nice to have | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
-| 12 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | ready-for-agent |  | [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) |  |
-| 13 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | Nice to have | needs-triage |  |  |  |
-| 14 | [#87](https://github.com/NarubyRiverlione/pwr-simulator/issues/87) Reference card: scram and block limits | Nice to have | ready-for-agent |  |  |  |
-| 15 | [#88](https://github.com/NarubyRiverlione/pwr-simulator/issues/88) Primary loop page: remove the "Energy since the preset" subpanel | Nice to have | ready-for-agent |  |  |  |
-| 16 | [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) Delta T reading and overpower delta T scram | Nice to have | ready-for-agent |  |  |  |
-| 17 | [#90](https://github.com/NarubyRiverlione/pwr-simulator/issues/90) Heat-up reference card and an alarm for RHR left on | Nice to have | ready-for-agent |  |  |  |
+| 3 | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) Board: split board.css by panel | M2.1 Steam and bypass | ready-for-agent |  | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |  |
+| 4 | [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) Reference card: why the bypass limit varies | M2.1 Steam and bypass | ready-for-agent |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) |  |
+| 5 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
+| 6 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
+| 7 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
+| 8 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | Nice to have | needs-triage |  |  |  |
+| 9 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | Nice to have | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
+| 10 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | Nice to have | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
+| 11 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | ready-for-agent |  |  |  |
+| 12 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | Nice to have | needs-triage |  |  |  |
+| 13 | [#87](https://github.com/NarubyRiverlione/pwr-simulator/issues/87) Reference card: scram and block limits | Nice to have | ready-for-agent |  |  |  |
+| 14 | [#88](https://github.com/NarubyRiverlione/pwr-simulator/issues/88) Primary loop page: remove the "Energy since the preset" subpanel | Nice to have | ready-for-agent |  |  |  |
+| 15 | [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) Delta T reading and overpower delta T scram | Nice to have | ready-for-agent |  |  |  |
+| 16 | [#90](https://github.com/NarubyRiverlione/pwr-simulator/issues/90) Heat-up reference card and an alarm for RHR left on | Nice to have | ready-for-agent |  |  |  |
+| 17 | [#91](https://github.com/NarubyRiverlione/pwr-simulator/issues/91) Annunciator: a row of red alarms, and the warnings in a panel over the page | Nice to have | ready-for-agent |  |  |  |
 
 ## Needs validation
 
@@ -77,3 +77,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#78](https://github.com/NarubyRiverlione/pwr-simulator/issues/78) Steam relief and safety valves | M2.1 Steam and bypass |
 | [#80](https://github.com/NarubyRiverlione/pwr-simulator/issues/80) Knip: check for unused files, dependencies and exports in lint:ci | M2.1 Steam and bypass |
 | [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) Feedwater temperature follows the load | M2.1 Steam and bypass |
+| [#83](https://github.com/NarubyRiverlione/pwr-simulator/issues/83) Engine: remove stale and duplicate state | M2.1 Steam and bypass |
