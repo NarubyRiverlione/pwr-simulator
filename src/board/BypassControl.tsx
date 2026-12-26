@@ -1,10 +1,12 @@
 /**
  * The bypass valve: the switch for automatic and manual, its opening, what is set, and one knob. The knob works on the
- * pressure setpoint in automatic and on the opening in manual, as only that one moves the valve (ADR 0013).
+ * pressure setpoint in automatic and on the opening in manual, as only that one moves the valve (ADR 0013). The override
+ * of the low temperature shut-off has its button here, and a lamp says when the valve is shut off or limited.
  */
 import { BYPASS_SETPOINT_RANGE } from "../engine/index.ts"
 import type { BypassMode, Command, Snapshot } from "../engine/index.ts"
 import { Knob } from "./Knob.tsx"
+import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
@@ -19,6 +21,7 @@ const OPENING_RATE = 16
 
 export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   const { bypassMode, bypassOpening, bypassSetpoint, bypassDemand, limits } = snapshot
+  const { bypassOverride, bypassMaxOpening } = snapshot
   const setpoint = `${bypassSetpoint.toFixed(1)} bar`
   const demand = bypassDemand === null ? "—" : `${bypassDemand.toFixed(0)} %`
   const release = () => send({ type: "releaseBypassKnob" })
@@ -36,6 +39,23 @@ export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (c
             {label}
           </button>
         ))}
+      </div>
+      <div className="controls">
+        <button
+          type="button"
+          aria-pressed={bypassOverride}
+          onClick={() => send({ type: "switchBypassOverride", on: !bypassOverride })}
+        >
+          Low temperature override
+        </button>
+        <Lamp
+          name="Bypass shut-off lamp"
+          lit={bypassMaxOpening < 100}
+          state={[
+            bypassMaxOpening === 0 ? "Shut off, coolant cold" : `Limited to ${bypassMaxOpening} %`,
+            "Not shut off",
+          ]}
+        />
       </div>
       <div className="readings">
         <Reading name="Bypass opening" value={`${bypassOpening.toFixed(0)} %`}>
@@ -66,7 +86,8 @@ export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (c
           value={bypassDemand}
           text={demand}
           min={0}
-          max={100}
+          // Shut off it turns as ever, so that the refusal shows; limited it stops at the limit
+          max={bypassMaxOpening || 100}
           step={1}
           rate={OPENING_RATE}
           onChange={(percent) => send({ type: "setBypassOpening", percent, held: true })}

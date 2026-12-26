@@ -50,6 +50,8 @@ export type Command =
   | { readonly type: "setBypassSetpoint"; readonly bar: number; readonly held?: boolean }
   | { readonly type: "setBypassOpening"; readonly percent: number; readonly held?: boolean }
   | { readonly type: "releaseBypassKnob" }
+  // Lets the bypass open a quarter on a cold coolant, for a cooldown
+  | { readonly type: "switchBypassOverride"; readonly on: boolean }
   // Litres of boric acid or of pure water
   | { readonly type: "startInjection"; readonly kind: InjectionKind; readonly litres: number }
   | { readonly type: "stopInjection" }
@@ -336,6 +338,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         return answer(primary.setBypassSetpoint(command.bar, command.held))
       case "setBypassOpening":
         return answer(primary.setBypassOpening(command.percent, command.held))
+      case "switchBypassOverride":
+        primary.switchBypassOverride(command.on)
+        return noted(OK)
       // Like letting go of the rod lever, it leaves the status, so that a refusal can still be read
       case "releaseBypassKnob":
         primary.releaseBypassKnob()
@@ -380,7 +385,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     },
     speed: () => speed,
     snapshot: () => {
-      const status = [...new Set([...rods.blocks(rodConditions()), ...(refusal === null ? [] : [refusal])])]
+      const blocks = [...rods.blocks(rodConditions()), ...primary.bypassBlocks()]
+      const status = [...new Set([...blocks, ...(refusal === null ? [] : [refusal])])]
       const own = { status, plantTime: plantTime(), speed, preset, end }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       const boronNow = { boron: boron.concentration(), injection: boron.injection() }

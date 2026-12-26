@@ -15,7 +15,8 @@ export function SecondaryLoopPanel({
   snapshot: Snapshot
   send: (command: Command) => void
 }) {
-  const percent = (value: number) => `${value.toFixed(1)} %`
+  // Adding zero turns a rounded -0 into 0: the room is below zero only when heat finds no way out
+  const percent = (value: number) => `${(Math.round(value * 10) / 10 + 0).toFixed(1)} %`
   return (
     <div className="steam-columns">
       <div className="steam-column">

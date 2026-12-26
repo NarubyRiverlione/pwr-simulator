@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
+import { bypassFlow } from "./bypass.ts"
+import { FULL_POWER_MW } from "./core/core.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
+import { feedwaterEnthalpy } from "./feedwater.ts"
+import { atPressure } from "./saturation.ts"
 
 const run = (engine: Engine, seconds: number) => {
   for (let i = 0; i < seconds * 10; i++) engine.step()
@@ -72,5 +76,75 @@ describe("bypass commands", () => {
     expect(engine.send({ type: "setBypassMode", mode: "manual" })).toEqual({ ok: true })
     expect(engine.send({ type: "setBypassOpening", percent: 30 })).toEqual({ ok: true })
     expect(engine.snapshot().bypassDemand).toBe(30)
+  })
+})
+
+describe("bypass shut-off and override commands", () => {
+  const BLOCK = "BYPASS SHUT OFF: COOLANT COLD"
+
+  it("is shut off in cold shutdown: says why on the status, without an alarm, and has no room", () => {
+    const engine = createEngine("cold-shutdown")
+    const cold = engine.snapshot()
+    expect(cold).toMatchObject({ bypassMaxOpening: 0, bypassOverride: false, bypassLimit: 0, alarms: [] })
+    expect(cold.status).toContain(BLOCK)
+    expect(createEngine("hot-standby").snapshot().status).not.toContain(BLOCK)
+  })
+
+  it("refuses an opening while shut off and changes nothing", () => {
+    const engine = createEngine("cold-shutdown")
+    engine.send({ type: "setBypassMode", mode: "manual" })
+    const reason = "Bypass opening refused: shut off, coolant cold"
+    expect(engine.send({ type: "setBypassOpening", percent: 30 })).toEqual({ ok: false, reason })
+    expect(engine.snapshot()).toMatchObject({ bypassDemand: 0, bypassOpening: 0 })
+    expect(engine.snapshot().status).toContain(reason)
+  })
+
+  it("takes the override at any temperature, logs it and drops it with a loaded preset", () => {
+    for (const preset of ["cold-shutdown", "hot-standby"] as const) {
+      const engine = createEngine(preset)
+      expect(engine.send({ type: "switchBypassOverride", on: true })).toEqual({ ok: true })
+      engine.send({ type: "switchBypassOverride", on: true })
+      expect(engine.snapshot().bypassOverride).toBe(true)
+      expect(engine.snapshot().log.map((entry) => entry.text)).toEqual(["Bypass override on"])
+      run(engine, 60)
+      expect(engine.snapshot().bypassOverride).toBe(true)
+      engine.send({ type: "loadPreset", preset })
+      expect(engine.snapshot().bypassOverride).toBe(false)
+    }
+  })
+
+  it("has a quarter of the valve as its room with the override on a cold coolant", () => {
+    const engine = createEngine("cold-shutdown")
+    engine.send({ type: "switchBypassOverride", on: true })
+    const limited = engine.snapshot()
+    expect(limited.bypassMaxOpening).toBe(25)
+    expect(limited.status).not.toContain(BLOCK)
+    // The steam of a quarter open valve, from the feedwater of that flow
+    const flow = bypassFlow(0.25, limited.steamPressure)
+    const takes = (flow * (atPressure(limited.steamPressure).steamEnthalpy - feedwaterEnthalpy(flow))) / 1000
+    expect(limited.bypassLimit).toBeCloseTo((takes / FULL_POWER_MW) * 100, 9)
+    expect(limited.bypassRoom).toBeCloseTo(limited.bypassLimit - limited.steamGeneratorHeat, 9)
+  })
+
+  it("has room below zero while shut off with heat arriving, and takes over again short of 78.6 bar", () => {
+    const engine = createEngine("power-10")
+    // A setpoint far below takes more steam than the reactor makes, until the coolant is too cold
+    engine.send({ type: "setBypassSetpoint", bar: 60 })
+    let steps = 0
+    while (engine.snapshot().bypassMaxOpening === 100 && steps++ < 600) run(engine, 1)
+    const shut = engine.snapshot()
+    expect(shut.bypassLimit).toBe(0)
+    expect(shut.bypassRoom).toBeLessThan(0)
+
+    engine.send({ type: "setBypassSetpoint", bar: 76.3 })
+    let peak = 0
+    for (let second = 0; second < 1800; second++) {
+      run(engine, 1)
+      peak = Math.max(peak, engine.snapshot().steamPressure)
+    }
+    expect(engine.snapshot().bypassMaxOpening).toBe(100)
+    expect(engine.snapshot().bypassOpening).toBeGreaterThan(0)
+    expect(peak).toBeLessThan(78.6)
+    expect(engine.snapshot().steamPressure).toBeCloseTo(76.3, 0)
   })
 })

@@ -137,3 +137,48 @@ describe("secondary loop panel", () => {
     expect(send.mock.lastCall?.[0]).toEqual({ type: "releaseBypassKnob" })
   })
 })
+
+describe("bypass shut-off and override on the panel", () => {
+  beforeEach(() => {
+    window.location.hash = "#secondary"
+    send.mockClear()
+  })
+  afterEach(cleanup)
+
+  it("has the override in the bypass valve plate, lit while on", () => {
+    show()
+    expect(button("Low temperature override").getAttribute("aria-pressed")).toBe("false")
+    fireEvent.click(button("Low temperature override"))
+    expect(send).toHaveBeenLastCalledWith({ type: "switchBypassOverride", on: true })
+    cleanup()
+    show({ bypassOverride: true })
+    expect(button("Low temperature override").getAttribute("aria-pressed")).toBe("true")
+    fireEvent.click(button("Low temperature override"))
+    expect(send).toHaveBeenLastCalledWith({ type: "switchBypassOverride", on: false })
+  })
+
+  it.each([
+    [100, "Not shut off"],
+    [25, "Limited to 25 %"],
+    [0, "Shut off, coolant cold"],
+  ])("says at the valve what the most of %i %% means", (bypassMaxOpening, said) => {
+    show({ bypassMaxOpening })
+    expect(text("Bypass shut-off lamp")).toBe(said)
+  })
+
+  it.each([
+    [25, "25"],
+    [0, "100"],
+  ])("turns the opening knob up to the limit, and as ever when shut off: %i %%", (bypassMaxOpening, max) => {
+    show({ bypassMode: "manual", bypassDemand: 0, bypassMaxOpening })
+    expect(knob().getAttribute("aria-valuemax")).toBe(max)
+  })
+
+  it.each([
+    [-0.02, "0.0 %"],
+    [-7.44, "-7.4 %"],
+  ])("writes a room of %f %% as %s", (bypassRoom, written) => {
+    show({ bypassRoom })
+    expect(text("Room left")).toBe(written)
+  })
+})

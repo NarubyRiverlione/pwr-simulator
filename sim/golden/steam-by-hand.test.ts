@@ -19,6 +19,7 @@ describe("golden: more steam by hand at 10 %", () => {
     // Cooler, and still above where the bypass will shut off
     expect(final.coolantAverage).toBeLessThan(before.coolantAverage - 1)
     expect(final.coolantAverage).toBeGreaterThan(289.4)
+    expect(samples.every((s) => s.bypassMaxOpening === 100)).toBe(true)
     expect(final.alarms).toEqual([])
     expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toEqual([])
 

@@ -2,7 +2,9 @@
  * The scripted operators of the named scenarios. They keep nothing of their own and go by the snapshot alone, as the
  * runner replays a scenario at every playback speed.
  */
+import { BYPASS_SETPOINT_RANGE } from "../src/engine/index.ts"
 import type { Command, CommandResult, ScramId, Snapshot } from "../src/engine/index.ts"
+import { saturationPressure, saturationTemperature } from "../src/engine/water/index.ts"
 
 export type Send = (command: Command) => CommandResult
 export type Operate = (snapshot: Snapshot, send: Send) => void
@@ -206,6 +208,36 @@ export const LOWERED_SETPOINT = 74
 
 export const lowerSetpoint: Operate = (snapshot, send) => {
   if (snapshot.plantTime === BY_HAND_AT) send({ type: "setBypassSetpoint", bar: LOWERED_SETPOINT })
+}
+
+// Percent open the operator sets at 10 %, far past what holds the coolant above the shut-off
+export const OPENED_FAR = 60
+
+// Opens the bypass far by hand and then only watches
+export const openBypassFar: Operate = (snapshot, send) => {
+  if (snapshot.plantTime !== BY_HAND_AT) return
+  send({ type: "setBypassMode", mode: "manual" })
+  send({ type: "setBypassOpening", percent: OPENED_FAR })
+}
+
+// K the saturation temperature of the setpoint is lowered by each time, and the seconds between: 48 K/h
+const COOL_STEP = 8
+const COOL_EVERY = 600
+// bar: the lowest setpoint
+const LOWEST_SETPOINT = BYPASS_SETPOINT_RANGE[0]
+
+// Cools down from hot standby: switches the override on, lowers the setpoint step by step, and takes residual heat
+// removal in service as soon as it is no longer blocked, after which the bypass is left alone
+export const coolDown: Operate = (snapshot, send) => {
+  if (snapshot.residualHeatRemoval) return
+  if (!snapshot.residualHeatRemovalBlocked) {
+    send({ type: "switchResidualHeatRemoval", on: true })
+    return
+  }
+  if (Math.round(snapshot.plantTime) % COOL_EVERY !== BY_HAND_AT) return
+  if (!snapshot.bypassOverride) send({ type: "switchBypassOverride", on: true })
+  const next = saturationPressure(saturationTemperature(snapshot.bypassSetpoint) - COOL_STEP)
+  send({ type: "setBypassSetpoint", bar: Math.max(next, LOWEST_SETPOINT) })
 }
 
 // Raises power as in the golden path, then shuts the bypass by hand, with a scram at the same moment or without one
