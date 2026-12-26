@@ -8,10 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, and that of #104 in #111. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, and that of #105 on the hotwell water in ADR 0014. New ones are listed here.
 
 - **Q103.1** The heat-up card has two steps more since M2.2 and is about 41 px too tall for a window of 1280 × 720: the last step and the note need scrolling. How should it fit again? a) A small ticket for the layout: another place or tighter rows, with both steps kept. b) Merge the steps for the cooling water and the vacuum pumps, which gains 20 px, so it still needs tighter rows. c) Leave it. Recommended: a.
-- **Q105.1** How warm is the water in the hotwell? As built in #105 it is mixed from the condensate and the makeup, so cold makeup cools it. Ticket #106 says to take all of it at the temperature of the condenser, as the real condensers reheat the condensate. a) Keep the mixing: the heat balance of #106 closes by itself. b) At the temperature of the condenser: closer to the real plant, but the heat that warms the makeup then has to be counted, or it shows as a gap. Recommended: a. #106 waits for this.
 - **Q105.2** The water in the storage tank is at 12 °C (A), as the sea. Is that right? Recommended: yes.
 - **Q105.3** With reject on SHUT a full hotwell still takes the condensate and reads above 100 %. Is that right? Recommended: yes, as the water has nowhere else to go and the warning at 70 % comes long before.
 - **Q105.4** The overview shows the hotwell, but not the tank, makeup and reject; the mockup draws makeup and reject. Are they wanted there? Recommended: no, the page "Condenser" has them.

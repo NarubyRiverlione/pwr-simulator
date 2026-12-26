@@ -34,7 +34,7 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 - Makeup passes nothing into a full hotwell, and reject nothing into a full tank, also with the switch on OPEN (A): the hotwell cannot hold what is in the tank.
 - The **condensate storage tank** holds 1700 m³ and starts full. Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
 - The feedwater draws from the hotwell and stops when that is empty.
-- The water has one density, 1000 kg/m³ (A). The hotwell water has one temperature, mixed from the condensate and the makeup; the tank is at 12 °C (A), as the sea.
+- The water has one density, 1000 kg/m³ (A). The hotwell water has one temperature, mixed from the condensate and the makeup, so that the heat balance closes; the tank is at 12 °C (A), as the sea. Real condensers reheat the condensate to saturation, which is left out.
 
 ## Feedwater heating
 
