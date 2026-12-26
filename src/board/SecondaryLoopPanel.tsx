@@ -8,12 +8,16 @@ import { BypassHeatReading } from "./BypassHeatReading.tsx"
 import { formatFixed } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
+import { ReferenceCard } from "./ReferenceCard.tsx"
+import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 
 export function SecondaryLoopPanel({
   snapshot,
   send,
-}: {
+  openCard,
+  showCard,
+}: CardState & {
   snapshot: Snapshot
   send: (command: Command) => void
 }) {
@@ -62,6 +66,7 @@ export function SecondaryLoopPanel({
         <BypassControl snapshot={snapshot} send={send} />
         <section aria-label="Room on the bypass" className="plate">
           <h2>Room on the bypass</h2>
+          <ReferenceCard card="bypass-limit" openCard={openCard} showCard={showCard} />
           <div className="readings">
             <BypassHeatReading {...snapshot} />
           </div>

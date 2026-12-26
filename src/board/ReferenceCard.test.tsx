@@ -1,7 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { bypassFlow } from "../engine/bypass.ts"
+import { FULL_POWER_MW } from "../engine/core/core.ts"
+import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
+import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
 
 const snapshot = createEngine().snapshot()
@@ -9,6 +13,15 @@ const send = vi.fn()
 
 const STARTUP = "Reference card: startup rate"
 const BORON = "Reference card: boron dosing"
+const BYPASS = "Reference card: bypass limit"
+
+// % of full power the bypass takes at this opening, 0 to 1, and steam pressure in bar
+const takes = (opening: number, pressure: number) => {
+  const flow = bypassFlow(opening, pressure)
+  return (flow * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(flow))) / (FULL_POWER_MW * 10)
+}
+const PRESSURES = [76.3, 60, 40, 20, 10]
+
 const button = (name: string) => screen.getByRole("button", { name })
 const card = (name: string) => screen.queryByRole("dialog", { name })
 const expanded = (name: string) => button(name).getAttribute("aria-expanded")
@@ -27,12 +40,19 @@ describe("Reference cards", () => {
   })
   afterEach(cleanup)
 
-  it("has a button on the neutron readings and on boron control only", () => {
-    const buttons = screen.getAllByRole("button", { name: /^Reference card:/ })
-    expect(buttons.map((found) => found.closest("section")?.querySelector("h2")?.textContent)).toEqual([
-      "Neutrons",
-      "Boron control",
-    ])
+  const subpanels = () =>
+    screen
+      .queryAllByRole("button", { name: /^Reference card:/ })
+      .map((found) => found.closest("section")?.querySelector("h2")?.textContent)
+
+  it("has a button on the neutron readings, boron control and the room on the bypass only", () => {
+    expect(subpanels()).toEqual(["Neutrons", "Boron control"])
+    goTo("#secondary")
+    expect(subpanels()).toEqual(["Room on the bypass"])
+    for (const page of ["#primary", "#overview"]) {
+      goTo(page)
+      expect(subpanels()).toEqual([])
+    }
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
@@ -65,6 +85,42 @@ describe("Reference cards", () => {
       "about 12 pcm",
     ])
       expect(text).toContain(figure)
+  })
+
+  it("shows the bypass limit text", () => {
+    goTo("#secondary")
+    fireEvent.click(button(BYPASS))
+    const text = card(BYPASS)?.textContent
+    for (const figure of [
+      "most heat the bypass valve can take fully open, in % of full power",
+      "about 0.6 % of full power per bar",
+      "Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls",
+      "coolant below 289.4 °C: the limit is nothing",
+      "opens a quarter. That takes a little more than a quarter of the heat",
+      `${takes(0.25, 40).toFixed(1)} % at 40 bar`,
+    ])
+      expect(text).toContain(figure)
+  })
+
+  it("has the figures of the engine in the bypass limit table", () => {
+    goTo("#secondary")
+    fireEvent.click(button(BYPASS))
+    const rows = [...(card(BYPASS)?.querySelectorAll("tbody tr") ?? [])]
+    expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual(
+      PRESSURES.map((pressure) => [
+        `${pressure} bar`,
+        `${bypassFlow(1, pressure).toFixed(0)} kg/s`,
+        `${takes(1, pressure).toFixed(1)} %`,
+      ]),
+    )
+    // At the rated pressure it is the limit the board reads
+    expect(takes(1, 76.3).toFixed(1)).toBe(createEngine("power-10").snapshot().bypassLimit.toFixed(1))
+  })
+
+  it("has a rule of thumb within 1.5 % of full power from 10 to 76.3 bar", () => {
+    for (let pressure = 10; pressure <= 76.3; pressure += 0.1)
+      expect(Math.abs(0.6 * pressure - takes(1, pressure))).toBeLessThan(1.5)
+    expect(takes(0.25, 40)).toBeGreaterThan(takes(1, 40) / 4)
   })
 
   it("closes with the second click on its button", () => {
@@ -110,6 +166,31 @@ describe("Reference cards", () => {
       expect(screen.queryByRole("dialog")).toBeNull()
     },
   )
+
+  it.each(["#overview", "#primary", "#reactor"])("closes the bypass card on leaving for %s", (page) => {
+    goTo("#secondary")
+    fireEvent.click(button(BYPASS))
+    goTo(page)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    goTo("#secondary")
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("closes a reactor card on going straight to the secondary loop page", () => {
+    fireEvent.click(button(BORON))
+    goTo("#secondary")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    goTo("#reactor")
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("keeps the bypass card open when a preset is loaded", () => {
+    goTo("#secondary")
+    fireEvent.click(button(BYPASS))
+    fireEvent.click(button("Preset: Cold shutdown ▾"))
+    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
+    expect(card(BYPASS)).not.toBeNull()
+  })
 
   it("stays open when a preset is loaded", () => {
     fireEvent.click(button(BORON))

@@ -83,6 +83,9 @@ _Avoid_: Safety valve (without saying which)
 **Room on the bypass**:
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 
+**Bypass limit**:
+The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power. The room left is the bypass limit less the heat to the steam generators.
+
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
 

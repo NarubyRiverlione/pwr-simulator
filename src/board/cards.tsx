@@ -1,13 +1,14 @@
 /**
- * The reference cards of the board. Their figures are fixed text from docs/plant/startup-rate.md and
- * docs/plant/boron-dosing.md: the board calculates no physics (ADR 0001).
+ * The reference cards of the board. Their figures are fixed text from the pages of docs/plant/: the
+ * board calculates no physics (ADR 0001). Each card belongs to the page its button is on.
  */
 import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
+import type { Page } from "./pages.ts"
 
-export type CardId = "startup-rate" | "boron-dosing"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit"
 
-type Card = { title: string; name: string; content: ReactNode }
+type Card = { page: Page; title: string; name: string; content: ReactNode }
 
 const STARTUP_RATE = (
   <>
@@ -50,7 +51,52 @@ const BORON_DOSING = (
   </>
 )
 
+const BYPASS_LIMIT = (
+  <>
+    <p>
+      The most heat the bypass valve can take fully open, in % of full power. It follows the steam pressure:
+      at a lower pressure less steam passes through the same opening.
+    </p>
+    <CardTable
+      head={["Steam pressure", "Flow, fully open", "Bypass limit"]}
+      rows={[
+        ["76.3 bar", "760 kg/s", "44.3 %"],
+        ["60 bar", "598 kg/s", "36.0 %"],
+        ["40 bar", "398 kg/s", "25.0 %"],
+        ["20 bar", "199 kg/s", "13.1 %"],
+        ["10 bar", "100 kg/s", "6.8 %"],
+      ]}
+    />
+    <p>Rule of thumb: about 0.6 % of full power per bar.</p>
+    <p>
+      Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls, even at
+      constant power.
+    </p>
+    <p>Low temperature shut-off, coolant below 289.4 °C: the limit is nothing.</p>
+    <p>
+      With the low temperature override the valve opens a quarter. That takes a little more than a quarter of
+      the heat, as the feedwater is then colder: 6.8 % at 40 bar.
+    </p>
+  </>
+)
+
 export const CARDS: Readonly<Record<CardId, Card>> = {
-  "startup-rate": { title: "Startup rate", name: "Reference card: startup rate", content: STARTUP_RATE },
-  "boron-dosing": { title: "Boron dosing", name: "Reference card: boron dosing", content: BORON_DOSING },
+  "startup-rate": {
+    page: "reactor",
+    title: "Startup rate",
+    name: "Reference card: startup rate",
+    content: STARTUP_RATE,
+  },
+  "boron-dosing": {
+    page: "reactor",
+    title: "Boron dosing",
+    name: "Reference card: boron dosing",
+    content: BORON_DOSING,
+  },
+  "bypass-limit": {
+    page: "secondary",
+    title: "Bypass limit",
+    name: "Reference card: bypass limit",
+    content: BYPASS_LIMIT,
+  },
 }

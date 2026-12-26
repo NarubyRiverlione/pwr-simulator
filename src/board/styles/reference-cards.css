@@ -1,7 +1,8 @@
 /* The reference cards, their "?" buttons and where each card opens. */
 
 /* Its own layer, so a reference card stays under the session end panel, the header and the event log */
-.reactor-columns {
+.reactor-columns,
+.steam-columns {
   position: relative;
   z-index: 0;
 }
@@ -45,6 +46,11 @@
 /* Left of boron control, level with its lower edge */
 .reference-card.boron-dosing {
   inset: auto calc(100% + 8px) 0 auto;
+}
+
+/* Right of the room on the bypass, level with its lower edge, over the turbine placeholders */
+.reference-card.bypass-limit {
+  inset: auto auto 0 calc(100% + 8px);
 }
 
 .reference-card .card-title {
