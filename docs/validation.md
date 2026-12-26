@@ -129,6 +129,16 @@ Good to know:
 - The bypass opening is no longer the heat divided by the bypass limit: the limit uses the warmer feedwater of a fully open valve.
 - CRAP above 6: only the unchanged `approachByDilution` 10.
 
+### #92 Clearing points of the alarms
+
+- Raise power to about 30 %, shut the bypass by hand and scram at the same moment: "Pressurizer pressure low" comes once, no longer twice within 7 s. "Steam relief valve open" still comes twice.
+- An alarm can stay lit with the needle just back in the green, for example the pressurizer pressure between 150 and 151 bar.
+
+Good to know:
+
+- No scram setpoint, withdrawal block or gauge band moved, and no recorded run changed.
+- No method above CRAP 6.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
