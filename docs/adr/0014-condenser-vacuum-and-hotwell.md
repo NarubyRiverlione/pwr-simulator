@@ -46,6 +46,8 @@ The balance of the secondary side: heat from the primary loop, feedwater heating
 
 A simplification of the model: while the bypass is still shutting after the last cooling water pump stops, steam arrives and nothing takes its heat, about 202 MJ from 10 % power and 2015 MJ from 30 %. The balance names it as heat not taken, in the snapshot only.
 
+Another one: hotwell water warmer than the steam alone would make the condenser holds it at the temperature of that water. The cooling water would then take more than the steam gives off, up to about 2000 MW just after all pumps trip at full power, 1300 MW after a scram and 90 MW in a cooldown, and so cool the condenser faster. The balance counts what the steam gives off, so it closes, but the condenser stays too warm for a while.
+
 ## Session limit
 
 A session ends with **"Steam generators dry"** when they hold less than a quarter (A) of their water at no load. The heat transfer of the model does not know that tubes are uncovered. The low level scram, which comes well before this, is part of M2.4.

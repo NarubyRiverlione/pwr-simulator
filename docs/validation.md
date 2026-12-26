@@ -468,13 +468,13 @@ Good to know:
 ### #106 Feedwater heating, shown and counted in the energy balance
 
 - Page "Condenser" at 10 % power: "Feedwater heating" reads about 73 MW; after raising power to 30 % about 300 MW. In cold shutdown it reads 0.
-- Open the steam relief valve by hand at 10 % power: the heating rises with the feedwater flow.
+- Open the steam relief valve fully by hand at 10 % power: after about five minutes the bypass is shut, and the heating has gone from 73 to about 146 MW with the feedwater flow. Up to about half open it hardly moves, as the bypass closes by as much.
 
 Good to know:
 
 - Every golden and edge run now checks the heat balance of the secondary side at every second, within 1 % and 1 MJ.
 - One gap is left, reported under its own name in the snapshot and not on the board: while the bypass is still shutting after the last cooling water pump stops, nothing takes the heat of the steam. 202 MJ from 10 % power, 2015 MJ from 30 %. The coordinator chose to name it rather than count it as cooling water.
-- Hotwell water warmer than the condenser would be holds the condenser at its temperature, after a scram or a trip for example. The cooling water then takes less heat than belongs to that temperature. The balance closes, but temperature and heat do not match there.
+- Hotwell water warmer than the condenser would be holds the condenser at its temperature, after a scram or a trip for example. The cooling water then takes less heat than belongs to that temperature: up to about 2000 MW less just after all pumps trip at full power, 1300 MW after a scram and 90 MW in a cooldown (measured by the ticket worker). The balance closes, as it counts what the steam gives off, but the condenser reads too warm there.
 - The tank stays at 12 °C, so the heat of rejected water is gone there.
 - The time limit of the test `condensate-runs-out` went from 30 to 120 s, as it came close on a busy machine. No recorded run and no expected value changed.
 - CRAP above 6: `runScenario` 10, `check` 9, `play` 9.
