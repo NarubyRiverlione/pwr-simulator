@@ -297,6 +297,15 @@ Good to know:
 - The scenario `cool-down` had it 15 times and now has none. No recorded run changed.
 - In the known swing around the shut-off temperature (ADR 0013) it can still come on, in the moments when the full range is allowed.
 
+### #99 Warnings panel as wide as its tiles, closed when a session ends
+
+- Reactor page at 1920 and 1280 px, with "All" open: the panel is at the left, and rod control is free and works.
+- End a session with the panel open: it closes. "All" opens it again, and it then lies over the session end panel.
+
+Good to know:
+
+- The panel is 779 px wide. At 1280 px a row can have six tiles before it reaches rod control; the longest now has five, in the primary loop row. A seventh warning in one row needs another layout.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
