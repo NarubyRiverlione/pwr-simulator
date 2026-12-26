@@ -4,10 +4,13 @@
  * once either way. No shut-off acts on them (ADR 0014). The safety valves act on their own. They are five steps,
  * each with its own flow, rated at 3 % above its own setting (safety reports of the sister plants: research on the
  * condenser and hotwell, section 8). A step opens at once at its setting and stays open until the pressure has fallen
- * 5 % below it, so which steps are open is state. Every flow is in proportion to the absolute steam pressure.
+ * 5 % below it, so which steps are open is state. Every flow is in proportion to the absolute steam pressure. At the
+ * atmosphere and below, the relief valves pass nothing, whatever their opening; no air flows in. Just above it their
+ * flow fades in, so that a heated plant that sits there passes a steady flow instead of switching it on and off.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
 import { createKnobLog } from "./knobLog.ts"
+import { ATMOSPHERE } from "./vacuum.ts"
 
 // bar at which the relief valves start to open, and at which they are fully open (A)
 export const STEAM_RELIEF_OPENS = 78.6
@@ -15,6 +18,10 @@ const RELIEF_FULL = 80.6
 // kg/s of the four relief valves fully open, at 76.3 bar
 const RELIEF_RATED_FLOW = 4 * 74.9
 const RELIEF_RATED_PRESSURE = BYPASS_SETPOINT
+// bar at and below which steam cannot leave to the atmosphere
+const NO_FLOW_PRESSURE = ATMOSPHERE / 1000
+// bar above it over which the relief flow fades in (A)
+const FADE_IN = 0.001 // (A)
 // psig at which each step of the safety valves opens, and the kg/s it passes, for the four steam lines together
 const SAFETY_STEPS = [
   { setPsig: 1185, ratedFlow: 405 },
@@ -67,6 +74,12 @@ export type SteamValvesReadout = {
 const automaticOpening = (pressure: number) =>
   Math.min(Math.max((pressure - STEAM_RELIEF_OPENS) / (RELIEF_FULL - STEAM_RELIEF_OPENS), 0), 1)
 
+// kg/s of the relief valves at this part open and steam pressure in bar
+const reliefFlow = (opening: number, pressure: number) => {
+  const faded = Math.min(Math.max((pressure - NO_FLOW_PRESSURE) / FADE_IN, 0), 1)
+  return faded * opening * RELIEF_RATED_FLOW * (pressure / RELIEF_RATED_PRESSURE)
+}
+
 export function createSteamValves(record: (text: string) => void = () => undefined) {
   let mode: SteamReliefMode = "automatic"
   // 0 shut to 1 fully open; in manual what the operator asked for
@@ -84,7 +97,7 @@ export function createSteamValves(record: (text: string) => void = () => undefin
         (setting, step) => pressure >= setting || (open[step] === true && pressure > setting * RESEAT),
       )
       return (
-        relief * RELIEF_RATED_FLOW * (pressure / RELIEF_RATED_PRESSURE) +
+        reliefFlow(relief, pressure) +
         SAFETY_FLOW_PER_BAR.reduce((sum, flow, step) => (open[step] ? sum + flow * pressure : sum), 0)
       )
     },

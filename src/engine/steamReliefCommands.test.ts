@@ -55,6 +55,20 @@ describe("steam relief valve by hand", () => {
     expect(engine.snapshot()).toMatchObject({ bypassMaxOpening: 0, steamReliefValveOpening: 50 })
   })
 
+  it("lets no steam out of a cold plant, with the lamp and the alarm of an open valve", () => {
+    const engine = createEngine("cold-shutdown")
+    const shut = createEngine("cold-shutdown")
+    manual(engine)
+    open(engine, 100)
+    run(engine, 600)
+    run(shut, 600)
+    const after = engine.snapshot()
+    expect(after.steamFlow).toBe(0)
+    expect(after.steamPressure).toBeCloseTo(shut.snapshot().steamPressure, 9)
+    expect(after.steamReliefValveOpening).toBe(100)
+    expect(texts(engine)).toContain("Alarm: Steam relief valve open")
+  })
+
   it("logs the mode and one entry for a turn of the knob", () => {
     const engine = createEngine("hot-standby")
     manual(engine)

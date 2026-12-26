@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { createSteamGenerator } from "./steamGenerator.ts"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "./steamValves.ts"
 
 const RELIEF = 4 * 74.9
@@ -29,6 +30,54 @@ describe("steam relief valves", () => {
     expect(steamReliefValveOpening).toBeCloseTo(percent, 9)
     expect(steamSafetyValvesOpen).toBe(0)
     expect(flow).toBeCloseTo((percent / 100) * RELIEF * (pressure / 76.3), 9)
+  })
+})
+
+const openByHand = () => {
+  const valves = createSteamValves()
+  valves.setMode("manual", 1)
+  valves.setOpening(100)
+  return valves
+}
+
+describe("steam relief valves at the atmosphere", () => {
+  it.each([0.12, 1, 1.013, 1.01325])("pass nothing at %d bar, open as they are", (pressure) => {
+    const valves = openByHand()
+    expect(valves.step(pressure)).toBe(0)
+    expect(valves.readout().steamReliefValveOpening).toBe(100)
+  })
+
+  it("fade in over the first 0.001 bar above it", () => {
+    const flow = openByHand().step(1.01375)
+    expect(flow).toBeCloseTo(0.5 * RELIEF * (1.01375 / 76.3), 9)
+  })
+
+  it.each([1.01425, 2, 10])("pass in proportion to the absolute pressure at %d bar", (pressure) => {
+    expect(openByHand().step(pressure)).toBeCloseTo(RELIEF * (pressure / 76.3), 9)
+  })
+
+  // Starts just above the atmosphere, at 101 °C, without heat and with the MW of pumps and decay heat
+  it.each([0, 2, 8])("cool the steam generators down to it and hold it there with %d MW arriving", (heat) => {
+    const generator = createSteamGenerator(101, heat)
+    const valves = openByHand()
+    const step = () => generator.step(heat, valves.step(generator.pressure()), 0.1)
+    expect(generator.pressure()).toBeGreaterThan(1.04)
+    for (let i = 0; i < 36_000; i++) step()
+    const seen = Array.from({ length: 6000 }, () => {
+      step()
+      return { pressure: generator.pressure(), ...generator.readout() }
+    })
+    const spread = (values: number[]) => Math.max(...values) - Math.min(...values)
+    const pressures = seen.map(({ pressure }) => pressure)
+    // The board shows 0.1 bar
+    expect(Math.min(...pressures)).toBeGreaterThan(1.013)
+    expect(Math.max(...pressures)).toBeLessThan(1.015)
+    // The board shows whole kg/s
+    expect(spread(seen.map(({ steamFlow }) => steamFlow))).toBeLessThan(0.01)
+    expect(spread(seen.map(({ feedwaterFlow }) => feedwaterFlow))).toBeLessThan(0.01)
+    // What the heat boils off, from feedwater at its coldest
+    expect(seen[seen.length - 1]?.steamFlow).toBeCloseTo((heat * 1000) / 2550, 1)
+    expect(valves.readout().steamReliefValveOpening).toBe(100)
   })
 })
 
