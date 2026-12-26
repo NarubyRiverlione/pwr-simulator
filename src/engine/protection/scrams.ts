@@ -26,6 +26,9 @@ export type Readings = {
   readonly marginToBoiling: number
   // A pressurizer relief or safety valve is open
   readonly pressurizerValveOpen: boolean
+  // Percent of the hotwell, and m³ in the storage tank
+  readonly hotwellLevel: number
+  readonly tankContent: number
   readonly steamReliefValveOpen: boolean
   readonly steamSafetyValveOpen: boolean
   // Percent of full power: the heat to the steam generators, and the most the bypass can take of it now

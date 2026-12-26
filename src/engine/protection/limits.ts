@@ -4,9 +4,11 @@
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
- * table either. The condenser pressure warning is not: its gauge shows its bands also while it is not watched.
+ * table either. The warnings of the condenser pressure, the hotwell and the storage tank are not: their gauges watch no
+ * protection, and that of the condenser pressure shows its bands also while it is not watched.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
+import { TANK_VOLUME } from "../hotwell.ts"
 import type { Readings, ScramId } from "./scrams.ts"
 
 export type Gauge =
@@ -173,6 +175,33 @@ export type CondenserPressureZone = {
 export const CONDENSER_PRESSURE_ZONES: readonly CondenserPressureZone[] = [
   { gauge: "condenserPressure", level: "alarm", side: "above", at: CONDENSER_HIGH.at },
   { gauge: "condenserPressure", level: "scram", side: "above", at: CONDENSER_SHUT_OFF },
+]
+
+// Percent of the hotwell
+const HOTWELL_LOW: Setpoint = { side: "below", at: 30, clearsAt: 32 } // (A)
+const HOTWELL_HIGH: Setpoint = { side: "above", at: 70, clearsAt: 68 } // (A)
+// m³ in the storage tank, set in percent of it: 53 % is what the Westinghouse manual reserves for auxiliary feedwater
+const ofTank = (percent: number) => (percent * TANK_VOLUME) / 100
+const TANK_LOW: Setpoint = { side: "below", at: ofTank(53), clearsAt: ofTank(55) } // (A)
+
+export const hotwellLevelLow = (level: number, on: boolean) => holds(HOTWELL_LOW, level, on)
+export const hotwellLevelHigh = (level: number, on: boolean) => holds(HOTWELL_HIGH, level, on)
+// Takes m³
+export const storageTankLow = (content: number, on: boolean) => holds(TANK_LOW, content, on)
+
+export type CondensateZone = {
+  readonly gauge: "hotwellLevel" | "storageTank"
+  readonly level: "alarm"
+  readonly side: Limit["side"]
+  // Percent of the hotwell, or m³ in the tank
+  readonly at: number
+}
+
+// The yellow zones of the hotwell level and storage tank gauges
+export const CONDENSATE_ZONES: readonly CondensateZone[] = [
+  { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_LOW.side, at: HOTWELL_LOW.at },
+  { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_HIGH.side, at: HOTWELL_HIGH.at },
+  { gauge: "storageTank", level: "alarm", side: TANK_LOW.side, at: TANK_LOW.at },
 ]
 
 // The heat to the steam generators in percent of what the bypass can take now

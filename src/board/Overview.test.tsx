@@ -33,6 +33,7 @@ const PARTS = [
   "Steam generator",
   "Bypass valve",
   "Condenser",
+  "Hotwell",
 ]
 
 const show = (overrides: Partial<Snapshot> = {}) =>
@@ -124,6 +125,9 @@ describe("overview diagram", () => {
     ["bypass-near-limit", "Bypass valve"],
     ["bypass-at-limit", "Bypass valve"],
     ["condenser-pressure-high", "Condenser"],
+    ["hotwell-low", "Hotwell"],
+    ["hotwell-high", "Hotwell"],
+    ["tank-low", "Hotwell"],
   ] as const)("lights the lamp of the alarm %s on the %s only", (id, part) => {
     for (const state of ["new", "acknowledged", "cleared"] as const) {
       show({ alarms: alarms([id, state]) })
@@ -140,6 +144,7 @@ describe("overview diagram", () => {
     expect(lamp("Reactor coolant pumps", "new")).toBe(true)
     expect(lamp("Steam generator", "new")).toBe(true)
     expect(lamp("Bypass valve", "new")).toBe(true)
+    expect(lamp("Hotwell", "new")).toBe(true)
     // Both alarms of the bypass are yellow
     expect(screen.getByRole("img", { name: "Bypass valve alarm: new" }).classList).not.toContain("critical")
   })

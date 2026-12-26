@@ -11,6 +11,9 @@ import {
   condenserPressureHigh,
   countRateRisen,
   exceeded,
+  hotwellLevelHigh,
+  hotwellLevelLow,
+  storageTankLow,
   watchedLimits,
   WORKING_PRESSURE,
 } from "./limits.ts"
@@ -124,6 +127,9 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
         readings.bypassWarmEnough,
         alarms.standing("condenser-pressure-high"),
       ),
+      "hotwell-low": hotwellLevelLow(readings.hotwellLevel, alarms.standing("hotwell-low")),
+      "hotwell-high": hotwellLevelHigh(readings.hotwellLevel, alarms.standing("hotwell-high")),
+      "tank-low": storageTankLow(readings.tankContent, alarms.standing("tank-low")),
       "flow-low": measured("flow-low", "flowLowAlarm"),
       "delta-t-high": measured("delta-t-high", "deltaTAlarm"),
       // Only with all four pumps: RHR belongs on in cold shutdown, and a warning lit from the start gets ignored

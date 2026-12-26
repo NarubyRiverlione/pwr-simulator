@@ -100,6 +100,8 @@ describe("edge: the bypass shut by hand at about 30 %", () => {
         // The coolant swells into the pressurizer as it warms
         "Alarm: Pressurizer pressure high",
         "Alarm: Steam safety valve open",
+        // The valves lose more steam than the makeup valve can replace
+        "Alarm: Hotwell level low",
       ])
     },
     LIMIT,

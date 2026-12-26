@@ -52,7 +52,7 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
           <h2>Hotwell</h2>
           <div className="readings stacked">
             <Reading name="Hotwell level" value={`${snapshot.hotwellLevel.toFixed(1)} %`}>
-              <Scale gauge="hotwellLevel" value={snapshot.hotwellLevel} limits={[]} />
+              <Scale gauge="hotwellLevel" value={snapshot.hotwellLevel} limits={snapshot.condensateZones} />
             </Reading>
           </div>
         </section>
@@ -60,7 +60,7 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
           <h2>Tank</h2>
           <div className="readings stacked">
             <Reading name="Storage tank" value={`${snapshot.tankContent.toFixed(0)} m³`}>
-              <Scale gauge="storageTank" value={snapshot.tankContent} limits={[]} />
+              <Scale gauge="storageTank" value={snapshot.tankContent} limits={snapshot.condensateZones} />
             </Reading>
           </div>
         </section>

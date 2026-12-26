@@ -5,7 +5,14 @@
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
 
 export type Part =
-  "reactor" | "pressurizer" | "pumps" | "residualHeatRemoval" | "steamGenerator" | "bypass" | "condenser"
+  | "reactor"
+  | "pressurizer"
+  | "pumps"
+  | "residualHeatRemoval"
+  | "steamGenerator"
+  | "bypass"
+  | "condenser"
+  | "hotwell"
 
 const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   scram: "reactor",
@@ -25,6 +32,10 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "steam-relief-open": "steamGenerator",
   "steam-safety-open": "steamGenerator",
   "condenser-pressure-high": "condenser",
+  "hotwell-low": "hotwell",
+  "hotwell-high": "hotwell",
+  // The tank has no part on the diagram
+  "tank-low": "hotwell",
 }
 
 // As serious as a scram. A choice of the board: the engine has no severity

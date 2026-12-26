@@ -207,6 +207,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     ...primary.bypass(),
     steamPressure: primary.steamPressure(),
     condenserPressure: primary.condenserPressure(),
+    ...primary.condensate(),
     bypassWarmEnough: primary.bypassWarmEnough(),
     rodsIn: rods.allIn(),
     residualHeatRemoval: primary.inService(),

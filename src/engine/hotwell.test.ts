@@ -3,6 +3,9 @@ import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { createHotwell, HOTWELL_VOLUME, TANK_TEMPERATURE, TANK_VOLUME, VALVE_FLOW } from "./hotwell.ts"
 import type { Start } from "./hotwell.ts"
+import { PRESET_NAMES } from "./presets.ts"
+import type { PresetId } from "./presets.ts"
+import type { AlarmId } from "./protection/alarms.ts"
 
 const FULL = HOTWELL_VOLUME * 1000
 const TANK = TANK_VOLUME * 1000
@@ -167,8 +170,63 @@ describe("hotwell in the engine", () => {
     ])
     engine.send({ type: "switchHotwellValve", valve: "reject", position: "auto" })
     const later = run(engine, 3600)
-    expect(later.log).toHaveLength(3)
+    expect(later.log.filter((entry) => entry.kind === "action")).toHaveLength(3)
     // Makeup open fills the hotwell, and reject in automatic takes it back
     expect(later.rejectFlow).toBeGreaterThan(0)
   }, 30_000)
+})
+
+const WARNINGS = ["hotwell-low", "hotwell-high", "tank-low"]
+const warnings = ({ alarms }: Snapshot) =>
+  alarms.filter(({ id }) => WARNINGS.includes(id)).map(({ id }) => id)
+
+describe("hotwell and storage tank warnings", () => {
+  it.each(Object.keys(PRESET_NAMES) as PresetId[])("are off in the preset %s", (preset) => {
+    const engine = createEngine(preset)
+    expect(warnings(engine.snapshot())).toEqual([])
+    expect(warnings(run(engine, 60))).toEqual([])
+  })
+
+  // Without a condenser and with the relief valves fully open the steam is lost, and the hotwell feeds the loss
+  const letOut = () => {
+    const engine = createEngine("power-10")
+    for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchCoolingWaterPump", pump, on: false })
+    engine.send({ type: "setSteamReliefMode", mode: "manual" })
+    engine.send({ type: "setSteamReliefOpening", percent: 100 })
+    return engine
+  }
+  const untilWarned = (engine: Engine, id: AlarmId) => {
+    let snapshot = engine.snapshot()
+    while (!snapshot.alarms.some((alarm) => alarm.id === id) && snapshot.plantTime < 7200)
+      snapshot = run(engine, 1)
+    return snapshot
+  }
+
+  it("warns of a low hotwell, logs it and drops the playback speed", () => {
+    const engine = letOut()
+    engine.send({ type: "switchHotwellValve", valve: "makeup", position: "shut" })
+    untilWarned(engine, "steam-relief-open")
+    engine.send({ type: "setSpeed", speed: 60 })
+    const low = untilWarned(engine, "hotwell-low")
+    expect(low.hotwellLevel).toBeLessThan(30)
+    expect(low.hotwellLevel).toBeGreaterThan(29)
+    expect(low.speed).toBe(1)
+    expect(low.log.map((entry) => entry.text)).toContain("Alarm: Hotwell level low")
+  })
+
+  it("warns of a high hotwell", () => {
+    const engine = createEngine("hot-standby")
+    engine.send({ type: "switchHotwellValve", valve: "makeup", position: "open" })
+    engine.send({ type: "switchHotwellValve", valve: "reject", position: "shut" })
+    // 20 % of 602 m³ at 300 kg/s is 401 s
+    expect(warnings(run(engine, 390))).toEqual([])
+    expect(warnings(run(engine, 20))).toEqual(["hotwell-high"])
+  })
+
+  it("warns of a low storage tank while the relief valves let steam out", () => {
+    const low = untilWarned(letOut(), "tank-low")
+    expect(warnings(low)).toContain("tank-low")
+    expect(low.tankContent).toBeLessThan(901)
+    expect(low.log.map((entry) => entry.text)).toContain("Alarm: Storage tank low")
+  }, 60_000)
 })

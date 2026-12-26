@@ -8,6 +8,7 @@
  */
 import type {
   BypassHeatZone,
+  CondensateZone,
   CondenserPressureZone,
   Gauge,
   Limit,
@@ -58,7 +59,7 @@ const DRAWN: readonly Limit["level"][] = ["block", "alarm", "scram"]
 type Props = {
   gauge: Gauge | SteamGauge
   value: number | null
-  limits: readonly (Limit | SteamPressureZone | BypassHeatZone | CondenserPressureZone)[]
+  limits: readonly (Limit | SteamPressureZone | BypassHeatZone | CondenserPressureZone | CondensateZone)[]
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up
   limit?: number

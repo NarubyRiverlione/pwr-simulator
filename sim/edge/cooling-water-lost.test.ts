@@ -50,6 +50,8 @@ describe("edge: the cooling water pumps lost one by one at about 30 %", () => {
       "Alarm: Steam relief valve open",
       "Alarm: Pressurizer pressure high",
       "Alarm: Steam safety valve open",
+      // The valves lose more steam than the makeup valve can replace
+      "Alarm: Hotwell level low",
     ])
   }, 120_000) // An hour of raising power, replayed, comes first
 })

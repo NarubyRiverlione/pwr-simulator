@@ -86,7 +86,7 @@ describe("Annunciator", () => {
         ["Short period", "Coolant cold", "Power high", "Neutrons rising"],
         ["Pressure low", "Pressure high", "Flow low", "Delta T high", "RHR on"],
         ["Bypass near limit", "Bypass at limit", "Steam relief open"],
-        ["Pressure high"],
+        ["Pressure high", "Hotwell low", "Hotwell high", "Tank low"],
       ])
       expect(lamps("Alarms")).toEqual(red())
       fireEvent.click(button("All"))

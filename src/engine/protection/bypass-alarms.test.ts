@@ -17,6 +17,8 @@ const calm: Readings = {
   pressurizerValveOpen: false,
   steamReliefValveOpen: false,
   steamSafetyValveOpen: false,
+  hotwellLevel: 50,
+  tankContent: 1700,
   steamGeneratorHeat: 20,
   bypassLimit: 40,
   bypassOpening: 50,

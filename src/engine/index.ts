@@ -13,7 +13,13 @@ export type { SteamPressureZone } from "./steamValves.ts"
 export type { SessionEnd, SessionLimit } from "./sessionEnd.ts"
 export { ALARMS } from "./protection/alarms.ts"
 export type { AlarmId, AlarmState } from "./protection/alarms.ts"
-export type { BypassHeatZone, CondenserPressureZone, Gauge, Limit } from "./protection/limits.ts"
+export type {
+  BypassHeatZone,
+  CondensateZone,
+  CondenserPressureZone,
+  Gauge,
+  Limit,
+} from "./protection/limits.ts"
 export { STARTUP_BLOCKS } from "./protection/scrams.ts"
 export type { ScramId } from "./protection/scrams.ts"
 export { CLUSTERS, CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "./rods/banks.ts"

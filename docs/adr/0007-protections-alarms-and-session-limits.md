@@ -27,6 +27,8 @@ Decided on 26 December 2026: **an alarm on a measured value has a clearing point
 | Delta T high | above 103 % of delta T at full power | at 102 % |
 | Neutron level rising while shut down | 2 × the lowest count rate | at 1.8 × |
 
+The warnings of the condenser, the hotwell and the storage tank have theirs in [ADR 0014](0014-condenser-vacuum-and-hotwell.md).
+
 - A valve alarm has none: it follows its valve, and comes back as new when the valve opens again, also after it was acknowledged. Its name states a fact about the valve, and a second opening is news. Holding "Steam relief valve open" until 78.1 bar was rejected: after that same scram it would have said so for over two minutes with the valve shut.
 - The scram alarm follows the scram, and the short period and coolant cold alarms already wait for the lever. Scram setpoints are not affected.
 - An alarm that is no longer watched, such as low flow at 10 % power or less, ends at once.

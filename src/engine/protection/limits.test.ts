@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { createEngine } from "../engine.ts"
 import type { AlarmId } from "./alarms.ts"
-import { LIMITS, readingOf, condenserPressureHigh, CONDENSER_PRESSURE_ZONES } from "./limits.ts"
+import {
+  LIMITS,
+  readingOf,
+  condenserPressureHigh,
+  CONDENSER_PRESSURE_ZONES,
+  CONDENSATE_ZONES,
+  hotwellLevelHigh,
+  hotwellLevelLow,
+  storageTankLow,
+} from "./limits.ts"
 import type { Gauge, Limit } from "./limits.ts"
 import { createProtection, shortPeriodBlocks } from "./protection.ts"
 import type { Readings, ScramId } from "./scrams.ts"
@@ -19,6 +28,8 @@ const calm: Readings = {
   pressurizerValveOpen: false,
   steamReliefValveOpen: false,
   steamSafetyValveOpen: false,
+  hotwellLevel: 50,
+  tankContent: 1700,
   steamGeneratorHeat: 20,
   bypassLimit: 40,
   bypassOpening: 50,
@@ -304,6 +315,29 @@ describe("condenser pressure", () => {
     expect(CONDENSER_PRESSURE_ZONES.map(({ level, at }) => [level, at])).toEqual([
       ["alarm", 135],
       ["scram", 169],
+    ])
+  })
+})
+
+describe("hotwell and storage tank", () => {
+  it.each([
+    // Setpoint, just past it, just short of the clearing point, the clearing point
+    ["hotwell level low below 30 %, clearing at 32 %", hotwellLevelLow, 30, 29.9, 31.9, 32],
+    ["hotwell level high above 70 %, clearing at 68 %", hotwellLevelHigh, 70, 70.1, 68.1, 68],
+    ["storage tank low below 53 % of 1700 m³, clearing at 55 %", storageTankLow, 901, 900.9, 934.9, 935],
+  ])("%s", (_, warns, at, past, held, clears) => {
+    expect(warns(at, false)).toBe(false)
+    expect(warns(past, false)).toBe(true)
+    expect(warns(held, false)).toBe(false)
+    expect(warns(held, true)).toBe(true)
+    expect(warns(clears, true)).toBe(false)
+  })
+
+  it("have yellow zones on their gauges", () => {
+    expect(CONDENSATE_ZONES.map(({ gauge, level, side, at }) => [gauge, level, side, at])).toEqual([
+      ["hotwellLevel", "alarm", "below", 30],
+      ["hotwellLevel", "alarm", "above", 70],
+      ["storageTank", "alarm", "below", 901],
     ])
   })
 })

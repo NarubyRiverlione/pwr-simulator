@@ -121,6 +121,19 @@ describe("condenser panel", () => {
     expect(Number.parseFloat(needle("storageTank scale"))).toBeCloseTo(50, 0)
   })
 
+  it("has a hotwell scale that is yellow below 30 % and above 70 %, and a tank scale yellow below 53 %", () => {
+    show()
+    const zones = (name: string) =>
+      [...screen.getByRole("img", { name }).querySelectorAll("[data-level]")].map((band) =>
+        ["data-level", "data-side", "data-at"].map((key) => band.getAttribute(key)),
+      )
+    expect(zones("hotwellLevel scale")).toEqual([
+      ["alarm", "below", "30"],
+      ["alarm", "above", "70"],
+    ])
+    expect(zones("storageTank scale")).toEqual([["alarm", "below", "901"]])
+  })
+
   it("has a flow and a switch of three positions for makeup and reject", () => {
     show({ makeupFlow: 123.4, rejectFlow: 0, makeupSwitch: "open", rejectSwitch: "auto" })
     expect(text("Makeup flow")).toBe("123 kg/s")

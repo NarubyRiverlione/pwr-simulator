@@ -229,6 +229,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
+      {lamp("hotwell", "Hotwell", 1390, 405)}
       <Value x={1292} y={490} width={110} name="Hotwell level">
         {`${snapshot.hotwellLevel.toFixed(1)} %`}
       </Value>
