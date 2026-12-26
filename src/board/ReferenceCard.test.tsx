@@ -225,10 +225,15 @@ describe("Reference cards", () => {
     expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
       ["1", "Pressure control on", "Pressure at 25 bar or more"],
       ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-      ["3", "RHR off", "Coolant average starts to rise"],
-      ["4", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      [
+        "3",
+        "Start the four cooling water pumps (page Condenser)",
+        "The bypass is no longer shut off by the condenser",
+      ],
+      ["4", "RHR off", "Coolant average starts to rise"],
+      ["5", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
     ])
-    expect(rows.map((row) => row.className)).toEqual(["", "", "marked", ""])
+    expect(rows.map((row) => row.className)).toEqual(["", "", "", "marked", ""])
     expect(card(HEAT_UP)?.textContent).toContain(
       "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
     )

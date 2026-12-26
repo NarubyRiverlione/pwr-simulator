@@ -97,8 +97,12 @@ export const scramAndRestart =
     } else if (time >= scramAt + restartAfter) approach(snapshot, send)
   }
 
-// Starts the pumps one by one, then takes residual heat removal out and lets pump heat do the rest
+// Starts the cooling water of the condenser and the reactor coolant pumps one by one, then takes residual heat removal
+// out and lets pump heat do the rest
 export const heatUp: Operate = (snapshot, send) => {
+  // All at once, so that the heat-up itself does not start later
+  for (const [pump, running] of snapshot.coolingWaterPumps.entries())
+    if (!running) send({ type: "switchCoolingWaterPump", pump, on: true })
   const stopped = snapshot.pumps.indexOf(false)
   if (stopped >= 0) send({ type: "switchPump", pump: stopped, on: true })
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
@@ -264,6 +268,20 @@ export const shutBypass =
       send({ type: "setBypassOpening", percent: 0 })
       if (scram) send({ type: "scram" })
     }
+  }
+
+// Seconds from one cooling water pump stopped to the next
+export const COOLING_STOP_EVERY = 120
+
+// Raises power as in the golden path, then stops the cooling water pumps one by one and only watches
+export const loseCoolingWater =
+  (from: number): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime < from) return raise(snapshot, send)
+    if (snapshot.plantTime === from) send({ type: "releaseRods" })
+    const pump = (snapshot.plantTime - from) / COOLING_STOP_EVERY
+    if (Number.isInteger(pump) && pump < snapshot.coolingWaterPumps.length)
+      send({ type: "switchCoolingWaterPump", pump, on: false })
   }
 
 // Seconds from one short pull on the lever to the next on natural circulation

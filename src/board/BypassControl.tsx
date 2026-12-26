@@ -1,7 +1,7 @@
 /**
  * The bypass valve: the switch for automatic and manual, its opening, what is set, and one knob. The knob works on the
  * pressure setpoint in automatic and on the opening in manual, as only that one moves the valve (ADR 0013). The override
- * of the low temperature shut-off has its button here, and a lamp says when the valve is shut off or limited.
+ * of the low temperature shut-off has its button here, and a lamp says when the valve is shut off or limited, and why.
  */
 import { BYPASS_SETPOINT_RANGE } from "../engine/index.ts"
 import type { BypassMode, Command, Snapshot } from "../engine/index.ts"
@@ -21,7 +21,9 @@ const OPENING_RATE = 16
 
 export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   const { bypassMode, bypassOpening, bypassSetpoint, bypassDemand, limits } = snapshot
-  const { bypassOverride, bypassMaxOpening } = snapshot
+  const { bypassOverride, bypassMaxOpening, condenserShutOff } = snapshot
+  // The condenser is named when both shut-offs apply, as the operator can act on it
+  const shutOff = condenserShutOff ? "Shut off, condenser not cooled" : "Shut off, coolant cold"
   const setpoint = `${bypassSetpoint.toFixed(1)} bar`
   const demand = bypassDemand === null ? "—" : `${bypassDemand.toFixed(0)} %`
   const release = () => send({ type: "releaseBypassKnob" })
@@ -51,10 +53,7 @@ export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (c
         <Lamp
           name="Bypass shut-off lamp"
           lit={bypassMaxOpening < 100}
-          state={[
-            bypassMaxOpening === 0 ? "Shut off, coolant cold" : `Limited to ${bypassMaxOpening} %`,
-            "Not shut off",
-          ]}
+          state={[bypassMaxOpening === 0 ? shutOff : `Limited to ${bypassMaxOpening} %`, "Not shut off"]}
         />
       </div>
       <div className="readings">

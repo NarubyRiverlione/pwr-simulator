@@ -4,7 +4,8 @@
  */
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
 
-export type Part = "reactor" | "pressurizer" | "pumps" | "residualHeatRemoval" | "steamGenerator" | "bypass"
+export type Part =
+  "reactor" | "pressurizer" | "pumps" | "residualHeatRemoval" | "steamGenerator" | "bypass" | "condenser"
 
 const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   scram: "reactor",

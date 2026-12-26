@@ -30,15 +30,18 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#reactor", "#primary", "#secondary"])("has the header on page '%s'", (address) => {
-    window.location.hash = address
-    render(<Board snapshot={snapshot} send={send} />)
-    expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
-    expect(button("10×").getAttribute("aria-pressed")).toBe("true")
-    expect(button("Preset: Cold shutdown ▾").getAttribute("aria-expanded")).toBe("false")
-    expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
-    expect(button("Plant overview")).toBeTruthy()
-  })
+  it.each(["", "#reactor", "#primary", "#secondary", "#condenser"])(
+    "has the header on page '%s'",
+    (address) => {
+      window.location.hash = address
+      render(<Board snapshot={snapshot} send={send} />)
+      expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
+      expect(button("10×").getAttribute("aria-pressed")).toBe("true")
+      expect(button("Preset: Cold shutdown ▾").getAttribute("aria-expanded")).toBe("false")
+      expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
+      expect(button("Plant overview")).toBeTruthy()
+    },
+  )
 
   it("sends playback speed and preset commands", () => {
     render(<Board snapshot={snapshot} send={send} />)
@@ -77,8 +80,8 @@ describe("Board", () => {
   it.each([
     ["ArrowRight", "#reactor"],
     ["PageDown", "#reactor"],
-    ["ArrowLeft", "#secondary"],
-    ["PageUp", "#secondary"],
+    ["ArrowLeft", "#condenser"],
+    ["PageUp", "#condenser"],
   ])("moves with %s from the overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)

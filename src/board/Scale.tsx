@@ -8,8 +8,8 @@
  */
 import type { BypassHeatZone, Gauge, Limit, SteamPressureZone } from "../engine/index.ts"
 
-// Gauges of the secondary loop, which no protection watches
-type SteamGauge = "bypassHeat" | "steamPressure" | "bypassOpening"
+// Gauges of the secondary side, which no protection watches
+type SteamGauge = "bypassHeat" | "steamPressure" | "bypassOpening" | "condenserPressure"
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
@@ -18,6 +18,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   // Past the highest steam safety valve (A)
   steamPressure: { min: 0, max: 100 },
   bypassOpening: { min: 0, max: 100 },
+  // mbar, over decades up to about the atmosphere
+  condenserPressure: { min: 10, max: 1000, log: true },
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A)
   intermediateRange: { min: 1e-6, max: 120, log: true },

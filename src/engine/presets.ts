@@ -44,6 +44,8 @@ export type PlantState = {
   readonly power: number
   readonly decayHeat: number
   readonly pumps: readonly boolean[]
+  // The pumps of the condenser
+  readonly coolingWaterPumps: readonly boolean[]
   readonly residualHeatRemoval: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
@@ -90,6 +92,7 @@ const HOT = {
   ...atRest(coolantPassing(PUMP_HEAT)),
   pressure: 155,
   pumps: [true, true, true, true],
+  coolingWaterPumps: [true, true, true, true],
   residualHeatRemoval: false,
 }
 
@@ -119,6 +122,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     pressure: 26,
     power: 0,
     pumps: [false, false, false, false],
+    coolingWaterPumps: [false, false, false, false],
     residualHeatRemoval: true,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },

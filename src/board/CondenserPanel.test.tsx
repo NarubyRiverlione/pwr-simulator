@@ -1,0 +1,88 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { createEngine } from "../engine/index.ts"
+import type { Snapshot } from "../engine/index.ts"
+import { Board } from "./Board.tsx"
+
+const snapshot: Snapshot = {
+  ...createEngine("hot-standby").snapshot(),
+  condenserPressure: 25.4,
+  condenserTemperature: 21.23,
+  coolingWaterPumps: [true, true, true, false],
+  coolingWaterFlow: 38.625,
+}
+
+const send = vi.fn()
+const show = (changes: Partial<Snapshot> = {}) =>
+  render(<Board snapshot={{ ...snapshot, ...changes }} send={send} />)
+const text = (name: string) => screen.getByLabelText(name).textContent
+
+describe("condenser panel", () => {
+  beforeEach(() => {
+    window.location.hash = "#condenser"
+    send.mockClear()
+  })
+  afterEach(cleanup)
+
+  it("has five plates on the wall and three on the desk", () => {
+    show()
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Condenser")
+    expect(screen.getAllByRole("region").map((plate) => plate.getAttribute("aria-label"))).toEqual([
+      "Condenser",
+      "Temperature",
+      "Hotwell",
+      "Tank",
+      "Feedwater",
+      "Cooling water pumps",
+      "Vacuum pumps",
+      "Hotwell valves",
+    ])
+  })
+
+  it("reads the condenser pressure on a scale, its temperature and the cooling water flow", () => {
+    show()
+    expect(text("Condenser pressure")).toBe("25 mbar")
+    expect(text("Condenser temperature")).toBe("21.2 °C")
+    expect(text("Cooling water flow")).toBe("38.6 m³/s")
+    const needle = screen.getByRole("img", { name: "condenserPressure scale" }).querySelector(".needle")
+    // Logarithmic from 10 to 1000 mbar
+    expect(Number.parseFloat((needle as HTMLElement).style.left)).toBeCloseTo(20.2, 0)
+  })
+
+  it("has a lamp and two buttons for each cooling water pump", () => {
+    show()
+    expect(text("Cooling water pump 1 lamp")).toBe("Running")
+    expect(text("Cooling water pump 4 lamp")).toBe("Off")
+    const pump = within(screen.getByRole("group", { name: "Pump 4" }))
+    fireEvent.click(pump.getByRole("button", { name: "ON" }))
+    fireEvent.click(pump.getByRole("button", { name: "OFF" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchCoolingWaterPump", pump: 3, on: true },
+      { type: "switchCoolingWaterPump", pump: 3, on: false },
+    ])
+  })
+
+  it("lights the lamp of the condenser shut-off", () => {
+    show()
+    expect(text("Condenser shut-off lamp")).toBe("Bypass available")
+    cleanup()
+    show({ condenserShutOff: true })
+    expect(text("Condenser shut-off lamp")).toBe("Bypass shut off")
+  })
+
+  it.each(["Hotwell", "Tank", "Feedwater", "Vacuum pumps", "Hotwell valves"])(
+    "has a placeholder without controls: %s",
+    (name) => {
+      show()
+      const plate = screen.getByRole("region", { name })
+      expect(plate.textContent).toContain("Not installed yet")
+      expect(within(plate).queryByRole("button")).toBeNull()
+    },
+  )
+
+  it("names the condenser on the bypass shut-off lamp when both shut-offs apply", () => {
+    window.location.hash = "#secondary"
+    show({ bypassMaxOpening: 0, condenserShutOff: true })
+    expect(text("Bypass shut-off lamp")).toBe("Shut off, condenser not cooled")
+  })
+})

@@ -1,0 +1,23 @@
+/* The condenser page: five equal plates on the wall and three on the desk. */
+
+.wall.condenser-wall {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.desk.condenser-desk {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* The scale runs across its plate */
+.condenser-wall .readings.stacked {
+  align-items: stretch;
+  text-align: center;
+}
+
+.condenser-wall .scale {
+  max-width: none;
+}
+
+.pump-row {
+  margin-bottom: 8px;
+}

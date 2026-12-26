@@ -56,6 +56,20 @@ How warm the water is that goes into the steam generators. It follows the steam 
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
 _Avoid_: Steam dump, dump valve
 
+**Condenser**:
+Where bypass steam turns back into water, under vacuum, by cooling with sea water.
+
+**Condenser pressure**:
+The absolute pressure in the condenser, in mbar. "Vacuum" names the state and is never a number.
+
+**Cooling water pump**:
+A pump that sends sea water through the condenser.
+_Avoid_: Circulating water pump
+
+**Condenser shut-off**:
+The shutting of the bypass valve by itself for lack of vacuum or cooling water.
+_Avoid_: Condenser interlock
+
 **Low temperature shut-off**:
 The shutting of the bypass valve by itself when the coolant gets too cold, so that an open valve cannot overcool the core.
 _Avoid_: Interlock

@@ -1,10 +1,12 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves and the energy totals. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass and the energy totals. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
 import type { BypassMode } from "./bypass.ts"
+import { createCondenser } from "./condenser.ts"
+import type { CondenserReadout } from "./condenser.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { longRunLevel } from "./core/decayHeat.ts"
 import { tabledFeedwaterEnthalpy, steamFlowFor } from "./feedwater.ts"
@@ -44,6 +46,7 @@ export type PrimaryReadout = Pick<
   PressurizerReadout &
   SteamGeneratorReadout &
   BypassReadout &
+  CondenserReadout &
   SteamValvesReadout &
   Pick<PlantState, "pressureControl"> & {
     // bar
@@ -70,6 +73,8 @@ export type BypassReadout = {
   readonly bypassOverride: boolean
   // Percent: the most the valve may open now; 0 shut off, 25 with the override on a cold coolant
   readonly bypassMaxOpening: number
+  // Whether the condenser shut-off is one of the reasons it is shut
+  readonly condenserShutOff: boolean
   // Percent of full power: the heat to the steam generators, the most the bypass takes at this pressure, and the
   // room between them
   readonly steamGeneratorHeat: number
@@ -80,6 +85,8 @@ export type BypassReadout = {
 }
 
 export const BYPASS_BLOCK = "BYPASS SHUT OFF: COOLANT COLD"
+// Named when both apply, as the operator can act on it
+export const CONDENSER_BLOCK = "BYPASS SHUT OFF: CONDENSER NOT COOLED"
 
 const NO_HEAT: Heat = { core: 0, pumps: 0, residualHeatRemoval: 0, steamGenerator: 0 }
 
@@ -106,6 +113,13 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   bypass.sense(start.coolantAverage)
   const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, atStart, leaving)
+  // The bypass valve takes no heat out of the steam
+  const toCondenser = (pressure: number) => ({
+    flow: bypassFlow(bypass.opening(), pressure),
+    enthalpy: atPressure(pressure).steamEnthalpy,
+  })
+  const condenser = createCondenser(start.coolingWaterPumps, toCondenser(atTemperature(boiling).pressure))
+  bypass.senseCondenser(condenser.cooled())
   const steamValves = createSteamValves()
   let loop: LoopState = loopAtRest(
     start.coolantAverage,
@@ -145,6 +159,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       bypassDemand: demandPercent(),
       bypassOverride: bypass.override(),
       bypassMaxOpening: bypass.maxOpening() * 100,
+      condenserShutOff: bypass.shutForCondenser(),
       steamGeneratorHeat,
       bypassLimit,
       bypassRoom: bypassLimit - steamGeneratorHeat,
@@ -171,6 +186,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const inSteam = steamGenerator.pressure()
       bypass.sense(coolantAverage(loop))
       bypass.step(inSteam, dt)
+      condenser.step(toCondenser(inSteam))
       const leaving = bypassFlow(bypass.opening(), inSteam) + steamValves.step(inSteam)
       const steamed = steamGenerator.step(heat.steamGenerator, leaving, dt)
       const average = coolantAverage(loop)
@@ -203,6 +219,13 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       pumps[pump] = on
       return null
     },
+    switchCoolingWaterPump: (pump: number, on: boolean): string | null => {
+      const reason = condenser.switchPump(pump, on)
+      // At once, also while the plant stands still
+      bypass.senseCondenser(condenser.cooled())
+      return reason
+    },
+    coolingWaterPumpRunning: condenser.running,
     switchPressureControl: (on: boolean) => {
       pressureControl = on
     },
@@ -218,7 +241,10 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     releaseBypassKnob: bypass.release,
     switchBypassOverride: bypass.switchOverride,
     // Why the bypass is shut off, for the status
-    bypassBlocks: (): string[] => (bypass.maxOpening() === 0 ? [BYPASS_BLOCK] : []),
+    bypassBlocks: (): string[] => {
+      if (bypass.shutForCondenser()) return [CONDENSER_BLOCK]
+      return bypass.maxOpening() === 0 ? [BYPASS_BLOCK] : []
+    },
     coolant: () => coolantAverage(loop),
     flow: () => loop.flow * 100,
     // Temperature of the coolant leaving the core
@@ -247,6 +273,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         ...vessel,
         ...steamGenerator.readout(),
         ...bypassReadout(),
+        ...condenser.readout(),
         ...steamValves.readout(),
         pressureControl,
         pressureSetpoint: pressureSetpoint(coolantAverage(loop)),

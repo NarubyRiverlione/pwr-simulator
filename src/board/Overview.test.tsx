@@ -21,6 +21,7 @@ const snapshot: Snapshot = {
   steamPressure: 70.04,
   steamFlow: 1890.4,
   bypassOpening: 26.4,
+  condenserPressure: 25.4,
 }
 
 const PARTS = [
@@ -30,6 +31,7 @@ const PARTS = [
   "Residual heat removal",
   "Steam generator",
   "Bypass valve",
+  "Condenser",
 ]
 
 const show = (overrides: Partial<Snapshot> = {}) =>
@@ -60,6 +62,7 @@ describe("overview diagram", () => {
       ["Steam pressure", "70.0 bar"],
       ["Steam flow", "1890 kg/s"],
       ["Bypass valve", "26 %"],
+      ["Condenser pressure", "25 mbar"],
     ] as const)
       expect(screen.getByRole("group", { name }).textContent).toBe(`${name}${value}`)
     expect(screen.getByText("Out of service")).toBeTruthy()
@@ -82,6 +85,7 @@ describe("overview diagram", () => {
     ["Bypass valve", "Secondary loop"],
     ["Steam relief valve", "Secondary loop"],
     ["Steam safety valve", "Secondary loop"],
+    ["Condenser", "Condenser"],
   ])("opens a panel from the part %s", async (part, heading) => {
     show()
     // jsdom does not follow SVG links, so the test goes to the address the link holds
@@ -90,10 +94,9 @@ describe("overview diagram", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading)
   })
 
-  it("draws the steam line out, and nothing that is not simulated", () => {
+  it("draws the condenser, and nothing that is not simulated", () => {
     show()
-    expect(screen.getByText("steam out")).toBeTruthy()
-    expect(screen.queryByText(/turbine|condenser|main steam|deaerator/i)).toBeNull()
+    expect(screen.queryByText(/turbine|hotwell|vacuum|main steam|deaerator/i)).toBeNull()
   })
 
   it("has every lamp off without alarms", () => {

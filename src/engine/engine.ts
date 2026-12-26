@@ -44,6 +44,7 @@ export type Command =
   | { readonly type: "stopRods" }
   // Pumps are numbered from 0
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
+  | { readonly type: "switchCoolingWaterPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -240,6 +241,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(reason, changed, `${on ? "Started" : "Stopped"} reactor coolant pump ${pump + 1}`)
   }
 
+  const switchCoolingWaterPump = (pump: number, on: boolean): CommandResult => {
+    const changed = primary.coolingWaterPumpRunning(pump) !== on
+    const reason = primary.switchCoolingWaterPump(pump, on)
+    return switched(reason, changed, `${on ? "Started" : "Stopped"} cooling water pump ${pump + 1}`)
+  }
+
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
     const changed = primary.inService() !== on
     const reason = primary.switchResidualHeatRemoval(on)
@@ -311,6 +318,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     switch (command.type) {
       case "switchPump":
         return noted(switchPump(command.pump, command.on))
+      case "switchCoolingWaterPump":
+        return noted(switchCoolingWaterPump(command.pump, command.on))
       case "switchResidualHeatRemoval":
         return noted(switchResidualHeatRemoval(command.on))
       case "switchPressureControl":

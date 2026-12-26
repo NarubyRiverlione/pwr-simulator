@@ -9,6 +9,7 @@ import {
   diluteShutDown,
   heatUp,
   loseAndRestorePressureControl,
+  loseCoolingWater,
   losePump,
   lowerSetpoint,
   openBypassFar,
@@ -48,6 +49,8 @@ export const SHORT_RESTORE_AT = 1200
 export const PUMP_LOST_AT = HOUR
 // Plant time at which the bypass is shut by hand, at about 30 %
 export const BYPASS_SHUT_AT = HOUR
+// Plant time at which the first cooling water pump is lost, at about 30 %
+export const COOLING_LOST_AT = HOUR
 // Below 177 °C after about two hours and twenty minutes, and then some forty minutes on residual heat removal
 export const COOL_DOWN_SECONDS = 3 * HOUR
 
@@ -207,6 +210,11 @@ export const SCENARIOS = {
     seconds: PAST_BYPASS_SECONDS,
     operate: raisePastBypass,
   }),
+  "cooling-water-lost": named(
+    "cooling-water-lost",
+    "Edge: the cooling water pumps lost one by one at about 30 %",
+    { preset: "critical", seconds: COOLING_LOST_AT + 1260, operate: loseCoolingWater(COOLING_LOST_AT) },
+  ),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,

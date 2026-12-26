@@ -162,6 +162,7 @@ describe("pressurizer relief and safety valves", () => {
 describe("pressurizer in the plant", () => {
   const heatUp = (engine: Engine) => {
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on: true })
+    for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchCoolingWaterPump", pump, on: true })
     engine.send({ type: "switchResidualHeatRemoval", on: false })
   }
 

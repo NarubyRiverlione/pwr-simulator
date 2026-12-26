@@ -44,7 +44,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
   )
   const running = snapshot.pumps.filter(Boolean).length
   return (
-    <svg className="mimic" viewBox="0 0 1300 580">
+    <svg className="mimic" viewBox="0 0 1440 580">
       {/* The bezel and shadow of the screens, as on the LCDs of the panels */}
       <defs>
         <linearGradient id="lcd-bezel" x1="0" y1="0" x2="0" y2="1">
@@ -61,13 +61,10 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe cold" d="M880 440 H330" />
       <path className="pipe hot" d="M560 230 V180" />
       <path className="pipe branch" d="M430 230 V440" />
-      <path className="pipe steam" d="M955 140 V100 H1212" />
+      <path className="pipe steam" d="M955 140 V100 H1265" />
       {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
       <path className="pipe steam" d="M1045 100 V320 H1130 M1045 230 H1130" />
       <path className="pipe cold" d="M1150 560 H955 V480" />
-      <text x={1218} y={105}>
-        steam out
-      </text>
       <text x={1160} y={565}>
         feedwater in
       </text>
@@ -209,6 +206,20 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <Value x={1120} y={145} width={90} name="Bypass valve">
         {`${snapshot.bypassOpening.toFixed(0)} %`}
       </Value>
+      {link(
+        "condenser",
+        "Condenser",
+        <>
+          <rect className="body" x={1265} y={55} width={165} height={130} rx={8} />
+          <text className="name" x={1347} y={85}>
+            Condenser
+          </text>
+        </>,
+      )}
+      <Value x={1277} y={130} width={140} name="Condenser pressure">
+        {`${snapshot.condenserPressure.toFixed(0)} mbar`}
+      </Value>
+      {lamp("condenser", "Condenser", 1410, 75)}
     </svg>
   )
 }

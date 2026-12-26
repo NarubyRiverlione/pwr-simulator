@@ -81,9 +81,15 @@ describe("bypass commands", () => {
 
 describe("bypass shut-off and override commands", () => {
   const BLOCK = "BYPASS SHUT OFF: COOLANT COLD"
+  // With the cooling water on, so that only the cold coolant shuts the bypass
+  const coldAndCooled = () => {
+    const engine = createEngine("cold-shutdown")
+    for (let pump = 0; pump < 4; pump++) engine.send({ type: "switchCoolingWaterPump", pump, on: true })
+    return engine
+  }
 
   it("is shut off in cold shutdown: says why on the status, without an alarm, and has no room", () => {
-    const engine = createEngine("cold-shutdown")
+    const engine = coldAndCooled()
     const cold = engine.snapshot()
     expect(cold).toMatchObject({ bypassMaxOpening: 0, bypassOverride: false, bypassLimit: 0, alarms: [] })
     expect(cold.status).toContain(BLOCK)
@@ -91,7 +97,7 @@ describe("bypass shut-off and override commands", () => {
   })
 
   it("refuses an opening while shut off and changes nothing", () => {
-    const engine = createEngine("cold-shutdown")
+    const engine = coldAndCooled()
     engine.send({ type: "setBypassMode", mode: "manual" })
     const reason = "Bypass opening refused: shut off, coolant cold"
     expect(engine.send({ type: "setBypassOpening", percent: 30 })).toEqual({ ok: false, reason })
@@ -114,7 +120,7 @@ describe("bypass shut-off and override commands", () => {
   })
 
   it("has a quarter of the valve as its room with the override on a cold coolant", () => {
-    const engine = createEngine("cold-shutdown")
+    const engine = coldAndCooled()
     engine.send({ type: "switchBypassOverride", on: true })
     const limited = engine.snapshot()
     expect(limited.bypassMaxOpening).toBe(25)
