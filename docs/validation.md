@@ -424,11 +424,22 @@ Good to know:
 
 Good to know:
 
-- **Fault until #108 is done:** about 20 minutes after the feedwater has stopped the steam generators are dry, and the simulator stops with an error. #108 ends the session before that.
 - Every golden and edge run now checks at every second that the water of the steam generators, hotwell, tank and what was lost to the atmosphere adds up.
 - The water has one density, 1000 kg/m³ (A).
 - New edge run `condensate-runs-out`. No recorded run and no existing expected value changed.
 - CRAP above 6: `approachByDilution` and `runScenario` 10, `check` 9, `play`, `Scale` and `equipmentCommand` 7. `Overview`, `lamp`, `link` and `available` got no score, as the tool could not match their coverage.
+
+### #108 Session limit: steam generators dry
+
+- 10 % power, stop all cooling water pumps, open the steam relief valve fully by hand, 300×: after about 2 h 11 min of plant time the session ends with "Steam generators dry" and 55.0 t of water left. With makeup on SHUT it takes about 27 minutes.
+
+Good to know:
+
+- The limit is on the water alone, without the steam: 55 t of the 220 t at no load (A).
+- The board has no reading of the water in the steam generators, so nothing on it shows this limit coming. The low level scram of M2.4 will come before it.
+- Before this ticket the simulator stopped with an error when the steam generators ran dry.
+- In `condensate-runs-out` the end changed, as the ticket asks: it now runs until the session ends. No recorded run changed.
+- CRAP above 6: `runScenario` 10, `check` 9, `play` 8, `equipmentCommand` 7.
 
 ## Not tested yet
 
