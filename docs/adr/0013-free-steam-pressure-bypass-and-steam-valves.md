@@ -1,13 +1,22 @@
 # Free steam pressure, with a bypass valve and steam relief and safety valves
 
-**Status: accepted, being built in M2.1. Built so far: the free steam pressure, the bypass valve in automatic with its setpoint and in manual, the knob that sets both, and the steam relief and safety valves with their alarms.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
+**Status: accepted, being built in M2.1. Built so far: the free steam pressure, the bypass valve in automatic with its setpoint and in manual, the knob that sets both, the steam relief and safety valves with their alarms, and the feedwater temperature that follows the load.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
 
-Until now the steam generator held a set pressure and made whatever steam flow that took. In M2.1 the pressure becomes a result: the valves set the steam flow, and the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Feedwater stays automatic, and the steam that leaves is gone from the model.
+Until now the steam generator held a set pressure and made whatever steam flow that took. In M2.1 the pressure becomes a result: the valves set the steam flow, and the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Feedwater stays automatic, at a temperature that follows the steam flow, and the steam that leaves is gone from the model.
 
 ## Steam generator
 
 - The four stay one, now with water and steam in a **fixed volume**. The steam in the generators and lines takes about 400 m³ (A). Without it the pressure would move 30 to 50 % too fast; the engine already does the same for the pressurizer, so it costs little.
-- The flow through a valve is its opening times its rated flow, in proportion to the absolute steam pressure. A valve therefore passes less as the pressure drops: the bypass takes 40 % of full power at 76.3 bar, 26 % at 50 bar and 5 % at 10 bar.
+- The flow through a valve is its opening times its rated flow, in proportion to the absolute steam pressure. A valve therefore passes less as the pressure drops: the bypass passes 40 % of full-load steam flow at 76.3 bar, 26 % at 50 bar and 5 % at 10 bar. In heat that is about 44 %, 31 % and 7 % of full power, as the feedwater is then colder than at full load.
+
+## Feedwater
+
+- The feedwater is as warm as saturated water at the pressure of the extraction steam that heats it, and that **pressure is in proportion to the steam flow** (A): at full-load flow, 1908 kg/s, it is the saturation pressure of 227 °C, about 26.5 bar.
+- **Never below 30 °C** (A), also without steam flow, and never above 227 °C (A), also above full load.
+- The load is **all the steam that leaves the steam generators**, through any valve, and the temperature follows it at once. A heater with a warm-up time comes with M2.3, and can use the same curve.
+- The **bypass limit** is worked out with the feedwater temperature of the flow through the fully open valve, not of the present flow.
+- At 76.3 bar, a steady 1 % of full load gives about 59 °C and 14 kg/s, 10 % 122 °C and 152 kg/s, 30 % 164 °C and 497 kg/s.
+- No published part-load feedwater temperatures were found for the reference plant in a short search, so the curve is derived. The proportion of extraction pressure to steam flow is the usual rule for a turbine; until epic 3 the bypass stands in for that flow.
 
 ## Bypass valve
 
@@ -25,7 +34,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 
 ## Board
 
-- A page for the secondary loop, in three columns: steam and feedwater, with a placeholder for the feedwater pumps; the bypass valve with the room on the bypass below it; and placeholders for the turbine speed and the turbine valve, which come with epic 3. It was first laid out like the primary loop panel, with gauges on the wall and controls on the desk. Its title is "Secondary loop". Every page gives its title the same width in the header, over two lines if needed, so the status LCD keeps its width and SCRAM stays on the first row at 1280 px.
+- A page for the secondary loop, in three columns: steam and feedwater, with a placeholder for the feedwater pumps; the bypass valve with the room on the bypass below it; the "Feedwater" plate reads the feedwater flow and temperature; and placeholders for the turbine speed and the turbine valve, which come with epic 3. It was first laid out like the primary loop panel, with gauges on the wall and controls on the desk. Its title is "Secondary loop". Every page gives its title the same width in the header, over two lines if needed, so the status LCD keeps its width and SCRAM stays on the first row at 1280 px.
 - **Plan for the third column in epic 3**, after the turbine panel of steamboiler: *Turbine speed* has the speed with its scale, the speed modes free, ramp up and hold, a lamp for synchronised, and buttons for the run-up points. *Turbine valve*, below it, has the opening, the steam flow to the turbine and a knob like that of the bypass valve, which works only in free, as the controller moves the valve in the other modes. Still open: the rated speed and the run-up points, which need a source; another name for the mode "hold", as the knob has a HOLD position too; and the place of the turbine trip and its reset.
 - **"Room on the bypass"** sits below the valve it is about: the heat to the steam generators against the most the bypass can take at this pressure. In automatic the pressure stays flat until the valve is fully open, so a pressure gauge alone warns too late. The reactor page shows the same reading, as that is where rods are withdrawn.
 - Setpoint and opening are changed with a **knob: LOWER, HOLD, RAISE**, faster the further it is turned, and it springs back to HOLD. There are no input fields. It works in real seconds, so a setpoint does not race away at a high playback speed.
@@ -43,5 +52,5 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 
 - The coolant average rises with power at constant steam pressure: about 299 °C at 30 %, where the falling pressure of ADR 0006 gave 297 °C.
 - Hot standby sits at 291.7 °C, only 2.3 K above the shut-off and 3.7 K above the withdrawal block of ADR 0007. The margin is that of the real plant.
-- With the override, the bypass takes only about 42 MW at 9 bar. That is enough for decay heat and all pumps after a run at 30 %, not soon after a long run at full power.
+- With the override, the bypass takes only about 55 MW at 9 bar. That is enough for decay heat and all pumps after a run at 30 %, not soon after a long run at full power.
 - No Sizewell B values were found. Values marked SNP\* in the research keep their (A) in code until they are checked on the page.

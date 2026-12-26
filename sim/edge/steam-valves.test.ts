@@ -36,7 +36,7 @@ function run(scenario: NamedScenario) {
   return { final, ...seen, before: seen.before as Snapshot, came: came.map((entry) => entry.text) }
 }
 
-// An alarm is logged each time it comes on, so each list also shows that no valve alarm comes and goes by itself
+// An alarm is logged each time it comes on, so each list also shows how often a valve alarm comes on
 // An hour of raising power at every playback speed comes first
 const LIMIT = 120_000
 
@@ -63,6 +63,9 @@ describe("edge: scram at about 30 % with the bypass shut by hand", () => {
         "Alarm: Steam relief valve open",
         // The pressure hovers at the alarm setpoint while the heaters bring it back
         "Alarm: Pressurizer pressure low",
+        // Some 11 t of mostly 30 °C feedwater, refilling the steam generators, takes the pressure below 78.6 bar at 41 s. As
+        // the refill tails off, decay heat and the pumps have less water to warm and lift it past 78.6 bar again at 179 s
+        "Alarm: Steam relief valve open",
       ])
     },
     LIMIT,
@@ -74,23 +77,24 @@ describe("edge: the bypass shut by hand at about 30 %", () => {
     "opens a steam safety valve, which holds the pressure as the reactor settles lower",
     () => {
       const { final, before, peak, safetySteps, came } = run(SCENARIOS["bypass-shut"])
-      // 30 % makes about 570 kg/s of steam: the relief valves alone take at most 316 kg/s at 80.6 bar
-      expect(before.steamFlow).toBeGreaterThan(540)
-      expect(before.steamFlow).toBeLessThan(600)
+      // 30 % makes about 495 kg/s of steam, 1037 MW over the 2.07 MJ/kg from feedwater at 164 °C: the relief valves
+      // alone take at most 316 kg/s at 80.6 bar
+      expect(before.steamFlow).toBeGreaterThan(465)
+      expect(before.steamFlow).toBeLessThan(525)
       // Bound: at 82.7 bar the first step passes 382 kg/s and the relief valves 325 kg/s, 706 together, more than the
       // heat of 30 % can make. So the pressure falls as soon as the step opens, and passes 82.7 bar only by the rise of
-      // that one step of 0.1 s. Measured 82.71 bar
+      // that one step of 0.1 s. Measured 82.70 bar
       expect(peak).toBeGreaterThanOrEqual(82.7)
       expect(peak).toBeLessThan(82.8)
       expect(safetySteps).toBe(1)
 
-      // The warmer coolant lowers reactivity: the reactor settles at about 26 % with the rods still, and does not scram
+      // The warmer coolant lowers reactivity: the reactor settles at about 26.5 % with the rods still, and does not scram
       expect(final.scram).toBeNull()
       expect(final.rods).toEqual(before.rods)
-      expect(final.power).toBeCloseTo(26, 0)
-      expect(final.coolantAverage).toBeCloseTo(before.coolantAverage + 2.1, 0)
+      expect(final.power).toBeCloseTo(26.5, 0)
+      expect(final.coolantAverage).toBeCloseTo(before.coolantAverage + 1.8, 0)
       // The step stays open, as the pressure settles above the 78.6 bar at which it would close
-      expect(final.steamPressure).toBeCloseTo(79.5, 0)
+      expect(final.steamPressure).toBeCloseTo(79, 0)
       expect(final.steamSafetyValvesOpen).toBe(1)
 
       expect(came).toEqual([

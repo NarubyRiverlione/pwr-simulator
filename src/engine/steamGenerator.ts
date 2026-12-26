@@ -3,13 +3,12 @@
  * follows from the heat arriving from the primary loop, the steam the valves take and the feedwater. The state is the
  * mass of water and steam together and the internal energy; the temperature at which both fit the volume and hold the
  * energy is solved at every step. Feedwater is automatic: it replaces the steam taken and brings the water to what the
- * load asks.
+ * load asks, at the temperature of the steam flow of the step.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
+import { feedwaterEnthalpy, feedwaterTemperature } from "./feedwater.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
 import type { SaturationPoint } from "./saturation.ts"
-import { liquid } from "./water/index.ts"
-import type { State } from "./water/index.ts"
 
 const COUNT = 4
 // MW/K from the coolant average to the water at full flow
@@ -27,8 +26,6 @@ const STEAM_VOLUME = 400
 const VOLUME = (COUNT * 1000 * MASS_NO_LOAD) / atPressure(BYPASS_SETPOINT).waterDensity + STEAM_VOLUME
 // Seconds in which feedwater brings the water mass to what the load asks (A)
 const MASS_TIME_CONSTANT = 60
-// kJ/kg of the feedwater at 227 °C (A)
-export const FEEDWATER_ENTHALPY = (liquid(227, BYPASS_SETPOINT) as State).enthalpy
 // kJ per bar and m³
 const BAR_M3 = 100
 
@@ -39,6 +36,8 @@ export type SteamGeneratorReadout = {
   readonly steamFlow: number
   // kg/s of feedwater at the last step
   readonly feedwaterFlow: number
+  // °C of the feedwater at that steam flow
+  readonly feedwaterTemperature: number
   // kg: fed and steamed off since the start, and the water and steam held now
   readonly steamWater: { readonly fed: number; readonly steamed: number; readonly held: number }
 }
@@ -106,7 +105,7 @@ export function createSteamGenerator(start: number, heat: number, leaving = 0) {
       const { steamEnthalpy } = vessel.saturated
       steamFlow = steam
       feedwaterFlow = Math.max(steam + (waterAt(arriving) - vessel.water) / MASS_TIME_CONSTANT, 0)
-      const carried = (steamFlow * steamEnthalpy - feedwaterFlow * FEEDWATER_ENTHALPY) * dt
+      const carried = (steamFlow * steamEnthalpy - feedwaterFlow * feedwaterEnthalpy(steam)) * dt
       const before = energy
       mass += (feedwaterFlow - steamFlow) * dt
       fed += feedwaterFlow * dt
@@ -119,6 +118,7 @@ export function createSteamGenerator(start: number, heat: number, leaving = 0) {
       steamPressure: vessel.saturated.pressure,
       steamFlow,
       feedwaterFlow,
+      feedwaterTemperature: feedwaterTemperature(steamFlow),
       steamWater: { fed, steamed, held: mass },
     }),
   }

@@ -49,6 +49,9 @@ The fixed order and overlap in which the control banks are withdrawn and inserte
 **Secondary side**:
 The water and steam side of the plant: feedwater into the steam generator, steam out of it through the bypass valve, and through the steam relief and safety valves when that is not enough.
 
+**Feedwater temperature**:
+How warm the water is that goes into the steam generators. It follows the steam flow: the more steam leaves, the warmer.
+
 **Bypass valve**:
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
 _Avoid_: Steam dump, dump valve

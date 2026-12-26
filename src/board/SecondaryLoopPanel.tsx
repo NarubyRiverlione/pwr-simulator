@@ -48,6 +48,7 @@ export function SecondaryLoopPanel({
           <h2>Feedwater</h2>
           <div className="readings">
             <Reading name="Feedwater flow" value={`${snapshot.feedwaterFlow.toFixed(0)} kg/s`} />
+            <Reading name="Feedwater temperature" value={`${snapshot.feedwaterTemperature.toFixed(0)} °C`} />
           </div>
           <fieldset>
             <legend>Feedwater pumps</legend>

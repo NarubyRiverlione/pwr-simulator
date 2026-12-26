@@ -4,10 +4,11 @@
  * accepted.
  */
 import { activeAlarms } from "./alarms.ts"
-import { BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
+import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
 import type { BypassMode } from "./bypass.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { longRunLevel } from "./core/decayHeat.ts"
+import { feedwaterEnthalpy, steamFlowFor } from "./feedwater.ts"
 import {
   coolantAverage,
   flowTarget,
@@ -24,7 +25,7 @@ import { pressureSetpoint } from "./pressureControl.ts"
 import { createPressurizer } from "./pressurizer.ts"
 import type { PressurizerReadout } from "./pressurizer.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
-import { createSteamGenerator, FEEDWATER_ENTHALPY, steamGeneratorConductance } from "./steamGenerator.ts"
+import { createSteamGenerator, steamGeneratorConductance } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
 import { createSteamValves } from "./steamValves.ts"
 import type { SteamValvesReadout } from "./steamValves.ts"
@@ -90,8 +91,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const boiling = Math.min(start.coolantAverage, held.temperature)
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
   // Where the setpoint is reached, the bypass stands open enough to take what arrives, as far as it can
-  const passes = (bypassFlow(1, BYPASS_SETPOINT) * (held.steamEnthalpy - FEEDWATER_ENTHALPY)) / 1000
-  const bypass = createBypass(boiling < start.coolantAverage ? atStart / passes : 0, record)
+  const needed = steamFlowFor(atStart, held.steamEnthalpy) / BYPASS_RATED_FLOW
+  const bypass = createBypass(boiling < start.coolantAverage ? needed : 0, record)
   const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, atStart, leaving)
   const steamValves = createSteamValves()
@@ -119,7 +120,9 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
 
   const bypassReadout = (): BypassReadout => {
     const pressure = steamGenerator.pressure()
-    const takes = bypassFlow(1, pressure) * (atPressure(pressure).steamEnthalpy - FEEDWATER_ENTHALPY)
+    // With the feedwater of the flow through the fully open valve, not of the present one
+    const full = bypassFlow(1, pressure)
+    const takes = full * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(full))
     const arriving =
       steamGeneratorConductance(loop.flow) * (coolantAverage(loop) - steamGenerator.temperature())
     const steamGeneratorHeat = (arriving / FULL_POWER_MW) * 100

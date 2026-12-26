@@ -51,7 +51,8 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
     expect(final.coolantAverage).toBeCloseTo(291.8, 1)
     expect(final.pressure).toBeCloseTo(155, 0)
     expect(final.steamPressure).toBeCloseTo(76, 0)
-    expect(final.steamFlow).toBeCloseTo(7.8, 0)
+    // 14 MW of pump heat over the 2.59 MJ/kg from feedwater at 41 °C to steam
+    expect(final.steamFlow).toBeCloseTo(5.4, 0)
     expect(final.heat).toMatchObject({ pumps: 14, residualHeatRemoval: 0 })
 
     const file = new URL("heat-up.json", import.meta.url)

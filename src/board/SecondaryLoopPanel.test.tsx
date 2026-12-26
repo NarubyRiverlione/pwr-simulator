@@ -14,6 +14,7 @@ const snapshot: Snapshot = {
   bypassSetpoint: 76.3,
   steamFlow: 580.2,
   feedwaterFlow: 579.6,
+  feedwaterTemperature: 169.6,
 }
 
 const send = vi.fn()
@@ -41,6 +42,7 @@ describe("secondary loop panel", () => {
     expect(text("Steam pressure")).toBe("76.3 bar")
     expect(text("Steam flow")).toBe("580 kg/s")
     expect(text("Feedwater flow")).toBe("580 kg/s")
+    expect(text("Feedwater temperature")).toBe("170 °C")
     const valve = within(screen.getByRole("region", { name: "Bypass valve" }))
     expect(valve.getByLabelText("Bypass opening").textContent).toBe("76 %")
     expect(valve.getByRole("img", { name: "bypassOpening scale" })).toBeTruthy()

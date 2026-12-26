@@ -3,7 +3,8 @@ import { bypassFlow } from "./bypass.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { atPressure } from "./saturation.ts"
-import { createSteamGenerator, FEEDWATER_ENTHALPY } from "./steamGenerator.ts"
+import { feedwaterTemperature, steamFlowFor } from "./feedwater.ts"
+import { createSteamGenerator } from "./steamGenerator.ts"
 import { saturationPressure } from "./water/index.ts"
 
 function run(engine: Engine, seconds: number) {
@@ -37,7 +38,8 @@ describe("steam pressure", () => {
   ])("moves by about 0.026 bar/s at 76 bar for %s", (_, heat, part, sign) => {
     const generator = createSteamGenerator(atPressure(76).temperature, 0)
     const { steamEnthalpy } = atPressure(76)
-    const steam = (part * 34_250) / (steamEnthalpy - FEEDWATER_ENTHALPY)
+    // The steam that carries the 34.25 MW away, from the feedwater of its own flow
+    const steam = part * steamFlowFor(34.25, steamEnthalpy)
     const start = generator.pressure()
     for (let i = 0; i < 100; i++) generator.step(heat, steam, 0.1)
     expect((sign * (generator.pressure() - start)) / 10).toBeCloseTo(0.026, 3)
@@ -72,16 +74,43 @@ describe("hot presets", () => {
       expect(later.bypassOpening).toBeCloseTo(start.bypassOpening, 1)
       expect(water(later, start)).toBeCloseTo(0, 3)
       expect(balance(later)).toBeCloseTo(0, 1)
+      // At critical the core's trace of heat grows, which moves this by less than 0.1 K
+      expect(later.feedwaterTemperature).toBeCloseTo(start.feedwaterTemperature, 0)
     },
   )
 
+  // More flow gives warmer feedwater, which takes less heat: a loop through the pressure that must not swing
+  it("settles on a lower setpoint without hunting, the feedwater following the flow at once", () => {
+    const engine = createEngine("power-10")
+    run(engine, 60)
+    engine.send({ type: "setBypassSetpoint", bar: 74 })
+    let last = engine.snapshot().steamPressure
+    let direction = -1
+    let turns = 0
+    for (let i = 0; i < 36_000; i++) {
+      engine.step()
+      const { steamPressure, steamFlow, feedwaterTemperature: temperature } = engine.snapshot()
+      expect(temperature).toBe(feedwaterTemperature(steamFlow))
+      // Turns of the pressure, leaving out what is below a mbar
+      if ((steamPressure - last) * direction < -0.001) {
+        direction = -direction
+        turns += 1
+      }
+      if (Math.abs(steamPressure - last) > 0.001) last = steamPressure
+    }
+    // Down to the setpoint, once past it and back
+    expect(turns).toBeLessThanOrEqual(2)
+    expect(engine.snapshot().steamPressure).toBeCloseTo(74, 2)
+  })
+
   it("gives the heat, the limit of the bypass and the room between them in % of full power", () => {
     const snapshot = createEngine("power-10").snapshot()
-    // 355 MW of the 3411; 760 kg/s from feedwater to steam at 76.3 bar is 39.8 %
+    // 355 MW of the 3411; 760 kg/s from its feedwater of 182 °C to steam at 76.3 bar is 44.3 %
     expect(snapshot.steamGeneratorHeat).toBeCloseTo((355.1 / 3411) * 100, 1)
-    expect(snapshot.bypassLimit).toBeCloseTo(39.8, 1)
+    expect(snapshot.bypassLimit).toBeCloseTo(44.3, 1)
     expect(snapshot.bypassRoom).toBeCloseTo(snapshot.bypassLimit - snapshot.steamGeneratorHeat, 9)
-    expect(snapshot.bypassOpening).toBeCloseTo((snapshot.steamGeneratorHeat / snapshot.bypassLimit) * 100, 1)
+    // Open for the flow it passes, of 760 kg/s; the limit goes with the warmer feedwater of a fully open valve
+    expect(snapshot.bypassOpening).toBeCloseTo((snapshot.steamFlow / 760) * 100, 1)
     expect(snapshot.bypassSetpoint).toBe(76.3)
   })
 })
@@ -119,8 +148,9 @@ describe("steam generator", () => {
     // With it what the core gives: nothing to speak of in hot standby, some tens of kW at critical
     const { core } = snapshot.heat
     expect(snapshot.heat.steamGenerator).toBeCloseTo(14 + core, 2)
-    // 14 MW over the 1.78 MJ/kg from feedwater to steam
-    expect(snapshot.steamFlow).toBeCloseTo(7.83, 1)
+    // 14 MW over the 2.59 MJ/kg from feedwater at 41 °C to steam
+    expect(snapshot.steamFlow).toBeCloseTo(5.41, 1)
+    expect(snapshot.feedwaterTemperature).toBeCloseTo(feedwaterTemperature(snapshot.steamFlow), 9)
     // The pump heat leaves with the steam, the heaters' with the pressurizer heat loss
     // The core's share grew to its value now, so it lies between none and that for the whole hour
     expect(snapshot.energy.removed).toBeGreaterThan((14 + 0.2277) * 3600 - 0.5)

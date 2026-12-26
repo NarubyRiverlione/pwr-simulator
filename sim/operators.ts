@@ -185,8 +185,8 @@ export const losePump =
     }
   }
 
-// kg/s of steam the operator takes by hand at 10 %: the preset's 198.75 and 57 more, which is 3 % of full load
-export const STEAM_BY_HAND = 255.75
+// kg/s of steam the operator takes by hand at 10 %: the preset's 158.43 and 57 more, which is 3 % of full load
+export const STEAM_BY_HAND = 215.43
 // Plant time at which the bypass is operated, and how often the opening is trimmed after that, both in seconds
 export const BY_HAND_AT = 60
 const TRIM_EVERY = 300

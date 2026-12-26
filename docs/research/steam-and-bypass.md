@@ -180,6 +180,8 @@ The model therefore needs no area, only a rated point:
 
 This has a consequence during cooldown: at 10 bar the whole bypass passes only about 5 % of full-load flow.
 
+The percentages here are of steam flow. In heat the bypass takes more than 40 % of full power at 76.3 bar, about 44 %, as the feedwater at that flow is colder than at full load ([ADR 0013](../adr/0013-free-steam-pressure-bypass-and-steam-valves.md)).
+
 ### Water and steam in the steam generators
 
 | Quantity | Value | Tag | Source |
