@@ -3,7 +3,7 @@
  * follows from the heat arriving from the primary loop, the steam the valves take and the feedwater. The state is the
  * mass of water and steam together and the internal energy; the temperature at which both fit the volume and hold the
  * energy is solved at every step. Feedwater is automatic: it replaces the steam taken and brings the water to what the
- * load asks, at the temperature of the steam flow of the step.
+ * load asks, as far as the hotwell can give it, at the temperature of the steam flow of the step.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
 import { feedwaterEnthalpy, feedwaterTemperature } from "./feedwater.ts"
@@ -99,12 +99,13 @@ export function createSteamGenerator(start: number, heat: number, leaving = 0) {
   return {
     temperature: () => vessel.saturated.temperature,
     pressure: () => vessel.saturated.pressure,
-    // Takes the MW arriving and the kg/s of steam the valves take; returns the energy that left with steam, less what
+    // Takes the MW arriving, the kg/s of steam the valves take and the kg/s of feedwater there is at most; returns the energy that left with steam, less what
     // the feedwater brought, and the change of what is stored, both in MJ
-    step: (arriving: number, steam: number, dt: number): { removed: number; stored: number } => {
+    step: (arriving: number, steam: number, dt: number, supply = Number.POSITIVE_INFINITY) => {
       const { steamEnthalpy } = vessel.saturated
       steamFlow = steam
-      feedwaterFlow = Math.max(steam + (waterAt(arriving) - vessel.water) / MASS_TIME_CONSTANT, 0)
+      const wanted = steam + (waterAt(arriving) - vessel.water) / MASS_TIME_CONSTANT
+      feedwaterFlow = Math.max(Math.min(wanted, supply), 0)
       const carried = (steamFlow * steamEnthalpy - feedwaterFlow * feedwaterEnthalpy(steam)) * dt
       const before = energy
       mass += (feedwaterFlow - steamFlow) * dt
@@ -112,7 +113,7 @@ export function createSteamGenerator(start: number, heat: number, leaving = 0) {
       steamed += steamFlow * dt
       energy += arriving * 1000 * dt - carried
       vessel = settle(mass, energy, vessel.saturated.temperature)
-      return { removed: carried / 1000, stored: (energy - before) / 1000 }
+      return { removed: carried / 1000, stored: (energy - before) / 1000, feedwater: feedwaterFlow }
     },
     readout: (): SteamGeneratorReadout => ({
       steamPressure: vessel.saturated.pressure,

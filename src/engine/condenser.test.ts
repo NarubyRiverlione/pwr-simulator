@@ -57,15 +57,24 @@ describe("condenser", () => {
     expect(condenserPressure).toBeCloseTo(14, 0)
   })
 
-  it("follows at once, and never falls below the vapour pressure of its water", () => {
+  it("follows at once, and never falls below the vapour pressure of the water in the hotwell", () => {
     const condenser = createCondenser(ALL, NO_STEAM)
     condenser.step(steamOf(497))
     const warm = condenser.readout().condenserTemperature
     expect(warm).toBeGreaterThan(20)
-    condenser.step(NO_STEAM)
+    condenser.step(NO_STEAM, 0, warm)
     expect(condenser.readout().condenserTemperature).toBe(warm)
+    condenser.step(steamOf(152), 0, warm)
+    expect(condenser.readout().condenserTemperature).toBe(warm)
+    condenser.step(NO_STEAM, 0, warm)
     for (let pump = 0; pump < 4; pump++) condenser.switchPump(pump, false)
     expect(condenser.readout().condenserTemperature).toBe(warm)
+  })
+
+  it("is at the sea when the hotwell water is colder", () => {
+    const condenser = createCondenser(ALL, NO_STEAM)
+    condenser.step(NO_STEAM, 0, 5)
+    expect(condenser.readout().condenserTemperature).toBe(SEA_TEMPERATURE)
   })
 
   it("stays at its water without cooling water, also with steam arriving", () => {

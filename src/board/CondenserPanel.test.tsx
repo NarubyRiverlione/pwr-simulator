@@ -111,15 +111,46 @@ describe("condenser panel", () => {
     expect(text("Condenser shut-off lamp")).toBe("Bypass shut off")
   })
 
-  it.each(["Hotwell", "Tank", "Feedwater", "Hotwell valves"])(
-    "has a placeholder without controls: %s",
-    (name) => {
-      show()
-      const plate = screen.getByRole("region", { name })
-      expect(plate.textContent).toContain("Not installed yet")
-      expect(within(plate).queryByRole("button")).toBeNull()
-    },
-  )
+  it("reads the hotwell level and the storage tank, each on a scale", () => {
+    show({ hotwellLevel: 43.27, tankContent: 850.4 })
+    expect(text("Hotwell level")).toBe("43.3 %")
+    expect(text("Storage tank")).toBe("850 m³")
+    const needle = (name: string) =>
+      (screen.getByRole("img", { name }).querySelector(".needle") as HTMLElement).style.left
+    expect(Number.parseFloat(needle("hotwellLevel scale"))).toBeCloseTo(43.27, 2)
+    expect(Number.parseFloat(needle("storageTank scale"))).toBeCloseTo(50, 0)
+  })
+
+  it("has a flow and a switch of three positions for makeup and reject", () => {
+    show({ makeupFlow: 123.4, rejectFlow: 0, makeupSwitch: "open", rejectSwitch: "auto" })
+    expect(text("Makeup flow")).toBe("123 kg/s")
+    expect(text("Reject flow")).toBe("0 kg/s")
+    const plate = screen.getByRole("region", { name: "Hotwell valves" })
+    expect(plate.querySelector(".placeholder")?.textContent).toBe("Condensate pumps: not installed yet")
+    for (const [name, chosen] of [
+      ["Makeup", "OPEN"],
+      ["Reject", "AUTO"],
+    ] as const) {
+      const row = within(within(plate).getByRole("group", { name }))
+      expect(row.getAllByRole("button", { pressed: true }).map((button) => button.textContent)).toEqual([
+        chosen,
+      ])
+      for (const position of ["AUTO", "OPEN", "SHUT"])
+        fireEvent.click(row.getByRole("button", { name: position }))
+    }
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      ["makeup", "reject"].flatMap((valve) =>
+        ["auto", "open", "shut"].map((position) => ({ type: "switchHotwellValve", valve, position })),
+      ),
+    )
+  })
+
+  it.each(["Feedwater"])("has a placeholder without controls: %s", (name) => {
+    show()
+    const plate = screen.getByRole("region", { name })
+    expect(plate.textContent).toContain("Not installed yet")
+    expect(within(plate).queryByRole("button")).toBeNull()
+  })
 
   it.each([
     ["cooling water", "Shut off, condenser not cooled"],

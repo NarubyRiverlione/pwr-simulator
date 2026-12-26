@@ -1,6 +1,6 @@
 # A condenser with vacuum, a hotwell, and a bypass that needs both
 
-**Status: accepted, partly built (M2.2): the condenser and its temperature and pressure, the four cooling water pumps, the air and the three vacuum pumps, the condenser shut-off on lost cooling water and on condenser pressure, the warning on that pressure, the steam relief valves by hand, and the page "Condenser" with its placeholders. Not built yet: the hotwell, tank, makeup and reject, and the feedwater heating.** Changes the bypass and the steam relief valves of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md), and adds a session limit to [ADR 0007](0007-protections-alarms-and-session-limits.md). Values and sources are in [the research](../research/condenser-and-hotwell.md); (A) marks an assumed value.
+**Status: accepted, partly built (M2.2): the condenser and its temperature and pressure, the four cooling water pumps, the air and the three vacuum pumps, the condenser shut-off on lost cooling water and on condenser pressure, the warning on that pressure, the steam relief valves by hand, the page "Condenser" with its placeholders, and the hotwell and condensate storage tank with makeup and reject. Not built yet: the feedwater heating, the warnings for the hotwell and the tank, and the session limit.** Changes the bypass and the steam relief valves of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md), and adds a session limit to [ADR 0007](0007-protections-alarms-and-session-limits.md). Values and sources are in [the research](../research/condenser-and-hotwell.md); (A) marks an assumed value.
 
 Until now the bypass steam left the model and matching feedwater appeared. In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
 
@@ -34,6 +34,7 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 - Makeup passes nothing into a full hotwell, and reject nothing into a full tank, also with the switch on OPEN (A): the hotwell cannot hold what is in the tank.
 - The **condensate storage tank** holds 1700 m³ and starts full. Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
 - The feedwater draws from the hotwell and stops when that is empty.
+- The water has one density, 1000 kg/m³ (A). The hotwell water has one temperature, mixed from the condensate and the makeup; the tank is at 12 °C (A), as the sea.
 
 ## Feedwater heating
 

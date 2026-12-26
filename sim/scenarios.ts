@@ -10,6 +10,7 @@ import {
   heatUp,
   heatUpWithoutVacuum,
   loseAndRestorePressureControl,
+  drainCondensate,
   loseCoolingWater,
   losePump,
   lowerSetpoint,
@@ -228,6 +229,12 @@ export const SCENARIOS = {
     "Edge: the cooling water pumps lost one by one at about 30 %",
     { preset: "critical", seconds: COOLING_LOST_AT + 1260, operate: loseCoolingWater(COOLING_LOST_AT) },
   ),
+  "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
+    preset: "power-10",
+    // Empty after about two hours; the steam generators then boil down and are far from dry at the end
+    seconds: 7800,
+    operate: drainCondensate,
+  }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,

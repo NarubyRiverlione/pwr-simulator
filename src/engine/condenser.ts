@@ -1,10 +1,10 @@
 /**
  * The condenser and its four cooling water pumps (ADR 0014). The bypass steam condenses at once: its temperature, and
  * with it the pressure, follows from the steam that arrives with its full enthalpy, the sea and the cooling water flow.
- * The sea takes that enthalpy less what the condensate keeps. The water in the condenser is the condensate last formed,
- * which the pressure cannot go below; the hotwell takes that state over. Without cooling water nothing condenses, and
- * the condenser stays at the temperature of its water. The condenser pressure is that of the steam with that of the air on
- * top (vacuum.ts); the temperature is the saturation temperature of the steam alone.
+ * The sea takes that enthalpy less what the condensate keeps. The pressure cannot go below that of the water in the
+ * hotwell (hotwell.ts). Without cooling water nothing condenses, and the condenser stays at the temperature of that
+ * water. The condenser pressure is that of the steam with that of the air on top (vacuum.ts); the temperature is the
+ * saturation temperature of the steam alone.
  */
 import { createVacuum } from "./vacuum.ts"
 import type { VacuumSwitch } from "./vacuum.ts"
@@ -61,12 +61,8 @@ export function createCondenser(start: readonly boolean[], first: Arriving, air?
   let water = SEA_TEMPERATURE
 
   const condensing = () => steam.flow > 0 && running() > 0
-  const temperature = () => (condensing() ? condensingTemperature(steam, part()) : water)
-  // Keeps the temperature of what has condensed
-  const settle = () => {
-    water = temperature()
-  }
-  settle()
+  // Never below the warmer of the sea, which the condensing temperature holds to, and the water in the hotwell
+  const temperature = () => (condensing() ? Math.max(condensingTemperature(steam, part()), water) : water)
   // mbar
   const steamPressure = () => saturationPressure(temperature()) * MBAR_PER_BAR
   const side = () => ({ temperature: temperature(), steam: steamPressure() })
@@ -75,10 +71,10 @@ export function createCondenser(start: readonly boolean[], first: Arriving, air?
   const pressure = () => steamPressure() + vacuum.airPressure(temperature())
 
   return {
-    // dt in seconds
-    step: (next: Arriving, dt = 0) => {
+    // dt in seconds, and the °C of the water in the hotwell
+    step: (next: Arriving, dt = 0, hotwell = SEA_TEMPERATURE) => {
       steam = next
-      settle()
+      water = Math.max(hotwell, SEA_TEMPERATURE)
       vacuum.step(dt, side())
     },
     switchVacuumPump: vacuum.switchPump,
@@ -86,13 +82,13 @@ export function createCondenser(start: readonly boolean[], first: Arriving, air?
     switchPump: (pump: number, on: boolean): string | null => {
       if (!isPump(pump)) return `No cooling water pump ${pump + 1}`
       pumps[pump] = on
-      settle()
       return null
     },
     running: (pump: number) => pumps[pump] === true,
     // Whether any cooling water pump runs
     cooled: () => running() > 0,
     pressure,
+    temperature,
     readout: (): CondenserReadout => ({
       condenserPressure: pressure(),
       condenserTemperature: temperature(),

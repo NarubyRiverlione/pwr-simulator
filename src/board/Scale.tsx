@@ -13,10 +13,17 @@ import type {
   Limit,
   SteamPressureZone,
 } from "../engine/index.ts"
+import { TANK_VOLUME } from "../engine/index.ts"
 
 // Gauges of the secondary side, which no protection watches
 type SteamGauge =
-  "bypassHeat" | "steamPressure" | "bypassOpening" | "steamReliefOpening" | "condenserPressure"
+  | "bypassHeat"
+  | "steamPressure"
+  | "bypassOpening"
+  | "steamReliefOpening"
+  | "condenserPressure"
+  | "hotwellLevel"
+  | "storageTank"
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
@@ -28,6 +35,9 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   steamReliefOpening: { min: 0, max: 100 },
   // mbar, over decades up to about the atmosphere
   condenserPressure: { min: 10, max: 1000, log: true },
+  // Percent and m³
+  hotwellLevel: { min: 0, max: 100 },
+  storageTank: { min: 0, max: TANK_VOLUME },
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A)
   intermediateRange: { min: 1e-6, max: 120, log: true },

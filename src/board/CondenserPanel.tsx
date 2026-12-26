@@ -1,6 +1,6 @@
 /**
  * The condenser panel (ADR 0014): a wall of five readings and a desk with the cooling water pumps, the vacuum pumps with
- * the lamp of the condenser shut-off, and the hotwell valves. What is not built yet is a placeholder.
+ * the lamp of the condenser shut-off, and the hotwell valves with their flows. What is not built yet is a placeholder.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
@@ -10,6 +10,12 @@ import { Scale } from "./Scale.tsx"
 const POSITIONS = ["off", "standby", "on"] as const
 
 const PLACEHOLDER = <p className="placeholder">Not installed yet</p>
+
+const VALVE_POSITIONS = ["auto", "open", "shut"] as const
+const VALVES = [
+  { valve: "makeup", name: "Makeup" },
+  { valve: "reject", name: "Reject" },
+] as const
 
 function Placeholder({ name }: { name: string }) {
   return (
@@ -42,8 +48,22 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
             <Reading name="Condenser temperature" value={`${snapshot.condenserTemperature.toFixed(1)} °C`} />
           </div>
         </section>
-        <Placeholder name="Hotwell" />
-        <Placeholder name="Tank" />
+        <section aria-label="Hotwell" className="plate">
+          <h2>Hotwell</h2>
+          <div className="readings stacked">
+            <Reading name="Hotwell level" value={`${snapshot.hotwellLevel.toFixed(1)} %`}>
+              <Scale gauge="hotwellLevel" value={snapshot.hotwellLevel} limits={[]} />
+            </Reading>
+          </div>
+        </section>
+        <section aria-label="Tank" className="plate">
+          <h2>Tank</h2>
+          <div className="readings stacked">
+            <Reading name="Storage tank" value={`${snapshot.tankContent.toFixed(0)} m³`}>
+              <Scale gauge="storageTank" value={snapshot.tankContent} limits={[]} />
+            </Reading>
+          </div>
+        </section>
         <Placeholder name="Feedwater" />
       </div>
       <div className="desk condenser-desk">
@@ -91,7 +111,28 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
             />
           </div>
         </section>
-        <Placeholder name="Hotwell valves" />
+        <section aria-label="Hotwell valves" className="plate">
+          <h2>Hotwell valves</h2>
+          {VALVES.map(({ valve, name }) => (
+            <div key={valve} role="group" aria-label={name} className="controls pump-row">
+              <span>{name}</span>
+              <output aria-label={`${name} flow`} className="lcd">
+                {`${snapshot[`${valve}Flow`].toFixed(0)} kg/s`}
+              </output>
+              {VALVE_POSITIONS.map((position) => (
+                <button
+                  key={position}
+                  type="button"
+                  aria-pressed={snapshot[`${valve}Switch`] === position}
+                  onClick={() => send({ type: "switchHotwellValve", valve, position })}
+                >
+                  {position.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          ))}
+          <p className="placeholder">Condensate pumps: not installed yet</p>
+        </section>
       </div>
     </>
   )

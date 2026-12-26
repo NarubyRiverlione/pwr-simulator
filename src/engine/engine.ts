@@ -9,6 +9,7 @@ import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
 import type { Conditions } from "./core/reactivity.ts"
+import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
 import { PUMP_COUNT } from "./loop.ts"
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
@@ -48,6 +49,7 @@ export type Command =
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchCoolingWaterPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchVacuumPump"; readonly pump: number; readonly position: VacuumSwitch }
+  | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -262,6 +264,13 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(reason, changed, `Vacuum pump ${pump + 1} switched to ${position.toUpperCase()}`)
   }
 
+  const switchHotwellValve = (valve: HotwellValve, position: ValveSwitch): CommandResult => {
+    const changed = primary.hotwellValveSwitch(valve) !== position
+    primary.switchHotwellValve(valve, position)
+    const name = valve === "makeup" ? "Makeup" : "Reject"
+    return switched(null, changed, `${name} valve switched to ${position.toUpperCase()}`)
+  }
+
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
     const changed = primary.inService() !== on
     const reason = primary.switchResidualHeatRemoval(on)
@@ -337,6 +346,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         return noted(switchCoolingWaterPump(command.pump, command.on))
       case "switchVacuumPump":
         return noted(switchVacuumPump(command.pump, command.position))
+      case "switchHotwellValve":
+        return noted(switchHotwellValve(command.valve, command.position))
       case "switchResidualHeatRemoval":
         return noted(switchResidualHeatRemoval(command.on))
       case "switchPressureControl":

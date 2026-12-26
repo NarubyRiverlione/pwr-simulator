@@ -1,7 +1,7 @@
 /**
  * The headless scenario runner: drives the engine through commands and snapshots only (ADR 0009).
- * Every scenario is checked for invalid numbers, physical ranges, energy balance, water and steam balance and, unless it says otherwise,
- * the same result in a replay that changes playback speed every second.
+ * Every scenario is checked for invalid numbers, physical ranges, energy balance, water and steam balance and, unless it
+ * says otherwise, the same result in a replay that changes playback speed every second.
  */
 import { isDeepStrictEqual } from "node:util"
 import { createClock, createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "../src/engine/index.ts"
@@ -77,6 +77,21 @@ export function check(start: Snapshot, now: Snapshot): void {
   const moved = Math.max(Math.abs(fed), Math.abs(steamed), Math.abs(held))
   if (Math.abs(fed - steamed - held) > WATER_TOLERANCE * moved + WATER_ROUNDING)
     fail("Water and steam balance does not close")
+  checkCondensate(start, now, fail)
+}
+
+// Steam generators, hotwell, tank and what was lost to the atmosphere add up to what was there at the start
+function checkCondensate(start: Snapshot, now: Snapshot, fail: (what: string) => void): void {
+  const changes = [
+    now.steamWater.held - start.steamWater.held,
+    now.condensate.hotwell - start.condensate.hotwell,
+    now.condensate.tank - start.condensate.tank,
+    now.condensate.lost - start.condensate.lost,
+  ]
+  const moved = Math.max(...changes.map(Math.abs))
+  const gone = changes.reduce((sum, change) => sum + change, 0)
+  if (Math.abs(gone) > WATER_TOLERANCE * moved + WATER_ROUNDING)
+    fail("Water balance of the plant does not close")
 }
 
 // What must not depend on the playback speed: everything but the speed itself

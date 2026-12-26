@@ -64,10 +64,9 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe steam" d="M955 140 V100 H1265" />
       {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
       <path className="pipe steam" d="M1045 100 V320 H1130 M1045 230 H1130" />
-      <path className="pipe cold" d="M1150 560 H955 V480" />
-      <text x={1160} y={565}>
-        feedwater in
-      </text>
+      {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
+      <path className="pipe cold" d="M1347 185 V390" />
+      <path className="pipe cold" d="M1290 425 H1230 V560 H955 V480" />
 
       {link(
         "reactor",
@@ -220,6 +219,19 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         {`${snapshot.condenserPressure.toFixed(0)} mbar`}
       </Value>
       {lamp("condenser", "Condenser", 1410, 75)}
+      {link(
+        "condenser",
+        "Hotwell",
+        <>
+          <rect className="body" x={1290} y={390} width={115} height={70} rx={8} />
+          <text className="name" x={1347} y={430}>
+            Hotwell
+          </text>
+        </>,
+      )}
+      <Value x={1292} y={490} width={110} name="Hotwell level">
+        {`${snapshot.hotwellLevel.toFixed(1)} %`}
+      </Value>
     </svg>
   )
 }

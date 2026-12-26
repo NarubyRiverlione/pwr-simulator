@@ -47,7 +47,7 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: feedwater into the steam generator, steam out of it through the bypass valve, and through the steam relief and safety valves when that is not enough.
+The water and steam side of the plant: feedwater from the hotwell into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
 **Feedwater temperature**:
 How warm the water is that goes into the steam generators. It follows the steam flow: the more steam leaves, the warmer.
@@ -69,6 +69,18 @@ _Avoid_: Circulating water pump
 **Vacuum pump**:
 An electric pump that takes air out of the condenser.
 _Avoid_: CAR, air extraction pump
+
+**Hotwell**:
+The bottom of the condenser, where the water collects and the feedwater draws from.
+
+**Condensate storage tank**:
+The store of clean water for the secondary side. The board reads it as "Storage tank".
+
+**Makeup**:
+Water from the condensate storage tank into the hotwell, through the makeup valve.
+
+**Reject**:
+Water from the hotwell back into the condensate storage tank, through the reject valve.
 
 **Condenser shut-off**:
 The shutting of the bypass valve by itself for lack of vacuum or cooling water.

@@ -309,6 +309,15 @@ export const loseCoolingWater =
       send({ type: "switchCoolingWaterPump", pump, on: false })
   }
 
+// Loses the condenser and lets all the steam the relief valves pass go, without touching the reactor
+export const drainCondensate: Operate = (snapshot, send) => {
+  if (snapshot.plantTime !== 0) return
+  for (const pump of snapshot.coolingWaterPumps.keys())
+    send({ type: "switchCoolingWaterPump", pump, on: false })
+  send({ type: "setSteamReliefMode", mode: "manual" })
+  send({ type: "setSteamReliefOpening", percent: 100 })
+}
+
 // Seconds from one short pull on the lever to the next on natural circulation
 const NATURAL_PULL_EVERY = 10
 

@@ -22,6 +22,7 @@ const snapshot: Snapshot = {
   steamFlow: 1890.4,
   bypassOpening: 26.4,
   condenserPressure: 25.4,
+  hotwellLevel: 49.96,
 }
 
 const PARTS = [
@@ -63,6 +64,7 @@ describe("overview diagram", () => {
       ["Steam flow", "1890 kg/s"],
       ["Bypass valve", "26 %"],
       ["Condenser pressure", "25 mbar"],
+      ["Hotwell level", "50.0 %"],
     ] as const)
       expect(screen.getByRole("group", { name }).textContent).toBe(`${name}${value}`)
     expect(screen.getByText("Out of service")).toBeTruthy()
@@ -86,6 +88,7 @@ describe("overview diagram", () => {
     ["Steam relief valve", "Secondary loop"],
     ["Steam safety valve", "Secondary loop"],
     ["Condenser", "Condenser"],
+    ["Hotwell", "Condenser"],
   ])("opens a panel from the part %s", async (part, heading) => {
     show()
     // jsdom does not follow SVG links, so the test goes to the address the link holds
@@ -96,7 +99,9 @@ describe("overview diagram", () => {
 
   it("draws the condenser, and nothing that is not simulated", () => {
     show()
-    expect(screen.queryByText(/turbine|hotwell|vacuum|main steam|deaerator/i)).toBeNull()
+    expect(
+      screen.queryByText(/turbine|vacuum|main steam|deaerator|makeup|reject|tank|feedwater in/i),
+    ).toBeNull()
   })
 
   it("has every lamp off without alarms", () => {
