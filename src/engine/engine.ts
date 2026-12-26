@@ -22,6 +22,7 @@ import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
 import type { Direction } from "./rods/sequence.ts"
 import { formatLimitValue, reachedLimit, SESSION_LIMITS } from "./sessionEnd.ts"
 import type { SessionEnd } from "./sessionEnd.ts"
+import type { SteamReliefMode } from "./steamValves.ts"
 
 // One step of plant time in seconds (spec: 0.1 s)
 export const STEP_SECONDS = 0.1
@@ -54,6 +55,10 @@ export type Command =
   | { readonly type: "releaseBypassKnob" }
   // Lets the bypass open a quarter on a cold coolant, for a cooldown
   | { readonly type: "switchBypassOverride"; readonly on: boolean }
+  | { readonly type: "setSteamReliefMode"; readonly mode: SteamReliefMode }
+  // Percent open, in manual. Held while the knob turns, as for the bypass
+  | { readonly type: "setSteamReliefOpening"; readonly percent: number; readonly held?: boolean }
+  | { readonly type: "releaseSteamReliefKnob" }
   // Litres of boric acid or of pure water
   | { readonly type: "startInjection"; readonly kind: InjectionKind; readonly litres: number }
   | { readonly type: "stopInjection" }
@@ -365,6 +370,23 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const steamReliefCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "setSteamReliefMode":
+        primary.switchSteamReliefMode(command.mode)
+        return noted(OK)
+      case "setSteamReliefOpening": {
+        const reason = primary.setSteamReliefOpening(command.percent, command.held)
+        return noted(reason === null ? OK : refuse(reason))
+      }
+      case "releaseSteamReliefKnob":
+        primary.releaseSteamReliefKnob()
+        return OK
+      default:
+        return undefined
+    }
+  }
+
   // Asked in this order; the first answer wins
   const commandGroups = [
     sessionCommand,
@@ -374,6 +396,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     equipmentCommand,
     boronCommand,
     bypassCommand,
+    steamReliefCommand,
   ]
 
   const perform = (command: Command): CommandResult => {

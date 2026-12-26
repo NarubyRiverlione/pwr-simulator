@@ -22,6 +22,9 @@ const send = vi.fn()
 const show = (changes: Partial<Snapshot> = {}) =>
   render(<Board snapshot={{ ...snapshot, ...changes }} send={send} />)
 const button = (name: string) => screen.getByRole("button", { name })
+// The steam relief valve has buttons of the same names
+const bypassButton = (name: string) =>
+  within(screen.getByRole("region", { name: "Bypass valve" })).getByRole("button", { name })
 const knob = () => screen.getByRole("slider")
 const text = (name: string) => screen.getByLabelText(name).textContent
 
@@ -102,8 +105,8 @@ describe("secondary loop panel", () => {
 
   it("has the switch with the mode lit and the setpoint on its knob", () => {
     show()
-    expect(button("Automatic").getAttribute("aria-pressed")).toBe("true")
-    expect(button("Manual").getAttribute("aria-pressed")).toBe("false")
+    expect(bypassButton("Automatic").getAttribute("aria-pressed")).toBe("true")
+    expect(bypassButton("Manual").getAttribute("aria-pressed")).toBe("false")
     expect(text("Pressure setpoint")).toBe("76.3 bar")
     expect(text("Opening by hand")).toBe("—")
     expect(screen.getByRole("slider", { name: "Pressure setpoint knob" })).toBe(knob())
@@ -115,7 +118,7 @@ describe("secondary loop panel", () => {
 
   it("has the opening on the knob in manual, apart from the opening the valve has", () => {
     show({ bypassMode: "manual", bypassDemand: 40 })
-    expect(button("Manual").getAttribute("aria-pressed")).toBe("true")
+    expect(bypassButton("Manual").getAttribute("aria-pressed")).toBe("true")
     expect(text("Opening by hand")).toBe("40 %")
     expect(text("Bypass opening")).toBe("76 %")
     expect(screen.getByRole("slider", { name: "Opening knob" })).toBe(knob())
@@ -125,8 +128,8 @@ describe("secondary loop panel", () => {
 
   it("sends the mode from the switch", () => {
     show()
-    fireEvent.click(button("Manual"))
-    fireEvent.click(button("Automatic"))
+    fireEvent.click(bypassButton("Manual"))
+    fireEvent.click(bypassButton("Automatic"))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
       { type: "setBypassMode", mode: "manual" },
       { type: "setBypassMode", mode: "automatic" },
@@ -203,5 +206,46 @@ describe("bypass shut-off and override on the panel", () => {
   ])("writes a heat to the steam generators of %f %% as %s", (steamGeneratorHeat, written) => {
     show({ steamGeneratorHeat })
     expect(text("Heat to steam generators")).toBe(written)
+  })
+})
+
+describe("steam relief valve plate", () => {
+  beforeEach(() => {
+    window.location.hash = "#secondary"
+    send.mockClear()
+  })
+  afterEach(cleanup)
+
+  const plate = () => within(screen.getByRole("region", { name: "Steam relief valve" }))
+
+  it("is at the top of the third column, with the opening and its scale", () => {
+    show({ steamReliefValveOpening: 12.4 })
+    const plates = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"))
+    expect(plates.slice(4, 7)).toEqual(["Steam relief valve", "Turbine speed", "Turbine valve"])
+    expect(plate().getByLabelText("Steam relief opening").textContent).toBe("12 %")
+    expect(plate().getByRole("img", { name: "steamReliefOpening scale" })).toBeTruthy()
+  })
+
+  it("says in automatic where it opens, without a knob", () => {
+    show()
+    expect(plate().getByRole("button", { name: "Automatic" }).getAttribute("aria-pressed")).toBe("true")
+    expect(plate().getByText("Opens by itself from 78.6 bar")).toBeTruthy()
+    expect(plate().queryByRole("slider")).toBeNull()
+    fireEvent.click(plate().getByRole("button", { name: "Manual" }))
+    expect(send).toHaveBeenCalledWith({ type: "setSteamReliefMode", mode: "manual" })
+  })
+
+  it("has a knob for the opening in manual, which a key press turns one step", () => {
+    show({ steamReliefValveMode: "manual", steamReliefValveOpening: 40 })
+    expect(plate().getByRole("button", { name: "Manual" }).getAttribute("aria-pressed")).toBe("true")
+    expect(plate().queryByText(/Opens by itself/)).toBeNull()
+    const slider = plate().getByRole("slider", { name: "Relief opening knob" })
+    expect(slider.getAttribute("aria-valuemax")).toBe("100")
+    fireEvent.keyDown(slider, { key: "ArrowUp" })
+    fireEvent.keyUp(slider, { key: "ArrowUp" })
+    expect(send.mock.calls).toEqual([
+      [{ type: "setSteamReliefOpening", percent: 41, held: true }],
+      [{ type: "releaseSteamReliefKnob" }],
+    ])
   })
 })

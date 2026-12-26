@@ -1,14 +1,16 @@
 /**
- * The steam relief and safety valves to the atmosphere, on the steam line before the bypass valve (ADR 0013). Both act on
- * their own. The four relief valves are one, open as far as the steam pressure asks. The safety valves are five steps,
+ * The steam relief and safety valves to the atmosphere, on the steam line before the bypass valve (ADR 0013). The four
+ * relief valves are one: in automatic open as far as the steam pressure asks, in manual as far as the operator asks, at
+ * once either way. No shut-off acts on them (ADR 0014). The safety valves act on their own. They are five steps,
  * each with its own flow, rated at 3 % above its own setting (safety reports of the sister plants: research on the
  * condenser and hotwell, section 8). A step opens at once at its setting and stays open until the pressure has fallen
  * 5 % below it, so which steps are open is state. Every flow is in proportion to the absolute steam pressure.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
+import { createKnobLog } from "./knobLog.ts"
 
 // bar at which the relief valves start to open, and at which they are fully open (A)
-const RELIEF_OPENS = 78.6
+export const STEAM_RELIEF_OPENS = 78.6
 const RELIEF_FULL = 80.6
 // kg/s of the four relief valves fully open, at 76.3 bar
 const RELIEF_RATED_FLOW = 4 * 74.9
@@ -45,11 +47,14 @@ export type SteamPressureZone = {
 
 // The zones of the steam pressure gauge: yellow from the relief valves, red from the first safety valve
 export const STEAM_PRESSURE_ZONES: readonly SteamPressureZone[] = [
-  { gauge: "steamPressure", level: "alarm", side: "above", at: RELIEF_OPENS },
+  { gauge: "steamPressure", level: "alarm", side: "above", at: STEAM_RELIEF_OPENS },
   { gauge: "steamPressure", level: "scram", side: "above", at: SAFETY_SETTINGS[0] },
 ]
 
+export type SteamReliefMode = "automatic" | "manual"
+
 export type SteamValvesReadout = {
+  readonly steamReliefValveMode: SteamReliefMode
   // Percent open
   readonly steamReliefValveOpening: number
   // Steps of the safety valves that are open, 0 to 5
@@ -58,15 +63,23 @@ export type SteamValvesReadout = {
   readonly steamPressureZones: readonly SteamPressureZone[]
 }
 
-export function createSteamValves() {
+// Part open, 0 to 1, that the steam pressure in bar asks of the relief valves
+const automaticOpening = (pressure: number) =>
+  Math.min(Math.max((pressure - STEAM_RELIEF_OPENS) / (RELIEF_FULL - STEAM_RELIEF_OPENS), 0), 1)
+
+export function createSteamValves(record: (text: string) => void = () => undefined) {
+  let mode: SteamReliefMode = "automatic"
+  // 0 shut to 1 fully open; in manual what the operator asked for
   let relief = 0
   let open: readonly boolean[] = SAFETY_SETTINGS.map(() => false)
   const steps = () => open.filter(Boolean).length
+  const log = createKnobLog(record)
+  const reliefNow = () => relief
 
   return {
     // Takes the steam pressure in bar, sets the valves and returns the kg/s they pass
     step: (pressure: number): number => {
-      relief = Math.min(Math.max((pressure - RELIEF_OPENS) / (RELIEF_FULL - RELIEF_OPENS), 0), 1)
+      if (mode === "automatic") relief = automaticOpening(pressure)
       open = SAFETY_SETTINGS.map(
         (setting, step) => pressure >= setting || (open[step] === true && pressure > setting * RESEAT),
       )
@@ -75,7 +88,27 @@ export function createSteamValves() {
         SAFETY_FLOW_PER_BAR.reduce((sum, flow, step) => (open[step] ? sum + flow * pressure : sum), 0)
       )
     },
+    // To manual the relief valve keeps its opening; to automatic it follows the pressure in bar again at once
+    setMode: (next: SteamReliefMode, pressure: number) => {
+      if (next === mode) return
+      log.release()
+      mode = next
+      if (mode === "automatic") relief = automaticOpening(pressure)
+      record(`Steam relief valve ${mode}`)
+    },
+    // Answers with a refusal reason, or null when accepted. Held means a knob is still turning
+    setOpening: (percent: number, held = false): string | null => {
+      if (mode !== "manual") return "Steam relief opening refused: the valve is in automatic"
+      if (!(percent >= 0 && percent <= 100)) return "Steam relief opening refused: not from 0 to 100 %"
+      const apply = () => {
+        relief = percent / 100
+      }
+      log.change(reliefNow, () => `Steam relief opening set to ${(relief * 100).toFixed(0)} %`, apply, held)
+      return null
+    },
+    release: log.release,
     readout: (): SteamValvesReadout => ({
+      steamReliefValveMode: mode,
       steamReliefValveOpening: relief * 100,
       steamSafetyValvesOpen: steps(),
       steamPressureZones: STEAM_PRESSURE_ZONES,

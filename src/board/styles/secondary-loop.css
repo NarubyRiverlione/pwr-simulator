@@ -1,4 +1,4 @@
-/* The secondary loop page: its columns and the bypass panel. */
+/* The secondary loop page: its columns and the valve plates. */
 
 .steam-columns {
   display: grid;
@@ -13,7 +13,8 @@
   gap: 8px;
 }
 
-.placeholder {
+.placeholder,
+.note {
   margin: 8px 0;
   color: #555;
   text-align: center;
@@ -21,5 +22,9 @@
 
 /* Clear of the mode switch above it */
 [aria-label="Bypass valve"] .readings {
+  margin-top: 10px;
+}
+
+[aria-label="Steam relief valve"] .controls {
   margin-top: 10px;
 }

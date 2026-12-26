@@ -79,7 +79,7 @@ The operator's permission for the bypass valve to open a quarter while the coola
 _Avoid_: Bypass of the bypass, interlock bypass
 
 **Steam relief valve**:
-A valve that lets steam from the steam generators out to the atmosphere. It opens as far as the steam pressure asks.
+A valve that lets steam from the steam generators out to the atmosphere. In automatic it opens as far as the steam pressure asks; in manual it holds the opening the operator asks for. No shut-off acts on it.
 _Avoid_: Relief valve (without saying which), atmospheric dump valve
 
 **Steam safety valve**:

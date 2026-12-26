@@ -4,20 +4,15 @@
  * of the low temperature shut-off has its button here, and a lamp says when the valve is shut off or limited, and why.
  */
 import { BYPASS_SETPOINT_RANGE } from "../engine/index.ts"
-import type { BypassMode, Command, Snapshot } from "../engine/index.ts"
+import type { Command, Snapshot } from "../engine/index.ts"
 import { Knob } from "./Knob.tsx"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
+import { MODES, OPENING_RATE } from "./valveControls.ts"
 
-const MODES: readonly (readonly [BypassMode, string])[] = [
-  ["automatic", "Automatic"],
-  ["manual", "Manual"],
-]
-
-// Change per second with the knob turned fully, in bar and in percent open (A)
+// Change per second of the setpoint with the knob turned fully, in bar (A)
 const SETPOINT_RATE = 8
-const OPENING_RATE = 16
 
 export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   const { bypassMode, bypassOpening, bypassSetpoint, bypassDemand, limits } = snapshot

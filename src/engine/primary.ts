@@ -31,7 +31,7 @@ import type { SteamGeneratorReadout } from "./steamGenerator.ts"
 import { bypassHeatZones } from "./protection/limits.ts"
 import type { BypassHeatZone } from "./protection/limits.ts"
 import { createSteamValves } from "./steamValves.ts"
-import type { SteamValvesReadout } from "./steamValves.ts"
+import type { SteamReliefMode, SteamValvesReadout } from "./steamValves.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
 
 // bar
@@ -120,7 +120,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   })
   const condenser = createCondenser(start.coolingWaterPumps, toCondenser(atTemperature(boiling).pressure))
   bypass.senseCondenser(condenser.cooled())
-  const steamValves = createSteamValves()
+  const steamValves = createSteamValves(record)
   let loop: LoopState = loopAtRest(
     start.coolantAverage,
     start.fuel,
@@ -240,6 +240,9 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     setBypassOpening: bypass.setOpening,
     releaseBypassKnob: bypass.release,
     switchBypassOverride: bypass.switchOverride,
+    switchSteamReliefMode: (mode: SteamReliefMode) => steamValves.setMode(mode, steamGenerator.pressure()),
+    setSteamReliefOpening: steamValves.setOpening,
+    releaseSteamReliefKnob: steamValves.release,
     // Why the bypass is shut off, for the status
     bypassBlocks: (): string[] => {
       if (bypass.shutForCondenser()) return [CONDENSER_BLOCK]

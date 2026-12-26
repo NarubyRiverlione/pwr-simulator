@@ -1,6 +1,6 @@
 /**
- * The secondary loop panel in three columns: steam and feedwater, then the bypass valve with the room on the bypass.
- * The feedwater pumps and, in the third column, the turbine speed and valve are placeholders (ADR 0013).
+ * The secondary loop panel in three columns: steam and feedwater, then the bypass valve with the room on the bypass, then
+ * the steam relief valve (ADR 0014). The feedwater pumps and the turbine speed and valve are placeholders (ADR 0013).
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { BypassControl } from "./BypassControl.tsx"
@@ -11,6 +11,7 @@ import { Reading } from "./Reading.tsx"
 import { ReferenceCard } from "./ReferenceCard.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
+import { SteamReliefControl } from "./SteamReliefControl.tsx"
 
 export function SecondaryLoopPanel({
   snapshot,
@@ -77,6 +78,7 @@ export function SecondaryLoopPanel({
         </section>
       </div>
       <div className="steam-column">
+        <SteamReliefControl snapshot={snapshot} send={send} />
         <section aria-label="Turbine speed" className="plate">
           <h2>Turbine speed</h2>
           <p className="placeholder">Not installed yet</p>

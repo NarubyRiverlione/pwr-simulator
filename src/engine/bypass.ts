@@ -6,6 +6,7 @@
  * a quarter of its capacity. A condenser without cooling water shuts it off too, which the override does not lift
  * (ADR 0014). Each sets the most it may open, which holds the controller and the opening by hand alike.
  */
+import { createKnobLog } from "./knobLog.ts"
 
 // bar: the setpoint at the start, and the pressure at which the flow is rated (A)
 export const BYPASS_SETPOINT = 76.3
@@ -65,27 +66,6 @@ const within = (part: number) => Math.min(Math.max(part, 0), 1)
 // Not a number is outside every range
 const outside = (value: number, [low, high]: readonly [number, number]) => !(value >= low && value <= high)
 
-type Turned = { readonly value: () => number; readonly from: number; readonly text: () => string }
-
-// One log entry for a value set at once, and one for a held turn, when it is released
-function createLog(record: (text: string) => void) {
-  let turned: Turned | null = null
-  const release = () => {
-    if (turned !== null && turned.value() !== turned.from) record(turned.text())
-    turned = null
-  }
-  return {
-    release,
-    change: (value: () => number, text: () => string, apply: () => void, held: boolean) => {
-      // The turn of another value ends here
-      if (!held || turned?.value !== value) release()
-      turned ??= { value, from: value(), text }
-      apply()
-      if (!held) release()
-    },
-  }
-}
-
 // Starts in automatic, balanced at its setpoint: the integral holds the opening
 export function createBypass(start: number, record: (text: string) => void = () => undefined): Bypass {
   let mode: BypassMode = "automatic"
@@ -100,7 +80,7 @@ export function createBypass(start: number, record: (text: string) => void = () 
   let shut = false
   let noCooling = false
   let most = 1
-  const log = createLog(record)
+  const log = createKnobLog(record)
 
   const setpointNow = () => setpoint
   const demandNow = () => demand

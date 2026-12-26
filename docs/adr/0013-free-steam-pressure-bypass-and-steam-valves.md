@@ -30,7 +30,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 
 ## Steam relief and safety valves
 
-- **Steam relief valves:** the four as one, automatic, opening gradually from 78.6 bar to fully open at 80.6 bar (A). Together they pass about 16 % of full-load flow. Hand control comes with M2.2, where the bypass can be blocked and they are the only way to cool down.
+- **Steam relief valves:** the four as one, automatic, opening gradually from 78.6 bar to fully open at 80.6 bar (A). Together they pass about 16 % of full-load flow. Hand control came with M2.2 ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)), where the bypass can be blocked and they are the only way to cool down.
 - **Steam safety valves:** five steps at 82.7, 83.5, 84.4, 85.3 and 86.1 bar (1185, 1197, 1210, 1222 and 1234 psig), automatic only. Each step opens at once and closes 5 % below its setting (A).
 - Each step has its own flow, for the four steam lines together: 405, 416, 427, 441 and 454 kg/s, about 2144 kg/s in all. Each is rated at 3 % above its own setting. The 3 % is taken on the gauge pressure in psig and then converted to absolute bar: 85.2, 86.0, 86.9, 87.8 and 88.6 bar. The flow is in proportion to the absolute pressure, so the first step passes about 393 kg/s when it opens at 82.7 bar. Settings and flows are those of the sister plants ([research](../research/condenser-and-hotwell.md), section 8, [#110](https://github.com/NarubyRiverlione/pwr-simulator/issues/110)).
 - The pressurizer has such valves too, so the names always say which: steam relief valve, pressurizer relief valve, and the same for the safety valves.
