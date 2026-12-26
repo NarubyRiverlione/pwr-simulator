@@ -120,14 +120,17 @@ The reading of reactor power over its decades, between the source range and full
 A condition under which rods can be inserted but not withdrawn.
 
 **Alarm**:
-A warning the operator has to acknowledge.
+A red call on the annunciator, for what is as serious as a scram, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
+
+**Warning**:
+A yellow call on the annunciator, less serious than an alarm, which the operator has to acknowledge.
 
 **Clearing point**:
-The value at which the condition of an alarm on a measured value ends, a little back past the setpoint where it came on.
+The value at which the condition of an alarm or warning on a measured value ends, a little back past the setpoint where it came on.
 _Avoid_: Margin (that is the margin to boiling), hysteresis
 
 **Acknowledge**:
-The operator's sign that an alarm has been seen; it silences the horn and changes nothing in the plant.
+The operator's sign that an alarm or warning has been seen; it silences the horn and changes nothing in the plant.
 
 **Margin to boiling**:
 How far the coolant leaving the core is below the temperature at which it would boil.
@@ -222,7 +225,7 @@ The page with the plant diagram, from which each panel opens.
 The part of the reactor panel that shows how far each rod group is withdrawn.
 
 **Annunciator**:
-The row of alarm lamps shown on every page.
+The lamps for alarms and warnings on every page: a row of alarms in the header, and a panel of warnings, a row per system, that opens over the page.
 
 **Knob**:
 A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, the faster the value changes, in real seconds, and it springs back to HOLD when let go.

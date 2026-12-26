@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { createEngine } from "../engine/index.ts"
+import { ALARMS, createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
 
@@ -8,10 +8,13 @@ const base = createEngine().snapshot()
 const send = vi.fn()
 const sent = () => send.mock.calls.map(([command]) => command)
 const button = (name: string) => screen.getByRole("button", { name })
-const lamps = () =>
-  within(screen.getByRole("list", { name: "Annunciator" }))
+const lamps = (list: string) =>
+  within(screen.getByRole("list", { name: list }))
     .getAllByRole("listitem")
     .map((tile) => [tile.textContent, tile.getAttribute("data-state")])
+const ROWS = ["Reactor warnings", "Primary loop warnings", "Secondary loop warnings"]
+const panelOpen = () => screen.queryByRole("list", { name: "Reactor warnings" }) !== null
+const tile = (name: RegExp) => screen.getByRole("listitem", { name })
 const board = (changes: Partial<Snapshot> = {}) => <Board snapshot={{ ...base, ...changes }} send={send} />
 
 const scrammed: Partial<Snapshot> = {
@@ -40,11 +43,11 @@ class FakeAudio {
   }
 }
 
-// A window of the given width, as far as the annunciator asks about it
-const windowOf = (width: number) =>
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: width < Number(/\(width < (\d+)px\)/.exec(query)?.[1]),
-  }))
+const red = (...states: string[]) =>
+  ["Scram", "Boiling margin low", "Pressurizer valve open", "Steam safety open"].map((text, index) => [
+    text,
+    states[index] ?? "off",
+  ])
 
 describe("Annunciator", () => {
   beforeEach(() => {
@@ -52,130 +55,137 @@ describe("Annunciator", () => {
     send.mockClear()
     Object.assign(horns, { started: 0, stopped: 0 })
     vi.stubGlobal("AudioContext", FakeAudio)
-    windowOf(1920)
   })
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
   })
 
-  it.each(["", "#reactor", "#primary"])("has a tile per alarm, SCRAM and acknowledge on '%s'", (address) => {
-    window.location.hash = address
+  it.each(["", "#reactor", "#primary", "#secondary"])(
+    "has a row of red alarms, All, SCRAM and acknowledge on '%s'",
+    (address) => {
+      window.location.hash = address
+      render(board())
+      expect(lamps("Alarms")).toEqual(red())
+      expect(panelOpen()).toBe(false)
+      expect(button("All").getAttribute("aria-expanded")).toBe("false")
+      fireEvent.click(button("SCRAM"))
+      fireEvent.click(button("Acknowledge"))
+      expect(sent()).toEqual([{ type: "scram" }, { type: "acknowledge" }])
+    },
+  )
+
+  it.each(["", "#reactor", "#primary", "#secondary"])(
+    "opens the warnings with All, a row per system, on '%s'",
+    (address) => {
+      window.location.hash = address
+      render(board())
+      fireEvent.click(button("All"))
+      expect(button("All").getAttribute("aria-expanded")).toBe("true")
+      expect(ROWS.map((row) => lamps(row).map(([text]) => text))).toEqual([
+        ["Short period", "Coolant cold", "Power high", "Neutrons rising"],
+        ["Pressure low", "Pressure high", "Flow low"],
+        ["Bypass near limit", "Bypass at limit", "Steam relief open"],
+      ])
+      expect(lamps("Alarms")).toEqual(red())
+      fireEvent.click(button("All"))
+      expect(panelOpen()).toBe(false)
+    },
+  )
+
+  it("keeps the panel open on another page, on loading a preset and on a click elsewhere", () => {
     render(board())
-    expect(lamps()).toEqual([
-      ["Scram", "off"],
-      ["Short period, withdrawal blocked", "off"],
-      ["Coolant cold, withdrawal blocked", "off"],
-      ["Margin to boiling low", "off"],
-      ["Pressurizer pressure low", "off"],
-      ["Pressurizer pressure high", "off"],
-      ["Pressurizer relief or safety valve open", "off"],
-      ["Bypass near its limit", "off"],
-      ["Bypass at its limit", "off"],
-      ["Steam relief valve open", "off"],
-      ["Steam safety valve open", "off"],
-      ["Coolant flow low", "off"],
-      ["Power high", "off"],
-      ["Neutron level rising while shut down", "off"],
-    ])
-    fireEvent.click(button("SCRAM"))
-    fireEvent.click(button("Acknowledge"))
-    expect(sent()).toEqual([{ type: "scram" }, { type: "acknowledge" }])
+    fireEvent.click(button("All"))
+    fireEvent.click(document.body)
+    window.location.hash = "#primary"
+    fireEvent(window, new Event("hashchange"))
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Primary loop")
+    fireEvent.click(button("Preset: Cold shutdown ▾"))
+    fireEvent.click(button("Hot standby"))
+    expect(sent()).toEqual([{ type: "loadPreset", preset: "hot-standby" }])
+    expect(panelOpen()).toBe(true)
   })
 
-  it("shows each lamp state and names the first cause of a scram", () => {
+  it("names the full alarm, with the first cause of a scram, in the tooltip and the accessible name", () => {
     render(board(scrammed))
-    expect(lamps()).toEqual([
-      ["Scram: manual", "new"],
-      ["Short period, withdrawal blocked", "cleared"],
-      ["Coolant cold, withdrawal blocked", "off"],
-      ["Margin to boiling low", "off"],
-      ["Pressurizer pressure low", "off"],
-      ["Pressurizer pressure high", "off"],
-      ["Pressurizer relief or safety valve open", "off"],
-      ["Bypass near its limit", "off"],
-      ["Bypass at its limit", "off"],
-      ["Steam relief valve open", "off"],
-      ["Steam safety valve open", "off"],
-      ["Coolant flow low", "off"],
-      ["Power high", "off"],
-      ["Neutron level rising while shut down", "off"],
+    fireEvent.click(button("All"))
+    expect(tile(/^Scram: manual: new$/).title).toBe("Scram: manual")
+    expect(tile(/^Scram: manual: new$/).textContent).toBe("Scram")
+    expect(tile(/^Short period, withdrawal blocked: cleared$/).title).toBe("Short period, withdrawal blocked")
+    expect(tile(/^Neutron level rising while shut down: off$/).textContent).toBe("Neutrons rising")
+  })
+
+  it("shows each lamp state", () => {
+    render(
+      board({
+        alarms: [
+          { id: "scram", state: "new" },
+          { id: "margin-low", state: "cleared" },
+          { id: "steam-safety-open", state: "acknowledged" },
+          { id: "flow-low", state: "new" },
+        ],
+      }),
+    )
+    fireEvent.click(button("All"))
+    expect(lamps("Alarms")).toEqual(red("new", "cleared", "off", "acknowledged"))
+    expect(lamps("Primary loop warnings")).toEqual([
+      ["Pressure low", "off"],
+      ["Pressure high", "off"],
+      ["Flow low", "new"],
     ])
   })
 
   it.each([
-    [[], "off", "off"],
-    [[{ id: "scram", state: "new" }], "new", "acknowledged"],
-    [[{ id: "scram", state: "cleared" }], "cleared", "off"],
-    [[{ id: "scram", state: "acknowledged" }], "off", "acknowledged"],
-  ] as const)("folds into two master lights %#", (alarms, unacknowledged, active) => {
+    [[], "off"],
+    [[{ id: "flow-low", state: "new" }], "new"],
+    [[{ id: "flow-low", state: "cleared" }], "cleared"],
+    [[{ id: "flow-low", state: "acknowledged" }], "acknowledged"],
+    [
+      [
+        { id: "flow-low", state: "acknowledged" },
+        { id: "power-high", state: "cleared" },
+      ],
+      "cleared",
+    ],
+    [
+      [
+        { id: "short-period", state: "cleared" },
+        { id: "bypass-at-limit", state: "new" },
+      ],
+      "new",
+    ],
+    [
+      [
+        { id: "scram", state: "new" },
+        { id: "margin-low", state: "cleared" },
+      ],
+      "off",
+    ],
+    [
+      [
+        { id: "scram", state: "new" },
+        { id: "flow-low", state: "acknowledged" },
+      ],
+      "acknowledged",
+    ],
+  ] as const)("lights All by the most urgent warning, closed and open %#", (alarms, state) => {
     render(board({ alarms }))
-    fireEvent.click(button("Alarms"))
-    expect(lamps()).toEqual([
-      ["Unacknowledged", unacknowledged],
-      ["Active", active],
-    ])
-    fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(14)
+    const lit = () => [button("All").getAttribute("data-state"), button("All").className]
+    expect(lit()).toEqual([state, `all ${state}`])
+    fireEvent.click(button("All"))
+    expect(lit()).toEqual([state, `all ${state}`])
   })
 
-  it("sounds the horn while an alarm is new, folded or not", () => {
+  it("sounds the horn while an alarm or warning is new, with the panel open or closed", () => {
     const { rerender } = render(board())
     expect(horns.started).toBe(0)
+    rerender(board({ alarms: [{ id: "flow-low", state: "new" }] }))
+    expect(horns).toEqual({ started: 1, stopped: 0 })
+    fireEvent.click(button("All"))
     rerender(board(scrammed))
-    fireEvent.click(button("Alarms"))
     expect(horns).toEqual({ started: 1, stopped: 0 })
     rerender(board({ alarms: [{ id: "scram", state: "acknowledged" }] }))
     expect(horns).toEqual({ started: 1, stopped: 1 })
-  })
-
-  it.each(["", "#reactor", "#primary"])("starts folded in a narrow window on '%s'", (address) => {
-    window.location.hash = address
-    windowOf(1599)
-    render(board())
-    expect(lamps()).toHaveLength(2)
-    expect(button("Alarms").getAttribute("aria-expanded")).toBe("false")
-    fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(14)
-  })
-
-  it.each([1600, 1920])("starts unfolded in a window %s px wide", (width) => {
-    windowOf(width)
-    render(board())
-    expect(lamps()).toHaveLength(14)
-  })
-
-  it("starts unfolded without matchMedia", () => {
-    vi.stubGlobal("matchMedia", undefined)
-    render(board())
-    expect(lamps()).toHaveLength(14)
-  })
-
-  it("keeps its fold on a resize and on another page", () => {
-    windowOf(1440)
-    const { rerender } = render(board())
-    windowOf(1920)
-    fireEvent(window, new Event("resize"))
-    rerender(board({ plantTime: 1 }))
-    expect(lamps()).toHaveLength(2)
-    fireEvent.click(button("Alarms"))
-    windowOf(1440)
-    fireEvent(window, new Event("resize"))
-    window.location.hash = "#primary"
-    fireEvent(window, new Event("hashchange"))
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Primary loop")
-    expect(lamps()).toHaveLength(14)
-  })
-
-  it("sounds the horn and lights the master lamps for a new alarm while folded from the start", () => {
-    windowOf(1440)
-    const { rerender } = render(board())
-    rerender(board(scrammed))
-    expect(horns.started).toBe(1)
-    expect(lamps()).toEqual([
-      ["Unacknowledged", "new"],
-      ["Active", "acknowledged"],
-    ])
   })
 
   it("has the lamps alone where there is no audio", () => {
@@ -184,27 +194,11 @@ describe("Annunciator", () => {
     expect(horns.started).toBe(0)
   })
 
-  it("marks a scram, an open valve and a low margin as critical, also on the folded lights", () => {
-    const tile = (name: RegExp) => screen.getByRole("listitem", { name })
-    render(board(scrammed))
-    expect(tile(/^Scram/).classList).toContain("critical")
-    expect(tile(/^Margin to boiling low/).classList).toContain("critical")
-    expect(tile(/^Pressurizer relief or safety valve open/).classList).toContain("critical")
-    expect(tile(/^Steam safety valve open/).classList).toContain("critical")
-    expect(tile(/^Steam relief valve open/).classList).not.toContain("critical")
-    expect(tile(/^Bypass near its limit/).classList).not.toContain("critical")
-    expect(tile(/^Bypass at its limit/).classList).not.toContain("critical")
-    expect(tile(/^Short period/).classList).not.toContain("critical")
-
-    fireEvent.click(button("Alarms"))
-    expect(tile(/^Unacknowledged/).classList).toContain("critical")
-    expect(tile(/^Active/).classList).toContain("critical")
-  })
-
-  it("leaves the folded lights yellow for a warning alone", () => {
-    render(board({ alarms: [{ id: "flow-low", state: "new" }] }))
-    fireEvent.click(button("Alarms"))
-    expect(screen.getByRole("listitem", { name: /^Unacknowledged/ }).classList).not.toContain("critical")
-    expect(screen.getByRole("listitem", { name: /^Active/ }).classList).not.toContain("critical")
+  it("marks the tiles of the row as critical, and no warning", () => {
+    render(board())
+    fireEvent.click(button("All"))
+    const marked = screen.getAllByRole("listitem").filter((item) => item.classList.contains("critical"))
+    expect(marked.map((item) => item.textContent)).toEqual(red().map(([text]) => text))
+    expect(screen.getAllByRole("listitem")).toHaveLength(ALARMS.length)
   })
 })

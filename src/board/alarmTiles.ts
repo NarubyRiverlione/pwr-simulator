@@ -1,0 +1,31 @@
+/**
+ * The tile of each alarm on the annunciator: its short text, and the system whose row of the warnings panel has it,
+ * named after the page where the operator sees or works on the quantity. A new alarm does not type check until it
+ * has both here. The full names stay in the engine.
+ */
+import type { AlarmId } from "../engine/index.ts"
+import type { Page } from "./pages.ts"
+
+export type System = Exclude<Page, "overview">
+
+// The rows of the warnings panel, top to bottom
+export const SYSTEMS: readonly System[] = ["reactor", "primary", "secondary"]
+
+type Tile = { readonly text: string; readonly system: System }
+
+export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
+  scram: { text: "Scram", system: "reactor" },
+  "short-period": { text: "Short period", system: "reactor" },
+  "coolant-cold": { text: "Coolant cold", system: "reactor" },
+  "margin-low": { text: "Boiling margin low", system: "primary" },
+  "pressure-low": { text: "Pressure low", system: "primary" },
+  "pressure-high": { text: "Pressure high", system: "primary" },
+  "pressurizer-valve-open": { text: "Pressurizer valve open", system: "primary" },
+  "bypass-near-limit": { text: "Bypass near limit", system: "secondary" },
+  "bypass-at-limit": { text: "Bypass at limit", system: "secondary" },
+  "steam-relief-open": { text: "Steam relief open", system: "secondary" },
+  "steam-safety-open": { text: "Steam safety open", system: "secondary" },
+  "flow-low": { text: "Flow low", system: "primary" },
+  "power-high": { text: "Power high", system: "reactor" },
+  "count-rate-rising": { text: "Neutrons rising", system: "reactor" },
+}

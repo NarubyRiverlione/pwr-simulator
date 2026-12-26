@@ -1,58 +1,65 @@
 /**
- * The annunciator on every page: a tile per alarm, foldable into two master lights, with the one acknowledge
- * button of the board. The lamp states come from the snapshot. It starts folded in a window narrower than 1600 px.
+ * The annunciator on every page: a row with a tile per red alarm, the "All" button and the one acknowledge button of
+ * the board. "All" opens the yellow warnings over the page, a row per system, and is lit like a tile by the most
+ * urgent of them. The lamp states come from the snapshot.
  */
 import { useState } from "react"
 import { ALARMS } from "../engine/index.ts"
-import type { AlarmState, Command, Snapshot } from "../engine/index.ts"
-import { isCritical } from "./alarmParts.ts"
+import type { AlarmId, Command, Snapshot } from "../engine/index.ts"
+import { isCritical, mostUrgent } from "./alarmParts.ts"
+import { ALARM_TILES, SYSTEMS } from "./alarmTiles.ts"
+import { PAGE_NAMES } from "./pages.ts"
 import { useHorn } from "./useHorn.ts"
 
-type Lamp = AlarmState | "off"
-
-function lamp(name: string, state: Lamp, text: string, critical: boolean) {
-  const className = critical ? `tile ${state} critical` : `tile ${state}`
-  return (
-    <li key={name} className={className} data-state={state} aria-label={`${text}: ${state}`}>
-      {text}
-    </li>
-  )
-}
-
-// The window width at page load decides; no matchMedia means unfolded
-const startsFolded = () => window.matchMedia?.("(width < 1600px)").matches ?? false
+const RED = ALARMS.filter(({ id }) => isCritical(id))
+const WARNINGS = ALARMS.filter(({ id }) => !isCritical(id))
 
 type Props = Pick<Snapshot, "alarms"> & { send: (command: Command) => void }
 
 export function Annunciator({ alarms, send }: Props) {
-  const [folded, setFolded] = useState(startsFolded)
-  const has = (...states: AlarmState[]) => alarms.some((alarm) => states.includes(alarm.state))
-  const hasCritical = (...states: AlarmState[]) =>
-    alarms.some((alarm) => states.includes(alarm.state) && isCritical(alarm.id))
-  useHorn(has("new"))
+  const [open, setOpen] = useState(false)
+  useHorn(alarms.some(({ state }) => state === "new"))
+  const warned = mostUrgent(alarms.filter(({ id }) => !isCritical(id)))
 
-  const tiles = ALARMS.map(({ id, name }) => {
+  const tile = ({ id, name }: { id: AlarmId; name: string }) => {
     const alarm = alarms.find((other) => other.id === id)
-    const text = alarm?.cause === undefined ? name : `${name}: ${alarm.cause}`
-    return lamp(name, alarm?.state ?? "off", text, isCritical(id))
-  })
-  // New or cleared waits for the operator; new or acknowledged still stands
-  const unacknowledged: Lamp = has("new") ? "new" : has("cleared") ? "cleared" : "off"
-  const active: Lamp = has("new", "acknowledged") ? "acknowledged" : "off"
-  const masters = [
-    lamp("unacknowledged", unacknowledged, "Unacknowledged", hasCritical("new", "cleared")),
-    lamp("active", active, "Active", hasCritical("new", "acknowledged")),
-  ]
+    const state = alarm?.state ?? "off"
+    const full = alarm?.cause === undefined ? name : `${name}: ${alarm.cause}`
+    const className = isCritical(id) ? `tile ${state} critical` : `tile ${state}`
+    return (
+      <li key={id} className={className} data-state={state} title={full} aria-label={`${full}: ${state}`}>
+        {ALARM_TILES[id].text}
+      </li>
+    )
+  }
 
   return (
     <section className="annunciator">
-      <button type="button" aria-expanded={!folded} onClick={() => setFolded(!folded)}>
-        Alarms
+      <ul aria-label="Alarms">{RED.map(tile)}</ul>
+      <button
+        type="button"
+        className={`all ${warned}`}
+        data-state={warned}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        All
       </button>
-      <ul aria-label="Annunciator">{folded ? masters : tiles}</ul>
       <button type="button" onClick={() => send({ type: "acknowledge" })}>
         Acknowledge
       </button>
+      {open && (
+        <div className="warnings">
+          {SYSTEMS.map((system) => (
+            <div key={system}>
+              <h2>{PAGE_NAMES[system]}</h2>
+              <ul aria-label={`${PAGE_NAMES[system]} warnings`}>
+                {WARNINGS.filter(({ id }) => ALARM_TILES[id].system === system).map(tile)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

@@ -94,6 +94,10 @@ button.scram:active:enabled {
 }
 
 .annunciator {
+  /* The size of every tile; the row of the header is as high as a tile */
+  --tile-width: 117px;
+  --tile-height: 46px;
+
   display: flex;
   flex-basis: 100%;
   gap: 8px;
@@ -102,44 +106,83 @@ button.scram:active:enabled {
 
 .annunciator ul {
   display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
   gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.annunciator .all {
+  --bevel: 0 4px 0 #6d7072, 0 5px 6px #0006;
+
+  margin-left: auto;
+}
+
+/* Over the page from the bottom edge of the header, so nothing moves. No z-index: the preset menu stays on top */
+.warnings {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 2px solid #555;
+  background: #d4d4d4;
+  box-shadow: 0 6px 16px #0006;
+}
+
+.warnings > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.warnings h2 {
+  width: 9rem;
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* A domed lamp cover. It has no edge to sink onto, so that it does not pass for a button */
 .tile {
   --bevel: inset 0 2px 1px #fffa, inset 0 -4px 5px #0003, 0 2px 3px #0006;
 
-  flex: 1;
+  box-sizing: border-box;
   display: flex;
+  flex: none;
+  width: var(--tile-width);
+  height: var(--tile-height);
   align-items: center;
   justify-content: center;
-  padding: 5px;
+  padding: 0 2px;
   border: 2px solid #6d7072;
   border-radius: 5px;
   box-shadow: var(--bevel);
   background: #e8e4d4;
   font-family: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: bold;
+  line-height: 1.15;
   text-align: center;
   text-transform: uppercase;
 }
 
-.tile.new {
+.tile.new,
+.all.new {
   animation: flash 0.4s steps(1) infinite;
 }
 
-.tile.cleared {
+.tile.cleared,
+.all.cleared {
   animation: flash 1.6s steps(1) infinite;
 }
 
-.tile.acknowledged {
+.tile.acknowledged,
+.all.acknowledged {
   border-color: var(--bulb-edge);
   background: var(--bulb);
   color: var(--bulb-text);

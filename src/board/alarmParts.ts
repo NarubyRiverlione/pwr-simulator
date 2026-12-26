@@ -40,7 +40,10 @@ export function partCritical(part: Part, alarms: Snapshot["alarms"]): boolean {
 // The most urgent first: new, then cleared and still waiting for the operator, then acknowledged
 const URGENCY: readonly AlarmState[] = ["new", "cleared", "acknowledged"]
 
+export function mostUrgent(alarms: Snapshot["alarms"]): AlarmState | "off" {
+  return URGENCY.find((urgent) => alarms.some(({ state }) => state === urgent)) ?? "off"
+}
+
 export function partLamp(part: Part, alarms: Snapshot["alarms"]): AlarmState | "off" {
-  const states = alarms.filter(({ id }) => ALARM_PARTS[id] === part).map(({ state }) => state)
-  return URGENCY.find((state) => states.includes(state)) ?? "off"
+  return mostUrgent(alarms.filter(({ id }) => ALARM_PARTS[id] === part))
 }
