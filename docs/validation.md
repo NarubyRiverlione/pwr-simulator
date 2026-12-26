@@ -279,6 +279,14 @@ Good to know:
 - The closest existing scenario is `hold-power-100`, 1.0 K below the warning. No recorded run changed.
 - CRAP above 6: the unchanged `approachByDilution` 10 and `Scale` 7.
 
+### #97 Reference card "Bypass limit" without the rule of thumb
+
+- Secondary loop page, "?" on "Room on the bypass": the line with the rule of thumb is gone, the rest of the card is as it was.
+
+Good to know:
+
+- `docs/plant/bypass-limit.md` still says why the limit is not one fixed figure per bar.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
