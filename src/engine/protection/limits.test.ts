@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createEngine } from "../engine.ts"
 import type { AlarmId } from "./alarms.ts"
-import { LIMITS, readingOf } from "./limits.ts"
+import { LIMITS, readingOf, condenserPressureHigh, CONDENSER_PRESSURE_ZONES } from "./limits.ts"
 import type { Gauge, Limit } from "./limits.ts"
 import { createProtection, shortPeriodBlocks } from "./protection.ts"
 import type { Readings, ScramId } from "./scrams.ts"
@@ -28,6 +28,8 @@ const calm: Readings = {
   rodsIn: false,
   residualHeatRemoval: false,
   allPumpsRunning: true,
+  condenserPressure: 20,
+  bypassWarmEnough: true,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 
@@ -288,3 +290,20 @@ function sameAndNearer(limit: Limit, other: Limit) {
   const nearer = limit.side === "above" ? other.at < limit.at : other.at > limit.at
   return nearer && other.gauge === limit.gauge && other.level === limit.level && other.side === limit.side
 }
+
+describe("condenser pressure", () => {
+  it("is high above 135 mbar and clears at 125 mbar, only while watched", () => {
+    expect(condenserPressureHigh(135, true, false)).toBe(false)
+    expect(condenserPressureHigh(135.1, true, false)).toBe(true)
+    expect(condenserPressureHigh(125.1, true, true)).toBe(true)
+    expect(condenserPressureHigh(125, true, true)).toBe(false)
+    expect(condenserPressureHigh(1000, false, true)).toBe(false)
+  })
+
+  it("has a yellow zone from 135 mbar and a red one from 169 mbar", () => {
+    expect(CONDENSER_PRESSURE_ZONES.map(({ level, at }) => [level, at])).toEqual([
+      ["alarm", 135],
+      ["scram", 169],
+    ])
+  })
+})

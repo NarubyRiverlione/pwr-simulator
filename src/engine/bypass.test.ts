@@ -19,6 +19,38 @@ describe("bypass flow", () => {
   })
 })
 
+describe("condenser shut-off on the pressure", () => {
+  it("shuts from 169 mbar and lets go below 150 mbar, as after a loss of cooling water", () => {
+    const bypass = createBypass(0.4)
+    const at = (pressure: number) => {
+      bypass.senseCondenser(true, pressure)
+      return bypass.condenserCause()
+    }
+    expect(at(168.9)).toBeNull()
+    expect(at(169)).toBe("vacuum")
+    expect(bypass.maxOpening()).toBe(0)
+    expect(at(150)).toBe("vacuum")
+    expect(at(149.9)).toBeNull()
+    expect(bypass.maxOpening()).toBe(1)
+    expect(at(160)).toBeNull()
+  })
+
+  it("names the cooling water before the vacuum", () => {
+    const bypass = createBypass(0.4)
+    bypass.senseCondenser(false, 1000)
+    expect(bypass.condenserCause()).toBe("cooling water")
+  })
+
+  it("leaves the opening by hand at 0 once the vacuum is back", () => {
+    const bypass = createBypass(0.4)
+    bypass.setMode("manual", BYPASS_SETPOINT)
+    bypass.senseCondenser(true, 200)
+    bypass.senseCondenser(true, 100)
+    expect(bypass.demand()).toBe(0)
+    expect(hold(bypass, BYPASS_SETPOINT, 60)).toBe(0)
+  })
+})
+
 describe("bypass controller", () => {
   it("starts balanced: its opening stays while the pressure is at the setpoint", () => {
     const bypass = createBypass(0.4)

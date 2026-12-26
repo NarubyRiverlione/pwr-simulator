@@ -8,11 +8,13 @@ import {
   coolDown,
   diluteShutDown,
   heatUp,
+  heatUpWithoutVacuum,
   loseAndRestorePressureControl,
   loseCoolingWater,
   losePump,
   lowerSetpoint,
   openBypassFar,
+  pullVacuum,
   raise,
   raiseOnNaturalCirculation,
   raisePastBypass,
@@ -93,6 +95,11 @@ export const SCENARIOS = {
     seconds: 15 * HOUR,
     operate: heatUp,
   }),
+  "pull-vacuum": named("pull-vacuum", "Golden: pull the vacuum from cold", {
+    preset: "cold-shutdown",
+    seconds: 1.5 * HOUR,
+    operate: pullVacuum,
+  }),
   "approach-to-critical": named("approach-to-critical", "Golden: approach to critical from hot standby", {
     preset: "hot-standby",
     seconds: 2700,
@@ -153,6 +160,12 @@ export const SCENARIOS = {
     preset: "power-10",
     seconds: HOUR,
     operate: openBypassFar,
+  }),
+  "heat-up-no-vacuum": named("heat-up-no-vacuum", "Edge: heat up without a vacuum", {
+    preset: "cold-shutdown",
+    seconds: 15 * HOUR,
+    operate: heatUpWithoutVacuum,
+    compareSpeeds: false,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",

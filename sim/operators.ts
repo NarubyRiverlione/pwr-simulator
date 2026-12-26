@@ -97,15 +97,40 @@ export const scramAndRestart =
     } else if (time >= scramAt + restartAfter) approach(snapshot, send)
   }
 
-// Starts the cooling water of the condenser and the reactor coolant pumps one by one, then takes residual heat removal
-// out and lets pump heat do the rest
-export const heatUp: Operate = (snapshot, send) => {
-  // All at once, so that the heat-up itself does not start later
+const startCoolingWater: Operate = (snapshot, send) => {
   for (const [pump, running] of snapshot.coolingWaterPumps.entries())
     if (!running) send({ type: "switchCoolingWaterPump", pump, on: true })
+}
+
+const startVacuumPumps: Operate = (snapshot, send) => {
+  for (const [pump, position] of snapshot.vacuumSwitches.entries())
+    if (position !== "on") send({ type: "switchVacuumPump", pump, position: "on" })
+}
+
+// Starts the reactor coolant pumps one by one, then takes residual heat removal out and lets pump heat do the rest
+const warmUp: Operate = (snapshot, send) => {
   const stopped = snapshot.pumps.indexOf(false)
   if (stopped >= 0) send({ type: "switchPump", pump: stopped, on: true })
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
+}
+
+// Gets the condenser ready and heats up. All of the condenser at once, so that the heat-up itself does not start later
+export const heatUp: Operate = (snapshot, send) => {
+  startCoolingWater(snapshot, send)
+  startVacuumPumps(snapshot, send)
+  warmUp(snapshot, send)
+}
+
+// The operator who forgets the vacuum
+export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
+  startCoolingWater(snapshot, send)
+  warmUp(snapshot, send)
+}
+
+// Makes the condenser ready from cold and only watches
+export const pullVacuum: Operate = (snapshot, send) => {
+  startCoolingWater(snapshot, send)
+  startVacuumPumps(snapshot, send)
 }
 
 // bar the pressure has arrived at once the heat-up is over

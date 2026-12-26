@@ -14,11 +14,17 @@ import { MODES, OPENING_RATE } from "./valveControls.ts"
 // Change per second of the setpoint with the knob turned fully, in bar (A)
 const SETPOINT_RATE = 8
 
+const SHUT_OFF = {
+  "cooling water": "Shut off, condenser not cooled",
+  vacuum: "Shut off, no vacuum",
+  coolant: "Shut off, coolant cold",
+}
+
 export function BypassControl({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   const { bypassMode, bypassOpening, bypassSetpoint, bypassDemand, limits } = snapshot
-  const { bypassOverride, bypassMaxOpening, condenserShutOff } = snapshot
+  const { bypassOverride, bypassMaxOpening, condenserShutOffCause } = snapshot
   // The condenser is named when both shut-offs apply, as the operator can act on it
-  const shutOff = condenserShutOff ? "Shut off, condenser not cooled" : "Shut off, coolant cold"
+  const shutOff = SHUT_OFF[condenserShutOffCause ?? "coolant"]
   const setpoint = `${bypassSetpoint.toFixed(1)} bar`
   const demand = bypassDemand === null ? "—" : `${bypassDemand.toFixed(0)} %`
   const release = () => send({ type: "releaseBypassKnob" })

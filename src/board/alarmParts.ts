@@ -24,6 +24,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "bypass-at-limit": "bypass",
   "steam-relief-open": "steamGenerator",
   "steam-safety-open": "steamGenerator",
+  "condenser-pressure-high": "condenser",
 }
 
 // As serious as a scram. A choice of the board: the engine has no severity

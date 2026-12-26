@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { bypassFlow } from "../engine/bypass.ts"
+import { bypassFlow, createBypass } from "../engine/bypass.ts"
+import { COOLING_WATER_FLOW } from "../engine/condenser.ts"
 import { countRateAt, FULL_POWER_MW } from "../engine/core/core.ts"
 import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
@@ -225,15 +226,16 @@ describe("Reference cards", () => {
     expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
       ["1", "Pressure control on", "Pressure at 25 bar or more"],
       ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
+      ["3", "Start the four cooling water pumps (page Condenser)", "Cooling water flow rises to 51.5 m³/s"],
       [
-        "3",
-        "Start the four cooling water pumps (page Condenser)",
-        "The bypass is no longer shut off by the condenser",
+        "4",
+        "Start the three vacuum pumps (page Condenser)",
+        "Condenser pressure is below 150 mbar after about an hour",
       ],
-      ["4", "RHR off", "Coolant average starts to rise"],
-      ["5", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ["5", "RHR off", "Coolant average starts to rise"],
+      ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
     ])
-    expect(rows.map((row) => row.className)).toEqual(["", "", "", "marked", ""])
+    expect(rows.map((row) => row.className)).toEqual(["", "", "", "", "marked", ""])
     expect(card(HEAT_UP)?.textContent).toContain(
       "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
     )
@@ -247,7 +249,16 @@ describe("Reference cards", () => {
     expect(start(24.9)).toContain("below 25 bar")
     // Step 2
     expect(flowTarget(PUMP_COUNT) * 100).toBe(100)
+    // Step 3
+    expect(COOLING_WATER_FLOW).toBe(51.5)
     // Step 4
+    const vacuum = createBypass(0)
+    vacuum.senseCondenser(true, 200)
+    vacuum.senseCondenser(true, 150)
+    expect(vacuum.condenserCause()).toBe("vacuum")
+    vacuum.senseCondenser(true, 149.9)
+    expect(vacuum.condenserCause()).toBeNull()
+    // Step 6
     expect(pressureSetpoint(177)).toBe(26)
     expect(pressureSetpoint(178)).toBeGreaterThan(26)
     expect(pressureSetpoint(createEngine("hot-standby").snapshot().coolantAverage)).toBe(155)

@@ -12,7 +12,7 @@ const lamps = (list: string) =>
   within(screen.getByRole("list", { name: list }))
     .getAllByRole("listitem")
     .map((tile) => [tile.textContent, tile.getAttribute("data-state")])
-const ROWS = ["Reactor warnings", "Primary loop warnings", "Secondary loop warnings"]
+const ROWS = ["Reactor warnings", "Primary loop warnings", "Secondary loop warnings", "Condenser warnings"]
 const panelOpen = () => screen.queryByRole("list", { name: "Reactor warnings" }) !== null
 const tile = (name: RegExp) => screen.getByRole("listitem", { name })
 const board = (changes: Partial<Snapshot> = {}) => <Board snapshot={{ ...base, ...changes }} send={send} />
@@ -86,6 +86,7 @@ describe("Annunciator", () => {
         ["Short period", "Coolant cold", "Power high", "Neutrons rising"],
         ["Pressure low", "Pressure high", "Flow low", "Delta T high", "RHR on"],
         ["Bypass near limit", "Bypass at limit", "Steam relief open"],
+        ["Pressure high"],
       ])
       expect(lamps("Alarms")).toEqual(red())
       fireEvent.click(button("All"))

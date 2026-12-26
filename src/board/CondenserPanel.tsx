@@ -28,7 +28,11 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
           <h2>Condenser</h2>
           <div className="readings stacked">
             <Reading name="Condenser pressure" value={`${snapshot.condenserPressure.toFixed(0)} mbar`}>
-              <Scale gauge="condenserPressure" value={snapshot.condenserPressure} limits={[]} />
+              <Scale
+                gauge="condenserPressure"
+                value={snapshot.condenserPressure}
+                limits={snapshot.condenserPressureZones}
+              />
             </Reading>
           </div>
         </section>

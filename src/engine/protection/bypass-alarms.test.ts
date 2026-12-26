@@ -26,6 +26,8 @@ const calm: Readings = {
   rodsIn: false,
   residualHeatRemoval: false,
   allPumpsRunning: true,
+  condenserPressure: 20,
+  bypassWarmEnough: true,
 }
 // The bypass as the engine gives it while shut off
 const SHUT: Partial<Readings> = { bypassLimit: 0, bypassOpening: 0, bypassMaxOpening: 0 }

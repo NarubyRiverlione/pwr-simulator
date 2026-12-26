@@ -423,6 +423,8 @@ describe("pressurizer relief or safety valve alarm", () => {
       rodsIn: false,
       residualHeatRemoval: false,
       allPumpsRunning: true,
+      condenserPressure: 20,
+      bypassWarmEnough: true,
     }
     const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
     came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))

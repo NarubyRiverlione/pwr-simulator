@@ -71,6 +71,8 @@ export function createCondenser(start: readonly boolean[], first: Arriving, air?
   const steamPressure = () => saturationPressure(temperature()) * MBAR_PER_BAR
   const side = () => ({ temperature: temperature(), steam: steamPressure() })
   const vacuum = createVacuum(air?.switches, side(), air?.record)
+  // mbar, of the steam with the air on top
+  const pressure = () => steamPressure() + vacuum.airPressure(temperature())
 
   return {
     // dt in seconds
@@ -90,8 +92,9 @@ export function createCondenser(start: readonly boolean[], first: Arriving, air?
     running: (pump: number) => pumps[pump] === true,
     // Whether any cooling water pump runs
     cooled: () => running() > 0,
+    pressure,
     readout: (): CondenserReadout => ({
-      condenserPressure: steamPressure() + vacuum.airPressure(temperature()),
+      condenserPressure: pressure(),
       condenserTemperature: temperature(),
       coolingWaterPumps: [...pumps],
       coolingWaterFlow: part() * COOLING_WATER_FLOW,

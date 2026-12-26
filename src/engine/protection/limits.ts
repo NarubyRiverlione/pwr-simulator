@@ -4,8 +4,9 @@
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
- * table either.
+ * table either. The condenser pressure warning is not: its gauge shows its bands also while it is not watched.
  */
+import { CONDENSER_SHUT_OFF } from "../bypass.ts"
 import type { Readings, ScramId } from "./scrams.ts"
 
 export type Gauge =
@@ -151,6 +152,28 @@ function holds(setpoint: Setpoint, value: number, on: boolean): boolean {
 export function countRateRisen(countRate: number, lowest: number | null, on: boolean): boolean {
   return lowest !== null && holds(COUNT_RATE_RISEN, countRate / lowest, on)
 }
+
+// mbar in the condenser
+const CONDENSER_HIGH: Setpoint = { side: "above", at: 135, clearsAt: 125 } // (A)
+
+// Whether the condenser pressure is high; watched only while the low temperature shut-off leaves the bypass free
+export function condenserPressureHigh(pressure: number, watched: boolean, on: boolean): boolean {
+  return watched && holds(CONDENSER_HIGH, pressure, on)
+}
+
+export type CondenserPressureZone = {
+  readonly gauge: "condenserPressure"
+  readonly level: "alarm" | "scram"
+  readonly side: "above"
+  // mbar
+  readonly at: number
+}
+
+// The zones of the condenser pressure gauge: yellow from the warning, red from the condenser shut-off
+export const CONDENSER_PRESSURE_ZONES: readonly CondenserPressureZone[] = [
+  { gauge: "condenserPressure", level: "alarm", side: "above", at: CONDENSER_HIGH.at },
+  { gauge: "condenserPressure", level: "scram", side: "above", at: CONDENSER_SHUT_OFF },
+]
 
 // The heat to the steam generators in percent of what the bypass can take now
 const BYPASS_NEAR: Setpoint = { side: "above", at: 80, inclusive: true, clearsAt: 78 } // (A)

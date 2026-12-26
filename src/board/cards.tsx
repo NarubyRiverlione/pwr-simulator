@@ -86,15 +86,16 @@ const HEAT_UP = (
       rows={[
         ["1", "Pressure control on", "Pressure at 25 bar or more"],
         ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
+        ["3", "Start the four cooling water pumps (page Condenser)", "Cooling water flow rises to 51.5 m³/s"],
         [
-          "3",
-          "Start the four cooling water pumps (page Condenser)",
-          "The bypass is no longer shut off by the condenser",
+          "4",
+          "Start the three vacuum pumps (page Condenser)",
+          "Condenser pressure is below 150 mbar after about an hour",
         ],
-        ["4", "RHR off", "Coolant average starts to rise"],
-        ["5", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+        ["5", "RHR off", "Coolant average starts to rise"],
+        ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
       ]}
-      marked="4"
+      marked="5"
     />
     <p>With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.</p>
   </>

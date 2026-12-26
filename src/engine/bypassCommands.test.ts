@@ -81,15 +81,17 @@ describe("bypass commands", () => {
 
 describe("bypass shut-off and override commands", () => {
   const BLOCK = "BYPASS SHUT OFF: COOLANT COLD"
-  // With the cooling water on, so that only the cold coolant shuts the bypass
-  const coldAndCooled = () => {
+  // With the cooling water on and a vacuum, an hour of pumping, so that only the cold coolant shuts the bypass
+  const coldAndReady = () => {
     const engine = createEngine("cold-shutdown")
     for (let pump = 0; pump < 4; pump++) engine.send({ type: "switchCoolingWaterPump", pump, on: true })
+    for (let pump = 0; pump < 3; pump++) engine.send({ type: "switchVacuumPump", pump, position: "on" })
+    run(engine, 3600)
     return engine
   }
 
   it("is shut off in cold shutdown: says why on the status, without an alarm, and has no room", () => {
-    const engine = coldAndCooled()
+    const engine = coldAndReady()
     const cold = engine.snapshot()
     expect(cold).toMatchObject({ bypassMaxOpening: 0, bypassOverride: false, bypassLimit: 0, alarms: [] })
     expect(cold.status).toContain(BLOCK)
@@ -97,7 +99,7 @@ describe("bypass shut-off and override commands", () => {
   })
 
   it("refuses an opening while shut off and changes nothing", () => {
-    const engine = coldAndCooled()
+    const engine = coldAndReady()
     engine.send({ type: "setBypassMode", mode: "manual" })
     const reason = "Bypass opening refused: shut off, coolant cold"
     expect(engine.send({ type: "setBypassOpening", percent: 30 })).toEqual({ ok: false, reason })
@@ -111,7 +113,8 @@ describe("bypass shut-off and override commands", () => {
       expect(engine.send({ type: "switchBypassOverride", on: true })).toEqual({ ok: true })
       engine.send({ type: "switchBypassOverride", on: true })
       expect(engine.snapshot().bypassOverride).toBe(true)
-      expect(engine.snapshot().log.map((entry) => entry.text)).toEqual(["Bypass override on"])
+      const actions = engine.snapshot().log.filter((entry) => entry.kind === "action")
+      expect(actions.map((entry) => entry.text)).toEqual(["Bypass override on"])
       run(engine, 60)
       expect(engine.snapshot().bypassOverride).toBe(true)
       engine.send({ type: "loadPreset", preset })
@@ -120,7 +123,7 @@ describe("bypass shut-off and override commands", () => {
   })
 
   it("has a quarter of the valve as its room with the override on a cold coolant", () => {
-    const engine = coldAndCooled()
+    const engine = coldAndReady()
     engine.send({ type: "switchBypassOverride", on: true })
     const limited = engine.snapshot()
     expect(limited.bypassMaxOpening).toBe(25)

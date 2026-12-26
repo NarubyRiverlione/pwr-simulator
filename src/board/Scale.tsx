@@ -6,7 +6,13 @@
  * instrument that is off is grey, with no needle and no bands, and keeps its place. A scale can also be red from the most
  * the equipment can take.
  */
-import type { BypassHeatZone, Gauge, Limit, SteamPressureZone } from "../engine/index.ts"
+import type {
+  BypassHeatZone,
+  CondenserPressureZone,
+  Gauge,
+  Limit,
+  SteamPressureZone,
+} from "../engine/index.ts"
 
 // Gauges of the secondary side, which no protection watches
 type SteamGauge =
@@ -42,7 +48,7 @@ const DRAWN: readonly Limit["level"][] = ["block", "alarm", "scram"]
 type Props = {
   gauge: Gauge | SteamGauge
   value: number | null
-  limits: readonly (Limit | SteamPressureZone | BypassHeatZone)[]
+  limits: readonly (Limit | SteamPressureZone | BypassHeatZone | CondenserPressureZone)[]
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up
   limit?: number

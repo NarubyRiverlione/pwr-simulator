@@ -118,6 +118,9 @@ const stopCooling = (engine: Engine) => {
   for (let pump = 0; pump < 4; pump++) engine.send({ type: "switchCoolingWaterPump", pump, on: false })
 }
 const startCooling = (engine: Engine) => engine.send({ type: "switchCoolingWaterPump", pump: 2, on: true })
+const startVacuum = (engine: Engine) => {
+  for (let pump = 0; pump < 3; pump++) engine.send({ type: "switchVacuumPump", pump, position: "on" })
+}
 
 describe("condenser shut-off", () => {
   const REFUSED = "Bypass opening refused: shut off, condenser not cooled"
@@ -160,9 +163,33 @@ describe("condenser shut-off", () => {
     engine.send({ type: "setBypassMode", mode: "manual" })
     expect(engine.send({ type: "setBypassOpening", percent: 10 })).toEqual({ ok: false, reason: REFUSED })
     startCooling(engine)
+    // Still full of air: the next cause to name
+    const vacuum = "BYPASS SHUT OFF: NO VACUUM"
+    expect(engine.snapshot()).toMatchObject({ bypassMaxOpening: 0, condenserShutOffCause: "vacuum" })
+    expect(engine.snapshot().status).toContain(vacuum)
+    expect(engine.send({ type: "setBypassOpening", percent: 10 })).toEqual({
+      ok: false,
+      reason: "Bypass opening refused: shut off, no vacuum",
+    })
+    startVacuum(engine)
+    run(engine, 3600)
     expect(engine.snapshot()).toMatchObject({ bypassMaxOpening: 25, condenserShutOff: false })
     engine.send({ type: "switchBypassOverride", on: false })
     expect(engine.snapshot().status).toContain("BYPASS SHUT OFF: COOLANT COLD")
+  })
+
+  it("warns of a high pressure only while the low temperature shut-off leaves the bypass free", () => {
+    const engine = createEngine("cold-shutdown")
+    const warned = () =>
+      engine.snapshot().alarms.find(({ id }) => id === "condenser-pressure-high")?.state ?? "off"
+    run(engine, 1)
+    expect(warned()).toBe("off")
+    engine.send({ type: "switchBypassOverride", on: true })
+    run(engine, 1)
+    expect(warned()).toBe("new")
+    engine.send({ type: "switchBypassOverride", on: false })
+    run(engine, 1)
+    expect(warned()).toBe("cleared")
   })
 
   it("keeps the two bypass alarms off", () => {

@@ -23,6 +23,8 @@ const calm: Readings = {
   rodsIn: false,
   residualHeatRemoval: false,
   allPumpsRunning: true,
+  condenserPressure: 20,
+  bypassWarmEnough: true,
 }
 
 // No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly

@@ -89,6 +89,20 @@ describe("condenser panel", () => {
     expect((needle as HTMLElement).style.left).toBe("100%")
   })
 
+  it("has a scale that is yellow from 135 mbar and red from 169 mbar", () => {
+    show()
+    const scale = screen.getByRole("img", { name: "condenserPressure scale" })
+    expect(
+      [...scale.querySelectorAll("[data-level]")].map((band) => [
+        band.getAttribute("data-level"),
+        band.getAttribute("data-at"),
+      ]),
+    ).toEqual([
+      ["alarm", "135"],
+      ["scram", "169"],
+    ])
+  })
+
   it("lights the lamp of the condenser shut-off", () => {
     show()
     expect(text("Condenser shut-off lamp")).toBe("Bypass available")
@@ -107,9 +121,12 @@ describe("condenser panel", () => {
     },
   )
 
-  it("names the condenser on the bypass shut-off lamp when both shut-offs apply", () => {
+  it.each([
+    ["cooling water", "Shut off, condenser not cooled"],
+    ["vacuum", "Shut off, no vacuum"],
+  ] as const)("names the condenser on the bypass lamp, before the cold coolant: %s", (cause, lamp) => {
     window.location.hash = "#secondary"
-    show({ bypassMaxOpening: 0, condenserShutOff: true })
-    expect(text("Bypass shut-off lamp")).toBe("Shut off, condenser not cooled")
+    show({ bypassMaxOpening: 0, condenserShutOff: true, condenserShutOffCause: cause })
+    expect(text("Bypass shut-off lamp")).toBe(lamp)
   })
 })

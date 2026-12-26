@@ -9,7 +9,7 @@ import type { Page } from "./pages.ts"
 export type System = Exclude<Page, "overview">
 
 // The rows of the warnings panel, top to bottom
-export const SYSTEMS: readonly System[] = ["reactor", "primary", "secondary"]
+export const SYSTEMS: readonly System[] = ["reactor", "primary", "secondary", "condenser"]
 
 type Tile = { readonly text: string; readonly system: System }
 
@@ -25,6 +25,7 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "bypass-at-limit": { text: "Bypass at limit", system: "secondary" },
   "steam-relief-open": { text: "Steam relief open", system: "secondary" },
   "steam-safety-open": { text: "Steam safety open", system: "secondary" },
+  "condenser-pressure-high": { text: "Pressure high", system: "condenser" },
   "flow-low": { text: "Flow low", system: "primary" },
   "delta-t-high": { text: "Delta T high", system: "primary" },
   "rhr-on": { text: "RHR on", system: "primary" },

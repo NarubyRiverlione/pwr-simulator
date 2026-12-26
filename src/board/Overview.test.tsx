@@ -118,6 +118,7 @@ describe("overview diagram", () => {
     ["flow-low", "Reactor coolant pumps"],
     ["bypass-near-limit", "Bypass valve"],
     ["bypass-at-limit", "Bypass valve"],
+    ["condenser-pressure-high", "Condenser"],
   ] as const)("lights the lamp of the alarm %s on the %s only", (id, part) => {
     for (const state of ["new", "acknowledged", "cleared"] as const) {
       show({ alarms: alarms([id, state]) })

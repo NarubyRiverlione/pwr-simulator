@@ -3,8 +3,8 @@
  * proportional plus integral on the steam pressure; its mode, setpoint, integral, the opening asked for by hand and the
  * opening are state. A switch of mode does not move the valve. The steam through the valve is its opening times its
  * rated flow, in proportion to the absolute steam pressure. A cold coolant shuts the valve off; the override then allows
- * a quarter of its capacity. A condenser without cooling water shuts it off too, which the override does not lift
- * (ADR 0014). Each sets the most it may open, which holds the controller and the opening by hand alike.
+ * a quarter of its capacity. A condenser without cooling water or without a vacuum shuts it off too, which the override
+ * does not lift (ADR 0014). Each sets the most it may open, which holds the controller and the opening by hand alike.
  */
 import { createKnobLog } from "./knobLog.ts"
 
@@ -26,12 +26,18 @@ const BYPASS_SHUT_OFF = 289.4
 const OPENS_AGAIN = 290.4
 // Most the override allows below the shut-off temperature: the cooldown group, a quarter of the capacity
 const OVERRIDE_OPENING = 0.25
+// mbar of condenser pressure from which the valve is shut off, and below which it may open again (A)
+export const CONDENSER_SHUT_OFF = 169
+const VACUUM_BACK = 150 // (A)
 
 // kg/s through the valve at this opening, 0 to 1, and steam pressure in bar
 export const bypassFlow = (opening: number, pressure: number) =>
   opening * BYPASS_RATED_FLOW * (pressure / BYPASS_SETPOINT)
 
 export type BypassMode = "automatic" | "manual"
+
+// Why the condenser shut-off applies
+export type CondenserCause = "cooling water" | "vacuum"
 
 export type Bypass = {
   readonly mode: () => BypassMode
@@ -54,11 +60,19 @@ export type Bypass = {
   readonly maxOpening: () => number
   // Takes the coolant average in °C, which decides the low temperature shut-off
   readonly sense: (coolant: number) => void
-  // Whether the condenser shut-off applies: without cooling water the valve is shut, override or not
-  readonly shutForCondenser: () => boolean
-  readonly senseCondenser: (cooled: boolean) => void
+  // Whether the low temperature shut-off leaves the valve free to open, fully or in part
+  readonly warmEnough: () => boolean
+  // Why the condenser shut-off applies, the cooling water first, or null: it shuts the valve, override or not
+  readonly condenserCause: () => CondenserCause | null
+  // Takes whether any cooling water pump runs, and the condenser pressure in mbar
+  readonly senseCondenser: (cooled: boolean, pressure: number) => void
   // Moves the valve for one step at this steam pressure in bar
   readonly step: (pressure: number, dt: number) => void
+}
+
+const REFUSED_FOR: Readonly<Record<CondenserCause, string>> = {
+  "cooling water": "condenser not cooled",
+  vacuum: "no vacuum",
 }
 
 const within = (part: number) => Math.min(Math.max(part, 0), 1)
@@ -79,14 +93,20 @@ export function createBypass(start: number, record: (text: string) => void = () 
   let cold = false
   let shut = false
   let noCooling = false
+  let noVacuum = false
   let most = 1
   const log = createKnobLog(record)
 
   const setpointNow = () => setpoint
   const demandNow = () => demand
 
+  const condenserCause = (): CondenserCause | null => {
+    if (noCooling) return "cooling water"
+    return noVacuum ? "vacuum" : null
+  }
+
   const allowed = () => {
-    if (noCooling) return 0
+    if (condenserCause() !== null) return 0
     if (override) return cold ? OVERRIDE_OPENING : 1
     return shut ? 0 : 1
   }
@@ -147,7 +167,8 @@ export function createBypass(start: number, record: (text: string) => void = () 
     setOpening: (percent, held = false) => {
       if (mode !== "manual") return "Bypass opening refused: the valve is in automatic"
       if (outside(percent, [0, 100])) return "Bypass opening refused: not from 0 to 100 %"
-      if (noCooling) return "Bypass opening refused: shut off, condenser not cooled"
+      const cause = condenserCause()
+      if (cause !== null) return `Bypass opening refused: shut off, ${REFUSED_FOR[cause]}`
       if (most === 0) return "Bypass opening refused: shut off, coolant cold"
       const apply = () => {
         demand = Math.min(percent / 100, most)
@@ -170,9 +191,11 @@ export function createBypass(start: number, record: (text: string) => void = () 
       shut = cold || (shut && coolant < OPENS_AGAIN)
       limit()
     },
-    shutForCondenser: () => noCooling,
-    senseCondenser: (cooled) => {
+    warmEnough: () => override || !shut,
+    condenserCause,
+    senseCondenser: (cooled, pressure) => {
       noCooling = !cooled
+      noVacuum = pressure >= CONDENSER_SHUT_OFF || (noVacuum && pressure >= VACUUM_BACK)
       limit()
     },
     step: (pressure, dt) => {

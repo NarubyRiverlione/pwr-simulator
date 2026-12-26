@@ -6,9 +6,10 @@ The steps from cold shutdown to working temperature and pressure. Residual heat 
 | ----- | ----------------------------------- | ----------------------------------------------------------------------------- |
 | 1     | Pressure control on                 | Pressure at 25 bar or more                                                    |
 | 2     | Start the four coolant pumps        | Coolant flow rises to 100 %                                                   |
-| 3     | Start the four cooling water pumps  | On the page Condenser: the bypass is no longer shut off by the condenser      |
-| **4** | **RHR off**                         | **Coolant average starts to rise**                                            |
-| 5     | Wait                                | Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar |
+| 3     | Start the four cooling water pumps  | On the page Condenser: cooling water flow rises to 51.5 m³/s                  |
+| 4     | Start the three vacuum pumps        | On the page Condenser: below 150 mbar after about an hour                     |
+| **5** | **RHR off**                         | **Coolant average starts to rise**                                            |
+| 6     | Wait                                | Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar |
 
 With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.
 
@@ -16,6 +17,7 @@ With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pum
 
 - A pump does not start below 25 bar.
 - The cooling water pumps of the condenser are off in cold shutdown. Without one running the bypass stays shut, and the steam then leaves through the steam relief valves.
+- Cold shutdown also starts with the condenser full of air. The bypass is shut off from a condenser pressure of 169 mbar and may open again below 150 mbar, so without the vacuum pumps the heat-up ends on the steam relief valves. The warning "Condenser pressure high" comes on once the coolant is warm enough for the bypass (ADR 0014).
 - The pressure setpoint is 26 bar up to a coolant average of 177 °C, then rises in a straight line to 155 bar at 291 °C (ADR 0006).
 - With RHR on and four pumps running, the warning "RHR on, no heat-up" comes on (ADR 0007).
 - The Cold shutdown preset starts with pressure control on at 26 bar, so step 1 is already done there.

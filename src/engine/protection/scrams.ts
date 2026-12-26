@@ -41,6 +41,10 @@ export type Readings = {
   readonly rodsIn: boolean
   readonly residualHeatRemoval: boolean
   readonly allPumpsRunning: boolean
+  // mbar
+  readonly condenserPressure: number
+  // Whether the low temperature shut-off leaves the bypass free to open
+  readonly bypassWarmEnough: boolean
 }
 
 export type ScramId =
