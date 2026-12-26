@@ -63,7 +63,7 @@ export function PrimaryLoopPanel({
             </fieldset>
           ))}
         </section>
-        <PressurizerControls snapshot={snapshot} send={send} />
+        <PressurizerControls snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         <section aria-label="Residual heat removal" className="plate">
           <h2>Residual heat removal</h2>
           <div className="readings">

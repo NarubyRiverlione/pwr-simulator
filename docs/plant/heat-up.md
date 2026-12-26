@@ -20,4 +20,4 @@ With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pum
 
 The figures come from the engine; a test compares the card with it. A real start-up has more steps (`docs/research/heat-up-sequence.md`).
 
-On the board this is a reference card: the "?" button on the Pressure subpanel of the primary loop page opens it to the right of that subpanel.
+On the board this is a reference card: the "?" button on the Pressure subpanel of the primary loop page opens it over the empty part of the desk, below the lamps of the Pressurizer subpanel.

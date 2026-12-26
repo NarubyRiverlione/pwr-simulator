@@ -3,12 +3,13 @@
 /* Its own layer, so a reference card stays under the session end panel, the header and the event log */
 .reactor-columns,
 .steam-columns,
-.wall {
+.wall,
+.desk {
   position: relative;
   z-index: 0;
 }
 
-.plate:has(> .card-toggle) {
+.plate:has(> .card-toggle, > .reference-card.heat-up) {
   position: relative;
 }
 
@@ -54,9 +55,10 @@
   inset: auto auto 0 calc(100% + 8px);
 }
 
-/* Right of the pressure readings, level with their upper edge, over the coolant readings */
+/* Below the last lamps of the pressurizer, level with its outer left edge, over the empty part of the desk */
 .reference-card.heat-up {
-  inset: 0 auto auto calc(100% + 8px);
+  inset: auto auto auto -2px;
+  margin-top: 8px;
 }
 
 .reference-card.heat-up td:last-child {

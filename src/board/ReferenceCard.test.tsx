@@ -172,6 +172,17 @@ describe("Reference cards", () => {
     expect(after(600)).toBeGreaterThan(52)
   })
 
+  it("draws the heat-up card under the pressurizer lamps, with its button on the pressure", () => {
+    goTo("#primary")
+    fireEvent.click(button(HEAT_UP))
+    const pressurizer = screen.getByRole("region", { name: "Pressurizer" })
+    expect(pressurizer.lastElementChild).toBe(card(HEAT_UP))
+    expect(button(HEAT_UP).closest("section")?.getAttribute("aria-label")).toBe("Pressure")
+    fireEvent.click(button("Close reference card"))
+    expect(card(HEAT_UP)).toBeNull()
+    expect(document.activeElement).toBe(button(HEAT_UP))
+  })
+
   it.each(["#overview", "#secondary", "#reactor"])("closes the heat-up card on leaving for %s", (page) => {
     goTo("#primary")
     fireEvent.click(button(HEAT_UP))
