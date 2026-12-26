@@ -5,6 +5,11 @@ import { bypassFlow } from "../engine/bypass.ts"
 import { FULL_POWER_MW } from "../engine/core/core.ts"
 import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
+import { flowTarget, PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
+import { PRESETS } from "../engine/presets.ts"
+import { pressureSetpoint } from "../engine/pressureControl.ts"
+import { createPrimaryLoop } from "../engine/primary.ts"
+import { residualHeatRemovalPower } from "../engine/rhr.ts"
 import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
 
@@ -14,6 +19,7 @@ const send = vi.fn()
 const STARTUP = "Reference card: startup rate"
 const BORON = "Reference card: boron dosing"
 const BYPASS = "Reference card: bypass limit"
+const HEAT_UP = "Reference card: heat-up"
 
 // % of full power the bypass takes at this opening, 0 to 1, and steam pressure in bar
 const takes = (opening: number, pressure: number) => {
@@ -45,14 +51,14 @@ describe("Reference cards", () => {
       .queryAllByRole("button", { name: /^Reference card:/ })
       .map((found) => found.closest("section")?.querySelector("h2")?.textContent)
 
-  it("has a button on the neutron readings, boron control and the room on the bypass only", () => {
+  it("has a button on the neutrons, boron control, pressure and room on the bypass only", () => {
     expect(subpanels()).toEqual(["Neutrons", "Boron control"])
     goTo("#secondary")
     expect(subpanels()).toEqual(["Room on the bypass"])
-    for (const page of ["#primary", "#overview"]) {
-      goTo(page)
-      expect(subpanels()).toEqual([])
-    }
+    goTo("#primary")
+    expect(subpanels()).toEqual(["Pressure"])
+    goTo("#overview")
+    expect(subpanels()).toEqual([])
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
@@ -121,6 +127,59 @@ describe("Reference cards", () => {
     for (let pressure = 10; pressure <= 76.3; pressure += 0.1)
       expect(Math.abs(0.6 * pressure - takes(1, pressure))).toBeLessThan(1.5)
     expect(takes(0.25, 40)).toBeGreaterThan(takes(1, 40) / 4)
+  })
+
+  it("shows the heat-up steps and the reminder, with RHR off standing out", () => {
+    goTo("#primary")
+    fireEvent.click(button(HEAT_UP))
+    const rows = [...(card(HEAT_UP)?.querySelectorAll("tbody tr") ?? [])]
+    expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
+      ["1", "Pressure control on", "Pressure at 25 bar or more"],
+      ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
+      ["3", "RHR off", "Coolant average starts to rise"],
+      ["4", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+    ])
+    expect(rows.map((row) => row.className)).toEqual(["", "", "marked", ""])
+    expect(card(HEAT_UP)?.textContent).toContain(
+      "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
+    )
+  })
+
+  it("has the figures of the engine on the heat-up card", () => {
+    // Step 1: a pump starts at 25 bar and not below
+    const start = (pressure: number) =>
+      createPrimaryLoop({ ...PRESETS["cold-shutdown"], pressure }).switchPump(0, true)
+    expect(start(25)).toBeNull()
+    expect(start(24.9)).toContain("below 25 bar")
+    // Step 2
+    expect(flowTarget(PUMP_COUNT) * 100).toBe(100)
+    // Step 4
+    expect(pressureSetpoint(177)).toBe(26)
+    expect(pressureSetpoint(178)).toBeGreaterThan(26)
+    expect(pressureSetpoint(createEngine("hot-standby").snapshot().coolantAverage)).toBe(155)
+    // The reminder
+    expect(residualHeatRemovalPower(1000, 50, 0)).toBe(30)
+    expect(PUMP_COUNT * PUMP_HEAT_MW).toBe(14)
+  })
+
+  it("keeps the coolant cold with RHR on and warms it with RHR off, as the heat-up card says", () => {
+    const engine = createEngine("cold-shutdown")
+    for (let pump = 0; pump < PUMP_COUNT; pump++) engine.send({ type: "switchPump", pump, on: true })
+    const after = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) engine.step()
+      return engine.snapshot().coolantAverage
+    }
+    expect(after(600)).toBeCloseTo(50, 1)
+    engine.send({ type: "switchResidualHeatRemoval", on: false })
+    expect(after(600)).toBeGreaterThan(52)
+  })
+
+  it.each(["#overview", "#secondary", "#reactor"])("closes the heat-up card on leaving for %s", (page) => {
+    goTo("#primary")
+    fireEvent.click(button(HEAT_UP))
+    goTo(page)
+    goTo("#primary")
+    expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("closes with the second click on its button", () => {

@@ -420,6 +420,8 @@ describe("pressurizer relief or safety valve alarm", () => {
       steamPressure: 76.3,
       bypassSetpoint: 76.3,
       rodsIn: false,
+      residualHeatRemoval: false,
+      allPumpsRunning: true,
     }
     const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
     came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
@@ -433,5 +435,43 @@ describe("pressurizer relief or safety valve alarm", () => {
     protection.update(calm, false)
     expect(state()).toEqual([[VALVE_ALARM, "cleared"]])
     expect(came).toEqual([true, false, true])
+  })
+})
+
+describe("RHR on, no heat-up", () => {
+  const WARNING = "Alarm: RHR on, no heat-up"
+  const startPumps = (engine: Engine, pumps: readonly number[]) => {
+    for (const pump of pumps) engine.send({ type: "switchPump", pump, on: true })
+    return run(engine, 0.1)
+  }
+
+  it("is not raised by the cold shutdown preset, nor by three pumps", () => {
+    const engine = createEngine("cold-shutdown")
+    expect(run(engine, 60).alarms).toEqual([])
+    expect(startPumps(engine, [0, 1, 2]).alarms).toEqual([])
+  })
+
+  it("comes on with the fourth pump, is logged, drops the playback speed and ends with RHR off", () => {
+    const engine = createEngine("cold-shutdown")
+    startPumps(engine, [0, 1, 2])
+    engine.send({ type: "setSpeed", speed: 60 })
+    expect(startPumps(engine, [3]).speed).toBe(1)
+    expect(alarm(engine, "rhr-on")).toBe("new")
+    expect(texts(engine)).toContain(WARNING)
+    engine.send({ type: "acknowledge" })
+    expect(alarm(engine, "rhr-on")).toBe("acknowledged")
+    engine.send({ type: "switchResidualHeatRemoval", on: false })
+    run(engine, 0.1)
+    expect(alarm(engine, "rhr-on")).toBeUndefined()
+  })
+
+  it("stays as cleared when a pump stops before the acknowledge", () => {
+    const engine = createEngine("cold-shutdown")
+    startPumps(engine, [0, 1, 2, 3])
+    engine.send({ type: "switchPump", pump: 2, on: false })
+    run(engine, 0.1)
+    expect(alarm(engine, "rhr-on")).toBe("cleared")
+    engine.send({ type: "acknowledge" })
+    expect(alarm(engine, "rhr-on")).toBeUndefined()
   })
 })

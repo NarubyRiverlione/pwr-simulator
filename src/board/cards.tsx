@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
 import type { Page } from "./pages.ts"
 
-export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "heat-up"
 
 type Card = { page: Page; title: string; name: string; content: ReactNode }
 
@@ -80,7 +80,29 @@ const BYPASS_LIMIT = (
   </>
 )
 
+const HEAT_UP = (
+  <>
+    <CardTable
+      head={["Step", "Do", "Check"]}
+      rows={[
+        ["1", "Pressure control on", "Pressure at 25 bar or more"],
+        ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
+        ["3", "RHR off", "Coolant average starts to rise"],
+        ["4", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ]}
+      marked="3"
+    />
+    <p>With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.</p>
+  </>
+)
+
 export const CARDS: Readonly<Record<CardId, Card>> = {
+  "heat-up": {
+    page: "primary",
+    title: "Heat-up",
+    name: "Reference card: heat-up",
+    content: HEAT_UP,
+  },
   "startup-rate": {
     page: "reactor",
     title: "Startup rate",

@@ -84,7 +84,7 @@ describe("Annunciator", () => {
       expect(button("All").getAttribute("aria-expanded")).toBe("true")
       expect(ROWS.map((row) => lamps(row).map(([text]) => text))).toEqual([
         ["Short period", "Coolant cold", "Power high", "Neutrons rising"],
-        ["Pressure low", "Pressure high", "Flow low"],
+        ["Pressure low", "Pressure high", "Flow low", "RHR on"],
         ["Bypass near limit", "Bypass at limit", "Steam relief open"],
       ])
       expect(lamps("Alarms")).toEqual(red())
@@ -132,6 +132,7 @@ describe("Annunciator", () => {
       ["Pressure low", "off"],
       ["Pressure high", "off"],
       ["Flow low", "new"],
+      ["RHR on", "off"],
     ])
   })
 

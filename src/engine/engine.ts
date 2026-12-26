@@ -9,6 +9,7 @@ import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
 import type { Conditions } from "./core/reactivity.ts"
+import { PUMP_COUNT } from "./loop.ts"
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
@@ -195,6 +196,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     ...primary.bypass(),
     steamPressure: primary.steamPressure(),
     rodsIn: rods.allIn(),
+    residualHeatRemoval: primary.inService(),
+    allPumpsRunning: primary.runningPumps() === PUMP_COUNT,
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)

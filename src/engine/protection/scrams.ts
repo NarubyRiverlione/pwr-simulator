@@ -37,6 +37,8 @@ export type Readings = {
   readonly bypassSetpoint: number
   // All rods are fully in
   readonly rodsIn: boolean
+  readonly residualHeatRemoval: boolean
+  readonly allPumpsRunning: boolean
 }
 
 export type ScramId =

@@ -24,6 +24,8 @@ const calm: Readings = {
   steamPressure: 76.3,
   bypassSetpoint: 76.3,
   rodsIn: false,
+  residualHeatRemoval: false,
+  allPumpsRunning: true,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 

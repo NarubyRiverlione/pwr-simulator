@@ -39,6 +39,8 @@ describe("golden: cool down with the override", () => {
       { id: "pressure-low", state: "new" },
       { id: "bypass-near-limit", state: "cleared" },
       { id: "bypass-at-limit", state: "cleared" },
+      // Taken into service with all four pumps running
+      { id: "rhr-on", state: "new" },
     ])
     expect(
       final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram").map(({ text }) => text),
@@ -49,6 +51,7 @@ describe("golden: cool down with the override", () => {
       // Each of the 15 setpoint steps leaves the pressure above the setpoint with the valve at its quarter, for 50 to
       // 220 s until the cooling has brought the pressure down
       ...Array(15).fill("Alarm: Bypass at its limit"),
+      "Alarm: RHR on, no heat-up",
     ])
 
     const file = new URL("cool-down.json", import.meta.url)

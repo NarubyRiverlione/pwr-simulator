@@ -39,7 +39,9 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
       />
       <main>
         {snapshot.end && <SessionEndPanel end={snapshot.end} snapshot={snapshot} send={dispatch} />}
-        {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
+        {page === "primary" && (
+          <PrimaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+        )}
         {page === "secondary" && (
           <SecondaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}

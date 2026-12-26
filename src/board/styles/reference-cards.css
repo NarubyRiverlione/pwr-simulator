@@ -2,7 +2,8 @@
 
 /* Its own layer, so a reference card stays under the session end panel, the header and the event log */
 .reactor-columns,
-.steam-columns {
+.steam-columns,
+.wall {
   position: relative;
   z-index: 0;
 }
@@ -51,6 +52,21 @@
 /* Right of the room on the bypass, level with its lower edge, over the turbine placeholders */
 .reference-card.bypass-limit {
   inset: auto auto 0 calc(100% + 8px);
+}
+
+/* Right of the pressure readings, level with their upper edge, over the coolant readings */
+.reference-card.heat-up {
+  inset: 0 auto auto calc(100% + 8px);
+}
+
+.reference-card.heat-up td:last-child {
+  width: 16rem;
+  white-space: normal;
+}
+
+.reference-card tr.marked {
+  background: #ffd84d;
+  font-weight: bold;
 }
 
 .reference-card .card-title {

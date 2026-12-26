@@ -18,6 +18,7 @@ export const ALARMS = [
   { id: "steam-relief-open", name: "Steam relief valve open" },
   { id: "steam-safety-open", name: "Steam safety valve open" },
   { id: "flow-low", name: "Coolant flow low" },
+  { id: "rhr-on", name: "RHR on, no heat-up" },
   { id: "power-high", name: "Power high" },
   { id: "count-rate-rising", name: "Neutron level rising while shut down" },
 ] as const

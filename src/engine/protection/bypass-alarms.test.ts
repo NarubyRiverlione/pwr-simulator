@@ -23,6 +23,8 @@ const calm: Readings = {
   steamPressure: 76.3,
   bypassSetpoint: 76.3,
   rodsIn: false,
+  residualHeatRemoval: false,
+  allPumpsRunning: true,
 }
 // The bypass as the engine gives it while shut off
 const SHUT: Partial<Readings> = { bypassLimit: 0, bypassOpening: 0, bypassMaxOpening: 0 }

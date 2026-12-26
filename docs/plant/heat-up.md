@@ -1,0 +1,23 @@
+# Heat-up
+
+The steps from cold shutdown to working temperature and pressure. Residual heat removal (RHR) must be off before the plant heats up.
+
+| Step | Do                           | Check                                                                       |
+| ---- | ---------------------------- | --------------------------------------------------------------------------- |
+| 1    | Pressure control on          | Pressure at 25 bar or more                                                  |
+| 2    | Start the four coolant pumps | Coolant flow rises to 100 %                                                 |
+| **3** | **RHR off**                 | **Coolant average starts to rise**                                          |
+| 4    | Wait                         | Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar |
+
+With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.
+
+## In the simulator
+
+- A pump does not start below 25 bar.
+- The pressure setpoint is 26 bar up to a coolant average of 177 °C, then rises in a straight line to 155 bar at 291 °C (ADR 0006).
+- With RHR on and four pumps running, the warning "RHR on, no heat-up" comes on (ADR 0007).
+- The Cold shutdown preset starts with pressure control on at 26 bar, so step 1 is already done there.
+
+The figures come from the engine; a test compares the card with it. A real start-up has more steps (`docs/research/heat-up-sequence.md`).
+
+On the board this is a reference card: the "?" button on the Pressure subpanel of the primary loop page opens it to the right of that subpanel.

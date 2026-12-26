@@ -16,6 +16,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "pressure-low": "pressurizer",
   "pressure-high": "pressurizer",
   "flow-low": "pumps",
+  "rhr-on": "residualHeatRemoval",
   "pressurizer-valve-open": "pressurizer",
   "bypass-near-limit": "bypass",
   "bypass-at-limit": "bypass",

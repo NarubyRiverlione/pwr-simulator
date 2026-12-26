@@ -26,6 +26,7 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "steam-relief-open": { text: "Steam relief open", system: "secondary" },
   "steam-safety-open": { text: "Steam safety open", system: "secondary" },
   "flow-low": { text: "Flow low", system: "primary" },
+  "rhr-on": { text: "RHR on", system: "primary" },
   "power-high": { text: "Power high", system: "reactor" },
   "count-rate-rising": { text: "Neutrons rising", system: "reactor" },
 }

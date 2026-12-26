@@ -35,7 +35,7 @@ function watched(seen: Seen) {
 }
 
 describe("golden: heat up from cold shutdown to hot standby", () => {
-  it("arrives on pump heat in 14 ± 3 hours without boiling, an alarm or an open valve", () => {
+  it("arrives on pump heat in 14 ± 3 hours without boiling or an open valve, with only the RHR warning", () => {
     const seen: Seen = { reached: null, margin: Infinity, valveOpened: false, opened: null, most: 0 }
     const { final, samples } = runScenario({ ...SCENARIOS["heat-up"], operate: watched(seen) })
 
@@ -51,8 +51,11 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
     expect(final.bypassMaxOpening).toBe(100)
     expect(final.bypassOpening).toBeGreaterThan(0)
     expect(final.log.filter((entry) => entry.text.startsWith("Bypass"))).toEqual([])
-    expect(final.alarms).toEqual([])
-    expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toEqual([])
+    // The operator takes RHR out a second after the fourth pump starts, and nobody acknowledges
+    expect(final.alarms).toEqual([{ id: "rhr-on", state: "cleared" }])
+    expect(
+      final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram").map(({ text }) => text),
+    ).toEqual(["Alarm: RHR on, no heat-up"])
     expect(final.coolantAverage).toBeCloseTo(291.8, 1)
     expect(final.pressure).toBeCloseTo(155, 0)
     expect(final.steamPressure).toBeCloseTo(76, 0)

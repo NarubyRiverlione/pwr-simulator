@@ -119,6 +119,8 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "steam-relief-open": readings.steamReliefValveOpen,
       "steam-safety-open": readings.steamSafetyValveOpen,
       "flow-low": measured("flow-low", "flowLowAlarm"),
+      // Only with all four pumps: RHR belongs on in cold shutdown, and a warning lit from the start gets ignored
+      "rhr-on": readings.residualHeatRemoval && readings.allPumpsRunning,
       "power-high": measured("power-high", "powerHigh"),
       "count-rate-rising": countRateRisen(
         readings.countRate,
