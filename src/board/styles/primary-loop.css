@@ -8,6 +8,11 @@
   margin-bottom: 8px;
 }
 
+/* Two of the desk's three columns, so the two plates of the wall leave no gap */
+.wall > [aria-label="Coolant"] {
+  grid-column: span 2;
+}
+
 .desk {
   padding: 12px 10px;
   border-top: 8px solid #6d7072;

@@ -14,7 +14,6 @@ const snapshot: Snapshot = {
   fuel: 60.9,
   residualHeatRemoval: true,
   residualHeatRemovalBlocked: false,
-  energy: { added: 12_300, removed: 4500, stored: 7800 },
 }
 
 const send = vi.fn()
@@ -29,27 +28,21 @@ describe("primary loop panel", () => {
   })
   afterEach(cleanup)
 
-  it("shows flow, temperatures and energy totals", () => {
+  it("shows flow, temperatures", () => {
     show()
     expect(text("Coolant flow")).toBe("25 %")
     expect(text("Hot leg")).toBe("61.2 °C")
     expect(text("Cold leg")).toBe("60.1 °C")
     expect(text("Coolant average")).toBe("60.7 °C")
     expect(text("Fuel temperature")).toBe("60.9 °C")
-    expect(text("Heat added")).toBe("12.3 GJ")
-    expect(text("Heat removed")).toBe("4.5 GJ")
-    expect(text("Heat stored")).toBe("7.8 GJ")
   })
 
   it("shows a value just below zero without a minus sign, and keeps the sign of a real one", () => {
-    show({ energy: { added: 0, removed: -20, stored: -20 }, marginToBoiling: -0.02 })
-    expect(text("Heat removed")).toBe("0.0 GJ")
-    expect(text("Heat stored")).toBe("0.0 GJ")
+    show({ marginToBoiling: -0.02 })
     expect(text("Margin to boiling")).toBe("0.0 K")
     cleanup()
-    show({ energy: { added: 0, removed: -1200, stored: -1200 } })
-    expect(text("Heat removed")).toBe("-1.2 GJ")
-    expect(text("Heat stored")).toBe("-1.2 GJ")
+    show({ marginToBoiling: -1.2 })
+    expect(text("Margin to boiling")).toBe("-1.2 K")
   })
 
   it.each([true, false])("reads decay heat on the RHR plate, in service %s", (residualHeatRemoval) => {
@@ -58,6 +51,13 @@ describe("primary loop panel", () => {
     const reading = within(plate).getByRole("status", { name: "Decay heat" })
     expect(reading.textContent).toBe("1.3 %")
     expect(reading.className).toBe("lcd")
+  })
+
+  it("has no energy totals", () => {
+    show()
+    expect(screen.queryByRole("region", { name: "Energy" })).toBeNull()
+    for (const name of ["Heat added", "Heat removed", "Heat stored"])
+      expect(screen.queryByLabelText(name)).toBeNull()
   })
 
   it("lights lamps from the state of the equipment", () => {

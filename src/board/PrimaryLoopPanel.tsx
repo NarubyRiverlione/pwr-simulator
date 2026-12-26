@@ -1,6 +1,6 @@
 /**
- * The primary loop panel: pumps, pressurizer, flow, temperatures, residual heat removal with decay
- * heat, and energy totals.
+ * The primary loop panel: pumps, pressurizer, flow, temperatures, and residual heat removal with decay
+ * heat.
  * Lamps show the state of the equipment from the snapshot, not the last command.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -39,14 +39,6 @@ export function PrimaryLoopPanel({
               <Scale gauge="marginToBoiling" value={snapshot.marginToBoiling} limits={snapshot.limits} />
             </Reading>
             <Reading name="Fuel temperature" value={`${snapshot.fuel.toFixed(1)} °C`} />
-          </div>
-        </section>
-        <section aria-label="Energy" className="plate">
-          <h2>Energy since the preset</h2>
-          <div className="readings">
-            <Reading name="Heat added" value={`${formatFixed(snapshot.energy.added / 1000, 1)} GJ`} />
-            <Reading name="Heat removed" value={`${formatFixed(snapshot.energy.removed / 1000, 1)} GJ`} />
-            <Reading name="Heat stored" value={`${formatFixed(snapshot.energy.stored / 1000, 1)} GJ`} />
           </div>
         </section>
       </div>
