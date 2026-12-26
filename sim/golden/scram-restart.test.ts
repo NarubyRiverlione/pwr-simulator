@@ -26,7 +26,10 @@ describe("golden: scram from about 30 % and restart", () => {
     const shut = at(RESTART_AT)
     expect(Math.abs(shut.decayHeat - 0.39)).toBeLessThanOrEqual(0.09)
     expect(shut.scram).toBeNull()
-    expect(at(SCRAM_AT + 60).steamFlow).toBeGreaterThan(0)
+    // The coolant dips below the shut-off temperature for a few minutes: the bypass shuts, and opens again by itself
+    expect(at(SCRAM_AT + 60)).toMatchObject({ bypassMaxOpening: 0, steamFlow: 0 })
+    expect(at(SCRAM_AT + 600).bypassMaxOpening).toBe(100)
+    expect(at(SCRAM_AT + 600).steamFlow).toBeGreaterThan(0)
     expect(shut.power).toBeLessThan(HOLD_POWER)
     // Nothing but decay heat is left, and it is still steaming off with the pump heat
     expect(shut.heat.core / (34.11 * shut.decayHeat)).toBeCloseTo(1, 2)
