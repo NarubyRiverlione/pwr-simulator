@@ -346,6 +346,22 @@ Good to know:
 - The 3 % above the setting is taken on the gauge pressure, so the first step is rated at 85.2 bar absolute.
 - No recorded run and no expected value of a golden or edge run changed.
 
+### #101 Condenser cooled by four cooling water pumps
+
+- Page "Condenser" at 10 % power: 17 mbar, 15 °C and 51.5 m³/s. Stop the pumps one by one: the pressure rises to 25 mbar with one left. With the last one the lamp reads "Bypass shut off" and the status "BYPASS SHUT OFF: CONDENSER NOT COOLED".
+- Overview: the steam line ends in the condenser, with its pressure. A click on it opens the page.
+- Primary loop page, "?" on "Pressure": the heat-up card has a new step 3, start the four cooling water pumps. RHR off is now step 4.
+
+Good to know:
+
+- The sea takes the full enthalpy of the steam less what the condensate keeps. That gives the pressures of the ticket.
+- Without cooling water nothing condenses in the model: after the last pump stops, the pressure stays where it was and does not rise. The bypass has then already shut.
+- The water in the condenser is one temperature, that of the last condensate, and does not cool without new steam. #105 takes it over.
+- Scenario `cooling-water-lost`, about 30 % power: 25, 29, 36 and 69 mbar. The relief valves cannot take all the steam, so the first step of the safety valves opens too and stays open. The reactor settles at 26.6 % without a scram.
+- The lamp of the condenser on the overview has no alarm yet; that comes with #103.
+- No recorded run and no expected value of a golden or edge run changed.
+- CRAP above 6: `approachByDilution` 10, `Board` 8, `control` and `Scale` 7. `Overview`, `lamp` and `link` got no score, as the tool could not match their coverage.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
