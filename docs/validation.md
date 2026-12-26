@@ -15,6 +15,8 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q79.2** In a cooldown with the override, "Bypass at its limit" comes on at each step down of the setpoint, 15 times in the scenario. Each time the horn sounds and the playback speed goes back to 1×. Keep that, or leave this alarm off while the override limits the valve to a quarter?
 - **Q79.3** When power rises as fast as in the golden path, the bypass controller lags: the steam relief valve opens before the bypass is fully open, so "Bypass at its limit" comes after it. "Bypass near its limit" is on by then. Accept that, or a ticket on the controller?
 - **Q86.1** The card "Bypass limit" gives a rule of thumb: about 0.6 % of full power per bar. It is at most 1.5 % of full power off, at 76.3 bar, where it says 45.8 % and the limit is 44.3 %. Keep it, or leave it out, as the table gives the figures?
+- **Q91.1** The open warnings panel is as wide as the header, with its tiles on the left, so it also covers the upper part of rod control, at 1920 px too. Keep that, or make the panel only as wide as its tiles, which leaves rod control free?
+- **Q91.2** At 1280 px the open panel can cover the top of the session end panel, with its heading. Accept that, as "All" closes it, or let the panel close when a session ends?
 
 ## To check per ticket
 
@@ -230,6 +232,20 @@ Good to know:
 - At 1280 px the open event log covers the bottom of the card.
 - With the annunciator unfolded at 1280 px the page scrolled to show the whole card; #91 removes the folding.
 - CRAP above 6: `Board` 7, fully covered by tests.
+
+### #91 Annunciator: a row of red alarms, and the warnings in a panel
+
+- Every page: the four red alarms in the header, "All" and "Acknowledge" on the right. "All" opens the warnings over the page, a row per system, and nothing on the page moves.
+- With a new warning, "All" flashes yellow with the panel open and closed. A red alarm does not light it.
+- The tooltip of a tile gives the full name, with the cause of a scram.
+- The place of each warning. Reactor: short period, coolant cold, power high, neutrons rising. Primary loop: pressure low, pressure high, flow low. Secondary loop: bypass near limit, bypass at limit, steam relief open.
+
+Good to know:
+
+- You chose tiles of 117 × 46 px over a row as low as the folded one, so the header is 16 px higher than it was folded. At 1920 px it is lower than it was unfolded.
+- The text on the tiles is 12.8 px instead of 13.6 px, so that it also fits in the fallback fonts.
+- The panel stays open until "All" is pressed again, also on another page. The event log lies over it.
+- The glossary now tells **Alarm** (red) and **Warning** (yellow) apart. The engine and the event log still call both alarms.
 
 ## Not tested yet
 
