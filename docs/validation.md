@@ -11,6 +11,10 @@ What the owner still has to check or decide about finished work. The tickets the
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76 and #78 in ADR 0007 and ADR 0013. New ones are listed here.
 
 - **Q93.1** The switch to manual can leave the opening just beside a whole percent, such as 21.9998 %. A key press then goes to the next whole step, 22 %, as #93 asks, but the reading already said 22 %, so the operator sees nothing change. Keep that, or go on to 23 % when the next whole step is less than half a step away?
+- **Q79.1** "Bypass at its limit" does not come on while the bypass is shut off by the low temperature: the status LCD gives the reason, and the steam relief valve alarm follows. Agreed?
+- **Q79.2** In a cooldown with the override, "Bypass at its limit" comes on at each step down of the setpoint, 15 times in the scenario. Each time the horn sounds and the playback speed goes back to 1×. Keep that, or leave this alarm off while the override limits the valve to a quarter?
+- **Q79.3** When power rises as fast as in the golden path, the bypass controller lags: the steam relief valve opens before the bypass is fully open, so "Bypass at its limit" comes after it. "Bypass near its limit" is on by then. Accept that, or a ticket on the controller?
+- **Q79.4** With all tests at once, two long ones pass their 30 s limit on the devboxes: `dilute-to-critical` and the 11 hour run of #95. With four test files at a time everything passes. Limit the number in the test settings, or shorten `dilute-to-critical` in a ticket of its own?
 
 ## To check per ticket
 
@@ -178,6 +182,22 @@ Good to know:
 - Dragging by touch was not tried in a browser; its tests are unchanged.
 - The test "keeps running into the hot range as the pressure follows" in `src/engine/primary.test.ts` can pass its 30 s limit when measured for coverage on a slower machine. The full `pnpm test` passed on the laptop.
 - No recorded run changed. CRAP above 6: `keyDown` 9, as before.
+
+### #79 Bypass alarms, and the room on the bypass on the reactor page
+
+- Reactor page: "Heat to steam generators" with its scale, yellow from 80 % of the bypass limit and red from the limit. It stands beside "Coolant" at 1920 px and under "Rod control" at 1280 px. Is that the place you want?
+- Raise power slowly past 44 %: "Bypass near its limit" comes on at about 36 %, "Bypass at its limit" at about 45 % and "Steam relief valve open" at about 47 %.
+- Overview: a lamp at the bypass valve lights yellow with either alarm.
+- The annunciator has fourteen tiles: one row at 1920 px, two rows when unfolded at 1280 px. #91 will rearrange it.
+
+Good to know:
+
+- In the scenario the reactor settles at 49.9 % and 79.1 bar, with the safety valves shut and no scram.
+- During the known swing around the shut-off temperature (ADR 0013) both alarms come on about 40 times in 20 minutes.
+- The reactor page at 1280 px scrolled already and is now somewhat longer.
+- The bypass limit reads the feedwater enthalpy from a table, within 0.01 kJ/kg: without it every engine step took 25 % longer. Nothing in the plant follows from it.
+- No recorded run changed. The list of alarms of `cool-down` did (Q79.2).
+- CRAP above 6: the unchanged `approachByDilution` 10, and `Scale` 7.
 
 ## Not tested yet
 
