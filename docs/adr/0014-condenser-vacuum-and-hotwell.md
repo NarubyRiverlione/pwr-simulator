@@ -11,7 +11,7 @@ Until now the bypass steam left the model and matching feedwater appeared. In M2
 - **The bypass valve drops the steam to the condenser pressure without taking heat out of it**, so the condenser gets the full enthalpy of the steam. The flow through the valve does not depend on the condenser pressure.
 - **The sea is always 12 °C**, the mean over the year at Sizewell.
 - **Four cooling water pumps**, each a quarter of 51.5 m³/s (A), started and stopped by hand.
-- **Three electric vacuum pumps**, each off, on standby or on. They remove a volume of air, so the pull-down slows by itself: with three pumps about 50 minutes from the atmosphere to 169 mbar. A pump on standby starts at 133 mbar and then runs until the operator switches it. None pulls below the vapour pressure of its seal water; the heating of that water is left out.
+- **Three electric vacuum pumps**, each off, on standby or on. They remove a volume of air, so the pull-down slows by itself: with three pumps about 50 minutes from the atmosphere to 169 mbar. A pump on standby starts at 133 mbar and then runs until the operator switches it. The switch of a pump that started from standby stays on STANDBY while it runs; pressing STANDBY again changes nothing, and going from ON to STANDBY stops the pump until the pressure reaches 133 mbar. None pulls below the vapour pressure of its seal water, which is at 17 °C (A), 5 °C above the sea: about 19 mbar. The heating of that water is left out.
 - **Air is a mass** that leaks in at a small fixed rate (A). The turbine glands count as sealed until epic 3. There is no vacuum breaker, for the operator or on a pump trip.
 
 ## Condenser shut-off

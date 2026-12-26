@@ -8,11 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, and those of #86, #90, #91 and #93 in #97, #100, #99 and #98. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, and that of #104 in #111. New ones are listed here.
 
-- **Q102.1** A vacuum pump that started from standby keeps its switch on STANDBY with the lamp on "Running". Pressing STANDBY again does nothing; OFF stops it, and so does going from ON to STANDBY, after which it starts again only at 133 mbar. Is that right? Recommended: yes.
-- **Q102.2** The seal water of the vacuum pumps is assumed at 17 °C (A), 5 °C above the sea, as no source gives it. The pumps then pull no lower than about 19 mbar. Is that right? Recommended: yes.
-- **Q104.1** Should the steam relief valves stop passing steam below atmospheric pressure? The flow is in proportion to the absolute steam pressure (ADR 0013), so opened by hand on a cold plant they still let a little out, less than 1 kg/s at 0.1 bar. A real valve would let air in instead. Recommended: no flow below 1.013 bar, as a small ticket.
+None now.
 
 ## To check per ticket
 
