@@ -4,6 +4,7 @@
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { BypassControl } from "./BypassControl.tsx"
+import { BypassHeatReading } from "./BypassHeatReading.tsx"
 import { formatFixed } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
@@ -62,14 +63,7 @@ export function SecondaryLoopPanel({
         <section aria-label="Room on the bypass" className="plate">
           <h2>Room on the bypass</h2>
           <div className="readings">
-            <Reading name="Heat to steam generators" value={percent(snapshot.steamGeneratorHeat)}>
-              <Scale
-                gauge="bypassHeat"
-                value={snapshot.steamGeneratorHeat}
-                limits={snapshot.limits}
-                limit={snapshot.bypassLimit}
-              />
-            </Reading>
+            <BypassHeatReading {...snapshot} />
           </div>
           <div className="readings">
             <Reading name="Bypass limit" value={percent(snapshot.bypassLimit)} />

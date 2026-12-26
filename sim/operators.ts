@@ -71,6 +71,19 @@ export const raise: Operate = (snapshot, send) => {
   lever(snapshot, send, towardsRaisedPower(snapshot))
 }
 
+// Percent power past what the bypass takes, about 44 %, but within what the steam relief valve takes on top of it
+export const PAST_BYPASS_POWER = 50
+// Seconds from one short pull on the lever to the next: the bypass controller is slow, and at a faster rise the
+// steam pressure reaches the relief valve before the bypass is fully open
+const PULL_EVERY = 30
+
+// Raises as in the golden path, then goes on past the bypass limit by one second of withdrawal at a time
+export const raisePastBypass: Operate = (snapshot, send) => {
+  if (snapshot.power < RAISED_POWER - 1) return raise(snapshot, send)
+  const pull = snapshot.power < PAST_BYPASS_POWER - 0.5 && Math.round(snapshot.plantTime) % PULL_EVERY === 0
+  lever(snapshot, send, pull ? "out" : null)
+}
+
 // Raised power until the manual scram; resets once the rods are in and, after the wait, goes back to critical
 export const scramAndRestart =
   (scramAt: number, restartAfter: number): Operate =>

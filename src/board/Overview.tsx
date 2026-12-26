@@ -205,6 +205,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         {snapshot.steamSafetyValvesOpen > 0 ? `${snapshot.steamSafetyValvesOpen} of 5 open` : "shut"}
       </Value>
       {link("secondary", "Bypass valve", <path className="body" d="M1147 87 L1183 113 V87 L1147 113 Z" />)}
+      {lamp("bypass", "Bypass valve", 1190, 78)}
       <Value x={1120} y={145} width={90} name="Bypass valve">
         {`${snapshot.bypassOpening.toFixed(0)} %`}
       </Value>

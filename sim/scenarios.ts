@@ -13,6 +13,7 @@ import {
   lowerSetpoint,
   openBypassFar,
   raise,
+  raisePastBypass,
   scramAndRestart,
   shutBypass,
   startPumps,
@@ -49,6 +50,9 @@ export const PUMP_LOST_AT = HOUR
 export const BYPASS_SHUT_AT = HOUR
 // Below 177 °C after about two hours and twenty minutes, and then some forty minutes on residual heat removal
 export const COOL_DOWN_SECONDS = 3 * HOUR
+
+// The steam relief valve opens after about an hour and a quarter; then some twenty minutes to settle
+export const PAST_BYPASS_SECONDS = 6000
 
 const named = (name: string, description: string, scenario: Scenario): NamedScenario => ({
   name,
@@ -203,6 +207,11 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: BYPASS_SHUT_AT + 900,
     operate: shutBypass(BYPASS_SHUT_AT, false),
+  }),
+  "bypass-limit": named("bypass-limit", "Edge: power raised past what the bypass takes", {
+    preset: "critical",
+    seconds: PAST_BYPASS_SECONDS,
+    operate: raisePastBypass,
   }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",

@@ -23,7 +23,14 @@ const snapshot: Snapshot = {
   bypassOpening: 26.4,
 }
 
-const PARTS = ["Reactor", "Pressurizer", "Reactor coolant pumps", "Residual heat removal", "Steam generator"]
+const PARTS = [
+  "Reactor",
+  "Pressurizer",
+  "Reactor coolant pumps",
+  "Residual heat removal",
+  "Steam generator",
+  "Bypass valve",
+]
 
 const show = (overrides: Partial<Snapshot> = {}) =>
   render(<Board snapshot={{ ...snapshot, ...overrides }} send={vi.fn()} />)
@@ -106,6 +113,8 @@ describe("overview diagram", () => {
     ["pressure-low", "Pressurizer"],
     ["pressure-high", "Pressurizer"],
     ["flow-low", "Reactor coolant pumps"],
+    ["bypass-near-limit", "Bypass valve"],
+    ["bypass-at-limit", "Bypass valve"],
   ] as const)("lights the lamp of the alarm %s on the %s only", (id, part) => {
     for (const state of ["new", "acknowledged", "cleared"] as const) {
       show({ alarms: alarms([id, state]) })
@@ -121,6 +130,9 @@ describe("overview diagram", () => {
     expect(lamp("Pressurizer", "new")).toBe(true)
     expect(lamp("Reactor coolant pumps", "new")).toBe(true)
     expect(lamp("Steam generator", "new")).toBe(true)
+    expect(lamp("Bypass valve", "new")).toBe(true)
+    // Both alarms of the bypass are yellow
+    expect(screen.getByRole("img", { name: "Bypass valve alarm: new" }).classList).not.toContain("critical")
   })
 
   it("shows the state of the steam relief and safety valves", () => {

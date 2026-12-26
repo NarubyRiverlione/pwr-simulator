@@ -35,8 +35,21 @@ describe("golden: cool down with the override", () => {
     expect(final.bypassOpening).toBe(0)
 
     // Below 150 bar as soon as the coolant shrinks and the setpoint follows it down, and it stays there
-    expect(final.alarms).toEqual([{ id: "pressure-low", state: "new" }])
-    expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toHaveLength(1)
+    expect(final.alarms).toEqual([
+      { id: "pressure-low", state: "new" },
+      { id: "bypass-near-limit", state: "cleared" },
+      { id: "bypass-at-limit", state: "cleared" },
+    ])
+    expect(
+      final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram").map(({ text }) => text),
+    ).toEqual([
+      "Alarm: Pressurizer pressure low",
+      // As the coolant first passes the shut-off temperature, the quarter is all there is for the heat still arriving
+      "Alarm: Bypass near its limit",
+      // Each of the 15 setpoint steps leaves the pressure above the setpoint with the valve at its quarter, for 50 to
+      // 220 s until the cooling has brought the pressure down
+      ...Array(15).fill("Alarm: Bypass at its limit"),
+    ])
 
     const file = new URL("cool-down.json", import.meta.url)
     const differences = compareRecorded(file, samples, {

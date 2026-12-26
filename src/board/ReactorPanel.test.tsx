@@ -47,6 +47,30 @@ describe("Reactor panel", () => {
     expect(screen.getByLabelText("Status").textContent).toBe("")
   })
 
+  const bypass = {
+    steamGeneratorHeat: 30.4,
+    bypassLimit: 44.3,
+    bypassHeatZones: [{ gauge: "bypassHeat", level: "alarm", side: "above", at: 35.4 }],
+  } as const
+
+  it.each([
+    [1280, "side-column right"],
+    [1920, "coolant-row"],
+  ])("shows the heat to the steam generators against the bypass limit at %i px", (width, place) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: width < 1600 }))
+    render(<Board snapshot={{ ...snapshot, ...bypass }} send={send} />)
+    const plate = screen.getByRole("region", { name: "Room on the bypass" })
+    expect(plate.parentElement?.className).toBe(place)
+    expect(screen.getByLabelText("Heat to steam generators").textContent).toBe("30.4 %")
+    const scale = screen.getByRole("img", { name: "bypassHeat scale" })
+    const bands = [...scale.querySelectorAll("[data-at]")]
+    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
+      ["band-alarm", "35.4"],
+      ["band-scram", "44.3"],
+    ])
+    vi.unstubAllGlobals()
+  })
+
   it("has a meter per rod group, a line per rod and the next group", () => {
     render(<Board snapshot={snapshot} send={send} />)
     expect(screen.getAllByRole("meter")).toHaveLength(15)

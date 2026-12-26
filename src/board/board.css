@@ -390,8 +390,18 @@ aside {
   grid-area: 1 / 2;
 }
 
-.wide > [aria-label="Coolant readings"] {
+.wide > .coolant-row {
+  display: flex;
   grid-area: 2 / 2;
+  gap: 8px;
+}
+
+.coolant-row > [aria-label="Coolant readings"] {
+  flex: 1;
+}
+
+.coolant-row > [aria-label="Room on the bypass"] {
+  width: 20rem;
 }
 
 .wide > .right {

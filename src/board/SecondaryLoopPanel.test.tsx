@@ -9,6 +9,7 @@ const snapshot: Snapshot = {
   steamGeneratorHeat: 30.4,
   bypassLimit: 39.8,
   bypassRoom: 9.4,
+  bypassHeatZones: [{ gauge: "bypassHeat", level: "alarm", side: "above", at: 31.8 }],
   steamPressure: 76.31,
   bypassOpening: 76.4,
   bypassSetpoint: 76.3,
@@ -82,7 +83,11 @@ describe("secondary loop panel", () => {
   it("marks the bypass limit at this pressure on the scale of the heat", () => {
     show()
     const scale = screen.getByRole("img", { name: "bypassHeat scale" })
-    expect(scale.querySelector("[data-at]")?.getAttribute("data-at")).toBe("39.8")
+    const bands = [...scale.querySelectorAll("[data-at]")]
+    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
+      ["band-alarm", "31.8"],
+      ["band-scram", "39.8"],
+    ])
   })
 
   it("has the switch with the mode lit and the setpoint on its knob", () => {

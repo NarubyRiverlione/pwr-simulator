@@ -3,6 +3,8 @@
  * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
+ * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
+ * table either.
  */
 import type { Readings, ScramId } from "./scrams.ts"
 
@@ -139,6 +141,47 @@ function holds(setpoint: Setpoint, value: number, on: boolean): boolean {
 // Whether the count rate has risen enough for its alarm; a lowest of null means that it is not watched
 export function countRateRisen(countRate: number, lowest: number | null, on: boolean): boolean {
   return lowest !== null && holds(COUNT_RATE_RISEN, countRate / lowest, on)
+}
+
+// The heat to the steam generators in percent of what the bypass can take now
+const BYPASS_NEAR: Setpoint = { side: "above", at: 80, inclusive: true, clearsAt: 78 } // (A)
+// The opening in percent of what is allowed now, and what rounding may leave a fully open valve short of it
+const BYPASS_AT: Setpoint = { side: "above", at: 100 - 1e-6, inclusive: true, clearsAt: 98 } // (A)
+
+// Whether the heat is near what the bypass can take; a limit of 0 means shut off, which is not watched
+export function bypassNearLimit(heat: number, limit: number, on: boolean): boolean {
+  return limit > 0 && holds(BYPASS_NEAR, (heat / limit) * 100, on)
+}
+
+type BypassValve = {
+  // Percent, both
+  readonly bypassOpening: number
+  readonly bypassMaxOpening: number
+  // bar, both
+  readonly steamPressure: number
+  readonly bypassSetpoint: number
+}
+
+// Whether the valve is as far open as allowed with the pressure still above the setpoint; not while shut off
+export function bypassAtItsLimit(valve: BypassValve, on: boolean): boolean {
+  const { bypassOpening, bypassMaxOpening, steamPressure, bypassSetpoint } = valve
+  if (bypassMaxOpening === 0 || steamPressure <= bypassSetpoint) return false
+  return holds(BYPASS_AT, (bypassOpening / bypassMaxOpening) * 100, on)
+}
+
+// A band on the scale of the heat to the steam generators; its setpoint follows the bypass limit
+export type BypassHeatZone = {
+  readonly gauge: "bypassHeat"
+  readonly level: "alarm"
+  readonly side: "above"
+  // Percent of full power
+  readonly at: number
+}
+
+// The yellow zone on that scale, which is red from the bypass limit up; none while shut off
+export function bypassHeatZones(limit: number): BypassHeatZone[] {
+  if (limit <= 0) return []
+  return [{ gauge: "bypassHeat", level: "alarm", side: "above", at: (limit * BYPASS_NEAR.at) / 100 }]
 }
 
 const armed = (id: LimitId, arming: Arming) => (LIMITS[id] as Watched).armed?.(arming) ?? true

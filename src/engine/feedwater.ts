@@ -27,6 +27,20 @@ export function feedwaterTemperature(steamFlow: number): number {
 export const feedwaterEnthalpy = (steamFlow: number) =>
   (liquid(feedwaterTemperature(steamFlow), BYPASS_SETPOINT) as State).enthalpy
 
+// kJ/kg at every degree of the curve
+const BY_DEGREE = Array.from(
+  { length: WARMEST - COLDEST + 1 },
+  (_, degree) => (liquid(COLDEST + degree, BYPASS_SETPOINT) as State).enthalpy,
+)
+
+// The same from a table, for the bypass limit: its alarm needs it at every step, and nothing in the plant follows from it
+export function tabledFeedwaterEnthalpy(steamFlow: number): number {
+  const degrees = feedwaterTemperature(steamFlow) - COLDEST
+  const below = Math.min(Math.floor(degrees), BY_DEGREE.length - 2)
+  const [low, high] = [BY_DEGREE[below] as number, BY_DEGREE[below + 1] as number]
+  return low + (degrees - below) * (high - low)
+}
+
 // The kg/s of steam that carries these MW away, from the feedwater of that same flow to steam of this enthalpy in kJ/kg.
 // The feedwater moves far less than the flow, so putting the flow back in settles it
 export function steamFlowFor(heat: number, steamEnthalpy: number): number {

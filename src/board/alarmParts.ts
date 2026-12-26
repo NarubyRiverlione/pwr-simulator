@@ -4,7 +4,7 @@
  */
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
 
-export type Part = "reactor" | "pressurizer" | "pumps" | "residualHeatRemoval" | "steamGenerator"
+export type Part = "reactor" | "pressurizer" | "pumps" | "residualHeatRemoval" | "steamGenerator" | "bypass"
 
 const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   scram: "reactor",
@@ -17,6 +17,8 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "pressure-high": "pressurizer",
   "flow-low": "pumps",
   "pressurizer-valve-open": "pressurizer",
+  "bypass-near-limit": "bypass",
+  "bypass-at-limit": "bypass",
   "steam-relief-open": "steamGenerator",
   "steam-safety-open": "steamGenerator",
 }

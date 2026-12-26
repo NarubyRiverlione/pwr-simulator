@@ -36,11 +36,11 @@ describe("Coolant readings on the reactor panel", () => {
   it("are under the core display in a wide window and on the left in a narrow one, also after a resize", () => {
     const resize = resizable(true)
     panel()
-    expect(column()).toBe("reactor-columns wide")
+    expect(column()).toBe("coolant-row")
     resize(false)
     expect(column()).toBe("side-column left")
     resize(true)
-    expect(column()).toBe("reactor-columns wide")
+    expect(column()).toBe("coolant-row")
   })
 
   it("are on the left where the width cannot be asked", () => {

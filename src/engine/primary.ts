@@ -7,7 +7,7 @@ import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./
 import type { BypassMode } from "./bypass.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { longRunLevel } from "./core/decayHeat.ts"
-import { feedwaterEnthalpy, steamFlowFor } from "./feedwater.ts"
+import { tabledFeedwaterEnthalpy, steamFlowFor } from "./feedwater.ts"
 import {
   coolantAverage,
   flowTarget,
@@ -26,6 +26,8 @@ import type { PressurizerReadout } from "./pressurizer.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
 import { createSteamGenerator, steamGeneratorConductance } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
+import { bypassHeatZones } from "./protection/limits.ts"
+import type { BypassHeatZone } from "./protection/limits.ts"
 import { createSteamValves } from "./steamValves.ts"
 import type { SteamValvesReadout } from "./steamValves.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
@@ -71,6 +73,8 @@ export type BypassReadout = {
   readonly steamGeneratorHeat: number
   readonly bypassLimit: number
   readonly bypassRoom: number
+  // From where the heat is near that limit, for the band on its scale
+  readonly bypassHeatZones: readonly BypassHeatZone[]
 }
 
 export const BYPASS_BLOCK = "BYPASS SHUT OFF: COOLANT COLD"
@@ -127,7 +131,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     const pressure = steamGenerator.pressure()
     // With the feedwater of the flow through the valve as far open as it may be, not of the present one
     const most = bypassFlow(bypass.maxOpening(), pressure)
-    const takes = most * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(most))
+    const takes = most * (atPressure(pressure).steamEnthalpy - tabledFeedwaterEnthalpy(most))
     const arriving =
       steamGeneratorConductance(loop.flow) * (coolantAverage(loop) - steamGenerator.temperature())
     const steamGeneratorHeat = (arriving / FULL_POWER_MW) * 100
@@ -142,6 +146,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       steamGeneratorHeat,
       bypassLimit,
       bypassRoom: bypassLimit - steamGeneratorHeat,
+      bypassHeatZones: bypassHeatZones(bypassLimit),
     }
   }
 
@@ -231,6 +236,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     },
     steamPressure: steamGenerator.pressure,
     steamValves: steamValves.readout,
+    bypass: bypassReadout,
     pressure: pressurizer.pressure,
     readout: (): PrimaryReadout => {
       const vessel = pressurizer.readout()

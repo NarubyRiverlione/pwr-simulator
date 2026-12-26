@@ -13,6 +13,12 @@ const calm: Readings = {
   pressurizerValveOpen: false,
   steamReliefValveOpen: false,
   steamSafetyValveOpen: false,
+  steamGeneratorHeat: 20,
+  bypassLimit: 40,
+  bypassOpening: 50,
+  bypassMaxOpening: 100,
+  steamPressure: 76.3,
+  bypassSetpoint: 76.3,
   rodsIn: false,
 }
 

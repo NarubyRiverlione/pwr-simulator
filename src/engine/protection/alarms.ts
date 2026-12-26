@@ -13,6 +13,8 @@ export const ALARMS = [
   { id: "pressure-low", name: "Pressurizer pressure low" },
   { id: "pressure-high", name: "Pressurizer pressure high" },
   { id: VALVE_ALARM, name: "Pressurizer relief or safety valve open" },
+  { id: "bypass-near-limit", name: "Bypass near its limit" },
+  { id: "bypass-at-limit", name: "Bypass at its limit" },
   { id: "steam-relief-open", name: "Steam relief valve open" },
   { id: "steam-safety-open", name: "Steam safety valve open" },
   { id: "flow-low", name: "Coolant flow low" },

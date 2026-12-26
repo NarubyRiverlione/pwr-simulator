@@ -281,10 +281,14 @@ describe("scrams and alarm on power", () => {
   it("lets power pass 25 % with both blocked, and brings the blocks back when power falls", () => {
     const engine = createEngine("critical")
     raise(engine, 50, BOTH, () => engine.snapshot().power > 45)
-    // More than the 40 % the bypass takes: the pressure rises and the steam relief valve opens
+    // More than the 44 % the bypass takes: the pressure rises and the steam relief valve opens. Raised this fast, the
+    // controller lags and the valve is not yet fully open, so only "near its limit" is on besides
     expect(engine.snapshot()).toMatchObject({
       scram: null,
-      alarms: [{ id: "steam-relief-open", state: "new" }],
+      alarms: [
+        { id: "bypass-near-limit", state: "new" },
+        { id: "steam-relief-open", state: "new" },
+      ],
     })
     expect(engine.snapshot().blockedScrams).toEqual(["source-range", ...BOTH])
     engine.send({ type: "scram" })
@@ -409,6 +413,12 @@ describe("pressurizer relief or safety valve alarm", () => {
       pressurizerValveOpen: false,
       steamReliefValveOpen: false,
       steamSafetyValveOpen: false,
+      steamGeneratorHeat: 20,
+      bypassLimit: 40,
+      bypassOpening: 50,
+      bypassMaxOpening: 100,
+      steamPressure: 76.3,
+      bypassSetpoint: 76.3,
       rodsIn: false,
     }
     const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])

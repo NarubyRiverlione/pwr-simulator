@@ -4,7 +4,15 @@
  */
 import { ALARMS, createAlarms, VALVE_ALARM } from "./alarms.ts"
 import type { Alarm, AlarmConditions, AlarmId } from "./alarms.ts"
-import { beyond, countRateRisen, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
+import {
+  beyond,
+  bypassAtItsLimit,
+  bypassNearLimit,
+  countRateRisen,
+  exceeded,
+  watchedLimits,
+  WORKING_PRESSURE,
+} from "./limits.ts"
 import type { Arming, Limit, LimitId } from "./limits.ts"
 import { blockZones, SCRAMS } from "./scrams.ts"
 import type { Readings, Scram, ScramId } from "./scrams.ts"
@@ -102,6 +110,12 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "pressure-low": measured("pressure-low", "pressureLowAlarm"),
       "pressure-high": measured("pressure-high", "pressureHighAlarm"),
       [VALVE_ALARM]: readings.pressurizerValveOpen,
+      "bypass-near-limit": bypassNearLimit(
+        readings.steamGeneratorHeat,
+        readings.bypassLimit,
+        alarms.standing("bypass-near-limit"),
+      ),
+      "bypass-at-limit": bypassAtItsLimit(readings, alarms.standing("bypass-at-limit")),
       "steam-relief-open": readings.steamReliefValveOpen,
       "steam-safety-open": readings.steamSafetyValveOpen,
       "flow-low": measured("flow-low", "flowLowAlarm"),

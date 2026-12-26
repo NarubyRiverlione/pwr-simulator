@@ -26,6 +26,15 @@ export type Readings = {
   readonly pressurizerValveOpen: boolean
   readonly steamReliefValveOpen: boolean
   readonly steamSafetyValveOpen: boolean
+  // Percent of full power: the heat to the steam generators, and the most the bypass can take of it now
+  readonly steamGeneratorHeat: number
+  readonly bypassLimit: number
+  // Percent open, and the most the valve may open now
+  readonly bypassOpening: number
+  readonly bypassMaxOpening: number
+  // bar
+  readonly steamPressure: number
+  readonly bypassSetpoint: number
   // All rods are fully in
   readonly rodsIn: boolean
 }

@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest"
 import { BYPASS_SETPOINT_RANGE, bypassFlow } from "./bypass.ts"
-import { feedwaterEnthalpy, feedwaterTemperature, steamFlowFor } from "./feedwater.ts"
+import {
+  feedwaterEnthalpy,
+  feedwaterTemperature,
+  steamFlowFor,
+  tabledFeedwaterEnthalpy,
+} from "./feedwater.ts"
 import { atPressure } from "./saturation.ts"
 
 // MW of full load
 const FULL_LOAD = 3425
+
+describe("the tabled enthalpy of the bypass limit", () => {
+  it("is that of the water equation within 0.01 kJ/kg over the whole curve", () => {
+    for (let flow = 0; flow <= 2100; flow += 7.3)
+      expect(Math.abs(tabledFeedwaterEnthalpy(flow) - feedwaterEnthalpy(flow))).toBeLessThan(0.01)
+  })
+})
 
 describe("feedwater temperature", () => {
   it("is 30 °C without steam flow and 227 °C at and above full-load flow", () => {

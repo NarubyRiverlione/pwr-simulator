@@ -192,6 +192,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     pressurizerValveOpen: primary.pressurizerValveOpen(),
     steamReliefValveOpen: primary.steamValves().steamReliefValveOpening > 0,
     steamSafetyValveOpen: primary.steamValves().steamSafetyValvesOpen > 0,
+    ...primary.bypass(),
+    steamPressure: primary.steamPressure(),
     rodsIn: rods.allIn(),
   })
 
