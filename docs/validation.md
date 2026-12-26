@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, and that of #104 in #111. New ones are listed here.
 
-None now.
+- **Q103.1** The heat-up card has two steps more since M2.2 and is about 41 px too tall for a window of 1280 × 720: the last step and the note need scrolling. How should it fit again? a) A small ticket for the layout: another place or tighter rows, with both steps kept. b) Merge the steps for the cooling water and the vacuum pumps, which gains 20 px, so it still needs tighter rows. c) Leave it. Recommended: a.
 
 ## To check per ticket
 
@@ -387,6 +387,21 @@ Good to know:
 - With the pumps off, the pressure can read a little above 1013 mbar when the condenser warms up: only the leak stops at the atmosphere, the air already in it expands.
 - The bounds of the edge run `cooling-water-lost` with four pumps went from 23 to 27 mbar to 29 to 33 mbar, approved by the owner on 26 December 2026. No recorded run changed.
 - CRAP: no method above 6.
+
+### #103 Condenser shut-off of the bypass on low vacuum
+
+- Cold shutdown: start the cooling water pumps and the vacuum pumps. The status goes from "CONDENSER NOT COOLED" to "NO VACUUM", and after about 55 minutes of plant time, below 150 mbar, to "COOLANT COLD".
+- Heat up without the vacuum pumps: the warning "Pressure high" in the row "Condenser" comes on at 290.4 °C, the lamp of the condenser on the overview lights, and the steam relief valves hold the pressure.
+- Page "Condenser": the pressure scale is yellow from 135 and red from 169 mbar.
+- Primary loop page, "?" on "Pressure", at 1280 × 720: the card has the steps for the cooling water and the vacuum pumps, and covers no button.
+
+Good to know:
+
+- #101 had made the heat-up card so wide that it covered the RHR buttons at 1280 px; shorter text corrected that here. It is still about 41 px too tall for a window of 720 px (Q103.1).
+- The status keeps "CONDENSER NOT COOLED" for lost cooling water; air has its own text, "NO VACUUM".
+- The tile reads "Pressure high", as the full name does not fit; the event log has "Condenser pressure high".
+- New golden run `pull-vacuum` and edge run `heat-up-no-vacuum`. No existing recorded run or expected value changed.
+- CRAP above 6: `approachByDilution` 10, `control` and `Scale` 7. `unblocked` got no score, as the tool could not match its coverage.
 
 ## Not tested yet
 
