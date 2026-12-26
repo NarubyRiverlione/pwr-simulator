@@ -10,7 +10,7 @@ Research for M2.2 and open questions 4 and 5 of [ADR 0012](../adr/0012-from-reac
 - **Hotwell: 600 m³**, with makeup from and reject to a condensate storage tank, both on level.
 - **The condenser is hard to overload.** The whole bypass gives only about 35 to 50 mbar. Vacuum is lost when the cooling water stops, within minutes, or when air gets in, over hours.
 - **Sizewell B has deaerators** (question 4), named in EDF's own description. That is for M2.3.
-- **Point to watch:** the bypass sends more heat to the condenser than the reactor makes, up to about 480 MW more. That is the heat of the automatic feedwater, which has no source in the model until the stand-in heater of M2.3.
+- **Point to watch:** the bypass sends more heat to the condenser than the reactor makes, up to about 510 MW more. That is the heat of the automatic feedwater, which has no source in the model until the stand-in heater of M2.3.
 
 Tags are those of [reference-plant.md](reference-plant.md): SZB, SNP, W4, PWR, DER, ASM. Pressures are absolute; 1 inHg is 33.9 mbar. US documents often give *vacuum* instead, which counts down from the atmosphere: 25 inHg of vacuum is about 167 mbar absolute.
 
@@ -150,13 +150,13 @@ The water balance over the loop is then: steam generators + hotwell + storage ta
 
 ## 5. Heat balance
 
-The condensate leaves the hotwell at 15 to 35 °C, but the automatic feedwater arrives at the temperature that belongs to the load ([ADR 0013](../adr/0013-free-steam-pressure-bypass-and-steam-valves.md)). Something has to heat it (DER, condensate at 35 °C):
+The condensate leaves the hotwell at the temperature of the condenser, 15 to 26 °C with all cooling water pumps on, but the automatic feedwater arrives at the temperature that belongs to the load ([ADR 0013](../adr/0013-free-steam-pressure-bypass-and-steam-valves.md)). Something has to heat it (DER, with the pressures of section 2 at a sea of 12 °C):
 
-| Steam flow | Heat needed for the feedwater |
-|---|---|
-| 152 kg/s | 56 MW |
-| 497 kg/s | 274 MW |
-| 760 kg/s | 478 MW |
+| Steam flow | Condensate | Feedwater | Heat needed for the feedwater |
+|---|---|---|---|
+| 152 kg/s | 15 °C | 122 °C | 69 MW |
+| 497 kg/s | 21 °C | 164 °C | 303 MW |
+| 760 kg/s | 26 °C | 182 °C | 507 MW |
 
 ADR 0012 already plans a stand-in heater, "counted openly in the energy balance", for M2.3. As soon as the feedwater draws from the hotwell this heat has to be counted, so in M2.2.
 

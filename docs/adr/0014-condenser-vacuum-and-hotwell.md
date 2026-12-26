@@ -31,12 +31,13 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 - **Makeup** starts at 44 % and is fully open at 17 %. **Reject** starts at 58 % and is fully open at 83 %. These are the levels of the Westinghouse manual, on a scale of 48 inches (A). Each passes 300 kg/s fully open (A), as much as the steam relief valves together.
 - Each has a switch: **AUTO, OPEN, SHUT**. The level is too slow to need a knob.
 - Reject works without a condensate pump until M2.3 brings one.
+- Makeup passes nothing into a full hotwell, and reject nothing into a full tank, also with the switch on OPEN (A): the hotwell cannot hold what is in the tank.
 - The **condensate storage tank** holds 1700 m³ and starts full. Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
 - The feedwater draws from the hotwell and stops when that is empty.
 
 ## Feedwater heating
 
-The feedwater still arrives at the temperature of ADR 0013, but now starts as cold condensate. The heat for that, 56 MW at 10 % power and up to about 480 MW with the bypass fully open, has a readout and counts in the energy balance. In M2.3 the stand-in heater takes over this value.
+The feedwater still arrives at the temperature of ADR 0013, but now starts as cold condensate. The heat for that, about 70 MW at 10 % power, 300 MW at 30 % and up to 510 MW with the bypass fully open, has a readout and counts in the energy balance. In M2.3 the stand-in heater takes over this value.
 
 ## Session limit
 
