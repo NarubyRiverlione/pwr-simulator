@@ -325,6 +325,18 @@ Good to know:
 - At 1280 × 720 only 6 px are left below the card. A browser with wider fonts wraps the header and then cuts it off at the bottom, over the "RHR on" button.
 - With the Tab key, the close button now comes after the controls of "Pressurizer" and no longer right after the "?" button. Closing puts the focus back on the "?" button.
 
+### #87 Reference card: scram and block limits
+
+- Reactor page, "?" on "Protections", at 1920 and 1280 px: the ten scrams with their limits, the four withdrawal blocks and the rule for the scram reset. Is it clear and complete?
+- With the card open, the Block buttons, the scram reset and rod control are free and work.
+
+Good to know:
+
+- The card is over the neutron readings and the core display. At 1280 × 720 it is whole in the window.
+- "Overpower delta T" of #89 is the tenth scram.
+- A test compares every limit and block point with the engine, and fails when a scram is added that the card does not list. The page is `docs/plant/protections.md`.
+- To what each withdrawal block applies is fixed text, checked by reading the engine and not by a test.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
