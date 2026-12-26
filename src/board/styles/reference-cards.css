@@ -39,6 +39,13 @@
   text-align: left;
 }
 
+/* Right of the protections, level with their upper edge, over the middle column */
+.reference-card.scram-limits {
+  inset: 0 auto auto calc(100% + 10px);
+  /* The width of the middle column in a 1280 px window, so that rod control stays free */
+  width: 37rem;
+}
+
 /* Below the neutron readings, over the core display */
 .reference-card.startup-rate {
   inset: calc(100% + 8px) auto auto 50%;
@@ -91,6 +98,12 @@
   white-space: nowrap;
 }
 
+/* The cells of the largest card wrap to keep it in that width */
+.reference-card.scram-limits table {
+  width: 100%;
+  white-space: normal;
+}
+
 .reference-card caption {
   font-weight: bold;
   text-align: left;
@@ -100,6 +113,11 @@
   padding: 2px 6px;
   border: 1px solid #8a8a8a;
   text-align: left;
+}
+
+/* Lower rows on the largest card, so that it stays in a 720 px high window */
+.reference-card.scram-limits :is(th, td) {
+  padding-block: 1px;
 }
 
 /* The notes wrap at the width of the tables and do not widen the card */

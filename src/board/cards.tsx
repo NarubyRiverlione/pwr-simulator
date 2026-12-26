@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
 import type { Page } from "./pages.ts"
 
-export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "heat-up"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "heat-up" | "scram-limits"
 
 type Card = { page: Page; title: string; name: string; content: ReactNode }
 
@@ -95,12 +95,56 @@ const HEAT_UP = (
   </>
 )
 
+const SCRAM_LIMITS = (
+  <>
+    <CardTable
+      caption="Scrams"
+      head={["Scram", "Limit", "Active", "Can be blocked"]}
+      rows={[
+        [
+          "Source range high",
+          "100 000 counts/s or more",
+          "until blocked",
+          "above 1 × 10⁻⁴ % power (10 000 counts/s)",
+        ],
+        ["Intermediate range high", "25 % power or more", "until blocked", "above 10 % power"],
+        ["Power range high, low setting", "25 % power or more", "until blocked", "above 10 % power"],
+        ["Power range high", "109 % power or more", "always", "no"],
+        ["Short period", "below 15 s", "always", "no"],
+        ["Pressurizer pressure low", "below 129.6 bar", "above 10 % power", "no"],
+        ["Pressurizer pressure high", "above 165.5 bar", "always", "no"],
+        ["Coolant flow low", "below 90 %", "above 10 % power", "no"],
+        ["Margin to boiling low", "below 8 K", "always", "no"],
+        ["Overpower delta T", "above 35.6 K", "always", "no"],
+      ]}
+    />
+    <p>A scram block comes off by itself when power falls back to its block point.</p>
+    <CardTable
+      caption="Withdrawal blocks: rods can still be inserted"
+      head={["Block", "Applies to"]}
+      rows={[
+        ["Reactor period below 30 s", "all rods"],
+        ["Average coolant temperature below 288 °C", "all rods"],
+        ["Scram not reset", "all rods"],
+        ["Shutdown banks not fully out", "control banks"],
+      ]}
+    />
+    <p>Scram reset: only with all rods in and no active scram past its limit.</p>
+  </>
+)
+
 export const CARDS: Readonly<Record<CardId, Card>> = {
   "heat-up": {
     page: "primary",
     title: "Heat-up",
     name: "Reference card: heat-up",
     content: HEAT_UP,
+  },
+  "scram-limits": {
+    page: "reactor",
+    title: "Scram and block limits",
+    name: "Reference card: scram and block limits",
+    content: SCRAM_LIMITS,
   },
   "startup-rate": {
     page: "reactor",

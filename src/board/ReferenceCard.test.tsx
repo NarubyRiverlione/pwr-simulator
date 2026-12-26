@@ -2,13 +2,17 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { bypassFlow } from "../engine/bypass.ts"
-import { FULL_POWER_MW } from "../engine/core/core.ts"
+import { countRateAt, FULL_POWER_MW } from "../engine/core/core.ts"
 import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
 import { flowTarget, PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
 import { PRESETS } from "../engine/presets.ts"
 import { pressureSetpoint } from "../engine/pressureControl.ts"
 import { createPrimaryLoop } from "../engine/primary.ts"
+import { LIMITS } from "../engine/protection/limits.ts"
+import type { Arming, Gauge, Limit } from "../engine/protection/limits.ts"
+import { SCRAMS } from "../engine/protection/scrams.ts"
+import type { Scram } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalPower } from "../engine/rhr.ts"
 import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
@@ -20,6 +24,7 @@ const STARTUP = "Reference card: startup rate"
 const BORON = "Reference card: boron dosing"
 const BYPASS = "Reference card: bypass limit"
 const HEAT_UP = "Reference card: heat-up"
+const SCRAM_LIMITS = "Reference card: scram and block limits"
 
 // % of full power the bypass takes at this opening, 0 to 1, and steam pressure in bar
 const takes = (opening: number, pressure: number) => {
@@ -27,6 +32,67 @@ const takes = (opening: number, pressure: number) => {
   return (flow * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(flow))) / (FULL_POWER_MW * 10)
 }
 const PRESSURES = [76.3, 60, 40, 20, 10]
+
+const UNITS: Record<Gauge, string> = {
+  countRate: "counts/s",
+  intermediateRange: "% power",
+  power: "% power",
+  period: "s",
+  pressure: "bar",
+  flow: "%",
+  marginToBoiling: "K",
+  deltaT: "K",
+  coolantAverage: "°C",
+}
+// As the card writes numbers: thousands apart by a space, one decimal at most
+const figure = (value: number) =>
+  value.toLocaleString("en-US", { maximumFractionDigits: 1 }).replace(",", " ")
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+// The power in percent above which the engine watches the limit, found by halving; 0 is always
+const armedAbove = ({ limit }: Scram) => {
+  const watched: { armed?: (arming: Arming) => boolean } = LIMITS[limit]
+  const armed = (power: number) =>
+    watched.armed?.({ power, blockedScrams: new Set(), atWorkingPressure: false }) ?? true
+  if (armed(0)) return 0
+  let [off, on] = [0, 100]
+  for (let i = 0; i < 40; i++) {
+    const middle = (off + on) / 2
+    if (armed(middle)) on = middle
+    else off = middle
+  }
+  return Number(on.toFixed(6))
+}
+
+const limitText = ({ limit }: Scram) => {
+  const { gauge, side, at, inclusive }: Limit & { inclusive?: boolean } = LIMITS[limit]
+  const value = `${figure(at)} ${UNITS[gauge]}`
+  return inclusive && side === "above" ? `${value} or more` : `${side} ${value}`
+}
+
+const activeText = (scram: Scram) => {
+  if (scram.blockAbovePower !== undefined) return "until blocked"
+  const power = armedAbove(scram)
+  return power === 0 ? "always" : `above ${power} % power`
+}
+
+// A block point under 1 % is written as a power of ten
+const blockText = ({ limit, blockAbovePower: power }: Scram) => {
+  if (power === undefined) return "no"
+  if (power >= 1) return `above ${power} % power`
+  const [digit, exponent] = power.toExponential().split("e-") as [string, string]
+  const superscript = exponent
+    .split("")
+    .map((n) => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(Number(n)))
+    .join("")
+  const counts = LIMITS[limit].gauge === "countRate" ? ` (${figure(countRateAt(power))} counts/s)` : ""
+  return `above ${digit} × 10⁻${superscript} % power${counts}`
+}
+
+const tableRows = (name: string, table: number) =>
+  [...(card(name)?.querySelectorAll("table")[table]?.querySelectorAll("tbody tr") ?? [])].map((row) =>
+    [...row.children].map((cell) => cell.textContent),
+  )
 
 const button = (name: string) => screen.getByRole("button", { name })
 const card = (name: string) => screen.queryByRole("dialog", { name })
@@ -51,8 +117,8 @@ describe("Reference cards", () => {
       .queryAllByRole("button", { name: /^Reference card:/ })
       .map((found) => found.closest("section")?.querySelector("h2")?.textContent)
 
-  it("has a button on the neutrons, boron control, pressure and room on the bypass only", () => {
-    expect(subpanels()).toEqual(["Neutrons", "Boron control"])
+  it("has a button on the protections, neutrons, boron control, pressure and room on the bypass only", () => {
+    expect(subpanels()).toEqual(["Protections", "Neutrons", "Boron control"])
     goTo("#secondary")
     expect(subpanels()).toEqual(["Room on the bypass"])
     goTo("#primary")
@@ -60,6 +126,31 @@ describe("Reference cards", () => {
     goTo("#overview")
     expect(subpanels()).toEqual([])
     expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("lists every scram of the engine with its limit and block point", () => {
+    fireEvent.click(button(SCRAM_LIMITS))
+    const rows = tableRows(SCRAM_LIMITS, 0)
+    expect(rows.map(([name]) => name)).toEqual(SCRAMS.map(({ name }) => capital(name)))
+    expect(rows).toEqual(
+      SCRAMS.map((scram) => [capital(scram.name), limitText(scram), activeText(scram), blockText(scram)]),
+    )
+  })
+
+  it("shows the withdrawal blocks with the setpoints of the engine, and the reset rule", () => {
+    fireEvent.click(button(SCRAM_LIMITS))
+    expect(tableRows(SCRAM_LIMITS, 1)).toEqual([
+      [`Reactor period below ${LIMITS.periodShort.at} s`, "all rods"],
+      [`Average coolant temperature below ${LIMITS.coolantCold.at} °C`, "all rods"],
+      ["Scram not reset", "all rods"],
+      ["Shutdown banks not fully out", "control banks"],
+    ])
+    for (const text of [
+      "Withdrawal blocks: rods can still be inserted",
+      "A scram block comes off by itself when power falls back to its block point.",
+      "Scram reset: only with all rods in and no active scram past its limit.",
+    ])
+      expect(card(SCRAM_LIMITS)?.textContent).toContain(text)
   })
 
   it("shows the startup rate figures", () => {

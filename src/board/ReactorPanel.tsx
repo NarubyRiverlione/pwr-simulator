@@ -34,7 +34,7 @@ export function ReactorPanel({ snapshot, send, openCard, showCard }: Props) {
   return (
     <div className={wide ? "reactor-columns wide" : "reactor-columns"}>
       <div className="side-column left">
-        <Protections {...snapshot} send={send} />
+        <Protections {...snapshot} send={send} openCard={openCard} showCard={showCard} />
         <BoronReadings {...snapshot} />
         {!wide && coolant}
       </div>
