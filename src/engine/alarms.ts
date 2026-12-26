@@ -1,16 +1,19 @@
 /**
- * The condition of the alarm the pressurizer raises: a relief or safety valve open. Its life cycle, and every
+ * The condition of the alarm the pressurizer raises: a pressurizer relief or safety valve open. Its life cycle, and every
  * other alarm, is in protection/.
  */
 import type { Alarm } from "./presets.ts"
 
-export const VALVE_ALARM = "relief-or-safety-valve-open"
+export const VALVE_ALARM = "pressurizer-valve-open"
 
 export type Conditions = {
-  readonly reliefValvesOpen: boolean
-  readonly safetyValvesOpen: boolean
+  readonly pressurizerReliefValvesOpen: boolean
+  readonly pressurizerSafetyValvesOpen: boolean
 }
 
-export function activeAlarms({ reliefValvesOpen, safetyValvesOpen }: Conditions): Alarm[] {
-  return reliefValvesOpen || safetyValvesOpen ? [{ id: VALVE_ALARM, state: "new" }] : []
+export function activeAlarms({
+  pressurizerReliefValvesOpen,
+  pressurizerSafetyValvesOpen,
+}: Conditions): Alarm[] {
+  return pressurizerReliefValvesOpen || pressurizerSafetyValvesOpen ? [{ id: VALVE_ALARM, state: "new" }] : []
 }

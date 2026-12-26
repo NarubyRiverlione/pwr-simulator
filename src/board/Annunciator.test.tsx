@@ -69,7 +69,9 @@ describe("Annunciator", () => {
       ["Margin to boiling low", "off"],
       ["Pressurizer pressure low", "off"],
       ["Pressurizer pressure high", "off"],
-      ["Relief or safety valve open", "off"],
+      ["Pressurizer relief or safety valve open", "off"],
+      ["Steam relief valve open", "off"],
+      ["Steam safety valve open", "off"],
       ["Coolant flow low", "off"],
       ["Power high", "off"],
       ["Neutron level rising while shut down", "off"],
@@ -88,7 +90,9 @@ describe("Annunciator", () => {
       ["Margin to boiling low", "off"],
       ["Pressurizer pressure low", "off"],
       ["Pressurizer pressure high", "off"],
-      ["Relief or safety valve open", "off"],
+      ["Pressurizer relief or safety valve open", "off"],
+      ["Steam relief valve open", "off"],
+      ["Steam safety valve open", "off"],
       ["Coolant flow low", "off"],
       ["Power high", "off"],
       ["Neutron level rising while shut down", "off"],
@@ -108,7 +112,7 @@ describe("Annunciator", () => {
       ["Active", active],
     ])
     fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(10)
+    expect(lamps()).toHaveLength(12)
   })
 
   it("sounds the horn while an alarm is new, folded or not", () => {
@@ -128,19 +132,19 @@ describe("Annunciator", () => {
     expect(lamps()).toHaveLength(2)
     expect(button("Alarms").getAttribute("aria-expanded")).toBe("false")
     fireEvent.click(button("Alarms"))
-    expect(lamps()).toHaveLength(10)
+    expect(lamps()).toHaveLength(12)
   })
 
   it.each([1600, 1920])("starts unfolded in a window %s px wide", (width) => {
     windowOf(width)
     render(board())
-    expect(lamps()).toHaveLength(10)
+    expect(lamps()).toHaveLength(12)
   })
 
   it("starts unfolded without matchMedia", () => {
     vi.stubGlobal("matchMedia", undefined)
     render(board())
-    expect(lamps()).toHaveLength(10)
+    expect(lamps()).toHaveLength(12)
   })
 
   it("keeps its fold on a resize and on another page", () => {
@@ -156,7 +160,7 @@ describe("Annunciator", () => {
     window.location.hash = "#primary"
     fireEvent(window, new Event("hashchange"))
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Primary loop")
-    expect(lamps()).toHaveLength(10)
+    expect(lamps()).toHaveLength(12)
   })
 
   it("sounds the horn and lights the master lamps for a new alarm while folded from the start", () => {
@@ -181,7 +185,9 @@ describe("Annunciator", () => {
     render(board(scrammed))
     expect(tile(/^Scram/).classList).toContain("critical")
     expect(tile(/^Margin to boiling low/).classList).toContain("critical")
-    expect(tile(/^Relief or safety valve open/).classList).toContain("critical")
+    expect(tile(/^Pressurizer relief or safety valve open/).classList).toContain("critical")
+    expect(tile(/^Steam safety valve open/).classList).toContain("critical")
+    expect(tile(/^Steam relief valve open/).classList).not.toContain("critical")
     expect(tile(/^Short period/).classList).not.toContain("critical")
 
     fireEvent.click(button("Alarms"))

@@ -67,15 +67,17 @@ pipe("branch", "M430 230 V440")
 pipe("big steam", "M955 140 V100 H1212", "steam")
 pipe("big steam", "M1248 100 H1362", "steam")
 pipe("big steam", "M1398 100 H1478", "steam")
-pipe("steam", "M1310 100 V250 H1362", "steam")
+pipe("steam", "M1335 100 V250 H1362", "steam")
+// Steam relief and safety valves to the atmosphere, before the main steam valve
+pipe("steam", "M1110 100 V290 H1150", "steam"); pipe("steam", "M1110 220 H1150", "steam")
 pipe("steam", "M1398 250 H1530 V298", "steam")
 pipe("big steam", "M1610 130 V298", "steam")
 // Extraction steam to the deaerator and the heater, auxiliary steam to the deaerator
-pipe("steam", "M1560 130 V185 H1322 C1322 170 1298 170 1298 185 H1192 C1192 170 1168 170 1168 185 H1075 V573", "steam")
-pipe("steam", "M1180 100 V332", "steam")
-pipe("steam", "M1180 368 V420 H1300 V450")
+pipe("steam", "M1560 130 V185 H1347 C1347 170 1323 170 1323 185 H1312 C1312 170 1288 170 1288 185 H1122 C1122 170 1098 170 1098 185 H1075 V573", "steam")
+pipe("steam", "M1300 100 V332", "steam")
+pipe("steam", "M1300 368 V450")
 pipe("steam", "M1075 450 H1300 V558", "steam")
-dot(1300, 450, "#888"); dot(1075, 450, "#888"); dot(1310, 100, "#888"); dot(1180, 100, "#888")
+dot(1300, 450, "#888"); dot(1075, 450, "#888"); dot(1335, 100, "#888"); dot(1300, 100, "#888"); dot(1110, 100, "#888")
 
 // Condensate and feedwater back to the steam generator
 pipe("water", "M1560 420 V563", "water")
@@ -124,10 +126,12 @@ box(880, 140, 150, 340, 60, []); name(955, 190, "Steam", "generator"); lamp(1005
 value(945, 46, "Steam pressure", "70 bar", 110)
 value(1063, 46, "Steam flow", "1890 kg/s", 110)
 
+valve(1145, 220); value(1170, 207, "Steam relief valve", "shut", 70)
+valve(1145, 290); value(1170, 277, "Steam safety valve", "shut", 70)
 valve(1230, 100); name(1230, 46, "Main steam", "valve"); value(1200, 115, "", "OPEN", 70)
 valve(1380, 100); name(1380, 64, "Turbine valve"); value(1345, 120, "", "100 %", 70)
 valve(1380, 250); name(1380, 225, "Bypass valve"); value(1345, 268, "", "0 %", 70)
-valve(1180, 350, true); name(1122, 335, "Auxiliary", "steam", "valve")
+valve(1300, 350, true); name(1245, 340, "Auxiliary", "steam", "valve")
 
 box(1480, 70, 160, 60, 4, ["Turbine"], true)
 box(1500, 14, 120, 38, 4, ["Turbine aux"], true)

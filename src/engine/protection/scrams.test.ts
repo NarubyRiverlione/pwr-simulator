@@ -10,7 +10,9 @@ const calm: Readings = {
   pressure: 155,
   flow: 100,
   marginToBoiling: 50,
-  valveOpen: false,
+  pressurizerValveOpen: false,
+  steamReliefValveOpen: false,
+  steamSafetyValveOpen: false,
   rodsIn: false,
 }
 

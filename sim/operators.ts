@@ -207,3 +207,16 @@ export const LOWERED_SETPOINT = 74
 export const lowerSetpoint: Operate = (snapshot, send) => {
   if (snapshot.plantTime === BY_HAND_AT) send({ type: "setBypassSetpoint", bar: LOWERED_SETPOINT })
 }
+
+// Raises power as in the golden path, then shuts the bypass by hand, with a scram at the same moment or without one
+export const shutBypass =
+  (shutAt: number, scram: boolean): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime < shutAt) raise(snapshot, send)
+    else if (snapshot.plantTime === shutAt) {
+      send({ type: "releaseRods" })
+      send({ type: "setBypassMode", mode: "manual" })
+      send({ type: "setBypassOpening", percent: 0 })
+      if (scram) send({ type: "scram" })
+    }
+  }

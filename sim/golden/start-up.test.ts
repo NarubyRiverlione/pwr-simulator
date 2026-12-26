@@ -18,7 +18,7 @@ function watch(scenario: NamedScenario) {
     const trouble = [
       s.scram !== null && "scram",
       (s.marginToBoiling <= 0 || s.end !== null) && "boiling or session ended",
-      (s.reliefValvesOpen || s.safetyValvesOpen) && "valve open",
+      (s.pressurizerReliefValvesOpen || s.pressurizerSafetyValvesOpen) && "valve open",
     ].filter((t) => t !== false)
     if (trouble.length > 0 && troubles.length < 5) troubles.push(`${second} s: ${trouble.join(", ")}`)
   })

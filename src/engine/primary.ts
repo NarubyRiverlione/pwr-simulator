@@ -1,6 +1,6 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass valve and the energy totals. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves and the energy totals. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { activeAlarms } from "./alarms.ts"
@@ -26,6 +26,8 @@ import type { PressurizerReadout } from "./pressurizer.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
 import { createSteamGenerator, FEEDWATER_ENTHALPY, steamGeneratorConductance } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
+import { createSteamValves } from "./steamValves.ts"
+import type { SteamValvesReadout } from "./steamValves.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
 
 // bar
@@ -40,6 +42,7 @@ export type PrimaryReadout = Pick<
   PressurizerReadout &
   SteamGeneratorReadout &
   BypassReadout &
+  SteamValvesReadout &
   Pick<PlantState, "pressureControl"> & {
     // bar
     readonly pressureSetpoint: number
@@ -91,6 +94,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const bypass = createBypass(boiling < start.coolantAverage ? atStart / passes : 0, record)
   const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, atStart, leaving)
+  const steamValves = createSteamValves()
   let loop: LoopState = loopAtRest(
     start.coolantAverage,
     start.fuel,
@@ -149,7 +153,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       loop = state
       const inSteam = steamGenerator.pressure()
       bypass.step(inSteam, dt)
-      const steamed = steamGenerator.step(heat.steamGenerator, bypassFlow(bypass.opening(), inSteam), dt)
+      const leaving = bypassFlow(bypass.opening(), inSteam) + steamValves.step(inSteam)
+      const steamed = steamGenerator.step(heat.steamGenerator, leaving, dt)
       const average = coolantAverage(loop)
       const before = mass
       mass = loopMass(average)
@@ -205,7 +210,9 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     coolantMass: () => mass,
     inService: () => residualHeatRemoval,
     controlling: () => pressureControl,
-    valveOpen: () => activeAlarms(pressurizer.readout()).length > 0,
+    pressurizerValveOpen: () => activeAlarms(pressurizer.readout()).length > 0,
+    steamPressure: steamGenerator.pressure,
+    steamValves: steamValves.readout,
     pressure: pressurizer.pressure,
     readout: (): PrimaryReadout => {
       const vessel = pressurizer.readout()
@@ -213,6 +220,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         ...vessel,
         ...steamGenerator.readout(),
         ...bypassReadout(),
+        ...steamValves.readout(),
         pressureControl,
         pressureSetpoint: pressureSetpoint(coolantAverage(loop)),
         alarms: activeAlarms(vessel),

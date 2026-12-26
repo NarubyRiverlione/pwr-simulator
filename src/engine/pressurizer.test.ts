@@ -124,19 +124,22 @@ describe("surge and level", () => {
   })
 })
 
-describe("relief and safety valves", () => {
+describe("pressurizer relief and safety valves", () => {
   it.each([
     [161.9, false, false],
     [162.1, true, false],
     [172.5, true, true],
   ])("at %d bar", (pressure, relief, safety) => {
-    expect(vessel(pressure).run(0.1)).toMatchObject({ reliefValvesOpen: relief, safetyValvesOpen: safety })
+    expect(vessel(pressure).run(0.1)).toMatchObject({
+      pressurizerReliefValvesOpen: relief,
+      pressurizerSafetyValvesOpen: safety,
+    })
   })
 
   it.each([163, 175])("open by themselves at %d bar without control, then close", (pressure) => {
     const { run, energy } = vessel(pressure)
     const after = run(120)
-    expect(after).toMatchObject({ reliefValvesOpen: false, safetyValvesOpen: false })
+    expect(after).toMatchObject({ pressurizerReliefValvesOpen: false, pressurizerSafetyValvesOpen: false })
     // The water flashes back some of the pressure after the valves close
     expect(after.pressure).toBeLessThan(162)
     expect(after.pressure).toBeGreaterThan(140)
@@ -150,11 +153,11 @@ describe("relief and safety valves", () => {
     expect(loop.readout().alarms).toEqual([])
     loop.step(0.1, 0)
     expect(loop.readout()).toMatchObject({
-      reliefValvesOpen: true,
+      pressurizerReliefValvesOpen: true,
       alarms: [{ id: VALVE_ALARM, state: "new" }],
     })
     for (let i = 0; i < 600; i++) loop.step(0.1, 0)
-    expect(loop.readout()).toMatchObject({ reliefValvesOpen: false, alarms: [] })
+    expect(loop.readout()).toMatchObject({ pressurizerReliefValvesOpen: false, alarms: [] })
   })
 })
 
@@ -201,11 +204,15 @@ describe("pressurizer in the plant", () => {
     expect(loop.readout().spray).toBe(0)
   })
 
-  it("leaves a high pressure to the relief valve with all pumps off", () => {
+  it("leaves a high pressure to the pressurizer relief valve with all pumps off", () => {
     const loop = highPressure(163, [])
-    expect(loop.readout()).toMatchObject({ spray: 0, reliefValvesOpen: true, safetyValvesOpen: false })
+    expect(loop.readout()).toMatchObject({
+      spray: 0,
+      pressurizerReliefValvesOpen: true,
+      pressurizerSafetyValvesOpen: false,
+    })
     for (let i = 0; i < 600; i++) loop.step(0.1, 0)
-    expect(loop.readout()).toMatchObject({ spray: 0, reliefValvesOpen: false })
+    expect(loop.readout()).toMatchObject({ spray: 0, pressurizerReliefValvesOpen: false })
     expect(loop.pressure()).toBeLessThan(162)
   })
 

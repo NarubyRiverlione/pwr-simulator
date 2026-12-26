@@ -7,6 +7,7 @@ export type { Command, CommandResult, Engine, LogEntry, PlaybackSpeed, Snapshot 
 export { PRESET_NAMES } from "./presets.ts"
 export type { Bank, PresetId } from "./presets.ts"
 export { formatLimitValue, SESSION_LIMITS } from "./sessionEnd.ts"
+export type { SteamPressureZone } from "./steamValves.ts"
 export type { SessionEnd, SessionLimit } from "./sessionEnd.ts"
 export { ALARMS } from "./protection/alarms.ts"
 export type { AlarmId, AlarmState } from "./protection/alarms.ts"

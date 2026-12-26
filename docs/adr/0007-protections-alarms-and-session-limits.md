@@ -7,7 +7,7 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 - No control bank can be withdrawn until all shutdown banks are fully out. It is a hard rule with no alarm: a status LCD on the board says why.
 - One scram reset, possible once all rods are in and no scram condition is true, with no separate relatching.
 
-Relief and safety valves act on their own and never stick.
+The relief and safety valves of the pressurizer act on their own and never stick, and so do the steam relief and safety valves ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Their alarms are "Pressurizer relief or safety valve open", "Steam relief valve open" and "Steam safety valve open".
 
 The withdrawal block on a short period comes and goes about once a second while the lever is held against it, as the period lengthens when the rods stop. The block follows the period, but the status LCD and the alarm hold it until the lever is let go, so that it is one alarm and not a hundred. The coolant cold alarm likewise stands from the try until the lever is let go.
 

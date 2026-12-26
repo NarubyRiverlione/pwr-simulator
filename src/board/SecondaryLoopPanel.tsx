@@ -4,6 +4,7 @@
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { BypassControl } from "./BypassControl.tsx"
+import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
@@ -22,9 +23,25 @@ export function SecondaryLoopPanel({
           <h2>Steam</h2>
           <div className="readings stacked">
             <Reading name="Steam pressure" value={`${snapshot.steamPressure.toFixed(1)} bar`}>
-              <Scale gauge="steamPressure" value={snapshot.steamPressure} limits={snapshot.limits} />
+              <Scale
+                gauge="steamPressure"
+                value={snapshot.steamPressure}
+                limits={snapshot.steamPressureZones}
+              />
             </Reading>
             <Reading name="Steam flow" value={`${snapshot.steamFlow.toFixed(0)} kg/s`} />
+          </div>
+          <div className="controls">
+            <Lamp
+              name="Steam relief valve lamp"
+              lit={snapshot.steamReliefValveOpening > 0}
+              state={["Steam relief valve open", "Steam relief valve shut"]}
+            />
+            <Lamp
+              name="Steam safety valve lamp"
+              lit={snapshot.steamSafetyValvesOpen > 0}
+              state={["Steam safety valve open", "Steam safety valve shut"]}
+            />
           </div>
         </section>
         <section aria-label="Feedwater" className="plate">

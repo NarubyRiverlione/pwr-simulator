@@ -22,8 +22,10 @@ export type Readings = {
   readonly flow: number
   // K the coolant leaving the core is below boiling
   readonly marginToBoiling: number
-  // A relief or safety valve is open
-  readonly valveOpen: boolean
+  // A pressurizer relief or safety valve is open
+  readonly pressurizerValveOpen: boolean
+  readonly steamReliefValveOpen: boolean
+  readonly steamSafetyValveOpen: boolean
   // All rods are fully in
   readonly rodsIn: boolean
 }

@@ -26,7 +26,7 @@ function watched(seen: Seen) {
     seen.most = Math.max(seen.most, snapshot.steamPressure)
     if (snapshot.bypassOpening > 0) seen.opened ??= snapshot.steamPressure
     seen.margin = Math.min(seen.margin, saturationTemperature(snapshot.pressure) - snapshot.hotLeg)
-    seen.valveOpened ||= snapshot.reliefValvesOpen || snapshot.safetyValvesOpen
+    seen.valveOpened ||= snapshot.pressurizerReliefValvesOpen || snapshot.pressurizerSafetyValvesOpen
     // Hot standby: the steam generator steams and the pressure has arrived
     if (seen.reached === null && snapshot.steamFlow > 0 && snapshot.pressure > 154)
       seen.reached = snapshot.plantTime

@@ -281,7 +281,11 @@ describe("scrams and alarm on power", () => {
   it("lets power pass 25 % with both blocked, and brings the blocks back when power falls", () => {
     const engine = createEngine("critical")
     raise(engine, 50, BOTH, () => engine.snapshot().power > 45)
-    expect(engine.snapshot()).toMatchObject({ scram: null, alarms: [] })
+    // More than the 40 % the bypass takes: the pressure rises and the steam relief valve opens
+    expect(engine.snapshot()).toMatchObject({
+      scram: null,
+      alarms: [{ id: "steam-relief-open", state: "new" }],
+    })
     expect(engine.snapshot().blockedScrams).toEqual(["source-range", ...BOTH])
     engine.send({ type: "scram" })
     until(engine, () => !engine.snapshot().blockedScrams.includes("intermediate-range"))
@@ -390,7 +394,7 @@ describe("playback", () => {
   })
 })
 
-describe("relief or safety valve alarm", () => {
+describe("pressurizer relief or safety valve alarm", () => {
   it("comes on while a valve is open, and follows the alarm life cycle", () => {
     const came: boolean[] = []
     const protection = createProtection([], () => undefined)
@@ -402,18 +406,20 @@ describe("relief or safety valve alarm", () => {
       pressure: 155,
       flow: 100,
       marginToBoiling: 50,
-      valveOpen: false,
+      pressurizerValveOpen: false,
+      steamReliefValveOpen: false,
+      steamSafetyValveOpen: false,
       rodsIn: false,
     }
     const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
-    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
     expect(state()).toEqual([[VALVE_ALARM, "new"]])
     protection.acknowledge()
-    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
     expect(state()).toEqual([[VALVE_ALARM, "acknowledged"]])
     protection.update(calm, false)
     expect(state()).toEqual([])
-    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
     protection.update(calm, false)
     expect(state()).toEqual([[VALVE_ALARM, "cleared"]])
     expect(came).toEqual([true, false, true])

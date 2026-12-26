@@ -31,7 +31,7 @@ Epic 1, the reactor:
 
 Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop:
 
-- **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and relief valves.
+- **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and steam relief and safety valves.
 - **M2.2 Condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject.
 - **M2.3 Condensate and feedwater pumps:** pumps and valves operated by hand, a stand-in heater, and a real steam generator level.
 - **M2.4 Control and protection:** automatic level control, level alarms, the low level scram and pump trips.

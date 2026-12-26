@@ -57,6 +57,26 @@ describe("secondary loop panel", () => {
     expect(within(placeholder).queryByRole("button")).toBeNull()
   })
 
+  it("has a lamp for the steam relief valve and one for the safety valves", () => {
+    show()
+    expect(text("Steam relief valve lamp")).toBe("Steam relief valve shut")
+    expect(text("Steam safety valve lamp")).toBe("Steam safety valve shut")
+    cleanup()
+    show({ steamReliefValveOpening: 12, steamSafetyValvesOpen: 1 })
+    expect(text("Steam relief valve lamp")).toBe("Steam relief valve open")
+    expect(text("Steam safety valve lamp")).toBe("Steam safety valve open")
+  })
+
+  it("shows the opening pressures on the steam pressure scale", () => {
+    show()
+    const scale = screen.getByRole("img", { name: "steamPressure scale" })
+    const bands = [...scale.querySelectorAll("[data-at]")]
+    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
+      ["band-alarm", "78.6"],
+      ["band-scram", "82.7"],
+    ])
+  })
+
   it("marks the bypass limit at this pressure on the scale of the heat", () => {
     show()
     const scale = screen.getByRole("img", { name: "bypassHeat scale" })

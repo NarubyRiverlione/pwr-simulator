@@ -44,14 +44,14 @@ export function PressurizerControls({
       </div>
       <div className="controls">
         <Lamp
-          name="Relief valve lamp"
-          lit={snapshot.reliefValvesOpen}
-          state={["Relief valves open", "Relief valves shut"]}
+          name="Pressurizer relief valve lamp"
+          lit={snapshot.pressurizerReliefValvesOpen}
+          state={["Pressurizer relief valves open", "Pressurizer relief valves shut"]}
         />
         <Lamp
-          name="Safety valve lamp"
-          lit={snapshot.safetyValvesOpen}
-          state={["Safety valves open", "Safety valves shut"]}
+          name="Pressurizer safety valve lamp"
+          lit={snapshot.pressurizerSafetyValvesOpen}
+          state={["Pressurizer safety valves open", "Pressurizer safety valves shut"]}
         />
       </div>
     </section>

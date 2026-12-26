@@ -1,6 +1,6 @@
 # Free steam pressure, with a bypass valve and steam relief and safety valves
 
-**Status: accepted, being built in M2.1. Built so far: the free steam pressure, the bypass valve in automatic with its setpoint and in manual, and the knob that sets both.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
+**Status: accepted, being built in M2.1. Built so far: the free steam pressure, the bypass valve in automatic with its setpoint and in manual, the knob that sets both, and the steam relief and safety valves with their alarms.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
 
 Until now the steam generator held a set pressure and made whatever steam flow that took. In M2.1 the pressure becomes a result: the valves set the steam flow, and the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Feedwater stays automatic, and the steam that leaves is gone from the model.
 
@@ -20,7 +20,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 ## Steam relief and safety valves
 
 - **Steam relief valves:** the four as one, automatic, opening gradually from 78.6 bar to fully open at 80.6 bar (A). Together they pass about 16 % of full-load flow. Hand control comes with M2.2, where the bypass can be blocked and they are the only way to cool down.
-- **Steam safety valves:** five steps at 82.7, 83.5, 84.4, 85.3 and 86.1 bar (the last two A), automatic only. Each step opens at once and closes 5 % below its setting (A). Together they pass full-load flow (A).
+- **Steam safety valves:** five steps at 82.7, 83.5, 84.4, 85.3 and 86.1 bar (the last two A), automatic only. Each step opens at once and closes 5 % below its setting (A). Together they pass full-load flow (A), rated at 82.7 bar (A): the lowest pressure at which a step opens, so none passes less than its fifth when it opens.
 - The pressurizer has such valves too, so the names always say which: steam relief valve, pressurizer relief valve, and the same for the safety valves.
 
 ## Board

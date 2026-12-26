@@ -12,6 +12,7 @@ import {
   lowerSetpoint,
   raise,
   scramAndRestart,
+  shutBypass,
   startPumps,
   startUp,
   swapPreset,
@@ -42,6 +43,8 @@ export const RESTORE_AT = HOUR
 export const SHORT_RESTORE_AT = 1200
 // Plant time at which pump 1 is lost
 export const PUMP_LOST_AT = HOUR
+// Plant time at which the bypass is shut by hand, at about 30 %
+export const BYPASS_SHUT_AT = HOUR
 
 const named = (name: string, description: string, scenario: Scenario): NamedScenario => ({
   name,
@@ -166,6 +169,16 @@ export const SCENARIOS = {
     seconds: 3 * HOUR,
     operate: diluteShutDown(60_000),
     compareSpeeds: false,
+  }),
+  "scram-bypass-shut": named("scram-bypass-shut", "Edge: scram at about 30 % with the bypass shut", {
+    preset: "critical",
+    seconds: BYPASS_SHUT_AT + 900,
+    operate: shutBypass(BYPASS_SHUT_AT, true),
+  }),
+  "bypass-shut": named("bypass-shut", "Edge: the bypass shut by hand at about 30 %", {
+    preset: "critical",
+    seconds: BYPASS_SHUT_AT + 900,
+    operate: shutBypass(BYPASS_SHUT_AT, false),
   }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",

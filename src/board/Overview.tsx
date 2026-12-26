@@ -62,6 +62,8 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe hot" d="M560 230 V180" />
       <path className="pipe branch" d="M430 230 V440" />
       <path className="pipe steam" d="M955 140 V100 H1212" />
+      {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
+      <path className="pipe steam" d="M1045 100 V320 H1130 M1045 230 H1130" />
       <path className="pipe cold" d="M1150 560 H955 V480" />
       <text x={1218} y={105}>
         steam out
@@ -183,6 +185,24 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       <Value x={1005} y={46} width={115} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
+      </Value>
+      {link(
+        "secondary",
+        "Steam relief valve",
+        <path className="body" d="M1072 217 L1108 243 V217 L1072 243 Z" />,
+      )}
+      <Value x={1140} y={217} width={125} name="Steam relief valve">
+        {snapshot.steamReliefValveOpening > 0
+          ? `open ${Math.max(snapshot.steamReliefValveOpening, 1).toFixed(0)} %`
+          : "shut"}
+      </Value>
+      {link(
+        "secondary",
+        "Steam safety valve",
+        <path className="body" d="M1072 307 L1108 333 V307 L1072 333 Z" />,
+      )}
+      <Value x={1140} y={307} width={125} name="Steam safety valve">
+        {snapshot.steamSafetyValvesOpen > 0 ? `${snapshot.steamSafetyValvesOpen} of 5 open` : "shut"}
       </Value>
       {link("secondary", "Bypass valve", <path className="body" d="M1147 87 L1183 113 V87 L1147 113 Z" />)}
       <Value x={1120} y={145} width={90} name="Bypass valve">

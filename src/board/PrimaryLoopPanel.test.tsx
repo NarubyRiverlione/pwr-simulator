@@ -69,8 +69,8 @@ describe("primary loop panel", () => {
       heaters: 228,
       spray: 0,
       pressureControl: true,
-      reliefValvesOpen: false,
-      safetyValvesOpen: false,
+      pressurizerReliefValvesOpen: false,
+      pressurizerSafetyValvesOpen: false,
     })
     expect(text("Primary pressure")).toBe("155.0 bar")
     expect(text("Pressure setpoint")).toBe("155.0 bar")
@@ -78,13 +78,13 @@ describe("primary loop panel", () => {
     expect(text("Heater power")).toBe("228 kW")
     expect(text("Spray")).toBe("0 %")
     expect(text("Pressure control lamp")).toBe("On")
-    expect(text("Relief valve lamp")).toBe("Relief valves shut")
-    expect(text("Safety valve lamp")).toBe("Safety valves shut")
+    expect(text("Pressurizer relief valve lamp")).toBe("Pressurizer relief valves shut")
+    expect(text("Pressurizer safety valve lamp")).toBe("Pressurizer safety valves shut")
     cleanup()
-    show({ pressureControl: false, reliefValvesOpen: true, safetyValvesOpen: true })
+    show({ pressureControl: false, pressurizerReliefValvesOpen: true, pressurizerSafetyValvesOpen: true })
     expect(text("Pressure control lamp")).toBe("Off")
-    expect(text("Relief valve lamp")).toBe("Relief valves open")
-    expect(text("Safety valve lamp")).toBe("Safety valves open")
+    expect(text("Pressurizer relief valve lamp")).toBe("Pressurizer relief valves open")
+    expect(text("Pressurizer safety valve lamp")).toBe("Pressurizer safety valves open")
     for (const name of ["Pressure control on", "Pressure control off"])
       fireEvent.click(screen.getByRole("button", { name }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([

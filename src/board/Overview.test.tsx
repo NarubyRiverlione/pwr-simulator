@@ -68,6 +68,8 @@ describe("overview diagram", () => {
     ["Residual heat removal", "Primary loop"],
     ["Steam generator", "Secondary loop"],
     ["Bypass valve", "Secondary loop"],
+    ["Steam relief valve", "Secondary loop"],
+    ["Steam safety valve", "Secondary loop"],
   ])("opens a panel from the part %s", async (part, heading) => {
     show()
     // jsdom does not follow SVG links, so the test goes to the address the link holds
@@ -92,7 +94,9 @@ describe("overview diagram", () => {
     ["short-period", "Reactor"],
     ["coolant-cold", "Reactor"],
     ["power-high", "Reactor"],
-    ["relief-or-safety-valve-open", "Pressurizer"],
+    ["pressurizer-valve-open", "Pressurizer"],
+    ["steam-relief-open", "Steam generator"],
+    ["steam-safety-open", "Steam generator"],
     ["margin-low", "Reactor"],
     ["pressure-low", "Pressurizer"],
     ["pressure-high", "Pressurizer"],
@@ -111,6 +115,22 @@ describe("overview diagram", () => {
     expect(lamp("Reactor", "new")).toBe(true)
     expect(lamp("Pressurizer", "new")).toBe(true)
     expect(lamp("Reactor coolant pumps", "new")).toBe(true)
+    expect(lamp("Steam generator", "new")).toBe(true)
+  })
+
+  it("shows the state of the steam relief and safety valves", () => {
+    const state = (name: string) => screen.getByRole("group", { name }).textContent
+    show()
+    expect(state("Steam relief valve")).toBe("Steam relief valveshut")
+    expect(state("Steam safety valve")).toBe("Steam safety valveshut")
+    cleanup()
+    show({ steamReliefValveOpening: 43.2, steamSafetyValvesOpen: 2 })
+    expect(state("Steam relief valve")).toBe("Steam relief valveopen 43 %")
+    expect(state("Steam safety valve")).toBe("Steam safety valve2 of 5 open")
+    cleanup()
+    // Barely open is not shown as 0 %
+    show({ steamReliefValveOpening: 0.2 })
+    expect(state("Steam relief valve")).toBe("Steam relief valveopen 1 %")
   })
 
   it("shows the most urgent of a part's alarms", () => {

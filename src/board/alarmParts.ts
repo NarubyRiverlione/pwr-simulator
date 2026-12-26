@@ -16,11 +16,18 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "pressure-low": "pressurizer",
   "pressure-high": "pressurizer",
   "flow-low": "pumps",
-  "relief-or-safety-valve-open": "pressurizer",
+  "pressurizer-valve-open": "pressurizer",
+  "steam-relief-open": "steamGenerator",
+  "steam-safety-open": "steamGenerator",
 }
 
 // As serious as a scram. A choice of the board: the engine has no severity
-const CRITICAL: ReadonlySet<AlarmId> = new Set(["scram", "relief-or-safety-valve-open", "margin-low"])
+const CRITICAL: ReadonlySet<AlarmId> = new Set([
+  "scram",
+  "pressurizer-valve-open",
+  "steam-safety-open",
+  "margin-low",
+])
 
 export const isCritical = (id: AlarmId): boolean => CRITICAL.has(id)
 

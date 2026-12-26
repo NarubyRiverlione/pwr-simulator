@@ -47,11 +47,27 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: feedwater into the steam generator, steam out of it through the bypass valve.
+The water and steam side of the plant: feedwater into the steam generator, steam out of it through the bypass valve, and through the steam relief and safety valves when that is not enough.
 
 **Bypass valve**:
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
 _Avoid_: Steam dump, dump valve
+
+**Steam relief valve**:
+A valve that lets steam from the steam generators out to the atmosphere. It opens as far as the steam pressure asks.
+_Avoid_: Relief valve (without saying which), atmospheric dump valve
+
+**Steam safety valve**:
+A spring valve that lets steam from the steam generators out to the atmosphere when the steam relief valve is not enough. It opens at once and closes only well below the pressure that opened it.
+_Avoid_: Safety valve (without saying which)
+
+**Pressurizer relief valve**:
+The valve that opens first when the pressure of the primary loop is too high.
+_Avoid_: Relief valve (without saying which), PORV
+
+**Pressurizer safety valve**:
+The valve that opens when the pressurizer relief valve cannot hold the primary pressure.
+_Avoid_: Safety valve (without saying which)
 
 **Room on the bypass**:
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
