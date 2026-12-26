@@ -208,6 +208,16 @@ Good to know:
 - On `DevBox` with coverage, the hot range test went from 32.5 s to 2.0 s and the withdrawal block test from 22.7 s to 0.3 s. Both start warm, as the ticket asks, and both were seen to fail when the engine was made wrong on purpose.
 - `pnpm test` as a whole takes as long as before there, about 5.5 minutes: the golden scenarios set its length.
 
+### #84 board.css split by panel
+
+- Nothing should look different: a look at the four pages, a reference card, the preset menu, the event log and a session end, at 1920 and 1280 px.
+
+Good to know:
+
+- `src/board/board.css` now holds only the list of imports; the styles are in `src/board/styles/`. A new panel needs one new file and one line in `board.css`.
+- The worker compared 94 states at each width, and the coordinator repeated it for the four pages with two presets, the preset menu, a card and the event log: no style differs. The built stylesheet has the same 176 rules.
+- Knip does not read CSS, so an `@import` of a missing file is not found by `pnpm lint:ci`.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
