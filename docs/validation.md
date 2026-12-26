@@ -453,6 +453,18 @@ Good to know:
 - The expected alarms of `cooling-water-lost` and of the bypass shut by hand got "Alarm: Hotwell level low" as last line, as approved. No recorded run changed.
 - CRAP above 6: `Scale` and `equipmentCommand` 7. `Overview`, `lamp`, `link` and `unblocked` got no score, as the tool could not match their coverage.
 
+### #109 Cool down on the steam relief valves without a condenser
+
+- Hot standby, stop the four cooling water pumps: the bypass shuts and its status text gives the cause. Put the steam relief valve on manual at about 3 % and open it further every ten minutes, to hold about 14 kg/s of steam: the coolant cools at about 28 K/h and the storage tank falls. Below 177 °C and 30 bar residual heat removal can take over; then shut the relief valve.
+- Or look at the report: `pnpm sim relief-cool-down`, then `pnpm sim:view relief-cool-down`.
+
+Good to know:
+
+- Measured: residual heat removal takes over after 4 h 11 min. Over any half hour, after the first, the rate is 27.6 to 29.9 K/h; the first half hour is slower, about 22 K/h. 227 t of steam is lost: 177 t from the tank, 36 t from the hotwell and 14 t from the steam generators.
+- ADR 0012 marks M2.2 as done: both parts of its "done when" hold.
+- New recorded run `relief-cool-down`. No existing recorded run or expected value changed.
+- CRAP above 6: `approachByDilution` 10, not changed here.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
