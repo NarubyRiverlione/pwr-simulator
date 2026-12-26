@@ -11,6 +11,10 @@ What the owner still has to check or decide about finished work. The tickets the
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, and that of #104 in #111. New ones are listed here.
 
 - **Q103.1** The heat-up card has two steps more since M2.2 and is about 41 px too tall for a window of 1280 × 720: the last step and the note need scrolling. How should it fit again? a) A small ticket for the layout: another place or tighter rows, with both steps kept. b) Merge the steps for the cooling water and the vacuum pumps, which gains 20 px, so it still needs tighter rows. c) Leave it. Recommended: a.
+- **Q105.1** How warm is the water in the hotwell? As built in #105 it is mixed from the condensate and the makeup, so cold makeup cools it. Ticket #106 says to take all of it at the temperature of the condenser, as the real condensers reheat the condensate. a) Keep the mixing: the heat balance of #106 closes by itself. b) At the temperature of the condenser: closer to the real plant, but the heat that warms the makeup then has to be counted, or it shows as a gap. Recommended: a. #106 waits for this.
+- **Q105.2** The water in the storage tank is at 12 °C (A), as the sea. Is that right? Recommended: yes.
+- **Q105.3** With reject on SHUT a full hotwell still takes the condensate and reads above 100 %. Is that right? Recommended: yes, as the water has nowhere else to go and the warning at 70 % comes long before.
+- **Q105.4** The overview shows the hotwell, but not the tank, makeup and reject; the mockup draws makeup and reject. Are they wanted there? Recommended: no, the page "Condenser" has them.
 
 ## To check per ticket
 
@@ -412,6 +416,20 @@ Good to know:
 - The flow fades in over the first 0.001 bar above 1.013 bar (A). With a plain cut-off the steam and feedwater flow on the board switched between 0 and about 4 kg/s several times a second on a heated plant at the atmosphere. The coordinator chose this; ADR 0013 has the reason.
 - No recorded run and no expected value of a golden or edge run changed.
 - CRAP: no method above 6.
+
+### #105 Hotwell and condensate storage tank, with makeup and reject
+
+- Page "Condenser", 10 % power: hotwell 50 %, tank 1700 m³. Put makeup on OPEN: the hotwell rises and the tank falls; back on AUTO it passes nothing. The same the other way with reject.
+- Overview: the hotwell with its level is below the condenser, and the feedwater line starts there.
+- 10 % power, stop all cooling water pumps and open the steam relief valve fully by hand: the tank is empty after about 1 h 55 min of plant time, the hotwell some 7 minutes later, and the feedwater then stops.
+
+Good to know:
+
+- **Fault until #108 is done:** about 20 minutes after the feedwater has stopped the steam generators are dry, and the simulator stops with an error. #108 ends the session before that.
+- Every golden and edge run now checks at every second that the water of the steam generators, hotwell, tank and what was lost to the atmosphere adds up.
+- The water has one density, 1000 kg/m³ (A).
+- New edge run `condensate-runs-out`. No recorded run and no existing expected value changed.
+- CRAP above 6: `approachByDilution` and `runScenario` 10, `check` 9, `play`, `Scale` and `equipmentCommand` 7. `Overview`, `lamp`, `link` and `available` got no score, as the tool could not match their coverage.
 
 ## Not tested yet
 
