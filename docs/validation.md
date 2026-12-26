@@ -179,9 +179,9 @@ Good to know:
 - The test "keeps running into the hot range as the pressure follows" in `src/engine/primary.test.ts` can pass its 30 s limit when measured for coverage on a slower machine. The full `pnpm test` passed on the laptop.
 - No recorded run changed. CRAP above 6: `keyDown` 9, as before.
 
-### #79 Bypass alarms, and the room on the bypass on the reactor page
+### #79 Bypass alarms
 
-- Reactor page: "Heat to steam generators" with its scale, yellow from 80 % of the bypass limit and red from the limit. It stands beside "Coolant" at 1920 px and under "Rod control" at 1280 px. Is that the place you want?
+- Reactor page: "Room on the bypass" is gone. "Boron" stands beside "Coolant" at 1920 px and on the left at 1280 px. The heat scale, yellow from 80 % of the bypass limit and red from the limit, is on the secondary loop page.
 - Raise power slowly past 44 %: "Bypass near its limit" comes on at about 36 %, "Bypass at its limit" at about 45 % and "Steam relief valve open" at about 47 %.
 - Overview: a lamp at the bypass valve lights yellow with either alarm.
 - The annunciator has fourteen tiles: one row at 1920 px, two rows when unfolded at 1280 px. #91 will rearrange it.
@@ -190,7 +190,6 @@ Good to know:
 
 - In the scenario the reactor settles at 49.9 % and 79.1 bar, with the safety valves shut and no scram.
 - During the known swing around the shut-off temperature (ADR 0013) both alarms come on about 40 times in 20 minutes.
-- The reactor page at 1280 px scrolled already and is now somewhat longer.
 - The bypass limit reads the feedwater enthalpy from a table, within 0.01 kJ/kg: without it every engine step took 25 % longer. Nothing in the plant follows from it.
 - No recorded run changed. The list of alarms of `cool-down` did (Q79.2).
 - CRAP above 6: the unchanged `approachByDilution` 10, and `Scale` 7.

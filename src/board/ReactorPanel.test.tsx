@@ -47,27 +47,15 @@ describe("Reactor panel", () => {
     expect(screen.getByLabelText("Status").textContent).toBe("")
   })
 
-  const bypass = {
-    steamGeneratorHeat: 30.4,
-    bypassLimit: 44.3,
-    bypassHeatZones: [{ gauge: "bypassHeat", level: "alarm", side: "above", at: 35.4 }],
-  } as const
-
   it.each([
-    [1280, "side-column right"],
+    [1280, "side-column left"],
     [1920, "coolant-row"],
-  ])("shows the heat to the steam generators against the bypass limit at %i px", (width, place) => {
+  ])("has the boron readings, and no room on the bypass, at %i px", (width, place) => {
     vi.stubGlobal("matchMedia", () => ({ matches: width < 1600 }))
-    render(<Board snapshot={{ ...snapshot, ...bypass }} send={send} />)
-    const plate = screen.getByRole("region", { name: "Room on the bypass" })
-    expect(plate.parentElement?.className).toBe(place)
-    expect(screen.getByLabelText("Heat to steam generators").textContent).toBe("30.4 %")
-    const scale = screen.getByRole("img", { name: "bypassHeat scale" })
-    const bands = [...scale.querySelectorAll("[data-at]")]
-    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
-      ["band-alarm", "35.4"],
-      ["band-scram", "44.3"],
-    ])
+    render(<Board snapshot={snapshot} send={send} />)
+    const plate = screen.getByLabelText("Boron concentration").closest("section")
+    expect(plate?.parentElement?.className).toBe(place)
+    expect(screen.queryByLabelText("Heat to steam generators")).toBeNull()
     vi.unstubAllGlobals()
   })
 

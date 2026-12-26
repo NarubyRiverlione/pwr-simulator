@@ -55,7 +55,7 @@
   flex: 1;
 }
 
-.coolant-row > [aria-label="Room on the bypass"] {
+.coolant-row > .boron-readings {
   width: 20rem;
 }
 

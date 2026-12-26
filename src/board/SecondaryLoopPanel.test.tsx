@@ -70,6 +70,16 @@ describe("secondary loop panel", () => {
     expect(text("Steam safety valve lamp")).toBe("Steam safety valve open")
   })
 
+  it("shows the heat to the steam generators against the bypass limit", () => {
+    show()
+    const scale = screen.getByRole("img", { name: "bypassHeat scale" })
+    const bands = [...scale.querySelectorAll("[data-at]")]
+    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
+      ["band-alarm", "31.8"],
+      ["band-scram", "39.8"],
+    ])
+  })
+
   it("shows the opening pressures on the steam pressure scale", () => {
     show()
     const scale = screen.getByRole("img", { name: "steamPressure scale" })
