@@ -49,7 +49,7 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
       <button type="button" className="scram" onClick={() => send({ type: "scram" })}>
         SCRAM
       </button>
-      <Annunciator alarms={snapshot.alarms} send={send} />
+      <Annunciator alarms={snapshot.alarms} ended={snapshot.end !== null} send={send} />
     </header>
   )
 }

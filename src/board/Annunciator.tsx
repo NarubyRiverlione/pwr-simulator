@@ -1,7 +1,7 @@
 /**
  * The annunciator on every page: a row with a tile per red alarm, the "All" button and the one acknowledge button of
  * the board. "All" opens the yellow warnings over the page, a row per system, and is lit like a tile by the most
- * urgent of them. The lamp states come from the snapshot.
+ * urgent of them. The end of a session closes the panel once. The lamp states come from the snapshot.
  */
 import { useState } from "react"
 import { ALARMS } from "../engine/index.ts"
@@ -14,10 +14,16 @@ import { useHorn } from "./useHorn.ts"
 const RED = ALARMS.filter(({ id }) => isCritical(id))
 const WARNINGS = ALARMS.filter(({ id }) => !isCritical(id))
 
-type Props = Pick<Snapshot, "alarms"> & { send: (command: Command) => void }
+type Props = Pick<Snapshot, "alarms"> & { ended: boolean; send: (command: Command) => void }
 
-export function Annunciator({ alarms, send }: Props) {
+export function Annunciator({ alarms, ended, send }: Props) {
   const [open, setOpen] = useState(false)
+  // Closed at the moment the session ends, so that it does not hide the end-of-session panel
+  const [wasEnded, setWasEnded] = useState(ended)
+  if (ended !== wasEnded) {
+    setWasEnded(ended)
+    if (ended) setOpen(false)
+  }
   useHorn(alarms.some(({ state }) => state === "new"))
   const warned = mostUrgent(alarms.filter(({ id }) => !isCritical(id)))
 

@@ -106,6 +106,28 @@ describe("Annunciator", () => {
     expect(panelOpen()).toBe(true)
   })
 
+  it("closes the panel when a session ends, and All opens it again", () => {
+    const end = { limit: "boiling", time: 3725.4, value: 342.6 } as const
+    const { rerender } = render(board())
+    fireEvent.click(button("All"))
+    rerender(board({ end }))
+    expect(panelOpen()).toBe(false)
+    fireEvent.click(button("All"))
+    rerender(board({ end }))
+    expect(panelOpen()).toBe(true)
+    // A preset load ends the end: the panel stays as it is
+    rerender(board())
+    expect(panelOpen()).toBe(true)
+    rerender(board({ end }))
+    expect(panelOpen()).toBe(false)
+    rerender(board())
+    expect(panelOpen()).toBe(false)
+    fireEvent.click(button("All"))
+    fireEvent.click(button("All"))
+    rerender(board({ end }))
+    expect(panelOpen()).toBe(false)
+  })
+
   it("names the full alarm, with the first cause of a scram, in the tooltip and the accessible name", () => {
     render(board(scrammed))
     fireEvent.click(button("All"))
