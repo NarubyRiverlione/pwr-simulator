@@ -142,6 +142,15 @@ Good to know:
 - The bypass opening is no longer the heat divided by the bypass limit: the limit uses the warmer feedwater of a fully open valve.
 - CRAP above 6: only the unchanged `approachByDilution` 10.
 
+### #83 Engine: stale and duplicate state
+
+- Nothing to see in the app: it behaves as before.
+
+Good to know:
+
+- No recorded run changed. The coordinator compared the runs `raise-power`, `steam-by-hand`, `lower-setpoint` and `bypass-shut` before and after: identical to the last digit.
+- CRAP above 6, all in `src/engine/rods/drive.ts` and only touched in a parameter type: `driveLever` 10, `driveGroup`, `advance`, `hold` and `move` 7. `driveLever` is the subject of #70.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
