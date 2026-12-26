@@ -186,6 +186,14 @@ describe("knob", () => {
     expect(changed).not.toHaveBeenCalled()
   })
 
+  it("changes nothing by a tap up at a limit below 100 %", () => {
+    render(<Held start={25} max={25} />)
+    down("ArrowRight")
+    pass(300)
+    up("ArrowRight")
+    expect(changed).not.toHaveBeenCalled()
+  })
+
   it("gives no step for the repeat of a held key", () => {
     render(<Held start={50} />)
     down("ArrowRight")
