@@ -17,6 +17,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q86.1** The card "Bypass limit" gives a rule of thumb: about 0.6 % of full power per bar. It is at most 1.5 % of full power off, at 76.3 bar, where it says 45.8 % and the limit is 44.3 %. Keep it, or leave it out, as the table gives the figures?
 - **Q91.1** The open warnings panel is as wide as the header, with its tiles on the left, so it also covers the upper part of rod control, at 1920 px too. Keep that, or make the panel only as wide as its tiles, which leaves rod control free?
 - **Q91.2** At 1280 px the open panel can cover the top of the session end panel, with its heading. Accept that, as "All" closes it, or let the panel close when a session ends?
+- **Q90.1** The open card "Heat-up" covers the "Coolant" subpanel, with the coolant flow and the coolant average that steps 2 and 3 say to check. Keep it there, or move it over the empty lower part of the desk, where it may cover nothing once #88 has made the page lower?
 
 ## To check per ticket
 
@@ -246,6 +247,20 @@ Good to know:
 - The text on the tiles is 12.8 px instead of 13.6 px, so that it also fits in the fallback fonts.
 - The panel stays open until "All" is pressed again, also on another page. The event log lies over it.
 - The glossary now tells **Alarm** (red) and **Warning** (yellow) apart. The engine and the event log still call both alarms.
+
+### #90 Heat-up reference card and a warning for RHR left on
+
+- Primary loop page, "?" on "Pressure": the card with the four steps, step 3 "RHR off" marked in yellow. Is the text clear?
+- Cold shutdown, start the four pumps: with the fourth the horn sounds, the playback speed goes back to 1×, "All" flashes, "RHR on" lights in the warnings panel and the lamp at residual heat removal on the overview. "RHR off" ends it.
+
+Good to know:
+
+- Who follows the card gets the warning at step 2 and ends it at step 3, as the ticket asks.
+- A cooldown that takes RHR into service with four pumps running raises it too, and it stays lit. The ticket already says that the condition then needs another look.
+- The event log and the tooltip say "RHR on, no heat-up", the tile "RHR on".
+- A test compares the figures on the card with the engine. The page is `docs/plant/heat-up.md`.
+- No recorded run changed by this ticket. The expected warnings of `heat-up`, `start-up` and `cool-down` did.
+- CRAP above 6: `Board` 7, fully covered by tests.
 
 ## Not tested yet
 
