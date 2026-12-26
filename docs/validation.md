@@ -8,9 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, and those of #86, #91 and #93 in #97, #99 and #98. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, and those of #86, #90, #91 and #93 in #97, #100, #99 and #98. New ones are listed here.
 
-- **Q90.1** The open card "Heat-up" covers the coolant flow and the coolant average that steps 2 and 3 say to check. Decided: move it over the empty lower part of the desk, if it fits there without covering anything. #88 measures that; then it gets a ticket.
+None now.
 
 ## To check per ticket
 
@@ -254,6 +254,16 @@ Good to know:
 - A test compares the figures on the card with the engine. The page is `docs/plant/heat-up.md`.
 - No recorded run changed by this ticket. The expected warnings of `heat-up`, `start-up` and `cool-down` did.
 - CRAP above 6: `Board` 7, fully covered by tests.
+
+### #88 Primary loop page without the energy totals
+
+- Primary loop page at 1920 and 1280 px: "Energy since the preset" is gone, and "Coolant" is as wide as two of the three subpanels below it, so the edges line up.
+
+Good to know:
+
+- The page at 1280 px is now 734 px high instead of 764.
+- The energy totals stay in the engine, where the scenarios check the energy balance with them.
+- The decay heat in cold shutdown reads as a very small number, such as 1.5e-10 %. It did so before.
 
 ## Not tested yet
 
