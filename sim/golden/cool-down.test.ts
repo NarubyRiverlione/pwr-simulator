@@ -38,7 +38,6 @@ describe("golden: cool down with the override", () => {
     expect(final.alarms).toEqual([
       { id: "pressure-low", state: "new" },
       { id: "bypass-near-limit", state: "cleared" },
-      { id: "bypass-at-limit", state: "cleared" },
       // Taken into service with all four pumps running
       { id: "rhr-on", state: "new" },
     ])
@@ -48,9 +47,8 @@ describe("golden: cool down with the override", () => {
       "Alarm: Pressurizer pressure low",
       // As the coolant first passes the shut-off temperature, the quarter is all there is for the heat still arriving
       "Alarm: Bypass near its limit",
-      // Each of the 15 setpoint steps leaves the pressure above the setpoint with the valve at its quarter, for 50 to
-      // 220 s until the cooling has brought the pressure down
-      ...Array(15).fill("Alarm: Bypass at its limit"),
+      // No "Bypass at its limit", though each setpoint step leaves the pressure above the setpoint: the quarter is no limit
+      // to warn of
       "Alarm: RHR on, no heat-up",
     ])
 

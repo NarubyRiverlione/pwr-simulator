@@ -85,22 +85,33 @@ describe("bypass at its limit", () => {
     ["not quite open", { ...above, bypassOpening: 99.9 }, "off"],
     ["fully open at the setpoint", { bypassOpening: 100 }, "off"],
     ["opened fully by hand below the setpoint", { bypassOpening: 100, steamPressure: 70 }, "off"],
-    ["at its quarter with the override", { ...above, bypassOpening: 25, bypassMaxOpening: 25 }, "new"],
+    ["at its quarter with the override", { ...above, bypassOpening: 25, bypassMaxOpening: 25 }, "off"],
+    [
+      "beyond its quarter on the way back to it",
+      { ...above, bypassOpening: 100, bypassMaxOpening: 25 },
+      "off",
+    ],
     // The status LCD gives the reason, and the steam relief valve alarm follows
     ["shut off with the pressure above the setpoint", { ...SHUT, steamPressure: 79 }, "off"],
   ])("%s: %j", (_, changes, state) => {
     expect(watch()(changes, id)).toBe(state)
   })
 
-  it.each([
-    [100, 100],
-    [25, 25],
-  ])("with %i %% allowed, clears below 98 %% of it", (bypassMaxOpening, most) => {
+  it("clears below 98 % open", () => {
     const step = watch()
-    expect(step({ ...above, bypassMaxOpening, bypassOpening: most }, id)).toBe("new")
-    expect(step({ bypassOpening: most * 0.981 }, id)).toBe("new")
-    expect(step({ bypassOpening: most * 0.979 }, id)).toBe("cleared")
-    expect(step({ bypassOpening: most * 0.999 }, id)).toBe("cleared")
+    expect(step({ ...above, bypassOpening: 100 }, id)).toBe("new")
+    expect(step({ bypassOpening: 98.1 }, id)).toBe("new")
+    expect(step({ bypassOpening: 97.9 }, id)).toBe("cleared")
+    expect(step({ bypassOpening: 99.9 }, id)).toBe("cleared")
+  })
+
+  it("ends when the override limits the valve to a quarter, and works again with the full range", () => {
+    const step = watch()
+    expect(step({ ...above, bypassOpening: 100 }, id)).toBe("new")
+    expect(step({ bypassMaxOpening: 25 }, id)).toBe("cleared")
+    expect(step({ bypassOpening: 25, steamPressure: 79 }, id)).toBe("cleared")
+    expect(step({ bypassMaxOpening: 100 }, id)).toBe("cleared")
+    expect(step({ bypassOpening: 100 }, id)).toBe("new")
   })
 
   it("clears when the pressure is back at the setpoint, and when shut off", () => {

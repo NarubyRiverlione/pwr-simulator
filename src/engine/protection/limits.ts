@@ -154,7 +154,7 @@ export function countRateRisen(countRate: number, lowest: number | null, on: boo
 
 // The heat to the steam generators in percent of what the bypass can take now
 const BYPASS_NEAR: Setpoint = { side: "above", at: 80, inclusive: true, clearsAt: 78 } // (A)
-// The opening in percent of what is allowed now, and what rounding may leave a fully open valve short of it
+// The opening in percent, and what rounding may leave a fully open valve short of it
 const BYPASS_AT: Setpoint = { side: "above", at: 100 - 1e-6, inclusive: true, clearsAt: 98 } // (A)
 
 // Whether the heat is near what the bypass can take; a limit of 0 means shut off, which is not watched
@@ -171,10 +171,11 @@ type BypassValve = {
   readonly bypassSetpoint: number
 }
 
-// Whether the valve is as far open as allowed with the pressure still above the setpoint; not while shut off
+// Whether the fully open valve leaves the pressure above the setpoint. Watched only with the full range allowed: not
+// shut off, and not held by the override to a part of it, where this is how a cooldown goes
 export function bypassAtItsLimit(valve: BypassValve, on: boolean): boolean {
   const { bypassOpening, bypassMaxOpening, steamPressure, bypassSetpoint } = valve
-  if (bypassMaxOpening === 0 || steamPressure <= bypassSetpoint) return false
+  if (bypassMaxOpening < 100 || steamPressure <= bypassSetpoint) return false
   return holds(BYPASS_AT, (bypassOpening / bypassMaxOpening) * 100, on)
 }
 
