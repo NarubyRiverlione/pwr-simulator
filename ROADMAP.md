@@ -40,11 +40,11 @@ Not split into milestones yet.
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
 
-Next: [#95](https://github.com/NarubyRiverlione/pwr-simulator/issues/95) Tests: long engine runs in primary.test.ts pass the time limit on a slower machine
+Next: [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) Reference card: why the bypass limit varies
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#95](https://github.com/NarubyRiverlione/pwr-simulator/issues/95) Tests: long engine runs in primary.test.ts pass the time limit on a slower machine | M2.1 Steam and bypass | ready-for-agent |  |  |  |
+| 1 | [#95](https://github.com/NarubyRiverlione/pwr-simulator/issues/95) Tests: long engine runs in primary.test.ts pass the time limit on a slower machine | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  |  |
 | 2 | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) Bypass alarms, and the room on the bypass on the reactor page | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) |
 | 3 | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) Board: split board.css by panel | M2.1 Steam and bypass | ready-for-agent |  | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |  |
 | 4 | [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) Reference card: why the bypass limit varies | M2.1 Steam and bypass | ready-for-agent |  |  |  |
