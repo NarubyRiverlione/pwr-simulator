@@ -316,6 +316,15 @@ Good to know:
 - At the end of the range nothing changes, as before.
 - CRAP above 6: the unchanged `keyDown` 9.
 
+### #100 Reference card "Heat-up" over the empty part of the desk
+
+- Primary loop page, "?" on "Pressure", at 1920 × 1080 and 1280 × 720: the card opens below the lamps of "Pressurizer", covers no reading, lamp or button, and is whole in the window.
+
+Good to know:
+
+- At 1280 × 720 only 6 px are left below the card. A browser with wider fonts wraps the header and then cuts it off at the bottom, over the "RHR on" button.
+- With the Tab key, the close button now comes after the controls of "Pressurizer" and no longer right after the "?" button. Closing puts the focus back on the "?" button.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
