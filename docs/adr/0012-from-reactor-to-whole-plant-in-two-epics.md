@@ -18,7 +18,7 @@ Today the secondary side runs itself: the steam generator holds a set pressure, 
 Each milestone leaves a working simulator and includes its own part of the board. Only the next milestone gets detailed tickets, after its research.
 
 - **M2.1, steam and bypass:** free steam pressure, the bypass valve in automatic (holding a pressure setpoint) or manual, and steam relief and safety valves to the atmosphere ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Bypass steam leaves the model; feedwater stays automatic.
-  _Done when_ at 10 % power, taking about 3 % more steam by hand raises reactor power by about as much, with the rods still and the bypass not shutting off, and hot standby holds its pressure in automatic.
+  _Done when_ at 10 % power, taking about 3 % more steam by hand raises reactor power by about as much, with the rods still and the bypass not shutting off, and hot standby holds its pressure in automatic. _Done_ on 26 December 2026; the scenarios `steam-by-hand` and `hold-presets` show it.
 - **M2.2, condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject. The bypass is blocked without vacuum, and the steam relief valves get their hand control. The automatic feedwater now draws from the hotwell.
   _Done when_ the water mass balances over the loop, and losing vacuum closes the bypass and leaves the pressure to the steam relief valves.
 - **M2.3, condensate and feedwater pumps:** real pumps and valves, operated by hand, and the stand-in heater. Steam generator level becomes real.

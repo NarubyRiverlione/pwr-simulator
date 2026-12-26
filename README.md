@@ -1,10 +1,21 @@
 # PWR Simulator
 
-A browser simulator of a pressurised water reactor. The first version (MVP) simulates the reactor with its primary loop and a simple steam generator.
+A browser simulator of a pressurised water reactor. It simulates the reactor with its primary loop and steam generators. The rest of the plant, up to the turbine and generator, is being built step by step.
 
 **Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
 
-Status: version 0.3 is live. It works from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel. On the `dev` branch, not yet live: full power and the 100 % power preset wait for the turbine of epic 3, and the electrical output estimate is gone. See [ROADMAP.md](ROADMAP.md) for what is left.
+Status: version 0.3 is live. It works from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel.
+
+On the `dev` branch, not yet live, is milestone M2.1, steam and bypass:
+
+- The steam pressure is free: taking more steam cools the coolant, and reactor power follows.
+- A new page "Secondary loop" has the bypass valve, in automatic or manual, with a shut-off at low coolant temperature.
+- Steam relief and safety valves limit the steam pressure.
+- The red alarms are always in the header and the warnings in a panel, and reference cards explain the heat-up, the bypass limit and the protections.
+- A scram on overpower delta T is new.
+- The bypass takes about 44 % of full power. Full power and the 100 % power preset wait for the turbine of epic 3, and the electrical output estimate is gone.
+
+Next is M2.2, the condenser and hotwell. See [ROADMAP.md](ROADMAP.md) for what is left.
 
 Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
 
