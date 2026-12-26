@@ -114,7 +114,7 @@ The volume of the steam space was not found. It is not needed: the pull-down tim
 | Same, 760 kg/s | about 30 seconds | DER |
 | Air removal stops, leak of 0.02 kg/s | half a day or more | DER, 7000 m³ (ASM) |
 
-The first three count only the heat that the water standing in the tubes can take, about 2 GJ/K (tube bore ASM). They leave out the run-down of the pumps, which adds time, and the vacuum breakers, which take it away. Without that water the pressure would jump within seconds, so the model needs it, or a lag of about that size.
+The first three count only the heat that the water standing in the tubes can take, about 2 GJ/K (tube bore ASM). They leave out the run-down of the pumps, which adds time, and the vacuum breakers, which take it away. Without that water the pressure would jump within seconds.
 
 **The bypass closes on the pump signal at once**, not at 169 mbar, when the last cooling water pump stops.
 
@@ -143,7 +143,7 @@ In parts of the normal level, makeup starts at 88 % and is fully open at 33 %; r
 ### What moves the level (DER)
 
 - **Load.** The steam generators hold 220 t of water at no load and 180 t at full load (both A). From hot standby to 30 % power about 12 t moves to the hotwell, 2 % of its volume. The level hardly shows it.
-- **Steam to the atmosphere.** The steam relief valves pass 300 kg/s at most. That empties the hotwell in about 33 minutes without makeup, and the storage tank in about 95 minutes.
+- **Steam to the atmosphere.** The steam relief valves pass 300 kg/s at most. That empties the hotwell from its normal level in about 17 minutes without makeup (602 m³ taken as the full volume, ASM), and the storage tank in about 95 minutes.
 - **Decay heat to the atmosphere.** At 1 % of full power about 13 kg/s leaves: the storage tank then lasts about 36 hours.
 
 The water balance over the loop is then: steam generators + hotwell + storage tank + steam lost to the atmosphere = constant. This is the "done when" of M2.2.
@@ -184,7 +184,7 @@ Its condenser was compared on 26 December 2026, in its code and notes. Ideas may
 | Pull-down to 327 mbar | about 28 minutes | about 32 minutes (DER, Seabrook) |
 | Air removal | an electric water ring pump pulls the vacuum, a steam ejector holds it | electric water ring pumps do both |
 | Low vacuum | turbine trip at 327 mbar; no block on the bypass found | bypass blocked at 169 mbar, turbine trip at 254 mbar |
-| Cooling water lost | the pressure follows in the same step | a delay of 30 seconds to 3.5 minutes |
+| Cooling water lost | the pressure follows in the same step | the bypass shuts on the pump signal |
 | Cooling water flow | set freely | only by stopping a pump |
 
 The conductance and the pull-down time come from other sources there, so the agreement supports both.
@@ -196,7 +196,7 @@ The conductance and the pull-down time come from other sources there, so the agr
 - A water ring pump cannot pull below the vapour pressure of its seal water. Its heating and trip are left out at first.
 - The hotwell holds a mass of water, and rejects by force when nearly full.
 
-**To do differently:** the delay after a loss of cooling water, and the block on the bypass. The large air leak of unsealed turbine glands waits for the turbine of epic 3; until then the glands count as sealed.
+**To do differently:** the block on the bypass. The large air leak of unsealed turbine glands waits for the turbine of epic 3; until then the glands count as sealed.
 
 ## 8. Found along the way
 
@@ -230,10 +230,12 @@ The conductance and the pull-down time come from other sources there, so the agr
 
 ## Choices for the owner
 
+Settled on 26 December 2026 in [ADR 0014](../adr/0014-condenser-vacuum-and-hotwell.md), all as recommended. The delay after a loss of cooling water is left out, as the bypass shuts on the pump signal first.
+
 1. **Sea temperature: fixed or adjustable?** Recommended: fixed at 12 °C (SZB, the mean over the year). A choice of season can come later and changes little below 40 % load.
 2. **Cooling water pumps: how many?** Recommended: four of a quarter each (A), started and stopped by hand like the reactor coolant pumps. Four gives the operator something to lose one by one.
 3. **Condenser at cold shutdown: under vacuum or full of air?** Recommended: full of air, with the pumps stopped. Pulling the vacuum then becomes a step of the start-up, and the heat-up card gets a line for it.
-4. **Air removal: electric pumps, steam ejectors, or a pump first and then ejectors?** **Decided by the owner on 26 December 2026: electric pumps only**, as at the sister plants. Still open: three pumps with a switch each, or one control? Recommended: three with a switch each, and an automatic start of the standby pump.
+4. **Air removal: electric pumps, steam ejectors, or a pump first and then ejectors?** **Decided by the owner on 26 December 2026: electric pumps only**, as at the sister plants. Operated as three pumps, or one control? Recommended: three with a switch each, and an automatic start of the standby pump.
 5. **One condenser pressure or three shells?** Recommended: one, with UA 239 MW/K. The three shells only serve the efficiency of the turbine.
 6. **Bypass block at 169 mbar: release at the same value?** Recommended: release at 150 mbar (A), so that it does not chatter, and an alarm at 135 mbar (A) that does warn in advance.
 7. **Air: a real mass that leaks in?** Recommended: yes, one mass of air with a small fixed leak (A). Without it the vacuum pumps have no purpose once the vacuum is there.
