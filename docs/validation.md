@@ -154,6 +154,17 @@ Good to know:
 - The cooldown gives one alarm, "Pressurizer pressure low", as the pressure follows its setpoint down.
 - CRAP above 6: `control` in `src/engine/bypass.ts` 7, and the unchanged `approachByDilution` 10.
 
+### #94 "-0.0 %" and "Out of service"
+
+- Cold shutdown, Secondary loop page: "Heat to steam generators" reads "0.0 %", without a minus sign.
+- 10 % power, overview: "Out of service" fits inside its LCD, with room to spare. At cold shutdown it says "In service".
+
+Good to know:
+
+- One function, `formatFixed`, now writes every value that can be just below zero: the heat and the room on the bypass, the margin to boiling, the energy totals and the reactor period. A value that is really negative keeps its sign.
+- The LCDs of the steam relief and safety valves on the overview are a little wider too.
+- No recorded run changed, and no method above CRAP 6.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
