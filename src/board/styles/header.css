@@ -1,0 +1,166 @@
+/* The header on every page, with the status LCD, the preset menu, SCRAM and the annunciator. */
+
+/* Above the end-of-session panel, so the navigation is never covered */
+header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 2px solid #8a8a8a;
+  background: #d4d4d4;
+}
+
+header output[aria-label="Plant time"] {
+  padding: 2px 8px;
+  background: #1d2a1d;
+  color: #9dffa0;
+  font-family: monospace;
+  font-size: 1.2rem;
+}
+
+/* The four pixels of the default margins would push SCRAM off the first row at 1280px */
+header fieldset {
+  margin-inline: 0;
+}
+
+.preset-menu {
+  position: relative;
+}
+
+.preset-menu fieldset {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: max-content;
+  margin: 4px 0 0;
+  border: 2px solid #555;
+  background: #d4d4d4;
+  box-shadow: 0 6px 16px #0006;
+}
+
+/* SCRAM stays on top of the preset dropdown, also when the header wraps */
+header .scram {
+  position: relative;
+  z-index: 2;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* As wide on every page, also without a title, so the status LCD keeps its width; a long title takes two lines */
+.page-title {
+  flex: none;
+  width: 5.5rem;
+}
+
+/* Takes what the rest of the first header row leaves, so a long message cannot push the row apart */
+.status-lcd {
+  flex: 1 1 0;
+  min-width: 20rem;
+  min-height: 3rem;
+  padding-inline: 3px;
+}
+
+/* A laptop screen: the longest standing message stays on one line at 1280px */
+@media (width < 1600px) {
+  .status-lcd {
+    font-size: 0.7rem;
+  }
+}
+
+button.scram {
+  padding: 8px 20px;
+  border: 2px solid #5a0b0b;
+  border-radius: 20px;
+  background: linear-gradient(#c22a2a, #8c1010);
+  box-shadow:
+    0 4px 0 #5a0b0b,
+    0 5px 6px #0006;
+  color: #fff;
+  font-weight: bold;
+}
+
+button.scram:active:enabled {
+  box-shadow: 0 0 0 #5a0b0b;
+}
+
+.annunciator {
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+  align-items: center;
+}
+
+.annunciator ul {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A domed lamp cover. It has no edge to sink onto, so that it does not pass for a button */
+.tile {
+  --bevel: inset 0 2px 1px #fffa, inset 0 -4px 5px #0003, 0 2px 3px #0006;
+
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 2px solid #6d7072;
+  border-radius: 5px;
+  box-shadow: var(--bevel);
+  background: #e8e4d4;
+  font-family: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", sans-serif;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.tile.new {
+  animation: flash 0.4s steps(1) infinite;
+}
+
+.tile.cleared {
+  animation: flash 1.6s steps(1) infinite;
+}
+
+.tile.acknowledged {
+  border-color: var(--bulb-edge);
+  background: var(--bulb);
+  color: var(--bulb-text);
+  box-shadow:
+    var(--bevel),
+    0 0 10px 2px var(--bulb-glow);
+}
+
+@keyframes flash {
+  0% {
+    border-color: var(--bulb-edge);
+    background: var(--bulb);
+    color: var(--bulb-text);
+    box-shadow:
+      var(--bevel),
+      0 0 10px 2px var(--bulb-glow);
+  }
+  50% {
+    border-color: #6d7072;
+    background: #e8e4d4;
+    color: #1a1a1a;
+    box-shadow: var(--bevel);
+  }
+}

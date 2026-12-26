@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { KeyboardEvent } from "react"
 
-// The time the handle takes to reach RESET; the turn in board.css takes as long
+// The time the handle takes to reach RESET; the turn in styles/reactor.css takes as long
 export const RESET_HOLD_MS = 1000
 
 const HOLD_KEYS = [" ", "Enter"]

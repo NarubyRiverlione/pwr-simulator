@@ -1,0 +1,25 @@
+/* The secondary loop page: its columns and the bypass panel. */
+
+.steam-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.steam-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.placeholder {
+  margin: 8px 0;
+  color: #555;
+  text-align: center;
+}
+
+/* Clear of the mode switch above it */
+[aria-label="Bypass valve"] .readings {
+  margin-top: 10px;
+}

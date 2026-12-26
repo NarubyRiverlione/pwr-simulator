@@ -1,0 +1,16 @@
+/* The primary loop page: its wall and desk. */
+
+.wall,
+.desk {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.desk {
+  padding: 12px 10px;
+  border-top: 8px solid #6d7072;
+  border-radius: 4px 4px 16px 16px;
+  background: #9a9d9f;
+}

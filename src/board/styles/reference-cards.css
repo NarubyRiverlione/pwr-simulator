@@ -1,0 +1,86 @@
+/* The reference cards, their "?" buttons and where each card opens. */
+
+/* Its own layer, so a reference card stays under the session end panel, the header and the event log */
+.reactor-columns {
+  position: relative;
+  z-index: 0;
+}
+
+.plate:has(> .card-toggle) {
+  position: relative;
+}
+
+/* At the right end of the title line, out of the flow so it takes no height */
+.plate > .card-toggle {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.reference-card {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid #555;
+  border-radius: 6px;
+  background: #f4f1e6;
+  box-shadow: 0 6px 16px #0006;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+/* Below the neutron readings, over the core display */
+.reference-card.startup-rate {
+  inset: calc(100% + 8px) auto auto 50%;
+  translate: -50% 0;
+}
+
+/* Left of boron control, level with its lower edge */
+.reference-card.boron-dosing {
+  inset: auto calc(100% + 8px) 0 auto;
+}
+
+.reference-card .card-title {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reference-card h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reference-card table {
+  margin-top: 8px;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.reference-card caption {
+  font-weight: bold;
+  text-align: left;
+}
+
+.reference-card :is(th, td) {
+  padding: 2px 6px;
+  border: 1px solid #8a8a8a;
+  text-align: left;
+}
+
+/* The notes wrap at the width of the tables and do not widen the card */
+.reference-card p {
+  width: 0;
+  min-width: 100%;
+  margin: 8px 0 0;
+}

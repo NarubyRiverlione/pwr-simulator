@@ -1,0 +1,140 @@
+/* The overview page: the plant diagram and its lamps. */
+
+/* The title lies over the diagram's empty corner, so it takes no row of its own */
+.plate.overview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+/* The overview page is as high as the window; the diagram takes what the header leaves */
+#root:has(.overview) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+#root:has(.overview) main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.overview .mimic {
+  display: block;
+  height: 100%;
+}
+
+.overview h1 {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  margin: 0;
+}
+
+.mimic {
+  width: 100%;
+  height: auto;
+  font-size: 14px;
+}
+
+.mimic .body {
+  fill: #c4c4c4;
+  stroke: #555;
+  stroke-width: 3;
+}
+
+.mimic .part:hover .body,
+.mimic .part:focus-visible .body {
+  stroke: #e0a800;
+  stroke-width: 6;
+}
+
+.mimic .name {
+  font-size: 15px;
+  font-weight: bold;
+  text-anchor: middle;
+}
+
+.pipe {
+  fill: none;
+  stroke-width: 14;
+}
+
+.pipe.hot {
+  stroke: #c4572b;
+}
+
+.pipe.cold {
+  stroke: #4b7fb0;
+}
+
+.pipe.branch {
+  stroke: #999;
+  stroke-width: 8;
+}
+
+.pipe.steam {
+  stroke: #888;
+}
+
+.mimic .value {
+  pointer-events: none;
+}
+
+.mimic .value .label {
+  font-size: 15px;
+}
+
+.mimic .value .screen {
+  fill: #9db36b;
+  stroke-width: 3;
+}
+
+.mimic .value .readout {
+  fill: #1d2a12;
+  font-family: monospace;
+  font-size: 17px;
+}
+
+.pump {
+  fill: #777;
+  stroke: #333;
+}
+
+.pump.running {
+  fill: #34d058;
+}
+
+.part-lamp {
+  fill: #666;
+  stroke: #333;
+  stroke-width: 2;
+}
+
+.part-lamp.acknowledged {
+  fill: var(--lamp);
+}
+
+.part-lamp.critical:not(.off) {
+  filter: drop-shadow(0 0 5px var(--lamp));
+}
+
+.part-lamp.new {
+  animation: lamp-flash 0.4s steps(1) infinite;
+}
+
+.part-lamp.cleared {
+  animation: lamp-flash 1.6s steps(1) infinite;
+}
+
+@keyframes lamp-flash {
+  0% {
+    fill: var(--lamp);
+  }
+  50% {
+    fill: #666;
+  }
+}
