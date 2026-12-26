@@ -12,6 +12,8 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 - **Q76.1** An arrow key held on the knob gives a quarter turn for 1 s, then turns further, to a full turn after 3 s. Is that right, or do you prefer a fixed speed?
 - **Q76.2** In automatic, "Opening by hand" shows "—", as nothing is asked for by hand. Is that right?
+- **Q78.1** When the steam pressure is moved back and forth across 78.6 bar by hand, the alarm "Steam relief valve open" comes back as new at each crossing, also after it was acknowledged. It follows the valve, as the spec asks. Keep that, or let the alarm stay until the pressure is below 78.1 bar (a new assumed value)?
+- **Q78.2** The steam safety valves together pass full-load flow, 1908 kg/s, at 82.7 bar (A), the pressure at which the first one opens. Do you agree?
 
 ## To check per ticket
 
@@ -108,6 +110,23 @@ Good to know:
 - Besides the re-exports of the ticket, `BypassReadout` went, and the function `atWaterEnthalpy`: a leftover of the steam generator that #75 replaced.
 - Knip does not report code that only tests use.
 - No method above CRAP 6, and no recorded run changed.
+
+### #78 Steam relief and safety valves
+
+- 10 % power, Manual, shut the bypass: within a minute at 60× the steam relief valve opens, with a yellow alarm, and holds the pressure at about 79 bar.
+- Raise power to about 30 % and shut the bypass by hand: the steam relief valve opens, then a steam safety valve, with a red alarm. The reactor settles at about 26 % by itself. With a scram at the same moment only the relief valve opens.
+- The overview shows both valves on the steam line, and each opens the Secondary loop page.
+- The annunciator has twelve tiles, and the pressurizer alarm now says "Pressurizer relief or safety valve open".
+
+Good to know:
+
+- The steam pressure peaks at 79.43 bar after the scram, and at 82.71 bar without one.
+- "Steam flow" is all the steam that leaves the steam generators, through every valve.
+- Past about 40 % power the bypass cannot take the heat, so the steam relief valve alarm comes on.
+- In the mockup of the plant overview the auxiliary steam line and the bypass branch moved a little to make room.
+- The worker saw SCRAM on the second row at 1280 px, also without this ticket. In Chrome on the Mac it stays on the first row.
+- No existing recorded run changed.
+- CRAP above 6: unchanged `approachByDilution` 10, and `Scale` 7.
 
 ## Not tested yet
 
