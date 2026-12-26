@@ -1,7 +1,8 @@
 /**
  * How far a knob is turned, -1 fully to LOWER to 1 fully to RAISE, and what that does to its value. The value changes
  * by the square of the turn, so that a small turn is fine and a full turn is quick. A key press also gives one step at
- * once, and the held key adds to it only after a short time, so that a tap gives that one step.
+ * once, counted from what the board reads so that it always shows, and the held key adds to it only after a short time,
+ * so that a tap gives that one step.
  */
 
 // The turn of a key just pressed (A)
@@ -53,8 +54,9 @@ export function nextValue(
   return (value - sent) * direction > 1e-9 ? value : null
 }
 
-// The next whole step from the value in the direction of a key just pressed, or null at the end of the range
+// One step on from what the board reads, so that every press shows, or null at the end of the range
 export function pressedValue(value: number, direction: number, range: Range): number | null {
-  const under = direction > 0 ? Math.floor(value / range.step + 1e-6) : Math.ceil(value / range.step - 1e-6)
-  return nextValue((under + direction) * range.step, value, direction, range)
+  // The board reads the value rounded to the decimals of the step
+  const read = Number(value.toFixed(Math.round(-Math.log10(range.step))))
+  return nextValue(read + direction * range.step, value, direction, range)
 }

@@ -1,7 +1,7 @@
 /**
  * A knob marked LOWER, HOLD and RAISE that springs back to HOLD (ADR 0013). While it is turned it changes a value by
  * the real time that passes, faster the further it is turned: dragged sideways by mouse or touch, or with an arrow key
- * held, which turns it a little and then further. A key press also changes the value by one step at once. It lets go when the pointer or the key does, when the focus goes, when
+ * held, which turns it a little and then further. A key press also changes the reading by one step at once. It lets go when the pointer or the key does, when the focus goes, when
  * the tab is hidden and when it leaves the page. The engine knows nothing of real time, so the knob sends it new values.
  */
 import { useCallback, useEffect, useRef, useState } from "react"

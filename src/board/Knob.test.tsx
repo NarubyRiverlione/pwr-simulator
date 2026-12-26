@@ -167,12 +167,37 @@ describe("knob", () => {
 
   it.each([
     ["ArrowRight", 41],
-    ["ArrowLeft", 40],
-  ])("goes by %s from between two steps to the next whole one", (key, stepped) => {
+    ["ArrowLeft", 39],
+  ])("goes by %s from between two steps to one step past the reading", (key, stepped) => {
     render(<Held start={40.4} />)
     down(key)
     up(key)
     expect(value()).toBe(stepped)
+  })
+
+  // Each start with the values a press up and a press down give; the board reads a half as the next step up
+  it.each([
+    [1, 21.4, 22, 20],
+    [1, 21.5, 23, 21],
+    [1, 21.6, 23, 21],
+    [1, 21.9998, 23, 21],
+    [1, 22.0002, 23, 21],
+    [0.1, 40.24, 40.3, 40.1],
+    [0.1, 40.25, 40.4, 40.2],
+    [0.1, 40.26, 40.4, 40.2],
+    // Just under a half in binary, so that the board reads 40.1
+    [0.1, 40.15, 40.2, 40],
+  ])("changes the reading by one step of %f from %f", (step, start, raised, lowered) => {
+    for (const [key, stepped] of [
+      ["ArrowUp", raised],
+      ["ArrowDown", lowered],
+    ] as const) {
+      render(<Held start={start} step={step} />)
+      down(key)
+      up(key)
+      expect(value()).toBe(stepped)
+      cleanup()
+    }
   })
 
   it.each([
@@ -301,15 +326,28 @@ describe("knob turn", () => {
     expect(heldTravel(3)).toBeCloseTo(keyTravel(3) - keyTravel(0.2), 12)
   })
 
-  it("steps by a press to the next whole step, without rounding faults", () => {
+  it("steps by a press one step past the reading, without rounding faults", () => {
     const range = { min: 5, max: 76.3, step: 0.1 }
     expect(pressedValue(74.3, 1, range)).toBe(74.4)
     expect(pressedValue(74.3, -1, range)).toBe(74.2)
     expect(pressedValue(40.04, 1, range)).toBe(40.1)
-    expect(pressedValue(40.04, -1, range)).toBe(40)
+    expect(pressedValue(40.04, -1, range)).toBe(39.9)
     expect(pressedValue(76.3, 1, range)).toBeNull()
     expect(pressedValue(5, -1, range)).toBeNull()
     // Above a limit that came down, a press up does not lower the value
     expect(pressedValue(40, 1, { min: 0, max: 25, step: 1 })).toBeNull()
+  })
+
+  it("goes by a press to the end of the range, never past it, though the board reads the end already", () => {
+    const opening = { min: 0, max: 100, step: 1 }
+    expect(pressedValue(99.7, 1, opening)).toBe(100)
+    expect(pressedValue(99.7, -1, opening)).toBe(99)
+    expect(pressedValue(100, 1, opening)).toBeNull()
+    expect(pressedValue(0.3, -1, opening)).toBe(0)
+    // With the override the end is 25 %
+    expect(pressedValue(24.7, 1, { ...opening, max: 25 })).toBe(25)
+    const setpoint = { min: 5, max: 76.3, step: 0.1 }
+    expect(pressedValue(76.27, 1, setpoint)).toBe(76.3)
+    expect(pressedValue(5.04, -1, setpoint)).toBe(5)
   })
 })
