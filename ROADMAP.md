@@ -40,11 +40,11 @@ Not split into milestones yet.
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
 
-Next: [#101](https://github.com/NarubyRiverlione/pwr-simulator/issues/101) Condenser cooled by four cooling water pumps, on its own page
+Next: [#104](https://github.com/NarubyRiverlione/pwr-simulator/issues/104) Steam relief valves by hand
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#101](https://github.com/NarubyRiverlione/pwr-simulator/issues/101) Condenser cooled by four cooling water pumps, on its own page | M2.2 Condenser and hotwell | ready-for-agent |  |  | [#102](https://github.com/NarubyRiverlione/pwr-simulator/issues/102) [#105](https://github.com/NarubyRiverlione/pwr-simulator/issues/105) |
+| 1 | [#101](https://github.com/NarubyRiverlione/pwr-simulator/issues/101) Condenser cooled by four cooling water pumps, on its own page | M2.2 Condenser and hotwell | ready-for-agent | NarubyRiverlione |  | [#102](https://github.com/NarubyRiverlione/pwr-simulator/issues/102) [#105](https://github.com/NarubyRiverlione/pwr-simulator/issues/105) |
 | 2 | [#102](https://github.com/NarubyRiverlione/pwr-simulator/issues/102) Air in the condenser, and three vacuum pumps to pull the vacuum | M2.2 Condenser and hotwell | ready-for-agent |  | [#101](https://github.com/NarubyRiverlione/pwr-simulator/issues/101) | [#103](https://github.com/NarubyRiverlione/pwr-simulator/issues/103) |
 | 3 | [#103](https://github.com/NarubyRiverlione/pwr-simulator/issues/103) Condenser shut-off of the bypass on low vacuum, with a warning | M2.2 Condenser and hotwell | ready-for-agent |  | [#102](https://github.com/NarubyRiverlione/pwr-simulator/issues/102) | [#109](https://github.com/NarubyRiverlione/pwr-simulator/issues/109) |
 | 4 | [#104](https://github.com/NarubyRiverlione/pwr-simulator/issues/104) Steam relief valves by hand | M2.2 Condenser and hotwell | ready-for-agent |  |  | [#109](https://github.com/NarubyRiverlione/pwr-simulator/issues/109) |
@@ -53,7 +53,7 @@ Next: [#101](https://github.com/NarubyRiverlione/pwr-simulator/issues/101) Conde
 | 7 | [#107](https://github.com/NarubyRiverlione/pwr-simulator/issues/107) Warnings for the hotwell and the storage tank | M2.2 Condenser and hotwell | ready-for-agent |  | [#105](https://github.com/NarubyRiverlione/pwr-simulator/issues/105) |  |
 | 8 | [#108](https://github.com/NarubyRiverlione/pwr-simulator/issues/108) Session limit: steam generators dry | M2.2 Condenser and hotwell | ready-for-agent |  | [#105](https://github.com/NarubyRiverlione/pwr-simulator/issues/105) |  |
 | 9 | [#109](https://github.com/NarubyRiverlione/pwr-simulator/issues/109) Golden scenario: cool down on the steam relief valves without a condenser | M2.2 Condenser and hotwell | ready-for-agent |  | [#103](https://github.com/NarubyRiverlione/pwr-simulator/issues/103) [#104](https://github.com/NarubyRiverlione/pwr-simulator/issues/104) [#105](https://github.com/NarubyRiverlione/pwr-simulator/issues/105) |  |
-| 10 | [#110](https://github.com/NarubyRiverlione/pwr-simulator/issues/110) Steam safety valves: the real flow of each step | M2.2 Condenser and hotwell | ready-for-agent |  |  |  |
+| 10 | [#110](https://github.com/NarubyRiverlione/pwr-simulator/issues/110) Steam safety valves: the real flow of each step | M2.2 Condenser and hotwell | ready-for-agent | NarubyRiverlione |  |  |
 | 11 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
 | 12 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
 | 13 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
