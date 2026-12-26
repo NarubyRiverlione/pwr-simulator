@@ -10,6 +10,8 @@ const snapshot: Snapshot = {
   flow: 25,
   hotLeg: 61.2,
   coldLeg: 60.1,
+  // Not the difference of the legs, so that the board is seen to calculate nothing
+  deltaT: 12.3,
   coolantAverage: 60.7,
   fuel: 60.9,
   residualHeatRemoval: true,
@@ -33,6 +35,7 @@ describe("primary loop panel", () => {
     expect(text("Coolant flow")).toBe("25 %")
     expect(text("Hot leg")).toBe("61.2 °C")
     expect(text("Cold leg")).toBe("60.1 °C")
+    expect(text("Delta T")).toBe("12.3 K")
     expect(text("Coolant average")).toBe("60.7 °C")
     expect(text("Fuel temperature")).toBe("60.9 °C")
   })

@@ -50,6 +50,8 @@ export type PrimaryReadout = Pick<
     readonly pressureSetpoint: number
     // Coolant flow in percent of full flow
     readonly flow: number
+    // K the hot leg is above the cold leg
+    readonly deltaT: number
     // K the coolant leaving the core is below the boiling temperature at the primary pressure
     readonly marginToBoiling: number
     readonly residualHeatRemovalBlocked: boolean
@@ -222,6 +224,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     // Temperature of the coolant leaving the core
     outlet: () => loop.core,
     marginToBoiling,
+    deltaT: () => loop.hot - loop.cold,
     fuel: () => loop.fuel,
     running: (pump: number) => pumps[pump] === true,
     runningPumps: running,
@@ -250,6 +253,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         coolantAverage: coolantAverage(loop),
         hotLeg: loop.hot,
         coldLeg: loop.cold,
+        deltaT: loop.hot - loop.cold,
         fuel: loop.fuel,
         pumps: [...pumps],
         residualHeatRemoval,

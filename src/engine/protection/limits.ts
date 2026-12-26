@@ -17,6 +17,7 @@ export type Gauge =
   | "flow"
   | "marginToBoiling"
   | "period"
+  | "deltaT"
 
 // The reading a gauge shows: the intermediate range reads the reactor power, on its own scale
 export const readingOf = (gauge: Gauge) => (gauge === "intermediateRange" ? "power" : gauge)
@@ -60,6 +61,9 @@ type Watched = Limit &
 const AT_POWER = 10
 // bar from which the low pressure alarm is watched, a little under the 155 bar setpoint (A)
 export const WORKING_PRESSURE = 154
+
+// K, hot leg less cold leg at full power and full flow: what the engine has at the start of the 100 % preset
+const FULL_POWER_DELTA_T = 32.7
 
 const atPower = ({ power }: Arming) => power > AT_POWER
 const unblocked =
@@ -107,6 +111,11 @@ export const LIMITS = {
   // K
   marginLowScram: scram("marginToBoiling", "below", 8), // (A)
   marginLowAlarm: alarm("marginToBoiling", "below", 15, { clearsAt: 16 }), // (A)
+  // K: 109 %, 103 % and 102 % of delta T at full power. A real setpoint varies with coolant temperature, this one is fixed
+  deltaTScram: scram("deltaT", "above", 1.09 * FULL_POWER_DELTA_T), // (A)
+  deltaTAlarm: alarm("deltaT", "above", 1.03 * FULL_POWER_DELTA_T, {
+    clearsAt: 1.02 * FULL_POWER_DELTA_T, // (A)
+  }), // (A)
   // °C average coolant temperature below which no rods can be withdrawn
   coolantCold: alarm("coolantAverage", "below", 288),
   // Reactor period in seconds; the alarm is also the withdrawal block

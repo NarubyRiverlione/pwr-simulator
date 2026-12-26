@@ -7,6 +7,8 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 - No control bank can be withdrawn until all shutdown banks are fully out. It is a hard rule with no alarm: a status LCD on the board says why.
 - One scram reset, possible once all rods are in and no scram condition is true, with no separate relatching.
 
+**Overpower delta T.** The scram "overpower delta T" trips when the hot leg is more than 109 % of delta T at full power above the cold leg, and the warning "Delta T high" comes on at 103 %, both (A). It guards the fuel against too much power, as the trip of that name in a Westinghouse plant does, and here also against too much power for the flow: below 10 % power the "coolant flow low" scram is off. It is always watched and has no startup block. A real setpoint varies with coolant temperature; this one is fixed. Delta T at full power is what the engine gives at full power and full flow, 32.7 K at the start of the 100 % preset, so the warning is at about 33.7 K and the scram at about 35.6 K. The ticket (#89) expected 36 and 38 K, from an estimate of 35 K at full power.
+
 The relief and safety valves of the pressurizer act on their own and never stick, and so do the steam relief and safety valves ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Their alarms are "Pressurizer relief or safety valve open", "Steam relief valve open" and "Steam safety valve open".
 
 The warning "RHR on, no heat-up" is on while residual heat removal is in service and all four reactor coolant pumps are running: it takes out up to 30 MW and the pumps add 14 MW, so the coolant stays at 50 °C, and nothing else on the board says so. It waits for the fourth pump because residual heat removal belongs on in cold shutdown, and a warning that is lit from the start gets ignored. It is a prompt and not a fault: a real start-up runs both for a while. Switching residual heat removal off or a pump stopping ends it; the condition is on or off, so it has no clearing point. A cooldown that takes residual heat removal into service with four pumps running raises it too.
@@ -22,6 +24,7 @@ Decided on 26 December 2026: **an alarm on a measured value has a clearing point
 | Margin to boiling low | below 15 K | at 16 K |
 | Coolant flow low | below 95 % | at 96 % |
 | Power high | above 103 % | at 102 % |
+| Delta T high | above 103 % of delta T at full power | at 102 % |
 | Neutron level rising while shut down | 2 × the lowest count rate | at 1.8 × |
 
 - A valve alarm has none: it follows its valve, and comes back as new when the valve opens again, also after it was acknowledged. Its name states a fact about the valve, and a second opening is news. Holding "Steam relief valve open" until 78.1 bar was rejected: after that same scram it would have said so for over two minutes with the valve shut.

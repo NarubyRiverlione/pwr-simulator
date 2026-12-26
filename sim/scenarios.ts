@@ -13,6 +13,7 @@ import {
   lowerSetpoint,
   openBypassFar,
   raise,
+  raiseOnNaturalCirculation,
   raisePastBypass,
   scramAndRestart,
   shutBypass,
@@ -20,6 +21,7 @@ import {
   startUp,
   swapPreset,
   takeMoreSteam,
+  tripAllPumps,
   withdrawCold,
   withdrawContinuously,
 } from "./operators.ts"
@@ -209,6 +211,16 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,
     operate: losePump(PUMP_LOST_AT),
+  }),
+  "low-flow-delta-t": named("low-flow-delta-t", "Edge: power raised on natural circulation below 10 %", {
+    preset: "power-1",
+    seconds: 720,
+    operate: raiseOnNaturalCirculation,
+  }),
+  "pumps-tripped": named("pumps-tripped", "Edge: all pumps tripped at full power, then the scram reset", {
+    preset: "power-100",
+    seconds: 300,
+    operate: tripAllPumps,
   }),
 } satisfies Record<string, NamedScenario>
 

@@ -132,6 +132,12 @@ _Avoid_: Margin (that is the margin to boiling), hysteresis
 **Acknowledge**:
 The operator's sign that an alarm or warning has been seen; it silences the horn and changes nothing in the plant.
 
+**Delta T**:
+How much warmer the hot leg is than the cold leg: the heat the coolant takes from the core for the flow there is.
+
+**Overpower delta T**:
+The scram on a delta T that is too high, against too much power in the fuel, or too much power for the flow. A real plant's setpoint varies with coolant temperature; this one is fixed.
+
 **Margin to boiling**:
 How far the coolant leaving the core is below the temperature at which it would boil.
 

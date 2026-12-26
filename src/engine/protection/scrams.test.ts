@@ -9,6 +9,7 @@ const calm: Readings = {
   coolantAverage: 292,
   pressure: 155,
   flow: 100,
+  deltaT: 20,
   marginToBoiling: 50,
   pressurizerValveOpen: false,
   steamReliefValveOpen: false,

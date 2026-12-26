@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { createEngine } from "../engine.ts"
 import type { AlarmId } from "./alarms.ts"
-import { readingOf } from "./limits.ts"
+import { LIMITS, readingOf } from "./limits.ts"
 import type { Gauge, Limit } from "./limits.ts"
 import { createProtection, shortPeriodBlocks } from "./protection.ts"
 import type { Readings, ScramId } from "./scrams.ts"
@@ -13,6 +14,7 @@ const calm: Readings = {
   coolantAverage: 300,
   pressure: 155,
   flow: 100,
+  deltaT: 20,
   marginToBoiling: 50,
   pressurizerValveOpen: false,
   steamReliefValveOpen: false,
@@ -57,6 +59,10 @@ describe("pressure, flow and margin setpoints", () => {
     [{ marginToBoiling: 14.9 }, null, ["margin-low"]],
     [{ marginToBoiling: 8 }, null, ["margin-low"]],
     [{ marginToBoiling: 7.9 }, "margin to boiling low", ["margin-low"]],
+    [{ deltaT: 33.6 }, null, []],
+    [{ deltaT: 33.7 }, null, ["delta-t-high"]],
+    [{ deltaT: 35.6 }, null, ["delta-t-high"]],
+    [{ deltaT: 35.7 }, "overpower delta T", ["delta-t-high"]],
   ])("at %j", (changes, scram, alarms) => {
     expect(seen(changes)).toMatchObject({ scram, alarms })
   })
@@ -70,6 +76,20 @@ describe("pressure, flow and margin setpoints", () => {
   it("watches high pressure and margin without power", () => {
     expect(seen({ pressure: 166, power: 0 }).scram).toBe("pressurizer pressure high")
     expect(seen({ marginToBoiling: 5, power: 0 }).scram).toBe("margin to boiling low")
+  })
+
+  it("watches delta T at any power, with no startup block", () => {
+    for (const blocked of [BLOCKED, []])
+      expect(seen({ deltaT: 36, power: 0 }, blocked).scram).toBe("overpower delta T")
+  })
+
+  it("has the delta T setpoints at 103 %, 102 % and 109 % of the engine's at full power and full flow", () => {
+    const { power, flow, deltaT } = createEngine("power-100").snapshot()
+    expect(power).toBe(100)
+    expect(flow).toBe(100)
+    expect(LIMITS.deltaTAlarm.at / deltaT).toBeCloseTo(1.03, 3)
+    expect((LIMITS.deltaTAlarm.clearsAt as number) / deltaT).toBeCloseTo(1.02, 3)
+    expect(LIMITS.deltaTScram.at / deltaT).toBeCloseTo(1.09, 3)
   })
 
   it("has no low pressure alarm before working pressure, and keeps it after", () => {
@@ -86,7 +106,7 @@ describe("pressure, flow and margin setpoints", () => {
 })
 
 describe("clearing points", () => {
-  type Value = "pressure" | "marginToBoiling" | "flow" | "power" | "countRate"
+  type Value = "pressure" | "marginToBoiling" | "flow" | "power" | "countRate" | "deltaT"
   // A value past the setpoint, one just short of the clearing point, and the clearing point
   const CASES: [AlarmId, Value, number, number, number][] = [
     ["pressure-low", "pressure", 149.9, 150.9, 151],
@@ -94,6 +114,7 @@ describe("clearing points", () => {
     ["margin-low", "marginToBoiling", 14.9, 15.9, 16],
     ["flow-low", "flow", 94.9, 95.9, 96],
     ["power-high", "power", 103.1, 102.1, 102],
+    ["delta-t-high", "deltaT", 33.7, 33.4, 33.35],
     // The lowest count rate is 100, with all rods in
     ["count-rate-rising", "countRate", 200, 181, 180],
   ]
@@ -188,6 +209,10 @@ const WARNS: Readonly<
   marginToBoiling: {
     alarm: ({ alarms }) => alarms.includes("margin-low"),
     scram: ({ scram }) => scram !== null,
+  },
+  deltaT: {
+    alarm: ({ alarms }) => alarms.includes("delta-t-high"),
+    scram: ({ scram }) => scram === "overpower delta T",
   },
   period: {
     alarm: ({ alarms }) => alarms.includes("short-period"),

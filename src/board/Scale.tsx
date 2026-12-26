@@ -25,6 +25,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   coolantAverage: { min: 0, max: 360 },
   pressure: { min: 0, max: 200 },
   flow: { min: 0, max: 100 },
+  // K (A)
+  deltaT: { min: 0, max: 50 },
   marginToBoiling: { min: 0, max: 200 },
   period: { min: 5, max: 1000, log: true },
 }

@@ -197,7 +197,7 @@ From [S6] Table 12.2-1 (W4, read from a scan):
 | Coolant flow low | below 90 % | one loop: above 39 % power; two or more: above 10 % |
 | Steam generator level low-low | 11.5 % | always |
 
-The temperature-difference trips (overtemperature and overpower ΔT) are left out of this table. Source range count rate at shutdown (source strength, detector efficiency): **ASM**, pick 10 to 100 counts/s.
+The temperature-difference trips (overtemperature and overpower ΔT) are left out of this table. The simulator has an overpower ΔT scram of its own (ADR 0007): at 109 % of ΔT at full power and full flow (**ASM**), with a warning at 103 % (**ASM**), always active. A real setpoint varies with coolant temperature; this one is fixed. The overtemperature ΔT trip is not modelled. Source range count rate at shutdown (source strength, detector efficiency): **ASM**, pick 10 to 100 counts/s.
 
 ## 10. Heat-up, pumps and residual heat removal
 

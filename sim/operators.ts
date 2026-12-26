@@ -265,3 +265,23 @@ export const shutBypass =
       if (scram) send({ type: "scram" })
     }
   }
+
+// Seconds from one short pull on the lever to the next on natural circulation
+const NATURAL_PULL_EVERY = 10
+
+// Stops all pumps, then raises power by one second of withdrawal at a time until the scram
+export const raiseOnNaturalCirculation: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  if (time === 0) {
+    for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: false })
+    select(snapshot, send, "sequence")
+  }
+  if (snapshot.scram !== null) return
+  lever(snapshot, send, time % NATURAL_PULL_EVERY === 0 && !rising(snapshot) ? "out" : null)
+}
+
+// Stops all pumps at once, leaves the scram to the protections and then tries the reset every second
+export const tripAllPumps: Operate = (snapshot, send) => {
+  if (snapshot.plantTime === 0) for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: false })
+  else if (snapshot.scram !== null) send({ type: "resetScram" })
+}

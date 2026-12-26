@@ -32,6 +32,9 @@ export function PrimaryLoopPanel({
             </Reading>
             <Reading name="Hot leg" value={`${snapshot.hotLeg.toFixed(1)} °C`} />
             <Reading name="Cold leg" value={`${snapshot.coldLeg.toFixed(1)} °C`} />
+            <Reading name="Delta T" value={`${formatFixed(snapshot.deltaT, 1)} K`}>
+              <Scale gauge="deltaT" value={snapshot.deltaT} limits={snapshot.limits} />
+            </Reading>
             <Reading name="Coolant average" value={`${snapshot.coolantAverage.toFixed(1)} °C`}>
               <Scale gauge="coolantAverage" value={snapshot.coolantAverage} limits={snapshot.limits} />
             </Reading>

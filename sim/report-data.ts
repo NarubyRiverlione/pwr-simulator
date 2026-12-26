@@ -71,6 +71,7 @@ export const PANELS: readonly Panel[] = [
       series("coldLeg", "Cold leg", (s) => s.coldLeg),
     ],
   },
+  { title: "Delta T", unit: "K", gauge: "deltaT", series: [series("deltaT", "Delta T", (s) => s.deltaT)] },
   { title: "Fuel temperature", unit: "°C", series: [series("fuel", "Fuel", (s) => s.fuel)] },
   {
     title: "Primary pressure",
