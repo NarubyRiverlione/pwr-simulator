@@ -62,6 +62,33 @@ describe("condenser panel", () => {
     ])
   })
 
+  it("has a lamp and a switch of three positions for each vacuum pump", () => {
+    show({ vacuumPumps: [true, false, true], vacuumSwitches: ["on", "off", "standby"] })
+    const plate = within(screen.getByRole("region", { name: "Vacuum pumps" }))
+    expect(text("Vacuum pump 1 lamp")).toBe("Running")
+    expect(text("Vacuum pump 2 lamp")).toBe("Off")
+    // Started from standby: it runs, and the switch stays where the operator put it
+    expect(text("Vacuum pump 3 lamp")).toBe("Running")
+    const pressed = [1, 2, 3].map((pump) =>
+      within(plate.getByRole("group", { name: `Pump ${pump}` }))
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.textContent),
+    )
+    expect(pressed).toEqual([["ON"], ["OFF"], ["STANDBY"]])
+    const pump = within(plate.getByRole("group", { name: "Pump 2" }))
+    for (const name of ["OFF", "STANDBY", "ON"]) fireEvent.click(pump.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      ["off", "standby", "on"].map((position) => ({ type: "switchVacuumPump", pump: 1, position })),
+    )
+  })
+
+  it("reads whole mbar, with the needle at the end of the gauge at the atmosphere", () => {
+    show({ condenserPressure: 1013.25 })
+    expect(text("Condenser pressure")).toBe("1013 mbar")
+    const needle = screen.getByRole("img", { name: "condenserPressure scale" }).querySelector(".needle")
+    expect((needle as HTMLElement).style.left).toBe("100%")
+  })
+
   it("lights the lamp of the condenser shut-off", () => {
     show()
     expect(text("Condenser shut-off lamp")).toBe("Bypass available")
@@ -70,7 +97,7 @@ describe("condenser panel", () => {
     expect(text("Condenser shut-off lamp")).toBe("Bypass shut off")
   })
 
-  it.each(["Hotwell", "Tank", "Feedwater", "Vacuum pumps", "Hotwell valves"])(
+  it.each(["Hotwell", "Tank", "Feedwater", "Hotwell valves"])(
     "has a placeholder without controls: %s",
     (name) => {
       show()

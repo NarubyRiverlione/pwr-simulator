@@ -27,9 +27,9 @@ describe("edge: the cooling water pumps lost one by one at about 30 %", () => {
 
     expect(steps).toHaveLength(4)
     const [four, three, two, one] = steps.map((s) => s.condenserPressure) as [number, number, number, number]
-    // About 25, 29, 37 and 71 mbar at 497 kg/s; the flow of the run is within a few percent of that
-    expect(four).toBeGreaterThan(23)
-    expect(four).toBeLessThan(27)
+    // About 25, 29, 37 and 71 mbar of steam at 497 kg/s, with about 6 mbar of air on top; the flow of the run is within a few percent of that
+    expect(four).toBeGreaterThan(29)
+    expect(four).toBeLessThan(33)
     expect(three).toBeGreaterThan(four + 2)
     expect(two).toBeGreaterThan(three + 5)
     expect(one).toBeGreaterThan(two + 25)

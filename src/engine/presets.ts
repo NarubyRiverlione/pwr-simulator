@@ -10,6 +10,7 @@ import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
 import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
+import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure } from "./saturation.ts"
 import { steamGeneratorConductance } from "./steamGenerator.ts"
 
@@ -46,6 +47,7 @@ export type PlantState = {
   readonly pumps: readonly boolean[]
   // The pumps of the condenser
   readonly coolingWaterPumps: readonly boolean[]
+  readonly vacuumSwitches: readonly VacuumSwitch[]
   readonly residualHeatRemoval: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
@@ -93,6 +95,7 @@ const HOT = {
   pressure: 155,
   pumps: [true, true, true, true],
   coolingWaterPumps: [true, true, true, true],
+  vacuumSwitches: ["on", "on", "standby"] as const,
   residualHeatRemoval: false,
 }
 
@@ -123,6 +126,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     power: 0,
     pumps: [false, false, false, false],
     coolingWaterPumps: [false, false, false, false],
+    vacuumSwitches: ["off", "off", "off"],
     residualHeatRemoval: true,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },

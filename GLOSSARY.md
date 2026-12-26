@@ -66,6 +66,10 @@ The absolute pressure in the condenser, in mbar. "Vacuum" names the state and is
 A pump that sends sea water through the condenser.
 _Avoid_: Circulating water pump
 
+**Vacuum pump**:
+An electric pump that takes air out of the condenser.
+_Avoid_: CAR, air extraction pump
+
 **Condenser shut-off**:
 The shutting of the bypass valve by itself for lack of vacuum or cooling water.
 _Avoid_: Condenser interlock

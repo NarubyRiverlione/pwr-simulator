@@ -23,6 +23,7 @@ import type { Direction } from "./rods/sequence.ts"
 import { formatLimitValue, reachedLimit, SESSION_LIMITS } from "./sessionEnd.ts"
 import type { SessionEnd } from "./sessionEnd.ts"
 import type { SteamReliefMode } from "./steamValves.ts"
+import type { VacuumSwitch } from "./vacuum.ts"
 
 // One step of plant time in seconds (spec: 0.1 s)
 export const STEP_SECONDS = 0.1
@@ -46,6 +47,7 @@ export type Command =
   // Pumps are numbered from 0
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchCoolingWaterPump"; readonly pump: number; readonly on: boolean }
+  | { readonly type: "switchVacuumPump"; readonly pump: number; readonly position: VacuumSwitch }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -252,6 +254,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(reason, changed, `${on ? "Started" : "Stopped"} cooling water pump ${pump + 1}`)
   }
 
+  const switchVacuumPump = (pump: number, position: VacuumSwitch): CommandResult => {
+    const changed = primary.vacuumSwitch(pump) !== position
+    const reason = primary.switchVacuumPump(pump, position)
+    return switched(reason, changed, `Vacuum pump ${pump + 1} switched to ${position.toUpperCase()}`)
+  }
+
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
     const changed = primary.inService() !== on
     const reason = primary.switchResidualHeatRemoval(on)
@@ -325,6 +333,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         return noted(switchPump(command.pump, command.on))
       case "switchCoolingWaterPump":
         return noted(switchCoolingWaterPump(command.pump, command.on))
+      case "switchVacuumPump":
+        return noted(switchVacuumPump(command.pump, command.position))
       case "switchResidualHeatRemoval":
         return noted(switchResidualHeatRemoval(command.on))
       case "switchPressureControl":

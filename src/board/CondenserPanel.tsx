@@ -7,6 +7,8 @@ import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
+const POSITIONS = ["off", "standby", "on"] as const
+
 const PLACEHOLDER = <p className="placeholder">Not installed yet</p>
 
 function Placeholder({ name }: { name: string }) {
@@ -61,7 +63,22 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
         </section>
         <section aria-label="Vacuum pumps" className="plate">
           <h2>Vacuum pumps</h2>
-          {PLACEHOLDER}
+          {snapshot.vacuumPumps.map((running, pump) => (
+            <div key={pump} role="group" aria-label={`Pump ${pump + 1}`} className="controls pump-row">
+              <span>Pump {pump + 1}</span>
+              <Lamp name={`Vacuum pump ${pump + 1} lamp`} lit={running} state={["Running", "Off"]} />
+              {POSITIONS.map((position) => (
+                <button
+                  key={position}
+                  type="button"
+                  aria-pressed={snapshot.vacuumSwitches[pump] === position}
+                  onClick={() => send({ type: "switchVacuumPump", pump, position })}
+                >
+                  {position.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          ))}
           <div className="controls">
             <Lamp
               name="Condenser shut-off lamp"

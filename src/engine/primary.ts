@@ -25,6 +25,7 @@ import type { PlantState } from "./presets.ts"
 import { pressureSetpoint } from "./pressureControl.ts"
 import { createPressurizer } from "./pressurizer.ts"
 import type { PressurizerReadout } from "./pressurizer.ts"
+import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
 import { createSteamGenerator, steamGeneratorConductance } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
@@ -118,7 +119,10 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     flow: bypassFlow(bypass.opening(), pressure),
     enthalpy: atPressure(pressure).steamEnthalpy,
   })
-  const condenser = createCondenser(start.coolingWaterPumps, toCondenser(atTemperature(boiling).pressure))
+  const condenser = createCondenser(start.coolingWaterPumps, toCondenser(atTemperature(boiling).pressure), {
+    switches: start.vacuumSwitches,
+    record,
+  })
   bypass.senseCondenser(condenser.cooled())
   const steamValves = createSteamValves(record)
   let loop: LoopState = loopAtRest(
@@ -186,7 +190,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const inSteam = steamGenerator.pressure()
       bypass.sense(coolantAverage(loop))
       bypass.step(inSteam, dt)
-      condenser.step(toCondenser(inSteam))
+      condenser.step(toCondenser(inSteam), dt)
       const leaving = bypassFlow(bypass.opening(), inSteam) + steamValves.step(inSteam)
       const steamed = steamGenerator.step(heat.steamGenerator, leaving, dt)
       const average = coolantAverage(loop)
@@ -226,6 +230,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       return reason
     },
     coolingWaterPumpRunning: condenser.running,
+    switchVacuumPump: (pump: number, position: VacuumSwitch) => condenser.switchVacuumPump(pump, position),
+    vacuumSwitch: condenser.vacuumSwitch,
     switchPressureControl: (on: boolean) => {
       pressureControl = on
     },

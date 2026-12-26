@@ -21,3 +21,10 @@
 .pump-row {
   margin-bottom: 8px;
 }
+
+/* So the switches of a row stay put, whatever the lamp reads */
+.pump-row .lamp {
+  min-width: 5.4em;
+  margin: 0 2px;
+  text-align: left;
+}
