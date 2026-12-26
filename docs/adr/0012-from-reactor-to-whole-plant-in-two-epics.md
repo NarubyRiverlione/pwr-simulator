@@ -61,9 +61,13 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 ## Open questions
 
 1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** Answered in [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md).
-2. **Shrink and swell of the steam generator level (M2.3).** Leaving it out is simpler; it is also what makes level control hard in a real plant.
-3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. To be chosen when epic 3 is split up.
+2. **Shrink and swell of the steam generator level (M2.3).** Leaving it out is simpler; it is also what makes level control hard in a real plant. The choice decides whether the automatic control of M2.4 can work on level alone, or needs steam flow and feedwater flow as well, so it is made before M2.3 is split into tickets.
+3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. The plant's own use of power, and its switch between the grid and the generator, belongs here too. To be chosen when epic 3 is split up.
 4. **A deaerator (M2.3).** Steamboiler has one; this plan does not yet. It adds a tank with a level, a pressure and trips of its own, between the condensate and the feedwater pumps. The reference plant notes do not mention one, so the research for M2.3 has to find out whether the plant has it, or removes the air in the condenser. It cannot replace the feedwater heaters: it works far below the 227 °C of the feedwater.
+5. **Vacuum from cold (M2.2).** The bypass is blocked without vacuum, and steam jet ejectors need steam. The start from cold shutdown therefore needs a mechanical vacuum pump or auxiliary steam.
+6. **Auxiliary or startup feedwater (M2.3, M2.4).** After a lost feedwater pump and its scram, decay heat keeps boiling the steam generators dry, and the main pumps are large for the flow at low load. A small separate feedwater path would serve both.
+7. **Pressure on the way down (M2.5).** Without a running reactor coolant pump there is no spray, and auxiliary spray comes only with #56. The cooldown has to keep a pump running until the pressure is down, or the limit has to be documented.
+8. **What else the turbine needs (epic 3).** To be placed when the epic is split up: a moisture separator and reheater between the high and low pressure turbine; a scram on a turbine trip above about 50 % power, as the bypass takes only 40 %; and the reference temperature that follows turbine load, with automatic rod control on it. Values need a source.
 
 ## Consequences
 
