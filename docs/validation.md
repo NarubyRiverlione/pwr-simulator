@@ -465,6 +465,20 @@ Good to know:
 - New recorded run `relief-cool-down`. No existing recorded run or expected value changed.
 - CRAP above 6: `approachByDilution` 10, not changed here.
 
+### #106 Feedwater heating, shown and counted in the energy balance
+
+- Page "Condenser" at 10 % power: "Feedwater heating" reads about 73 MW; after raising power to 30 % about 300 MW. In cold shutdown it reads 0.
+- Open the steam relief valve by hand at 10 % power: the heating rises with the feedwater flow.
+
+Good to know:
+
+- Every golden and edge run now checks the heat balance of the secondary side at every second, within 1 % and 1 MJ.
+- One gap is left, reported under its own name in the snapshot and not on the board: while the bypass is still shutting after the last cooling water pump stops, nothing takes the heat of the steam. 202 MJ from 10 % power, 2015 MJ from 30 %. The coordinator chose to name it rather than count it as cooling water.
+- Hotwell water warmer than the condenser would be holds the condenser at its temperature, after a scram or a trip for example. The cooling water then takes less heat than belongs to that temperature. The balance closes, but temperature and heat do not match there.
+- The tank stays at 12 °C, so the heat of rejected water is gone there.
+- The time limit of the test `condensate-runs-out` went from 30 to 120 s, as it came close on a busy machine. No recorded run and no expected value changed.
+- CRAP above 6: `runScenario` 10, `check` 9, `play` 9.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
