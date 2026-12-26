@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
@@ -134,7 +134,7 @@ describe("secondary loop panel", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] })
     show(changes)
     fireEvent.keyDown(knob(), { key })
-    vi.advanceTimersByTime(2000)
+    act(() => vi.advanceTimersByTime(2000))
     fireEvent.keyUp(knob(), { key })
     vi.useRealTimers()
     expect(window.location.hash).toBe("#secondary")

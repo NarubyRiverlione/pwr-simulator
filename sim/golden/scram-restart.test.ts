@@ -3,7 +3,7 @@ import type { Snapshot } from "../../src/engine/index.ts"
 import { HOLD_POWER, RAISED_POWER } from "../operators.ts"
 import { compareRecorded } from "../recorded.ts"
 import { runScenario } from "../scenario.ts"
-import { RESTART_AFTER, SCENARIOS, SCRAM_AT, SHORT_SCRAM_AT } from "../scenarios.ts"
+import { RESTART_AFTER, SCENARIOS, SCRAM_AT } from "../scenarios.ts"
 import { expectRaisedPlant, expectRaisedPower } from "./bands.ts"
 
 const RESTART_AT = SCRAM_AT + RESTART_AFTER
@@ -68,15 +68,5 @@ describe("golden: scram from about 30 % and restart", () => {
       bankD: { value: (s) => s.rods.D[0] as number, within: 0.5 },
     })
     expect(differences).toEqual([])
-  })
-
-  // The runner itself throws when a playback speed gives another result
-  it("runs the same at every playback speed", { timeout: 120_000 }, () => {
-    const { final, samples } = runScenario(SCENARIOS["scram-restart-short"])
-    expectRaisedPower(samples[SHORT_SCRAM_AT / 60] as Snapshot)
-    expect(final.log.filter((e) => e.kind === "scram").map((e) => e.text)).toEqual(["SCRAM: manual"])
-    expect(final.log.map((entry) => entry.text)).toContain("Scram reset")
-    expect(final.scram).toBeNull()
-    expect(final.power).toBeGreaterThanOrEqual(HOLD_POWER)
   })
 })

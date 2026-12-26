@@ -14,7 +14,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q79.1** "Bypass at its limit" does not come on while the bypass is shut off by the low temperature: the status LCD gives the reason, and the steam relief valve alarm follows. Agreed?
 - **Q79.2** In a cooldown with the override, "Bypass at its limit" comes on at each step down of the setpoint, 15 times in the scenario. Each time the horn sounds and the playback speed goes back to 1×. Keep that, or leave this alarm off while the override limits the valve to a quarter?
 - **Q79.3** When power rises as fast as in the golden path, the bypass controller lags: the steam relief valve opens before the bypass is fully open, so "Bypass at its limit" comes after it. "Bypass near its limit" is on by then. Accept that, or a ticket on the controller?
-- **Q79.4** With all tests at once, `dilute-to-critical` passed its 30 s limit on one of the devboxes, and everything passed with four test files at a time. The other slow test is solved by #95, and `pnpm test` now passes on `DevBox` with the default settings. Limit the number of test files at a time, shorten `dilute-to-critical` in a ticket of its own, or wait until it happens again?
 - **Q86.1** The card "Bypass limit" gives a rule of thumb: about 0.6 % of full power per bar. It is at most 1.5 % of full power off, at 76.3 bar, where it says 45.8 % and the limit is 44.3 %. Keep it, or leave it out, as the table gives the figures?
 
 ## To check per ticket
