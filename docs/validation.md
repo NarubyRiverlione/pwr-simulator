@@ -265,6 +265,20 @@ Good to know:
 - The energy totals stay in the engine, where the scenarios check the energy balance with them.
 - The decay heat in cold shutdown reads as a very small number, such as 1.5e-10 %. It did so before.
 
+### #89 Delta T reading and overpower delta T scram
+
+- Primary loop page: "Delta T" after "Cold leg", with a scale from 0 to 50 K, yellow from 33.7 K and red from 35.6 K.
+- Preset 1 %, stop all pumps and withdraw rods in short pulls: the warning "Delta T high" and then the scram "overpower delta T", at about 5 % power.
+- The warning lights "Delta T high" in the primary loop row of the warnings panel, and the lamp at the reactor on the overview.
+
+Good to know:
+
+- Delta T at full power and full flow is 32.7 K in the engine, not the 35 K the ticket expected. So the warning is at 33.7 K and the scram at 35.6 K, where it expected 36 and 38 K. The percentages are those of the ticket.
+- The warning clears at 102 % (33.4 K), like "Power high". The ticket did not name a clearing point.
+- After all pumps trip at full power, delta T peaks at 33.7 K after 4 s and never refuses the scram reset. Only the rods do, until they are in.
+- The closest existing scenario is `hold-power-100`, 1.0 K below the warning. No recorded run changed.
+- CRAP above 6: the unchanged `approachByDilution` 10 and `Scale` 7.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
