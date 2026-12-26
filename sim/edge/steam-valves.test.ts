@@ -79,14 +79,14 @@ describe("edge: the bypass shut by hand at about 30 %", () => {
       // alone take at most 316 kg/s at 80.6 bar
       expect(before.steamFlow).toBeGreaterThan(465)
       expect(before.steamFlow).toBeLessThan(525)
-      // Bound: at 82.7 bar the first step passes 382 kg/s and the relief valves 325 kg/s, 706 together, more than the
+      // Bound: at 82.7 bar the first step passes 393 kg/s and the relief valves 325 kg/s, 718 together, more than the
       // heat of 30 % can make. So the pressure falls as soon as the step opens, and passes 82.7 bar only by the rise of
       // that one step of 0.1 s. Measured 82.70 bar
       expect(peak).toBeGreaterThanOrEqual(82.7)
       expect(peak).toBeLessThan(82.8)
       expect(safetySteps).toBe(1)
 
-      // The warmer coolant lowers reactivity: the reactor settles at about 26.5 % with the rods still, and does not scram
+      // The warmer coolant lowers reactivity: the reactor settles at about 26.6 % with the rods still, and does not scram
       expect(final.scram).toBeNull()
       expect(final.rods).toEqual(before.rods)
       expect(final.power).toBeCloseTo(26.5, 0)

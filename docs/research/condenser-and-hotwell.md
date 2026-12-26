@@ -205,7 +205,7 @@ The conductance and the pull-down time come from other sources there, so the agr
 - the bypass takes 40 % of "valve wide open" flow through 12 valves in 4 groups
 - the steam relief valves open at 1125 psig
 - the safety valves are set at 1185, 1197, 1210, **1222 and 1234 psig**. The last two were assumed, and right.
-- the five steps pass 405, 416, 427, 441 and 454 kg/s for the four steam lines, together 2144 kg/s at 3 % above the setting. The engine has five equal steps of full-load flow, 1908 kg/s in all at 82.7 bar: about a tenth less.
+- the five steps pass 405, 416, 427, 441 and 454 kg/s for the four steam lines, together 2144 kg/s at 3 % above the setting. The engine has five equal steps of full-load flow, 1908 kg/s in all at 82.7 bar: about a tenth less. [#110](https://github.com/NarubyRiverlione/pwr-simulator/issues/110) replaced them with these five flows.
 
 **For M2.3.**
 

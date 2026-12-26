@@ -180,6 +180,15 @@ The relief arrangement is the US one. Sizewell B's own valve type and setpoints 
 
 Table 3.2-7 of [S10] (3388 tubes, 895 psig) is a different model; do not use it here.
 
+Steam safety valves, five steps, each for the four steam lines together ([condenser and hotwell research](condenser-and-hotwell.md), section 8: Callaway safety analysis report §10.4.4 and Table 10.3-2, tag SNP). Each flow is rated at 3 % above the setting, taken on the gauge pressure.
+
+| Step | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Setting (psig) | 1185 | 1197 | 1210 | 1222 | 1234 |
+| Setting (bar) | 82.7 | 83.5 | 84.4 | 85.3 | 86.1 |
+| Rated at (bar) | 85.2 | 86.0 | 86.9 | 87.8 | 88.6 |
+| Flow (kg/s) | 405 | 416 | 427 | 441 | 454 |
+
 ## 9. Scram setpoints
 
 From [S6] Table 12.2-1 (W4, read from a scan):

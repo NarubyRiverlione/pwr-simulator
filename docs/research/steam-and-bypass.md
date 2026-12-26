@@ -7,7 +7,7 @@ Research for M2.1 and open question 1 of [ADR 0012](../adr/0012-from-reactor-to-
 - **Bypass capacity: 40 % of full-load steam flow.** The assumption in ADR 0012 is right for the SNUPPS sister plants. It is 12 valves in 4 groups of 3, or about 64 kg/s per valve.
 - **Pressure setpoint: 76.3 bar (1092 psig)**, which holds the coolant at 291.7 °C. The current 76 bar agrees.
 - **Relief valves: one per steam generator, opening at 78.6 bar (1125 psig)**, together about 16 % of full-load flow.
-- **Safety valves: five per steam generator, the first at 82.7 bar (1185 psig).** The upper two settings, the capacity and the reseat pressure were not confirmed.
+- **Safety valves: five per steam generator, the first at 82.7 bar (1185 psig).** The reseat pressure was not confirmed. The upper two settings and the capacity have been since ([condenser and hotwell research](condenser-and-hotwell.md), section 8).
 - **Nothing specific to Sizewell B was found** beyond the fact that it has all three. The values are those of its sister plants.
 - **Point to watch:** taking 5 % more steam without moving the rods cools the coolant by about 3 to 4 K. That brings it close to the point where a real plant shuts the bypass (289.4 °C).
 
@@ -105,7 +105,7 @@ Sizewell B has "power-operated relief valves" and "main steam safety valves" aft
 |---|---|---|---|
 | Number | 5 per steam generator, 20 in all, spring-loaded | SNP\* | [T1], [T2] |
 | Settings 1 to 3 | 82.7 / 83.5 / 84.4 bar (1185 / 1197 / 1210 psig) | SNP\* | Callaway [T6] |
-| Settings 4 and 5 | 85.3 / 86.1 bar (1222 / 1234 psig) | ASM | continues the steps of 12 to 13 psi; the extract stops at the third |
+| Settings 4 and 5 | 85.3 / 86.1 bar (1222 / 1234 psig) | SNP | [condenser and hotwell research](condenser-and-hotwell.md), section 8 |
 | Tolerance as left | ±1 % | SNP\* | [T6] |
 | Accumulation: pressure above the setting at rated flow | 3 % | SNP\*, W4 | tables of [T1] and [T2]; the rule is in [T7] |
 | Capacity | all 20 together at least full-load flow, about 95 kg/s each | ASM | the plant figures are in Table 10.3-2 of [T1] and [T2], not read |
@@ -207,13 +207,13 @@ The pressure drop from steam generator to header was 1.5 bar at full load at Van
 ## Gaps
 
 1. Sizewell B's own bypass capacity and valve setpoints.
-2. The upper two safety valve settings, their capacity and reseat pressure.
+2. The safety valve reseat pressure. The upper two settings and the capacity were found later ([condenser and hotwell research](condenser-and-hotwell.md), section 8).
 3. Relief valve controller gain and stroke time.
 4. Model F water mass and steam volume, and the steam line volume.
 5. Stroke times of the SNUPPS bypass valves, and the pressure at which the 40 % is rated.
 6. A measured case of more steam without rod movement.
 
-Gap 2 can be closed by opening Table 10.3-2 in [T1] or [T2].
+Table 10.3-2 in [T1] and [T2] has since closed gap 2, apart from the reseat pressure.
 
 ## Conflicts with current decisions
 

@@ -1,8 +1,9 @@
 /**
  * The steam relief and safety valves to the atmosphere, on the steam line before the bypass valve (ADR 0013). Both act on
  * their own. The four relief valves are one, open as far as the steam pressure asks. The safety valves are five steps,
- * each a fifth of their flow; a step opens at once at its setting and stays open until the pressure has fallen 5 % below
- * it, so which steps are open is state. Every flow is in proportion to the absolute steam pressure.
+ * each with its own flow, rated at 3 % above its own setting (safety reports of the sister plants: research on the
+ * condenser and hotwell, section 8). A step opens at once at its setting and stays open until the pressure has fallen
+ * 5 % below it, so which steps are open is state. Every flow is in proportion to the absolute steam pressure.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
 
@@ -12,14 +13,26 @@ const RELIEF_FULL = 80.6
 // kg/s of the four relief valves fully open, at 76.3 bar
 const RELIEF_RATED_FLOW = 4 * 74.9
 const RELIEF_RATED_PRESSURE = BYPASS_SETPOINT
-// bar at which each step of the safety valves opens; the last two (A)
+// psig at which each step of the safety valves opens, and the kg/s it passes, for the four steam lines together
+const SAFETY_STEPS = [
+  { setPsig: 1185, ratedFlow: 405 },
+  { setPsig: 1197, ratedFlow: 416 },
+  { setPsig: 1210, ratedFlow: 427 },
+  { setPsig: 1222, ratedFlow: 441 },
+  { setPsig: 1234, ratedFlow: 454 },
+] as const
+// The pressure at which a step passes its flow: 3 % above its setting, taken on the gauge pressure
+const ACCUMULATION = 1.03
+const ATMOSPHERE_PSI = 14.696
+const BAR_PER_PSI = 0.0689476
+// The same settings in bar, rounded as the board shows them
 const SAFETY_SETTINGS = [82.7, 83.5, 84.4, 85.3, 86.1] as const
 // Part of its setting at which a step closes again (A)
 const RESEAT = 0.95
-// kg/s of all five steps together: full-load steam flow (A)
-const SAFETY_RATED_FLOW = 1908
-// bar at which that flow is rated: the first setting, the lowest at which a step opens, so no step passes less than its fifth when it opens (A)
-const SAFETY_RATED_PRESSURE = SAFETY_SETTINGS[0]
+// kg/s of each step per bar of absolute steam pressure
+const SAFETY_FLOW_PER_BAR = SAFETY_STEPS.map(
+  ({ setPsig, ratedFlow }) => ratedFlow / ((setPsig * ACCUMULATION + ATMOSPHERE_PSI) * BAR_PER_PSI),
+)
 
 // In the form of a limit of the protections, so that a scale draws both alike; no protection watches these
 export type SteamPressureZone = {
@@ -59,7 +72,7 @@ export function createSteamValves() {
       )
       return (
         relief * RELIEF_RATED_FLOW * (pressure / RELIEF_RATED_PRESSURE) +
-        (steps() / SAFETY_SETTINGS.length) * SAFETY_RATED_FLOW * (pressure / SAFETY_RATED_PRESSURE)
+        SAFETY_FLOW_PER_BAR.reduce((sum, flow, step) => (open[step] ? sum + flow * pressure : sum), 0)
       )
     },
     readout: (): SteamValvesReadout => ({

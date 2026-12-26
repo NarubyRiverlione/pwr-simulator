@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "./steamValves.ts"
 
 const RELIEF = 4 * 74.9
+// Rated kg/s of each step, and the bar at which it is rated: 3 % above its setting in psig
+const STEPS = [
+  [405, 85.166],
+  [416, 86.019],
+  [427, 86.943],
+  [441, 87.795],
+  [454, 88.647],
+] as const
 const at = (pressure: number) => {
   const valves = createSteamValves()
   const flow = valves.step(pressure)
@@ -32,10 +40,21 @@ describe("steam safety valves", () => {
     [84.4, 3],
     [85.3, 4],
     [86.1, 5],
-  ])("at %d bar have %d steps open, each a fifth of 1908 kg/s at 82.7 bar", (pressure, steps) => {
+  ])("at %d bar have %d steps open, each passing its own flow", (pressure, steps) => {
     const { flow, steamSafetyValvesOpen } = at(pressure)
     expect(steamSafetyValvesOpen).toBe(steps)
-    expect(flow).toBeCloseTo(RELIEF * (pressure / 76.3) + (steps / 5) * 1908 * (pressure / 82.7), 9)
+    const safety = STEPS.slice(0, steps).reduce(
+      (sum, [rated, ratedAt]) => sum + rated * (pressure / ratedAt),
+      0,
+    )
+    // The rated pressures of the table are rounded to 0.001 bar
+    expect(flow).toBeCloseTo(RELIEF * (pressure / 76.3) + safety, 1)
+  })
+
+  // Above 3 % over the highest setting all steps pass more than rated, in proportion to the pressure
+  it("pass their rated flows in proportion to the absolute pressure", () => {
+    const perBar = (pressure: number) => (at(pressure).flow - RELIEF * (pressure / 76.3)) / pressure
+    expect(perBar(90)).toBeCloseTo(perBar(86.1), 9)
   })
 
   it.each([
