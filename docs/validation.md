@@ -8,16 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76 and #78 in ADR 0007 and ADR 0013. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, and those of #86, #91 and #93 in #97, #99 and #98. New ones are listed here.
 
-- **Q93.1** The switch to manual can leave the opening just beside a whole percent, such as 21.9998 %. A key press then goes to the next whole step, 22 %, as #93 asks, but the reading already said 22 %, so the operator sees nothing change. Keep that, or go on to 23 % when the next whole step is less than half a step away?
-- **Q79.1** "Bypass at its limit" does not come on while the bypass is shut off by the low temperature: the status LCD gives the reason, and the steam relief valve alarm follows. Agreed?
-- **Q79.2** In a cooldown with the override, "Bypass at its limit" comes on at each step down of the setpoint, 15 times in the scenario. Each time the horn sounds and the playback speed goes back to 1×. Keep that, or leave this alarm off while the override limits the valve to a quarter?
-- **Q79.3** When power rises as fast as in the golden path, the bypass controller lags: the steam relief valve opens before the bypass is fully open, so "Bypass at its limit" comes after it. "Bypass near its limit" is on by then. Accept that, or a ticket on the controller?
-- **Q86.1** The card "Bypass limit" gives a rule of thumb: about 0.6 % of full power per bar. It is at most 1.5 % of full power off, at 76.3 bar, where it says 45.8 % and the limit is 44.3 %. Keep it, or leave it out, as the table gives the figures?
-- **Q91.1** The open warnings panel is as wide as the header, with its tiles on the left, so it also covers the upper part of rod control, at 1920 px too. Keep that, or make the panel only as wide as its tiles, which leaves rod control free?
-- **Q91.2** At 1280 px the open panel can cover the top of the session end panel, with its heading. Accept that, as "All" closes it, or let the panel close when a session ends?
-- **Q90.1** The open card "Heat-up" covers the "Coolant" subpanel, with the coolant flow and the coolant average that steps 2 and 3 say to check. Keep it there, or move it over the empty lower part of the desk, where it may cover nothing once #88 has made the page lower?
+- **Q90.1** The open card "Heat-up" covers the coolant flow and the coolant average that steps 2 and 3 say to check. Decided: move it over the empty lower part of the desk, if it fits there without covering anything. #88 measures that; then it gets a ticket.
 
 ## To check per ticket
 
