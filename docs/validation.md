@@ -441,6 +441,18 @@ Good to know:
 - In `condensate-runs-out` the end changed, as the ticket asks: it now runs until the session ends. No recorded run changed.
 - CRAP above 6: `runScenario` 10, `check` 9, `play` 8, `equipmentCommand` 7.
 
+### #107 Warnings for the hotwell and the storage tank
+
+- Page "Condenser": the hotwell scale is yellow below 30 % and above 70 %, the tank scale below 901 m³ (53 %).
+- Hot standby, makeup on OPEN and reject on SHUT: after about 7 minutes of plant time the warning "Hotwell high" comes, and the lamp of the hotwell on the overview lights.
+- 30 % power, shut the bypass by hand: "Hotwell low" comes about 5 minutes after the steam safety valve opens.
+
+Good to know:
+
+- The tank has no part on the overview, so its warning lights the lamp of the hotwell.
+- The expected alarms of `cooling-water-lost` and of the bypass shut by hand got "Alarm: Hotwell level low" as last line, as approved. No recorded run changed.
+- CRAP above 6: `Scale` and `equipmentCommand` 7. `Overview`, `lamp`, `link` and `unblocked` got no score, as the tool could not match their coverage.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
