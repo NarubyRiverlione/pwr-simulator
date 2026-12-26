@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76 and #78 in ADR 0007 and ADR 0013. New ones are listed here.
 
-None at the moment.
+- **Q93.1** The switch to manual can leave the opening just beside a whole percent, such as 21.9998 %. A key press then goes to the next whole step, 22 %, as #93 asks, but the reading already said 22 %, so the operator sees nothing change. Keep that, or go on to 23 % when the next whole step is less than half a step away?
 
 ## To check per ticket
 
@@ -164,6 +164,20 @@ Good to know:
 - One function, `formatFixed`, now writes every value that can be just below zero: the heat and the room on the bypass, the margin to boiling, the energy totals and the reactor period. A value that is really negative keeps its sign.
 - The LCDs of the steam relief and safety valves on the overview are a little wider too.
 - No recorded run changed, and no method above CRAP 6.
+
+### #93 Knob: one step per key press
+
+- Tap an arrow key on the knob: the setpoint changes by 0.1 bar and the opening by 1 %, at once. Five taps give five steps.
+- Hold an arrow key for 4 s: the value goes on from that step and speeds up as before.
+- Override on with a cold coolant, in manual: a tap up at 25 % changes nothing.
+
+Good to know:
+
+- The travel of a held key counts from 0.2 s (A). A press stays one step up to about 0.4 s on the setpoint and 1.2 s on the opening.
+- With the bypass shut off, a tap up now shows the refusal on the status LCD at once.
+- Dragging by touch was not tried in a browser; its tests are unchanged.
+- The test "keeps running into the hot range as the pressure follows" in `src/engine/primary.test.ts` can pass its 30 s limit when measured for coverage on a slower machine. The full `pnpm test` passed on the laptop.
+- No recorded run changed. CRAP above 6: `keyDown` 9, as before.
 
 ## Not tested yet
 
