@@ -139,6 +139,21 @@ Good to know:
 - No scram setpoint, withdrawal block or gauge band moved, and no recorded run changed.
 - No method above CRAP 6.
 
+### #77 Low temperature shut-off of the bypass valve
+
+- 10 % power, Manual, open the bypass to 60 %: after about 34 s the valve shuts by itself and stays at 0 %, also once the coolant is warm again. The first alarm on the way puts the playback speed back to 1×.
+- Cold shutdown: the status LCD says "BYPASS SHUT OFF: COOLANT COLD", without an alarm, and the lamp beside the override says the same.
+- Switch "Low temperature override" on at cold shutdown: the lamp says "Limited to 25 %", and the knob stops there in manual.
+- Hot standby, override on, lower the setpoint step by step: the plant cools down until residual heat removal can take over, after about 2 hours and 20 minutes in the scenario.
+
+Good to know:
+
+- Known limitation, kept by the owner and noted in ADR 0013: with the override on, in automatic, at 10 % power and a setpoint of 60 bar, the valve swings between a quarter and fully open. It does not happen shut down or at 70 bar.
+- With the bypass shut off and heat arriving, "Room left" goes below zero and the steam pressure rises to the steam relief valves.
+- `scram-restart` is recorded anew with the owner's approval: after the scram the bypass is shut off from 51 to 218 s. `cool-down` is a new recorded run. No other changed.
+- The cooldown gives one alarm, "Pressurizer pressure low", as the pressure follows its setpoint down.
+- CRAP above 6: `control` in `src/engine/bypass.ts` 7, and the unchanged `approachByDilution` 10.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
