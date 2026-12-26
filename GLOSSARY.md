@@ -56,6 +56,14 @@ How warm the water is that goes into the steam generators. It follows the steam 
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
 _Avoid_: Steam dump, dump valve
 
+**Low temperature shut-off**:
+The shutting of the bypass valve by itself when the coolant gets too cold, so that an open valve cannot overcool the core.
+_Avoid_: Interlock
+
+**Low temperature override**:
+The operator's permission for the bypass valve to open a quarter while the coolant is below the shut-off temperature, for a cooldown.
+_Avoid_: Bypass of the bypass, interlock bypass
+
 **Steam relief valve**:
 A valve that lets steam from the steam generators out to the atmosphere. It opens as far as the steam pressure asks.
 _Avoid_: Relief valve (without saying which), atmospheric dump valve

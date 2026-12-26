@@ -2,7 +2,8 @@
  * The bypass valve to the condenser, its automatic controller and its operation by hand (ADR 0013). The controller is
  * proportional plus integral on the steam pressure; its mode, setpoint, integral, the opening asked for by hand and the
  * opening are state. A switch of mode does not move the valve. The steam through the valve is its opening times its
- * rated flow, in proportion to the absolute steam pressure.
+ * rated flow, in proportion to the absolute steam pressure. A cold coolant shuts the valve off; the override then allows
+ * a quarter of its capacity. Both set the most it may open, which holds the controller and the opening by hand alike.
  */
 
 // bar: the setpoint at the start, and the pressure at which the flow is rated (A)
@@ -17,6 +18,12 @@ const GAIN = 0.145
 const INTEGRAL_TIME = 180
 // Seconds the valve takes for its full travel
 const TRAVEL_TIME = 5
+
+// °C of the coolant average below which the valve is shut off, and from which it may open again (A)
+const BYPASS_SHUT_OFF = 289.4
+const OPENS_AGAIN = 290.4
+// Most the override allows below the shut-off temperature: the cooldown group, a quarter of the capacity
+const OVERRIDE_OPENING = 0.25
 
 // kg/s through the valve at this opening, 0 to 1, and steam pressure in bar
 export const bypassFlow = (opening: number, pressure: number) =>
@@ -39,6 +46,12 @@ export type Bypass = {
   readonly setSetpoint: (bar: number, held?: boolean) => string | null
   readonly setOpening: (percent: number, held?: boolean) => string | null
   readonly release: () => void
+  readonly override: () => boolean
+  readonly switchOverride: (on: boolean) => void
+  // 0 while shut off, a quarter with the override below the shut-off temperature, else 1
+  readonly maxOpening: () => number
+  // Takes the coolant average in °C, which decides the shut-off
+  readonly sense: (coolant: number) => void
   // Moves the valve for one step at this steam pressure in bar
   readonly step: (pressure: number, dt: number) => void
 }
@@ -77,26 +90,46 @@ export function createBypass(start: number, record: (text: string) => void = () 
   let integral = opening
   // The opening asked for by hand, used in manual
   let demand = opening
+  let override = false
+  // Below the shut-off temperature, and shut off since it was, until it is warm enough to open again
+  let cold = false
+  let shut = false
+  let most = 1
   const log = createLog(record)
 
   const setpointNow = () => setpoint
   const demandNow = () => demand
+
+  const allowed = () => {
+    if (override) return cold ? OVERRIDE_OPENING : 1
+    return shut ? 0 : 1
+  }
+
+  // A limit that comes on takes with it what was asked beyond it, so that nothing springs back once it has gone
+  const limit = () => {
+    const next = allowed()
+    demand = Math.min(demand, next)
+    // Shut off, the controller starts afresh: from its setpoint, as after a heat-up
+    if (next === 0) integral = 0
+    else if (next < most) integral = Math.min(integral, next)
+    most = next
+  }
 
   // What the controller asks for, and its integral for the next step
   const control = (pressure: number, dt: number) => {
     const error = pressure - setpoint
     const asked = GAIN * error + integral
     // No winding up while the valve is at an end and the error pushes further past it
-    const pushing = (asked <= 0 && error < 0) || (asked >= 1 && error > 0)
+    const pushing = (asked <= 0 && error < 0) || (asked >= most && error > 0)
     if (pushing) {
       // What a switch to automatic left outside 0 to 1 is over once the valve is at an end
-      if (integral !== within(integral)) integral = asked <= 0 ? 0 : 1
+      if (integral !== within(integral)) integral = asked <= 0 ? 0 : most
     } else {
       // A switch to automatic can leave the integral outside 0 to 1: from there it only comes back
       const next = integral + (GAIN * error * dt) / INTEGRAL_TIME
       integral = Math.min(Math.max(next, Math.min(integral, 0)), Math.max(integral, 1))
     }
-    return within(asked)
+    return Math.min(within(asked), most)
   }
 
   return {
@@ -108,7 +141,7 @@ export function createBypass(start: number, record: (text: string) => void = () 
       if (next === mode) return
       log.release()
       mode = next
-      if (mode === "manual") demand = opening
+      if (mode === "manual") demand = Math.min(opening, most)
       // The integral that asks for the present opening, so that the valve does not jump
       else integral = opening - GAIN * (pressure - setpoint)
       record(`Bypass valve ${mode}`)
@@ -128,13 +161,28 @@ export function createBypass(start: number, record: (text: string) => void = () 
     setOpening: (percent, held = false) => {
       if (mode !== "manual") return "Bypass opening refused: the valve is in automatic"
       if (outside(percent, [0, 100])) return "Bypass opening refused: not from 0 to 100 %"
+      if (most === 0) return "Bypass opening refused: shut off, coolant cold"
       const apply = () => {
-        demand = percent / 100
+        demand = Math.min(percent / 100, most)
       }
       log.change(demandNow, () => `Bypass opening set to ${(demand * 100).toFixed(0)} %`, apply, held)
       return null
     },
     release: log.release,
+    override: () => override,
+    switchOverride: (on) => {
+      if (on === override) return
+      log.release()
+      override = on
+      limit()
+      record(`Bypass override ${on ? "on" : "off"}`)
+    },
+    maxOpening: () => most,
+    sense: (coolant) => {
+      cold = coolant < BYPASS_SHUT_OFF
+      shut = cold || (shut && coolant < OPENS_AGAIN)
+      limit()
+    },
     step: (pressure, dt) => {
       const asked = mode === "automatic" ? control(pressure, dt) : demand
       const travel = dt / TRAVEL_TIME

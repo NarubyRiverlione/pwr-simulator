@@ -77,6 +77,62 @@ describe("pressure, flow and margin setpoints", () => {
   })
 })
 
+describe("clearing points", () => {
+  type Value = "pressure" | "marginToBoiling" | "flow" | "power" | "countRate"
+  // A value past the setpoint, one just short of the clearing point, and the clearing point
+  const CASES: [AlarmId, Value, number, number, number][] = [
+    ["pressure-low", "pressure", 149.9, 150.9, 151],
+    ["pressure-high", "pressure", 160.1, 159.1, 159],
+    ["margin-low", "marginToBoiling", 14.9, 15.9, 16],
+    ["flow-low", "flow", 94.9, 95.9, 96],
+    ["power-high", "power", 103.1, 102.1, 102],
+    // The lowest count rate is 100, with all rods in
+    ["count-rate-rising", "countRate", 200, 181, 180],
+  ]
+
+  const start = (value: Value) => {
+    const protection = createProtection(BLOCKED, () => undefined)
+    let readings: Readings = { ...calm, rodsIn: value === "countRate" }
+    const step = (changes: Partial<Readings> = {}) => {
+      readings = { ...readings, ...changes }
+      const came = protection.update(readings, false)
+      return { came, lit: protection.snapshot(readings).alarms.map(({ id, state }) => `${id} ${state}`) }
+    }
+    step()
+    return { protection, step }
+  }
+
+  it.each(CASES)("%s holds between its setpoint and clearing point", (id, value, on, between, clears) => {
+    const { step } = start(value)
+    expect(step({ [value]: on }).lit).toEqual([`${id} new`])
+    expect(step({ [value]: between })).toEqual({ came: false, lit: [`${id} new`] })
+    expect(step({ [value]: clears }).lit).toEqual([`${id} cleared`])
+    // Off again, the same value between the two does not bring it on
+    expect(step({ [value]: between })).toEqual({ came: false, lit: [`${id} cleared`] })
+    expect(step({ [value]: on })).toEqual({ came: true, lit: [`${id} new`] })
+  })
+
+  it.each(CASES)("%s acknowledged does not come back between the two", (id, value, on, between, clears) => {
+    const { protection, step } = start(value)
+    step({ [value]: on })
+    protection.acknowledge()
+    for (const next of [between, on, between])
+      expect(step({ [value]: next })).toEqual({ came: false, lit: [`${id} acknowledged`] })
+    expect(step({ [value]: clears }).lit).toEqual([])
+  })
+
+  it.each<[Value, number, number, Partial<Readings>]>([
+    ["flow", 94.9, 95.5, { power: 10 }],
+    ["countRate", 200, 190, { rodsIn: false }],
+  ])("ends the %s alarm at once when it is no longer watched", (value, on, between, unwatched) => {
+    const { protection, step } = start(value)
+    step({ [value]: on })
+    protection.acknowledge()
+    step({ [value]: between })
+    expect(step(unwatched).lit).toEqual([])
+  })
+})
+
 describe("period setpoints", () => {
   it.each<[number | null, boolean, string | null]>([
     [null, false, null],

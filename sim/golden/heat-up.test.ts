@@ -46,6 +46,11 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
     // The bypass stays shut until the setpoint, then takes over short of the steam relief valves
     expect(seen.opened).toBeGreaterThanOrEqual(76.3)
     expect(seen.most).toBeLessThan(78.6)
+    // Shut off while cold, and open again by itself: the operator never touches the bypass
+    expect(samples[0]?.bypassMaxOpening).toBe(0)
+    expect(final.bypassMaxOpening).toBe(100)
+    expect(final.bypassOpening).toBeGreaterThan(0)
+    expect(final.log.filter((entry) => entry.text.startsWith("Bypass"))).toEqual([])
     expect(final.alarms).toEqual([])
     expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toEqual([])
     expect(final.coolantAverage).toBeCloseTo(291.8, 1)

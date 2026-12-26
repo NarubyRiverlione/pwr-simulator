@@ -63,12 +63,17 @@ export type BypassReadout = {
   readonly bypassSetpoint: number
   // Percent open asked for by hand; null in automatic
   readonly bypassDemand: number | null
+  readonly bypassOverride: boolean
+  // Percent: the most the valve may open now; 0 shut off, 25 with the override on a cold coolant
+  readonly bypassMaxOpening: number
   // Percent of full power: the heat to the steam generators, the most the bypass takes at this pressure, and the
   // room between them
   readonly steamGeneratorHeat: number
   readonly bypassLimit: number
   readonly bypassRoom: number
 }
+
+export const BYPASS_BLOCK = "BYPASS SHUT OFF: COOLANT COLD"
 
 const NO_HEAT: Heat = { core: 0, pumps: 0, residualHeatRemoval: 0, steamGenerator: 0 }
 
@@ -92,6 +97,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   // Where the setpoint is reached, the bypass stands open enough to take what arrives, as far as it can
   const needed = steamFlowFor(atStart, held.steamEnthalpy) / BYPASS_RATED_FLOW
   const bypass = createBypass(boiling < start.coolantAverage ? needed : 0, record)
+  bypass.sense(start.coolantAverage)
   const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, atStart, leaving)
   const steamValves = createSteamValves()
@@ -119,9 +125,9 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
 
   const bypassReadout = (): BypassReadout => {
     const pressure = steamGenerator.pressure()
-    // With the feedwater of the flow through the fully open valve, not of the present one
-    const full = bypassFlow(1, pressure)
-    const takes = full * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(full))
+    // With the feedwater of the flow through the valve as far open as it may be, not of the present one
+    const most = bypassFlow(bypass.maxOpening(), pressure)
+    const takes = most * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(most))
     const arriving =
       steamGeneratorConductance(loop.flow) * (coolantAverage(loop) - steamGenerator.temperature())
     const steamGeneratorHeat = (arriving / FULL_POWER_MW) * 100
@@ -131,6 +137,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       bypassMode: bypass.mode(),
       bypassSetpoint: bypass.setpoint(),
       bypassDemand: demandPercent(),
+      bypassOverride: bypass.override(),
+      bypassMaxOpening: bypass.maxOpening() * 100,
       steamGeneratorHeat,
       bypassLimit,
       bypassRoom: bypassLimit - steamGeneratorHeat,
@@ -154,6 +162,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const { state, stored } = stepLoop(loop, heat, running(), pressure, dt)
       loop = state
       const inSteam = steamGenerator.pressure()
+      bypass.sense(coolantAverage(loop))
       bypass.step(inSteam, dt)
       const leaving = bypassFlow(bypass.opening(), inSteam) + steamValves.step(inSteam)
       const steamed = steamGenerator.step(heat.steamGenerator, leaving, dt)
@@ -200,6 +209,9 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     setBypassSetpoint: bypass.setSetpoint,
     setBypassOpening: bypass.setOpening,
     releaseBypassKnob: bypass.release,
+    switchBypassOverride: bypass.switchOverride,
+    // Why the bypass is shut off, for the status
+    bypassBlocks: (): string[] => (bypass.maxOpening() === 0 ? [BYPASS_BLOCK] : []),
     coolant: () => coolantAverage(loop),
     flow: () => loop.flow * 100,
     // Temperature of the coolant leaving the core

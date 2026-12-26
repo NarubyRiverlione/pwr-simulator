@@ -196,3 +196,123 @@ describe("bypass by hand", () => {
     ])
   })
 })
+
+describe("bypass low temperature shut-off", () => {
+  const made = (start = 0.6) => {
+    const log: string[] = []
+    const bypass = createBypass(start, (text) => log.push(text))
+    bypass.sense(291.7)
+    return { bypass, log }
+  }
+  const manual = (percent: number) => {
+    const { bypass, log } = made()
+    bypass.setMode("manual", BYPASS_SETPOINT)
+    bypass.setOpening(percent)
+    hold(bypass, BYPASS_SETPOINT, 10)
+    return { bypass, log }
+  }
+
+  it.each(["automatic", "manual"] as const)(
+    "shuts below 289.4 °C in %s, over the travel of the valve and not at once",
+    (mode) => {
+      const { bypass } = made()
+      bypass.setMode(mode, BYPASS_SETPOINT)
+      bypass.sense(289.4)
+      expect(bypass.maxOpening()).toBe(1)
+      expect(hold(bypass, BYPASS_SETPOINT, 1)).toBeCloseTo(0.6, 9)
+      bypass.sense(289.39)
+      expect(bypass.maxOpening()).toBe(0)
+      expect(hold(bypass, BYPASS_SETPOINT + 3, 1)).toBeCloseTo(0.4, 9)
+      expect(hold(bypass, BYPASS_SETPOINT + 3, 2)).toBeCloseTo(0, 9)
+    },
+  )
+
+  it("opens again in automatic from 290.4 °C, and keeps its state in between", () => {
+    const { bypass } = made()
+    bypass.sense(289)
+    hold(bypass, BYPASS_SETPOINT + 1, 10)
+    bypass.sense(290.39)
+    expect(hold(bypass, BYPASS_SETPOINT + 1, 10)).toBe(0)
+    bypass.sense(290.4)
+    expect(hold(bypass, BYPASS_SETPOINT + 1, 1)).toBeCloseTo(0.145, 2)
+    bypass.sense(289.4)
+    expect(bypass.maxOpening()).toBe(1)
+  })
+
+  it("does not wind up while shut off, and then takes over at the setpoint", () => {
+    const { bypass } = made()
+    bypass.sense(280)
+    expect(hold(bypass, BYPASS_SETPOINT + 4, 3600)).toBe(0)
+    bypass.sense(291)
+    expect(hold(bypass, BYPASS_SETPOINT - 0.01, 60)).toBe(0)
+    expect(hold(bypass, BYPASS_SETPOINT + 1, 1)).toBeCloseTo(0.145, 2)
+  })
+
+  it("leaves a valve in manual shut until the operator opens it", () => {
+    const { bypass } = manual(60)
+    bypass.sense(289)
+    expect(bypass.demand()).toBe(0)
+    expect(bypass.setOpening(20)).toBe("Bypass opening refused: shut off, coolant cold")
+    bypass.sense(290)
+    expect(bypass.setOpening(20)).toBe("Bypass opening refused: shut off, coolant cold")
+    expect(bypass.demand()).toBe(0)
+    bypass.sense(295)
+    expect(hold(bypass, BYPASS_SETPOINT, 600)).toBe(0)
+    expect(bypass.setOpening(20)).toBeNull()
+    expect(hold(bypass, BYPASS_SETPOINT, 5)).toBeCloseTo(0.2, 9)
+  })
+
+  it("asks for no opening after a switch to manual while shut off", () => {
+    const { bypass } = made()
+    bypass.sense(289)
+    bypass.setMode("manual", BYPASS_SETPOINT)
+    expect(bypass.demand()).toBe(0)
+  })
+
+  it("has an override that allows a quarter below 289.4 °C and all of it from there", () => {
+    const { bypass, log } = made(0)
+    bypass.switchOverride(true)
+    bypass.switchOverride(true)
+    expect(bypass.override()).toBe(true)
+    expect(bypass.maxOpening()).toBe(1)
+    bypass.sense(289.39)
+    expect(bypass.maxOpening()).toBe(0.25)
+    expect(hold(bypass, BYPASS_SETPOINT + 20, 60)).toBeCloseTo(0.25, 9)
+    bypass.sense(289.4)
+    expect(bypass.maxOpening()).toBe(1)
+    bypass.sense(100)
+    bypass.switchOverride(false)
+    expect(bypass.maxOpening()).toBe(0)
+    bypass.switchOverride(true)
+    expect(bypass.maxOpening()).toBe(0.25)
+    expect(log).toEqual(["Bypass override on", "Bypass override off", "Bypass override on"])
+  })
+
+  it("does not pass a quarter by hand, and does not spring open once warm", () => {
+    const { bypass, log } = manual(60)
+    bypass.switchOverride(true)
+    bypass.sense(200)
+    expect(bypass.demand()).toBe(0.25)
+    expect(bypass.setOpening(80)).toBeNull()
+    expect(hold(bypass, 40, 10)).toBeCloseTo(0.25, 9)
+    expect(log[log.length - 1]).toBe("Bypass override on")
+    bypass.sense(295)
+    expect(hold(bypass, BYPASS_SETPOINT, 60)).toBeCloseTo(0.25, 9)
+  })
+
+  it("does not wind up at the quarter, and closes at once when the pressure falls", () => {
+    const { bypass } = made(0)
+    bypass.switchOverride(true)
+    bypass.sense(200)
+    expect(hold(bypass, BYPASS_SETPOINT + 10, 3600)).toBeCloseTo(0.25, 9)
+    expect(hold(bypass, BYPASS_SETPOINT - 1, 1)).toBeLessThan(0.25 - 0.14)
+  })
+
+  it("takes from the integral what a limit that comes on leaves no room for", () => {
+    const { bypass } = made(0.6)
+    bypass.switchOverride(true)
+    bypass.sense(200)
+    // The integral was 0.6, and a bar under the setpoint closes from the quarter, not from there
+    expect(hold(bypass, BYPASS_SETPOINT - 1, 3)).toBeCloseTo(0.25 - 0.145, 2)
+  })
+})

@@ -2,6 +2,7 @@
  * The setpoints of the protections that a gauge can show, each written once (ADR 0007). The alarms, the scrams and the
  * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
+ * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  */
 import type { Readings, ScramId } from "./scrams.ts"
 
@@ -34,15 +35,24 @@ export type Limit = {
   readonly at: number
 }
 
-type Watched = Limit & {
-  readonly level: "alarm" | "scram"
+// A setpoint a value is compared with
+type Setpoint = {
+  readonly side: Limit["side"]
+  readonly at: number
   // The value on the setpoint itself counts too
   readonly inclusive?: boolean
-  // Only a value above 0 counts: a falling reactor has a negative period, which is not a short one
-  readonly positive?: boolean
-  // Watched always when left out
-  readonly armed?: (arming: Arming) => boolean
+  // Where an alarm that is on ends again; without one it ends at the setpoint
+  readonly clearsAt?: number
 }
+
+type Watched = Limit &
+  Setpoint & {
+    readonly level: "alarm" | "scram"
+    // Only a value above 0 counts: a falling reactor has a negative period, which is not a short one
+    readonly positive?: boolean
+    // Watched always when left out
+    readonly armed?: (arming: Arming) => boolean
+  }
 
 // Percent power above which the low pressure scram and the two flow protections are watched
 const AT_POWER = 10
@@ -80,18 +90,21 @@ export const LIMITS = {
   }),
   powerRangeLow: scram("power", "above", 25, { inclusive: true, armed: unblocked("power-range-low") }),
   powerRangeHigh: scram("power", "above", 109, { inclusive: true }),
-  powerHigh: alarm("power", "above", 103), // (A)
+  powerHigh: alarm("power", "above", 103, { clearsAt: 102 }), // (A)
   // bar
   pressureLowScram: scram("pressure", "below", 129.6, { armed: atPower }),
   pressureHighScram: scram("pressure", "above", 165.5),
-  pressureLowAlarm: alarm("pressure", "below", 150, { armed: (arming) => arming.atWorkingPressure }), // (A)
-  pressureHighAlarm: alarm("pressure", "above", 160), // (A)
+  pressureLowAlarm: alarm("pressure", "below", 150, {
+    clearsAt: 151, // (A)
+    armed: (arming) => arming.atWorkingPressure,
+  }), // (A)
+  pressureHighAlarm: alarm("pressure", "above", 160, { clearsAt: 159 }), // (A)
   // Percent of full flow
   flowLowScram: scram("flow", "below", 90, { armed: atPower }),
-  flowLowAlarm: alarm("flow", "below", 95, { armed: atPower }), // (A)
+  flowLowAlarm: alarm("flow", "below", 95, { clearsAt: 96, armed: atPower }), // (A)
   // K
   marginLowScram: scram("marginToBoiling", "below", 8), // (A)
-  marginLowAlarm: alarm("marginToBoiling", "below", 15), // (A)
+  marginLowAlarm: alarm("marginToBoiling", "below", 15, { clearsAt: 16 }), // (A)
   // °C average coolant temperature below which no rods can be withdrawn
   coolantCold: alarm("coolantAverage", "below", 288),
   // Reactor period in seconds; the alarm is also the withdrawal block
@@ -101,23 +114,38 @@ export const LIMITS = {
 
 export type LimitId = keyof typeof LIMITS
 
+// The count rate as a multiple of its lowest with all rods in; no gauge shows it, so it is not in LIMITS
+const COUNT_RATE_RISEN: Setpoint = { side: "above", at: 2, inclusive: true, clearsAt: 1.8 } // (A)
+
 // Whether the value is past the setpoint, watched or not; null, an infinite period, never is
-export function beyond(id: LimitId, value: number | null): boolean {
+export function beyond(id: LimitId, value: number | null, on = false): boolean {
   const limit: Watched = LIMITS[id]
   if (value === null || (limit.positive && value <= 0)) return false
-  return past(limit, value)
+  return holds(limit, value, on)
 }
 
 // Whether a real value is on the far side of the setpoint, or on it where that counts
-function past({ side, at, inclusive }: Watched, value: number): boolean {
+function past({ side, at, inclusive }: Setpoint, value: number): boolean {
   if (inclusive && value === at) return true
   return side === "above" ? value > at : value < at
 }
 
+// The rule of the clearing point: an alarm that is on stays on until the value is back at its clearing point
+function holds(setpoint: Setpoint, value: number, on: boolean): boolean {
+  const { side, clearsAt } = setpoint
+  return on && clearsAt !== undefined ? past({ side, at: clearsAt }, value) : past(setpoint, value)
+}
+
+// Whether the count rate has risen enough for its alarm; a lowest of null means that it is not watched
+export function countRateRisen(countRate: number, lowest: number | null, on: boolean): boolean {
+  return lowest !== null && holds(COUNT_RATE_RISEN, countRate / lowest, on)
+}
+
 const armed = (id: LimitId, arming: Arming) => (LIMITS[id] as Watched).armed?.(arming) ?? true
 
-export function exceeded(id: LimitId, readings: Readings, arming: Arming): boolean {
-  return armed(id, arming) && beyond(id, readings[readingOf(LIMITS[id].gauge)])
+// Whether a watched limit is exceeded; `on` is for its alarm, which holds back to the clearing point
+export function exceeded(id: LimitId, readings: Readings, arming: Arming, on = false): boolean {
+  return armed(id, arming) && beyond(id, readings[readingOf(LIMITS[id].gauge)], on)
 }
 
 // The limits watched now, for the gauges

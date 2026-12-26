@@ -5,11 +5,13 @@
 import {
   approach,
   approachByDilution,
+  coolDown,
   diluteShutDown,
   heatUp,
   loseAndRestorePressureControl,
   losePump,
   lowerSetpoint,
+  openBypassFar,
   raise,
   scramAndRestart,
   shutBypass,
@@ -45,6 +47,8 @@ export const SHORT_RESTORE_AT = 1200
 export const PUMP_LOST_AT = HOUR
 // Plant time at which the bypass is shut by hand, at about 30 %
 export const BYPASS_SHUT_AT = HOUR
+// Below 177 °C after about two hours and twenty minutes, and then some forty minutes on residual heat removal
+export const COOL_DOWN_SECONDS = 3 * HOUR
 
 const named = (name: string, description: string, scenario: Scenario): NamedScenario => ({
   name,
@@ -128,6 +132,26 @@ export const SCENARIOS = {
     preset: "hot-standby",
     seconds: HOUR,
     operate: lowerSetpoint,
+  }),
+  "cool-down": named(
+    "cool-down",
+    "Golden: cool down with the override until residual heat removal takes over",
+    {
+      preset: "hot-standby",
+      seconds: COOL_DOWN_SECONDS,
+      operate: coolDown,
+      compareSpeeds: false,
+    },
+  ),
+  "cool-down-short": named("cool-down-short", "Golden: the first 20 minutes of the cooldown", {
+    preset: "hot-standby",
+    seconds: 1200,
+    operate: coolDown,
+  }),
+  "bypass-shut-off": named("bypass-shut-off", "Edge: the bypass opened far at 10 % until it shuts off", {
+    preset: "power-10",
+    seconds: HOUR,
+    operate: openBypassFar,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",

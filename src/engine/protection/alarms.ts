@@ -74,6 +74,8 @@ export function createAlarms() {
       standing = on
       return came
     },
+    // Whether the condition of the alarm stood at the last update, acknowledged or not
+    standing: (id: AlarmId): boolean => standing.has(id),
     // Returns whether anything was waiting to be acknowledged
     acknowledge: (): boolean => {
       const waiting = [...lit.values()].filter(({ state }) => state !== "acknowledged")
