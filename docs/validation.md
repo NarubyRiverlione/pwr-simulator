@@ -127,6 +127,21 @@ Good to know:
 - No existing recorded run changed.
 - CRAP above 6: unchanged `approachByDilution` 10, and `Scale` 7.
 
+### #81 Feedwater temperature follows the load
+
+- On the Secondary loop page, "Feedwater temperature" reads 30 °C at cold shutdown, 40 °C in hot standby and 123 °C at 10 % power.
+- The bypass limit is now 44.3 % of full power at 76.3 bar; it was 39.8 %.
+- 10 % power, Manual, open the bypass from 21 to 30 %: reactor power rises to about 13.5 % with no rod moved. This replaces the numbers under #76.
+
+Good to know:
+
+- Recorded anew with the owner's approval: `heat-up`, `start-up`, `lower-setpoint`, `raise-power`, `scram-restart` and `steam-by-hand`. No tolerance changed.
+- A heat-up reaches hot standby about 16 minutes later, as the water that fills the steam generators is colder.
+- 3 % more steam by hand now raises the power by 3.55 points; it was 3.06.
+- After a scram with the bypass shut, the cold refill shuts the steam relief valve at 41 s and it opens again at 179 s, so its alarm comes twice with no hand on the bypass (see Q78.1).
+- The bypass opening is no longer the heat divided by the bypass limit: the limit uses the warmer feedwater of a fully open valve.
+- CRAP above 6: only the unchanged `approachByDilution` 10.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
