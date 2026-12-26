@@ -2,14 +2,16 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Knob } from "./Knob.tsx"
-import { dragTurn, keyTravel, keyTurn, nextValue } from "./knobTurn.ts"
+import { dragTurn, heldTravel, keyTravel, keyTurn, nextValue, pressedValue } from "./knobTurn.ts"
 
 const changed = vi.fn()
 const released = vi.fn()
 // The real time the knob reads, in ms
 let time = 0
 
-export function Held({ start }: { start: number }) {
+type HeldProps = { start: number; max?: number; step?: number; rate?: number }
+
+export function Held({ start, max = 100, step = 1, rate = 16 }: HeldProps) {
   const [value, setValue] = useState(start)
   return (
     <Knob
@@ -17,9 +19,9 @@ export function Held({ start }: { start: number }) {
       value={value}
       text={`${value}`}
       min={0}
-      max={100}
-      step={1}
-      rate={16}
+      max={max}
+      step={step}
+      rate={rate}
       onChange={(next) => {
         changed(next)
         setValue(next)
@@ -116,6 +118,90 @@ describe("knob", () => {
     expect(released).toHaveBeenCalledTimes(1)
   })
 
+  // The two knobs of the bypass valve: the opening and the pressure setpoint
+  const knobs = [
+    { name: "opening", start: 50, max: 100, step: 1, rate: 16 },
+    { name: "setpoint", start: 50, max: 76.3, step: 0.1, rate: 8 },
+  ]
+
+  describe.each(knobs)("on the $name", ({ start, max, step, rate }) => {
+    const after = (steps: number) => Number((start + steps * step).toFixed(6))
+
+    it.each([
+      ["ArrowRight", 1, 50],
+      ["ArrowUp", 1, 150],
+      ["ArrowLeft", -1, 300],
+      ["ArrowDown", -1, 50],
+    ])("gives exactly one step by a tap of %s", (key, direction, ms) => {
+      render(<Held start={start} max={max} step={step} rate={rate} />)
+      down(key)
+      expect(value()).toBe(after(direction))
+      pass(ms, 50)
+      up(key)
+      expect(changed).toHaveBeenCalledTimes(1)
+      expect(value()).toBe(after(direction))
+      expect(released).toHaveBeenCalledTimes(1)
+    })
+
+    it("gives five steps for five taps", () => {
+      render(<Held start={start} max={max} step={step} rate={rate} />)
+      for (let tap = 0; tap < 5; tap++) {
+        down("ArrowUp")
+        pass(100)
+        up("ArrowUp")
+      }
+      expect(value()).toBe(after(5))
+    })
+
+    it("goes on from the step of the press while the key stays down, never back", () => {
+      render(<Held start={start} max={max} step={step} rate={rate} />)
+      down("ArrowRight")
+      pass(4000)
+      up("ArrowRight")
+      const sent = changed.mock.calls.map(([next]) => next as number)
+      expect(sent).toEqual([...sent].sort((a, b) => a - b))
+      // The step of the press and the travel of the held key, in whole steps
+      expect(value()).toBe(after(1 + Math.floor((rate * heldTravel(4)) / step)))
+    })
+  })
+
+  it.each([
+    ["ArrowRight", 41],
+    ["ArrowLeft", 40],
+  ])("goes by %s from between two steps to the next whole one", (key, stepped) => {
+    render(<Held start={40.4} />)
+    down(key)
+    up(key)
+    expect(value()).toBe(stepped)
+  })
+
+  it.each([
+    ["ArrowRight", 100],
+    ["ArrowLeft", 0],
+  ])("changes nothing by %s at the end of the range", (key, end) => {
+    render(<Held start={end} />)
+    down(key)
+    pass(300)
+    up(key)
+    expect(changed).not.toHaveBeenCalled()
+  })
+
+  it("gives no step for the repeat of a held key", () => {
+    render(<Held start={50} />)
+    down("ArrowRight")
+    for (let i = 0; i < 20; i++) down("ArrowRight", { repeat: true })
+    down("ArrowRight")
+    up("ArrowRight")
+    expect(changed).toHaveBeenCalledTimes(1)
+  })
+
+  it("steps from the value last sent when another key takes over", () => {
+    render(<Held start={50} />)
+    down("ArrowRight")
+    down("ArrowLeft")
+    expect(value()).toBe(50)
+  })
+
   it("leaves other keys and modified arrows alone", () => {
     render(<Held start={50} />)
     expect(down("a")).toBe(true)
@@ -200,5 +286,22 @@ describe("knob turn", () => {
     expect(nextValue(40.04, 40.03, 0.01, range)).toBeNull()
     expect(nextValue(76.3, 76.2, 1, range)).toBe(76.3)
     expect(nextValue(76.3, 76.3, 0, range)).toBeNull()
+  })
+
+  it("adds nothing to the step of a press for the first 0.2 s", () => {
+    expect([0, 0.1, 0.2].map(heldTravel)).toEqual([0, 0, 0])
+    expect(heldTravel(3)).toBeCloseTo(keyTravel(3) - keyTravel(0.2), 12)
+  })
+
+  it("steps by a press to the next whole step, without rounding faults", () => {
+    const range = { min: 5, max: 76.3, step: 0.1 }
+    expect(pressedValue(74.3, 1, range)).toBe(74.4)
+    expect(pressedValue(74.3, -1, range)).toBe(74.2)
+    expect(pressedValue(40.04, 1, range)).toBe(40.1)
+    expect(pressedValue(40.04, -1, range)).toBe(40)
+    expect(pressedValue(76.3, 1, range)).toBeNull()
+    expect(pressedValue(5, -1, range)).toBeNull()
+    // Above a limit that came down, a press up does not lower the value
+    expect(pressedValue(40, 1, { min: 0, max: 25, step: 1 })).toBeNull()
   })
 })

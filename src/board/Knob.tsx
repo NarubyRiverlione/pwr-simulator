@@ -1,12 +1,12 @@
 /**
  * A knob marked LOWER, HOLD and RAISE that springs back to HOLD (ADR 0013). While it is turned it changes a value by
  * the real time that passes, faster the further it is turned: dragged sideways by mouse or touch, or with an arrow key
- * held, which turns it a little and then further. It lets go when the pointer or the key does, when the focus goes, when
+ * held, which turns it a little and then further. A key press also changes the value by one step at once. It lets go when the pointer or the key does, when the focus goes, when
  * the tab is hidden and when it leaves the page. The engine knows nothing of real time, so the knob sends it new values.
  */
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react"
-import { dragTurn, keyTravel, keyTurn, nextValue } from "./knobTurn.ts"
+import { dragTurn, heldTravel, keyTurn, nextValue, pressedValue } from "./knobTurn.ts"
 
 // ms between two changes while the knob is turned
 const TICK_MS = 100
@@ -62,7 +62,7 @@ export function Knob(props: Props) {
     let travel: number
     if (held.by === "key") {
       const seconds = (time: number) => (time - held.since) / 1000
-      travel = held.direction * (keyTravel(seconds(now)) - keyTravel(seconds(state.until)))
+      travel = held.direction * (heldTravel(seconds(now)) - heldTravel(seconds(state.until)))
       setTurn(held.direction * keyTurn(seconds(now)))
     } else travel = held.turn * Math.abs(held.turn) * ((now - state.until) / 1000)
     state.until = now
@@ -83,8 +83,10 @@ export function Knob(props: Props) {
   }, [advance])
 
   const take = (next: Grip) => {
+    // A turn ended here may have changed the value since it was last drawn
+    const taken = grip.current !== null
     release()
-    const { value } = latest.current
+    const value = taken ? turned.current.sent : latest.current.value
     grip.current = next
     turned.current = { exact: value, sent: value, until: performance.now() }
     timer.current = window.setInterval(advance, TICK_MS)
@@ -105,6 +107,17 @@ export function Knob(props: Props) {
       release()
     }
   }, [release])
+
+  // The step a key press gives at once; a held key turns on from there
+  const press = (direction: number) => {
+    const { min, max, step, onChange } = latest.current
+    const state = turned.current
+    const value = pressedValue(state.sent, direction, { min, max, step })
+    if (value === null) return
+    state.exact = value
+    state.sent = value
+    onChange(value)
+  }
 
   const drag = (event: PointerEvent) => {
     const held = grip.current
@@ -128,6 +141,7 @@ export function Knob(props: Props) {
     if (event.repeat || (held?.by === "key" && held.key === event.key)) return
     take({ by: "key", key: event.key, direction, since: performance.now() })
     setTurn(direction * keyTurn(0))
+    press(direction)
   }
 
   const { label, value, text, min, max } = props
