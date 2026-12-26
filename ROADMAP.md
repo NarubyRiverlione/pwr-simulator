@@ -34,7 +34,7 @@ Not split into milestones yet.
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
-| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 3/15 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#87](https://github.com/NarubyRiverlione/pwr-simulator/issues/87) [#88](https://github.com/NarubyRiverlione/pwr-simulator/issues/88) [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) [#99](https://github.com/NarubyRiverlione/pwr-simulator/issues/99) |
+| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 4/16 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#87](https://github.com/NarubyRiverlione/pwr-simulator/issues/87) [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) [#99](https://github.com/NarubyRiverlione/pwr-simulator/issues/99) [#100](https://github.com/NarubyRiverlione/pwr-simulator/issues/100) |
 
 ## Tickets
 
@@ -56,9 +56,9 @@ Next: [#96](https://github.com/NarubyRiverlione/pwr-simulator/issues/96) No "Byp
 | 10 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | ready-for-agent |  |  |  |
 | 11 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | Nice to have | needs-triage |  |  |  |
 | 12 | [#87](https://github.com/NarubyRiverlione/pwr-simulator/issues/87) Reference card: scram and block limits | Nice to have | ready-for-agent |  |  |  |
-| 13 | [#88](https://github.com/NarubyRiverlione/pwr-simulator/issues/88) Primary loop page: remove the "Energy since the preset" subpanel | Nice to have | ready-for-agent | NarubyRiverlione |  |  |
-| 14 | [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) Delta T reading and overpower delta T scram | Nice to have | ready-for-agent |  |  |  |
-| 15 | [#99](https://github.com/NarubyRiverlione/pwr-simulator/issues/99) Warnings panel: as wide as its tiles, and closed when a session ends | Nice to have | ready-for-agent |  |  |  |
+| 13 | [#89](https://github.com/NarubyRiverlione/pwr-simulator/issues/89) Delta T reading and overpower delta T scram | Nice to have | ready-for-agent | NarubyRiverlione |  |  |
+| 14 | [#99](https://github.com/NarubyRiverlione/pwr-simulator/issues/99) Warnings panel: as wide as its tiles, and closed when a session ends | Nice to have | ready-for-agent |  |  |  |
+| 15 | [#100](https://github.com/NarubyRiverlione/pwr-simulator/issues/100) Reference card "Heat-up": open it over the empty part of the desk | Nice to have | ready-for-agent |  |  |  |
 
 ## Needs validation
 
@@ -78,6 +78,7 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) Feedwater temperature follows the load | M2.1 Steam and bypass |
 | [#84](https://github.com/NarubyRiverlione/pwr-simulator/issues/84) Board: split board.css by panel | M2.1 Steam and bypass |
 | [#86](https://github.com/NarubyRiverlione/pwr-simulator/issues/86) Reference card: why the bypass limit varies | M2.1 Steam and bypass |
+| [#88](https://github.com/NarubyRiverlione/pwr-simulator/issues/88) Primary loop page: remove the "Energy since the preset" subpanel | Nice to have |
 | [#90](https://github.com/NarubyRiverlione/pwr-simulator/issues/90) Heat-up reference card and an alarm for RHR left on | Nice to have |
 | [#91](https://github.com/NarubyRiverlione/pwr-simulator/issues/91) Annunciator: a row of red alarms, and the warnings in a panel over the page | Nice to have |
 | [#92](https://github.com/NarubyRiverlione/pwr-simulator/issues/92) Alarms on a measured value get a clearing point | M2.1 Steam and bypass |
