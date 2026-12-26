@@ -282,6 +282,47 @@ export const coolDown: Operate = (snapshot, send) => {
   send({ type: "setBypassSetpoint", bar: Math.max(next, LOWEST_SETPOINT) })
 }
 
+// Plant time at which the steam relief valves are taken in hand, one minute after the cooling water pumps are stopped
+export const RELIEF_FROM = 120
+// °C of the coolant in hot standby, and the K/h it is cooled at, which the valves are rated for
+export const RELIEF_COOL_FROM = 291.7
+export const RELIEF_COOL_RATE = 28
+// Seconds from one move of the knob to the next
+export const RELIEF_EVERY = 600
+// Percent open at the first move, when there is no steam flow yet to go by
+const RELIEF_FIRST_OPENING = 3
+// kg/s of steam that cools at about that rate, and the step: kg/s more or less for each K behind or ahead of it
+const RELIEF_COOL_FLOW = 14
+const RELIEF_FLOW_PER_KELVIN = 1
+
+const stopCoolingWater: Operate = (snapshot, send) => {
+  for (const pump of snapshot.coolingWaterPumps.keys())
+    send({ type: "switchCoolingWaterPump", pump, on: false })
+}
+
+// Every ten minutes, trims the opening to the steam flow wanted: a little more when the coolant is behind the line and
+// less when ahead
+const trimRelief: Operate = (snapshot, send) => {
+  const since = Math.round(snapshot.plantTime) - RELIEF_FROM
+  if (since < 0 || since % RELIEF_EVERY !== 0) return
+  if (snapshot.steamReliefValveMode !== "manual") send({ type: "setSteamReliefMode", mode: "manual" })
+  const behind = snapshot.coolantAverage - (RELIEF_COOL_FROM - (RELIEF_COOL_RATE * since) / 3600)
+  const wanted = Math.max(RELIEF_COOL_FLOW + RELIEF_FLOW_PER_KELVIN * behind, 0)
+  const opening = snapshot.steamReliefValveOpening
+  const percent = opening > 0 ? (opening * wanted) / snapshot.steamFlow : RELIEF_FIRST_OPENING
+  send({ type: "setSteamReliefOpening", percent: Math.min(Math.round(percent), 100) })
+}
+
+// Loses the condenser and cools down on the steam relief valves by hand. When residual heat removal can take over, it is
+// taken in service and the valves are shut
+export const coolDownOnRelief: Operate = (snapshot, send) => {
+  if (Math.round(snapshot.plantTime) === BY_HAND_AT) stopCoolingWater(snapshot, send)
+  if (snapshot.residualHeatRemoval) {
+    if (snapshot.steamReliefValveOpening > 0) send({ type: "setSteamReliefOpening", percent: 0 })
+  } else if (!snapshot.residualHeatRemovalBlocked) send({ type: "switchResidualHeatRemoval", on: true })
+  else trimRelief(snapshot, send)
+}
+
 // Raises power as in the golden path, then shuts the bypass by hand, with a scram at the same moment or without one
 export const shutBypass =
   (shutAt: number, scram: boolean): Operate =>
@@ -312,8 +353,7 @@ export const loseCoolingWater =
 // Loses the condenser and lets all the steam the relief valves pass go, without touching the reactor
 export const drainCondensate: Operate = (snapshot, send) => {
   if (snapshot.plantTime !== 0) return
-  for (const pump of snapshot.coolingWaterPumps.keys())
-    send({ type: "switchCoolingWaterPump", pump, on: false })
+  stopCoolingWater(snapshot, send)
   send({ type: "setSteamReliefMode", mode: "manual" })
   send({ type: "setSteamReliefOpening", percent: 100 })
 }

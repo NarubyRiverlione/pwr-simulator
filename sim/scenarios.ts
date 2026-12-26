@@ -6,6 +6,7 @@ import {
   approach,
   approachByDilution,
   coolDown,
+  coolDownOnRelief,
   diluteShutDown,
   heatUp,
   heatUpWithoutVacuum,
@@ -56,6 +57,9 @@ export const BYPASS_SHUT_AT = HOUR
 export const COOLING_LOST_AT = HOUR
 // Below 177 °C after about two hours and twenty minutes, and then some forty minutes on residual heat removal
 export const COOL_DOWN_SECONDS = 3 * HOUR
+
+// Below 177 °C after about four hours and ten minutes, and then some fifty minutes on residual heat removal
+export const RELIEF_COOL_DOWN_SECONDS = 5 * HOUR
 
 // The steam relief valve opens after about an hour and a quarter; then some twenty minutes to settle
 export const PAST_BYPASS_SECONDS = 6000
@@ -157,6 +161,21 @@ export const SCENARIOS = {
     seconds: 1200,
     operate: coolDown,
   }),
+  "relief-cool-down": named(
+    "relief-cool-down",
+    "Golden: cool down on the steam relief valves without a condenser",
+    {
+      preset: "hot-standby",
+      seconds: RELIEF_COOL_DOWN_SECONDS,
+      operate: coolDownOnRelief,
+      compareSpeeds: false,
+    },
+  ),
+  "relief-cool-down-short": named(
+    "relief-cool-down-short",
+    "Golden: the first half hour of the cooldown on the steam relief valves",
+    { preset: "hot-standby", seconds: 1800, operate: coolDownOnRelief },
+  ),
   "bypass-shut-off": named("bypass-shut-off", "Edge: the bypass opened far at 10 % until it shuts off", {
     preset: "power-10",
     seconds: HOUR,
