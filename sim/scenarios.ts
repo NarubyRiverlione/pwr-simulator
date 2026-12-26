@@ -29,13 +29,11 @@ export type NamedScenario = Scenario & { readonly name: string; readonly descrip
 
 const HOUR = 3600
 
-// The slowest decay heat group takes days to build up: after 48 h at power the hour-after figure is within its band
-export const SCRAM_AT = 48 * HOUR
+// Long enough to reach about 30 % and hold it
+export const SCRAM_AT = 3 * HOUR
 // The operator resets as soon as the rods are in, and waits for the decay heat check before pulling again
 export const RESTART_AFTER = HOUR
-export const END_AFTER = RESTART_AFTER + 0.75 * HOUR
-// The shorter run that compares the playback speeds: long enough to reach about 30 % and hold it
-export const SHORT_SCRAM_AT = 3 * HOUR
+const END_AFTER = RESTART_AFTER + 0.75 * HOUR
 // About 30 % comes after about 15 h from cold, and is then held for an hour
 export const START_UP_SECONDS = 16 * HOUR
 // The shorter run that compares the playback speeds starts hot: through approach and raise to about 30 %
@@ -105,16 +103,10 @@ export const SCENARIOS = {
     seconds: HOUR,
     operate: raise,
   }),
-  "scram-restart": named("scram-restart", "Golden: 48 hours at about 30 %, scram and restart", {
+  "scram-restart": named("scram-restart", "Golden: 3 hours to about 30 %, scram and restart", {
     preset: "critical",
     seconds: SCRAM_AT + END_AFTER,
     operate: scramAndRestart(SCRAM_AT, RESTART_AFTER),
-    compareSpeeds: false,
-  }),
-  "scram-restart-short": named("scram-restart-short", "Golden: 3 hours to about 30 %, scram and restart", {
-    preset: "critical",
-    seconds: SHORT_SCRAM_AT + END_AFTER,
-    operate: scramAndRestart(SHORT_SCRAM_AT, RESTART_AFTER),
   }),
   "start-up": named("start-up", "Golden: cold shutdown to about 30 % in one session", {
     preset: "cold-shutdown",

@@ -9,8 +9,7 @@ import { expectRaisedPlant, expectRaisedPower } from "./bands.ts"
 const RESTART_AT = SCRAM_AT + RESTART_AFTER
 
 describe("golden: scram from about 30 % and restart", () => {
-  // Two days of plant time, stepped once
-  it("leaves decay heat in the fuel, resets and comes back to critical", { timeout: 600_000 }, () => {
+  it("leaves decay heat in the fuel, resets and comes back to critical", { timeout: 120_000 }, () => {
     const { final, samples } = runScenario(SCENARIOS["scram-restart"])
     const at = (seconds: number) => samples[seconds / 60] as Snapshot
 
@@ -24,7 +23,8 @@ describe("golden: scram from about 30 % and restart", () => {
     expectRaisedPlant(before)
 
     const shut = at(RESTART_AT)
-    expect(Math.abs(shut.decayHeat - 0.39)).toBeLessThanOrEqual(0.09)
+    // After three hours the slowest group has hardly built up; decayHeat.test.ts has the figure after two days
+    expect(Math.abs(shut.decayHeat - 0.19)).toBeLessThanOrEqual(0.04)
     expect(shut.scram).toBeNull()
     // The coolant dips below the shut-off temperature for a few minutes: the bypass shuts, and opens again by itself
     expect(at(SCRAM_AT + 60)).toMatchObject({ bypassMaxOpening: 0, steamFlow: 0 })
@@ -53,7 +53,7 @@ describe("golden: scram from about 30 % and restart", () => {
     expect(alarms.map((e) => e.text)).toEqual(["Alarm: Pressurizer pressure low"])
     expect(alarms[0]?.time).toBeGreaterThan(SCRAM_AT)
 
-    // Every half hour of the long run, then every minute from just before the scram
+    // Every half hour at first, then every minute from just before the scram
     const kept = samples.filter((_, minute) => minute % 30 === 0 || minute * 60 >= SCRAM_AT - 600)
     const file = new URL("scram-restart.json", import.meta.url)
     const differences = compareRecorded(file, kept, {

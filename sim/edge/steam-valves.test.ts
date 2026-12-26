@@ -37,7 +37,7 @@ function run(scenario: NamedScenario) {
 }
 
 // An alarm is logged each time it comes on, so each list also shows how often a valve alarm comes on
-// An hour of raising power at every playback speed comes first
+// An hour of raising power, replayed, comes first
 const LIMIT = 120_000
 
 describe("edge: scram at about 30 % with the bypass shut by hand", () => {

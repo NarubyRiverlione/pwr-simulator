@@ -1,7 +1,7 @@
 /**
  * The headless scenario runner: drives the engine through commands and snapshots only (ADR 0009).
  * Every scenario is checked for invalid numbers, physical ranges, energy balance, water and steam balance and, unless it says otherwise,
- * the same result at every playback speed.
+ * the same result in a replay that changes playback speed every second.
  */
 import { isDeepStrictEqual } from "node:util"
 import { createClock, createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "../src/engine/index.ts"
@@ -87,11 +87,15 @@ function plantOf({ speed: _speed, ...plant }: Snapshot) {
 // Sees each second of the direct run before it is checked, so that a failing one is seen too
 export type Observe = (snapshot: Snapshot, second: number) => void
 
-// Without a speed the engine is stepped directly, otherwise through the clock. It yields the snapshot of each second
+// The speeds of the replay: each second of plant time runs at the next one, round and round
+const REPLAY_SPEEDS = PLAYBACK_SPEEDS.filter((speed) => speed !== 0)
+const replaySpeed = (second: number) => REPLAY_SPEEDS[second % REPLAY_SPEEDS.length] as PlaybackSpeed
+
+// The engine is stepped directly, or in a replay through the clock. It yields the snapshot of each second
 function* play(
   scenario: Scenario,
   engine: Engine,
-  speed?: PlaybackSpeed,
+  replay = false,
   observe: Observe = () => undefined,
 ): Generator<Snapshot, void> {
   let steps = 0
@@ -118,10 +122,11 @@ function* play(
     scenario.operate?.(now, send)
     // A newly loaded preset starts a new energy balance
     if (loaded) start = engine.snapshot()
-    if (speed === undefined) {
+    if (!replay) {
       for (let i = 0; i < stepsPerSecond; i++) engine.step()
     } else {
       // A scram or a new alarm drops the speed partway, so ask again until the whole second has passed
+      const speed = replaySpeed(second)
       const target = steps + stepsPerSecond
       while (steps < target) {
         engine.send({ type: "setSpeed", speed })
@@ -135,19 +140,15 @@ function* play(
   }
 }
 
-// The playback speeds run in step with the direct run, so that no snapshots have to be kept to compare them.
+// The replay runs in step with the direct run, so that no snapshots have to be kept to compare them.
 // The log only grows, so it is compared whole when it has grown and at the end, and otherwise not again
 export function runScenario(
   scenario: Scenario,
   makeEngine: () => Engine = createEngine,
   observe?: Observe,
 ): Run {
-  const direct = play(scenario, makeEngine(), undefined, observe)
-  const speeds = scenario.compareSpeeds === false ? [] : PLAYBACK_SPEEDS.filter((s) => s !== 0)
-  const others = speeds.map((speed) => ({
-    speed,
-    run: play(scenario, makeEngine(), speed),
-  }))
+  const direct = play(scenario, makeEngine(), false, observe)
+  const replay = scenario.compareSpeeds === false ? undefined : play(scenario, makeEngine(), true)
   const samples: Snapshot[] = []
   let final: Snapshot | undefined
   let second = 0
@@ -155,11 +156,11 @@ export function runScenario(
   for (const snapshot of direct) {
     const { log, ...expected } = plantOf(snapshot)
     const grown = log.length !== entries || second === scenario.seconds
-    for (const { speed, run } of others) {
-      const { log: other, ...plant } = plantOf(run.next().value as Snapshot)
+    if (replay) {
+      const { log: other, ...plant } = plantOf(replay.next().value as Snapshot)
       const same = other.length === log.length && (!grown || isDeepStrictEqual(log, other))
       if (!same || !isDeepStrictEqual(expected, plant))
-        throw new Error(`Different result at ${speed}× after ${second} s`)
+        throw new Error(`Different result at ${replaySpeed(Math.max(second - 1, 0))}× after ${second} s`)
     }
     entries = log.length
     if (second % 60 === 0) samples.push(snapshot)

@@ -44,6 +44,11 @@ describe("scenario runner", () => {
     expect(() => runScenario(scenario, broken(bend))).toThrow(message)
   })
 
+  it.each([10, 60, 300])("replays a scenario at %i× as well", (speed) => {
+    const bent = broken((s) => (s.speed === speed ? { power: s.power + 1 } : {}))
+    expect(() => runScenario(scenario, bent)).toThrow(`Different result at ${speed}×`)
+  })
+
   it("compares no playback speeds when the scenario says so, and still checks the run", () => {
     const direct = { ...scenario, compareSpeeds: false as const }
     const speedDependent = broken((s) => ({ power: s.speed }))

@@ -7,7 +7,7 @@ import { SCENARIOS } from "../scenarios.ts"
 
 const HOUR = 3600
 
-// What has been seen on the way; reset at the start, as the runner replays the scenario at every speed
+// What has been seen on the way; reset at the start, as the runner replays the scenario
 type Seen = {
   reached: number | null
   margin: number
@@ -70,6 +70,6 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
       reactivity: { value: (s) => s.reactivity, within: 5 },
     })
     expect(differences).toEqual([])
-    // Fifteen plant hours at every speed
+    // Fifteen plant hours and their replay
   }, 1_800_000)
 })
