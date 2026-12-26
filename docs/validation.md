@@ -287,6 +287,16 @@ Good to know:
 
 - `docs/plant/bypass-limit.md` still says why the limit is not one fixed figure per bar.
 
+### #96 No "Bypass at its limit" while the override limits the valve to a quarter
+
+- Hot standby, reactor shut down, low temperature override on, and lower the pressure setpoint in steps: no "Bypass at its limit" while the coolant is below 289.4 °C. "Bypass near its limit" can still come.
+- Above that temperature it works as before, also with the override on: fully open with the pressure above the setpoint, it comes on.
+
+Good to know:
+
+- The scenario `cool-down` had it 15 times and now has none. No recorded run changed.
+- In the known swing around the shut-off temperature (ADR 0013) it can still come on, in the moments when the full range is allowed.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
