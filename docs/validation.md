@@ -336,6 +336,16 @@ Good to know:
 - A test compares every limit and block point with the engine, and fails when a scram is added that the card does not list. The page is `docs/plant/protections.md`.
 - To what each withdrawal block applies is fixed text, checked by reading the engine and not by a test.
 
+### #110 Steam safety valves: the real flow of each step
+
+- 10 % power, raise it to about 30 % and shut the bypass by hand: the steam relief valve opens, then one step of the safety valves, and the pressure settles near 79 bar.
+
+Good to know:
+
+- The first step passes about 393 kg/s when it opens at 82.7 bar; it was 382.
+- The 3 % above the setting is taken on the gauge pressure, so the first step is rated at 85.2 bar absolute.
+- No recorded run and no expected value of a golden or edge run changed.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
