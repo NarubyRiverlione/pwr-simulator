@@ -13,7 +13,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q76.1** An arrow key held on the knob gives a quarter turn for 1 s, then turns further, to a full turn after 3 s. Is that right, or do you prefer a fixed speed?
 - **Q76.2** In automatic, "Opening by hand" shows "—", as nothing is asked for by hand. Is that right?
 - **Q78.1** When the steam pressure is moved back and forth across 78.6 bar by hand, the alarm "Steam relief valve open" comes back as new at each crossing, also after it was acknowledged. It follows the valve, as the spec asks. Keep that, or let the alarm stay until the pressure is below 78.1 bar (a new assumed value)?
-- **Q78.2** The steam safety valves together pass full-load flow, 1908 kg/s, at 82.7 bar (A), the pressure at which the first one opens. Do you agree?
 
 ## To check per ticket
 
