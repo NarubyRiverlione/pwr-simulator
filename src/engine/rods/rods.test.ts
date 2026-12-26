@@ -931,3 +931,20 @@ describe("taps", () => {
     },
   )
 })
+
+describe("the rod positions", () => {
+  it("come as a new set when rods move, and a set given out never changes", () => {
+    const plant = PRESETS["hot-standby"]
+    const drive = createRodDrive(plant.rods, () => undefined, {
+      scrammed: () => false,
+      period: () => null,
+      shortPeriodShown: () => false,
+    })
+    drive.select("SC")
+    const before = drive.positions()
+    drive.move("out", plant)
+    drive.step(plant)
+    expect(drive.positions()).not.toBe(before)
+    expect(before.SC).toEqual([0])
+  })
+})

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { VALVE_ALARM } from "../alarms.ts"
+import { VALVE_ALARM } from "./alarms.ts"
 import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
 import type { Command, Engine, PlaybackSpeed } from "../engine.ts"

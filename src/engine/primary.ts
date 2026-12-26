@@ -3,7 +3,6 @@
  * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves and the energy totals. Commands answer with a refusal reason, or null when
  * accepted.
  */
-import { activeAlarms } from "./alarms.ts"
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
 import type { BypassMode } from "./bypass.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
@@ -38,7 +37,7 @@ const ROUNDING = 1e-6
 
 export type PrimaryReadout = Pick<
   PlantState,
-  "coolantAverage" | "hotLeg" | "coldLeg" | "fuel" | "pumps" | "residualHeatRemoval" | "energy" | "alarms"
+  "coolantAverage" | "hotLeg" | "coldLeg" | "fuel" | "pumps" | "residualHeatRemoval" | "energy"
 > &
   PressurizerReadout &
   SteamGeneratorReadout &
@@ -213,7 +212,11 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     coolantMass: () => mass,
     inService: () => residualHeatRemoval,
     controlling: () => pressureControl,
-    pressurizerValveOpen: () => activeAlarms(pressurizer.readout()).length > 0,
+    // Either pressurizer relief or safety valve
+    pressurizerValveOpen: () => {
+      const { pressurizerReliefValvesOpen, pressurizerSafetyValvesOpen } = pressurizer.readout()
+      return pressurizerReliefValvesOpen || pressurizerSafetyValvesOpen
+    },
     steamPressure: steamGenerator.pressure,
     steamValves: steamValves.readout,
     pressure: pressurizer.pressure,
@@ -226,7 +229,6 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         ...steamValves.readout(),
         pressureControl,
         pressureSetpoint: pressureSetpoint(coolantAverage(loop)),
-        alarms: activeAlarms(vessel),
         coolantAverage: coolantAverage(loop),
         hotLeg: loop.hot,
         coldLeg: loop.cold,

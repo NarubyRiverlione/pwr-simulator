@@ -8,6 +8,7 @@ import type { BypassMode } from "./bypass.ts"
 import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
+import type { Conditions } from "./core/reactivity.ts"
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
@@ -168,12 +169,13 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return OK
   }
 
-  // The preset with the values that are live by now
-  const live = (): PlantState => ({
-    ...plant,
+  // What the rod drive reads of the plant, as it is by now
+  const rodConditions = () => ({ coolantAverage: primary.coolant() })
+
+  const coreConditions = (): Conditions => ({
+    rods: rods.positions(),
     coolantAverage: primary.coolant(),
     fuel: primary.fuel(),
-    pressure: primary.pressure(),
     boron: boron.concentration(),
   })
 
@@ -257,7 +259,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   const leverCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "moveRods":
-        return watched(rods.move(command.direction, live()))
+        return watched(rods.move(command.direction, rodConditions()))
       case "releaseRods":
       case "stopRods": {
         const result = command.type === "stopRods" ? rods.stop() : rods.release()
@@ -368,23 +370,22 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     step: () => {
       if (end !== null) return
       steps += 1
-      rods.step(live())
+      rods.step(rodConditions())
       primary.step(STEP_SECONDS, core.heat())
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
-      core.step({ ...live(), rods: rods.positions() }, STEP_SECONDS)
+      core.step(coreConditions(), STEP_SECONDS)
       protect()
       endPastLimit()
     },
     speed: () => speed,
     snapshot: () => {
-      const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
+      const status = [...new Set([...rods.blocks(rodConditions()), ...(refusal === null ? [] : [refusal])])]
       const own = { status, plantTime: plantTime(), speed, preset, end }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
-      // The protections give the alarms their life cycle, so theirs come last
       const boronNow = { boron: boron.concentration(), injection: boron.injection() }
+      // Every field has a live source: nothing comes from the preset, so the compiler reports one that has none
       const state = structuredClone({
-        ...plant,
         ...equipment,
         ...boronNow,
         ...protection.snapshot(readings()),

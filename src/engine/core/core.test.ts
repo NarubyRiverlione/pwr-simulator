@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { createEngine, STEP_SECONDS } from "../engine.ts"
 import type { Engine } from "../engine.ts"
-import type { PresetId } from "../presets.ts"
-import { doppler, moderator, reactivity } from "./reactivity.ts"
+import { PRESETS } from "../presets.ts"
+import type { Bank, PresetId } from "../presets.ts"
+import { doppler, moderator, reactivity, rodWorth } from "./reactivity.ts"
 
 const run = (engine: Engine, seconds: number) => {
   for (let i = 0; i < Math.round(seconds / STEP_SECONDS); i++) engine.step()
@@ -17,6 +18,16 @@ function pull(engine: Engine, selection: string, seconds: number, direction: "in
   engine.send({ type: "releaseRods" })
   return engine.snapshot()
 }
+
+describe("rod worth", () => {
+  it("follows a rods object changed in place", () => {
+    const rods = structuredClone(PRESETS["hot-standby"].rods) as Record<Bank, number[]>
+    const allIn = rodWorth(rods)
+    for (const groups of Object.values(rods)) groups.fill(100)
+    expect(rodWorth(rods)).toBeCloseTo(0, 9)
+    expect(allIn).toBeGreaterThan(5000)
+  })
+})
 
 describe("core at the presets", () => {
   it.each([

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { VALVE_ALARM } from "./alarms.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
 import { PRESETS } from "./presets.ts"
@@ -150,14 +149,13 @@ describe("pressurizer relief and safety valves", () => {
 
   it("raise an alarm only while open", () => {
     const loop = createPrimaryLoop({ ...PRESETS["hot-standby"], pressure: 163 })
-    expect(loop.readout().alarms).toEqual([])
+    expect(loop.pressurizerValveOpen()).toBe(false)
     loop.step(0.1, 0)
-    expect(loop.readout()).toMatchObject({
-      pressurizerReliefValvesOpen: true,
-      alarms: [{ id: VALVE_ALARM, state: "new" }],
-    })
+    expect(loop.readout()).toMatchObject({ pressurizerReliefValvesOpen: true })
+    expect(loop.pressurizerValveOpen()).toBe(true)
     for (let i = 0; i < 600; i++) loop.step(0.1, 0)
-    expect(loop.readout()).toMatchObject({ pressurizerReliefValvesOpen: false, alarms: [] })
+    expect(loop.readout()).toMatchObject({ pressurizerReliefValvesOpen: false })
+    expect(loop.pressurizerValveOpen()).toBe(false)
   })
 })
 

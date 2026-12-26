@@ -2,8 +2,7 @@
  * The protections: the scram latch with its first cause, the startup blocks, the scram reset and the alarms
  * (ADR 0007, 0008). The engine calls update after every step and command, and the rod drive obeys the latch.
  */
-import { VALVE_ALARM } from "../alarms.ts"
-import { ALARMS, createAlarms } from "./alarms.ts"
+import { ALARMS, createAlarms, VALVE_ALARM } from "./alarms.ts"
 import type { Alarm, AlarmConditions } from "./alarms.ts"
 import { beyond, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
 import type { Arming, Limit } from "./limits.ts"

@@ -83,6 +83,9 @@ export type RodSnapshot = {
   readonly nextGroup: string
 }
 
+// All the rod drive reads of the plant
+type RodConditions = Pick<PlantState, "coolantAverage">
+
 // What the protections tell the rod drive
 export type Interlocks = {
   readonly scrammed: () => boolean
@@ -112,14 +115,14 @@ export function createRodDrive(
   let pull: "held" | "latched" | null = null
 
   // The blocks that stop every rod
-  const general = (plant: PlantState, shortPeriod: boolean): string[] => [
+  const general = (plant: RodConditions, shortPeriod: boolean): string[] => [
     ...(interlocks.scrammed() ? [SCRAM_BLOCK] : []),
     ...(coldBlocks(plant.coolantAverage) ? [COLD_BLOCK] : []),
     ...(shortPeriod ? [PERIOD_BLOCK] : []),
   ]
 
   // Why the selected rods cannot be withdrawn, or nothing if they can; only asked with rods selected
-  const block = (rodSelection: RodSelection, plant: PlantState): string | undefined => {
+  const block = (rodSelection: RodSelection, plant: RodConditions): string | undefined => {
     const stopped = general(plant, shortPeriodBlocks(interlocks.period()))[0]
     if (stopped !== undefined) return stopped
     const control = rodSelection === "sequence" || selected(rodSelection).some((g) => isControlBank(g.bank))
@@ -220,7 +223,7 @@ export function createRodDrive(
       : selected(selection)
 
   // No control bank starts out in the engine step that takes a shutdown bank in
-  const blocked = ({ direction, selection }: Press, plant: PlantState, orders: Orders) =>
+  const blocked = ({ direction, selection }: Press, plant: RodConditions, orders: Orders) =>
     direction === "out" &&
     (block(selection, plant) !== undefined ||
       (groupsFor({ direction, selection }).some((g) => isControlBank(g.bank)) &&
@@ -231,7 +234,7 @@ export function createRodDrive(
 
   // Starts the waiting taps whose rods are at rest and not claimed by an earlier one. A tap that a block applies
   // to, or that cannot move its rods, is gone
-  const startTaps = (plant: PlantState, orders: Orders): Set<RodGroup> => {
+  const startTaps = (plant: RodConditions, orders: Orders): Set<RodGroup> => {
     const claimed = new Set<RodGroup>()
     waiting = waiting.filter((tap) => {
       const groups = groupsFor(tap)
@@ -246,7 +249,7 @@ export function createRodDrive(
 
   // The lever's share of one engine step, behind the waiting taps. Until the press is too long for a tap, it
   // starts no more than its one step. A latched lever is no tap and runs at once
-  const driveLever = (held: Held, plant: PlantState, claimed: Set<RodGroup>, orders: Orders) => {
+  const driveLever = (held: Held, plant: RodConditions, claimed: Set<RodGroup>, orders: Orders) => {
     const young = !latching && held.age < TAP_STEPS
     held.age += 1
     if (blocked(held, plant, orders)) {
@@ -275,7 +278,7 @@ export function createRodDrive(
   }
 
   // One engine step of the waiting taps and the lever
-  const drive = (plant: PlantState) => {
+  const drive = (plant: RodConditions) => {
     const engaged = lever !== null
     const orders: Orders = new Map()
     const claimed = startTaps(plant, orders)
@@ -286,7 +289,7 @@ export function createRodDrive(
   }
 
   // Puts the lever in a direction, unless a withdrawal block refuses it
-  const hold = (direction: Direction, rodSelection: RodSelection, plant: PlantState): Result => {
+  const hold = (direction: Direction, rodSelection: RodSelection, plant: RodConditions): Result => {
     pull = direction === "out" ? "held" : null
     const reason = direction === "out" ? block(rodSelection, plant) : undefined
     if (reason !== undefined) return refuse(reason)
@@ -320,7 +323,7 @@ export function createRodDrive(
       return on ? disengage() : stop()
     },
     stop,
-    move: (direction: Direction, plant: PlantState): Result => {
+    move: (direction: Direction, plant: RodConditions): Result => {
       if (direction !== "in" && direction !== "out") return refuse(`No lever direction ${direction}`)
       if (selection === null) return refuse(NOTHING_SELECTED)
       // Pressing a latched lever again stops the rods
@@ -338,13 +341,13 @@ export function createRodDrive(
     allIn,
     // A scram takes the lever at once, as it may be reset before the next engine step
     takeLever,
-    step: (plant: PlantState) => {
+    step: (plant: RodConditions) => {
       if (!interlocks.scrammed()) return drive(plant)
       moving = []
       drop()
     },
     // The withdrawal blocks that stand now, whatever is selected
-    blocks: (plant: PlantState): string[] => [
+    blocks: (plant: RodConditions): string[] => [
       ...general(plant, interlocks.shortPeriodShown()),
       ...(shutdownBanksOut(positions) ? [] : [SHUTDOWN_BLOCK]),
     ],

@@ -3,7 +3,7 @@
  * is added as an entry in ALARMS with its condition in protection.ts.
  */
 
-import { VALVE_ALARM } from "../alarms.ts"
+export const VALVE_ALARM = "pressurizer-valve-open"
 
 export const ALARMS = [
   { id: "scram", name: "Scram" },
