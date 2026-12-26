@@ -11,7 +11,7 @@ The relief and safety valves of the pressurizer act on their own and never stick
 
 The withdrawal block on a short period comes and goes about once a second while the lever is held against it, as the period lengthens when the rods stop. The block follows the period, but the status LCD and the alarm hold it until the lever is let go, so that it is one alarm and not a hundred. The coolant cold alarm likewise stands from the try until the lever is let go.
 
-Decided on 26 December 2026, not built yet: **an alarm on a measured value has a clearing point** a little back past its setpoint, so that a value that hovers there gives one alarm. After a scram with the bypass shut, the primary pressure went 149.84, 150.09 and then 147.8 bar, and "Pressurizer pressure low" came twice within 7 s. The clearing points are all assumed (A):
+Decided on 26 December 2026: **an alarm on a measured value has a clearing point** a little back past its setpoint, so that a value that hovers there gives one alarm. After a scram with the bypass shut, the primary pressure went 149.84, 150.09 and then 147.8 bar, and "Pressurizer pressure low" came twice within 7 s. The clearing points are all assumed (A):
 
 | Alarm | Comes on | Clears |
 | --- | --- | --- |

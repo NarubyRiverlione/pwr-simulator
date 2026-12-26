@@ -3,9 +3,9 @@
  * (ADR 0007, 0008). The engine calls update after every step and command, and the rod drive obeys the latch.
  */
 import { ALARMS, createAlarms, VALVE_ALARM } from "./alarms.ts"
-import type { Alarm, AlarmConditions } from "./alarms.ts"
-import { beyond, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
-import type { Arming, Limit } from "./limits.ts"
+import type { Alarm, AlarmConditions, AlarmId } from "./alarms.ts"
+import { beyond, countRateRisen, exceeded, watchedLimits, WORKING_PRESSURE } from "./limits.ts"
+import type { Arming, Limit, LimitId } from "./limits.ts"
 import { blockZones, SCRAMS } from "./scrams.ts"
 import type { Readings, Scram, ScramId } from "./scrams.ts"
 
@@ -29,9 +29,6 @@ export type ProtectionSnapshot = {
   // The setpoints watched now and the block points of the unblocked scrams, for the bands on the gauges
   readonly limits: readonly Limit[]
 }
-
-// The count rate has risen this many times from its lowest with all rods in
-const RISEN = 2
 
 type Recorder = (kind: "action" | "alarm" | "scram", text: string) => void
 
@@ -95,19 +92,25 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
 
   const alarmConditions = (readings: Readings, pullingOut: boolean): AlarmConditions => {
     const armed = arming(readings)
+    // An alarm on a measured value that is on holds back to its clearing point
+    const measured = (id: AlarmId, limit: LimitId) => exceeded(limit, readings, armed, alarms.standing(id))
     return {
       scram: cause === null ? false : { cause },
       "short-period": shortPeriod,
       "coolant-cold": pullingOut && coldBlocks(readings.coolantAverage),
-      "margin-low": exceeded("marginLowAlarm", readings, armed),
-      "pressure-low": exceeded("pressureLowAlarm", readings, armed),
-      "pressure-high": exceeded("pressureHighAlarm", readings, armed),
+      "margin-low": measured("margin-low", "marginLowAlarm"),
+      "pressure-low": measured("pressure-low", "pressureLowAlarm"),
+      "pressure-high": measured("pressure-high", "pressureHighAlarm"),
       [VALVE_ALARM]: readings.pressurizerValveOpen,
       "steam-relief-open": readings.steamReliefValveOpen,
       "steam-safety-open": readings.steamSafetyValveOpen,
-      "flow-low": exceeded("flowLowAlarm", readings, armed),
-      "power-high": exceeded("powerHigh", readings, armed),
-      "count-rate-rising": lowestCountRate !== null && readings.countRate >= RISEN * lowestCountRate,
+      "flow-low": measured("flow-low", "flowLowAlarm"),
+      "power-high": measured("power-high", "powerHigh"),
+      "count-rate-rising": countRateRisen(
+        readings.countRate,
+        lowestCountRate,
+        alarms.standing("count-rate-rising"),
+      ),
     }
   }
 

@@ -61,8 +61,6 @@ describe("edge: scram at about 30 % with the bypass shut by hand", () => {
         "Alarm: Pressurizer pressure low",
         // The steam has nowhere else to go
         "Alarm: Steam relief valve open",
-        // The pressure hovers at the alarm setpoint while the heaters bring it back
-        "Alarm: Pressurizer pressure low",
         // Some 11 t of mostly 30 °C feedwater, refilling the steam generators, takes the pressure below 78.6 bar at 41 s. As
         // the refill tails off, decay heat and the pumps have less water to warm and lift it past 78.6 bar again at 179 s
         "Alarm: Steam relief valve open",
