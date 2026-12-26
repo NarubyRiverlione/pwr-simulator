@@ -40,12 +40,12 @@ Not split into milestones yet.
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
 
-Next: nothing ready.
+Next: [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) Feedwater temperature follows the load
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#78](https://github.com/NarubyRiverlione/pwr-simulator/issues/78) Steam relief and safety valves | M2.1 Steam and bypass | ready-for-agent | NarubyRiverlione |  | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |
-| 2 | [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) Feedwater temperature follows the load | M2.1 Steam and bypass | needs-triage |  |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) |
+| 2 | [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) Feedwater temperature follows the load | M2.1 Steam and bypass | ready-for-agent |  |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) |
 | 3 | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) Low temperature shut-off of the bypass valve, with override | M2.1 Steam and bypass | ready-for-agent |  | [#81](https://github.com/NarubyRiverlione/pwr-simulator/issues/81) | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) |
 | 4 | [#79](https://github.com/NarubyRiverlione/pwr-simulator/issues/79) Bypass alarms, and the room on the bypass on the reactor page | M2.1 Steam and bypass | ready-for-agent |  | [#77](https://github.com/NarubyRiverlione/pwr-simulator/issues/77) [#78](https://github.com/NarubyRiverlione/pwr-simulator/issues/78) |  |
 | 5 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
