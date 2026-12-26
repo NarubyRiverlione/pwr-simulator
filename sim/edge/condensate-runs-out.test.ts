@@ -4,7 +4,7 @@ import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
 describe("edge: the hotwell and the storage tank run empty", () => {
-  it("makes up from the tank until that is empty, then drains the hotwell, and stops the feedwater", () => {
+  it("makes up from the tank until that is empty, then drains the hotwell, and stops the feedwater, until the steam generators are dry", () => {
     let tankEmpty: Snapshot | undefined
     let hotwellEmpty: Snapshot | undefined
     const seen = { madeUp: 0, feedwaterAfter: 0, levelAfter: 0 }
@@ -29,9 +29,15 @@ describe("edge: the hotwell and the storage tank run empty", () => {
     expect(final.makeupFlow).toBe(0)
     expect(final.steamFlow).toBeGreaterThan(100)
     expect(final.steamWater.held).toBeLessThan(hotwell.steamWater.held - 50_000)
-    // More than the quarter at which the session of a later ticket ends
+    // The water and the steam with it: the limit is on the water alone
     expect(final.steamWater.held).toBeGreaterThan(55_000)
     expect(final.condensate.lost).toBeGreaterThan(1_900_000)
-    expect(final.end).toBeNull()
+    // Ends as dry, with less than a quarter of the 220 t of water of no load, and by no other limit
+    expect(final.end?.limit).toBe("dry")
+    expect(final.end?.value).toBeLessThan(55)
+    expect(final.end?.value).toBeGreaterThan(54.9)
+    expect(final.end?.time).toBe(final.plantTime)
+    expect(final.end?.time).toBeGreaterThan(hotwell.plantTime + 60)
+    expect(final.log.at(-1)?.text).toBe("Session ended: Steam generators dry, 55.0 t of water left")
   }, 30_000)
 })

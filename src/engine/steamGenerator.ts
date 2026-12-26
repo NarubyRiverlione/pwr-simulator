@@ -18,12 +18,14 @@ const FILM_SHARE = 0.3
 // t of water per steam generator at full load (A) and at no load (A)
 const MASS_FULL_LOAD = 45
 const MASS_NO_LOAD = 55
+// kg of water alone in all four at no load
+export const WATER_NO_LOAD = COUNT * 1000 * MASS_NO_LOAD
 // MW arriving at full power: the core's 3411 and the pumps' 14
 const FULL_LOAD = 3425
 // m³ of steam in the generators and lines, with the water of no load at the rated pressure (A)
 const STEAM_VOLUME = 400
 // m³ of water and steam together
-const VOLUME = (COUNT * 1000 * MASS_NO_LOAD) / atPressure(BYPASS_SETPOINT).waterDensity + STEAM_VOLUME
+const VOLUME = WATER_NO_LOAD / atPressure(BYPASS_SETPOINT).waterDensity + STEAM_VOLUME
 // Seconds in which feedwater brings the water mass to what the load asks (A)
 const MASS_TIME_CONSTANT = 60
 // kJ per bar and m³
@@ -99,6 +101,8 @@ export function createSteamGenerator(start: number, heat: number, leaving = 0) {
   return {
     temperature: () => vessel.saturated.temperature,
     pressure: () => vessel.saturated.pressure,
+    // kg of the water alone, without the steam with it
+    water: () => vessel.water,
     // Takes the MW arriving, the kg/s of steam the valves take and the kg/s of feedwater there is at most; returns the energy that left with steam, less what
     // the feedwater brought, and the change of what is stored, both in MJ
     step: (arriving: number, steam: number, dt: number, supply = Number.POSITIVE_INFINITY) => {

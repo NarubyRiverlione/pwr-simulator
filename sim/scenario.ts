@@ -139,7 +139,8 @@ function* play(
     if (loaded) start = engine.snapshot()
     if (!replay) {
       for (let i = 0; i < stepsPerSecond; i++) engine.step()
-    } else {
+    } else if (now.end === null) {
+      // A session that has ended refuses the speed, which the direct run never sends
       // A scram or a new alarm drops the speed partway, so ask again until the whole second has passed
       const speed = replaySpeed(second)
       const target = steps + stepsPerSecond

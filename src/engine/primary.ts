@@ -296,6 +296,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       return pressurizerReliefValvesOpen || pressurizerSafetyValvesOpen
     },
     steamPressure: steamGenerator.pressure,
+    steamGeneratorWater: steamGenerator.water,
     condenserPressure: condenser.pressure,
     bypassWarmEnough: bypass.warmEnough,
     steamValves: steamValves.readout,

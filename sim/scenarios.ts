@@ -231,8 +231,8 @@ export const SCENARIOS = {
   ),
   "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
     preset: "power-10",
-    // Empty after about two hours; the steam generators then boil down and are far from dry at the end
-    seconds: 7800,
+    // Empty after about two hours; the steam generators then boil down until the session ends, dry
+    seconds: 7920,
     operate: drainCondensate,
   }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {

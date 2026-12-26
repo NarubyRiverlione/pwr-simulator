@@ -11,7 +11,7 @@
 | Scram from full power and restart | decay heat, reset |
 | Start up, cold shutdown to full power in one session | the handovers between the stages above |
 
-**Edge:** continuous rod withdrawal (block, then scram), a pump lost at power, pressure control switched off, withdrawal tried while cold, power raised on natural circulation until the delta T scram, all pumps tripped at full power. The three session-ending limits get unit tests, because the protections should stop an operator from reaching them.
+**Edge:** continuous rod withdrawal (block, then scram), a pump lost at power, pressure control switched off, withdrawal tried while cold, power raised on natural circulation until the delta T scram, all pumps tripped at full power. The session-ending limits get unit tests, because the protections should stop an operator from reaching them. "Steam generators dry" (#108) has no protection yet, so a scenario reaches it too: the hotwell and the storage tank run empty.
 
 The bands are loose enough for a believable plant and tight enough to catch a broken model:
 

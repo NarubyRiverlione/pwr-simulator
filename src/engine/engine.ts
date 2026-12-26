@@ -226,6 +226,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       marginToBoiling: primary.marginToBoiling(),
       fuel: primary.fuel(),
       pressure: primary.pressure(),
+      steamGeneratorWater: primary.steamGeneratorWater(),
     })
     if (reached === null) return
     end = { ...reached, time: plantTime() }

@@ -4,7 +4,13 @@ import { createEngine, PLAYBACK_SPEEDS } from "./engine.ts"
 import type { Command, Engine } from "./engine.ts"
 import { formatLimitValue, reachedLimit } from "./sessionEnd.ts"
 
-const SAFE = { coolantOutlet: 320, marginToBoiling: 25, fuel: 600, pressure: 155 }
+const SAFE = {
+  coolantOutlet: 320,
+  marginToBoiling: 25,
+  fuel: 600,
+  pressure: 155,
+  steamGeneratorWater: 180_000,
+}
 const REFUSED = { ok: false, reason: "Refused: the session has ended" }
 
 describe("session limits", () => {
@@ -16,6 +22,7 @@ describe("session limits", () => {
     ["boiling", { marginToBoiling: 0.001 }, { marginToBoiling: 0 }, 320],
     ["fuel", { fuel: 1399.999 }, { fuel: 1400 }, 1400],
     ["pressure", { pressure: 189.999 }, { pressure: 190 }, 190],
+    ["dry", { steamGeneratorWater: 55_000 }, { steamGeneratorWater: 54_999 }, 54.999],
   ] as const)("ends on %s at the limit, not just under it", (limit, under, at, value) => {
     expect(reachedLimit({ ...SAFE, ...under })).toBeNull()
     expect(reachedLimit({ ...SAFE, ...at })).toEqual({ limit, value })
@@ -25,9 +32,10 @@ describe("session limits", () => {
     expect(reachedLimit({ ...SAFE, marginToBoiling: -1, fuel: 1500, pressure: 200 })?.limit).toBe("boiling")
   })
 
-  it("writes pressure with a decimal and temperatures whole", () => {
+  it("writes pressure and water with a decimal and temperatures whole", () => {
     expect(formatLimitValue("pressure", 190.04)).toBe("190.0 bar")
     expect(formatLimitValue("fuel", 1400.4)).toBe("1400 °C")
+    expect(formatLimitValue("dry", 54.96)).toBe("55.0 t of water left")
   })
 })
 

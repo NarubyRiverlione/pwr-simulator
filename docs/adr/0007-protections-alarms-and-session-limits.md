@@ -34,6 +34,8 @@ Decided on 26 December 2026: **an alarm on a measured value has a clearing point
 
 A session ends when the coolant outlet reaches boiling, the average fuel temperature reaches 1400 °C (assumed, standing for the hottest spot melting) or primary pressure reaches 190 bar (general knowledge, not in the research). Boiling ends it at once, not by way of fuel temperature: the model keeps the coolant liquid (ADR 0006) and cannot show what happens next.
 
+It also ends with **"Steam generators dry"** when the four hold less than a quarter (A) of their water at no load: less than 55 t of 220 t, the water alone and not the steam with it. The heat transfer of the model does not know that tubes are uncovered ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)). The value reads as tonnes of water left.
+
 A reset is refused while any scram condition that is armed and not blocked is true, not only the first cause, and the status LCD names it. Accepting it would scram again at once.
 
 The status LCD shows a withdrawal block for as long as it applies, so it is never blank in cold shutdown: the operator sees why before trying. A gauge shows a band only while its protection is active.
