@@ -44,6 +44,21 @@ describe("scenario runner", () => {
       () => ({ condensate: { hotwell: 1e6, tank: 0, lost: 0 } }),
       /Water balance of the plant/,
     ],
+    [
+      "heat lost on the secondary side",
+      (s: Snapshot) => ({
+        secondaryEnergy: { ...s.secondaryEnergy, primary: s.secondaryEnergy.primary + 100 },
+      }),
+      /Energy balance of the secondary side/,
+    ],
+    [
+      "heat not taken while cooling water runs",
+      (s: Snapshot) => ({
+        coolingWaterPumps: [true, false, false, false],
+        secondaryEnergy: { ...s.secondaryEnergy, uncooled: s.plantTime / 100 },
+      }),
+      /Heat not taken with cooling water/,
+    ],
     ["a speed-dependent plant", (s: Snapshot) => ({ power: s.speed }), /Different result at 10×/],
   ])("fails on %s", (_name, bend, message) => {
     expect(() => runScenario(scenario, broken(bend))).toThrow(message)

@@ -1,6 +1,7 @@
 /**
  * The headless scenario runner: drives the engine through commands and snapshots only (ADR 0009).
- * Every scenario is checked for invalid numbers, physical ranges, energy balance, water and steam balance and, unless it
+ * Every scenario is checked for invalid numbers, physical ranges, the energy balance of
+ * the plant and of the secondary side, water and steam balance and, unless it
  * says otherwise, the same result in a replay that changes playback speed every second.
  */
 import { isDeepStrictEqual } from "node:util"
@@ -44,6 +45,8 @@ const RANGES = {
 // Energy balance closes within this fraction (spec), and so does the balance of water and steam
 const ENERGY_TOLERANCE = 0.01
 const WATER_TOLERANCE = 0.01
+// MJ by which rounding may leave the secondary balance of a run that has moved almost nothing
+const SECONDARY_ROUNDING = 1
 // kg by which rounding may leave the water balance of a run that has fed almost nothing
 const WATER_ROUNDING = 1
 
@@ -78,6 +81,24 @@ export function check(start: Snapshot, now: Snapshot): void {
   if (Math.abs(fed - steamed - held) > WATER_TOLERANCE * moved + WATER_ROUNDING)
     fail("Water and steam balance does not close")
   checkCondensate(start, now, fail)
+  checkSecondaryEnergy(start, now, fail)
+}
+
+// MJ by which the secondary side's balance is off: what came in less what left and what was stored
+export function secondaryGap(start: Snapshot, now: Snapshot) {
+  const change = (name: keyof Snapshot["secondaryEnergy"]) =>
+    now.secondaryEnergy[name] - start.secondaryEnergy[name]
+  const into = change("primary") + change("feedwaterHeating") + change("makeup")
+  const out = change("coolingWater") + change("reject") + change("atmosphere") + change("uncooled")
+  const stored = change("stored")
+  return { gap: into - out - stored, moved: Math.max(Math.abs(into), Math.abs(out), Math.abs(stored)) }
+}
+
+// Primary heat, feedwater heating and makeup against cooling water, reject, atmosphere, heat not taken and what is stored
+function checkSecondaryEnergy(start: Snapshot, now: Snapshot, fail: (what: string) => void): void {
+  const { gap, moved } = secondaryGap(start, now)
+  if (Math.abs(gap) > ENERGY_TOLERANCE * moved + SECONDARY_ROUNDING)
+    fail("Energy balance of the secondary side does not close")
 }
 
 // Steam generators, hotwell, tank and what was lost to the atmosphere add up to what was there at the start
@@ -92,6 +113,14 @@ function checkCondensate(start: Snapshot, now: Snapshot, fail: (what: string) =>
   const gone = changes.reduce((sum, change) => sum + change, 0)
   if (Math.abs(gone) > WATER_TOLERANCE * moved + WATER_ROUNDING)
     fail("Water balance of the plant does not close")
+}
+
+// Heat not taken is only for a condenser without cooling water: with a pump running all second it may not grow, or
+// the term could take up another fault
+function checkUncooled(before: Snapshot, now: Snapshot): void {
+  const cooled = before.coolingWaterPumps.includes(true) && now.coolingWaterPumps.includes(true)
+  if (cooled && now.secondaryEnergy.uncooled > before.secondaryEnergy.uncooled)
+    throw new Error(`Heat not taken with cooling water at plant time ${now.plantTime} s`)
 }
 
 // What must not depend on the playback speed: everything but the speed itself
@@ -137,6 +166,7 @@ function* play(
     scenario.operate?.(now, send)
     // A newly loaded preset starts a new energy balance
     if (loaded) start = engine.snapshot()
+    const before = loaded ? start : now
     if (!replay) {
       for (let i = 0; i < stepsPerSecond; i++) engine.step()
     } else if (now.end === null) {
@@ -152,6 +182,7 @@ function* play(
     now = engine.snapshot()
     observe(now, second + 1)
     check(start, now)
+    checkUncooled(before, now)
     yield now
   }
 }

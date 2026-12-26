@@ -1,6 +1,6 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and the energy totals. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
@@ -9,7 +9,7 @@ import { createCondenser } from "./condenser.ts"
 import type { CondenserReadout } from "./condenser.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { longRunLevel } from "./core/decayHeat.ts"
-import { tabledFeedwaterEnthalpy, steamFlowFor } from "./feedwater.ts"
+import { feedwaterHeating, tabledFeedwaterEnthalpy, steamFlowFor } from "./feedwater.ts"
 import { createHotwell } from "./hotwell.ts"
 import type { HotwellReadout, HotwellValve, ValveSwitch } from "./hotwell.ts"
 import {
@@ -53,6 +53,9 @@ export type PrimaryReadout = Pick<
   HotwellReadout &
   SteamValvesReadout &
   Pick<PlantState, "pressureControl"> & {
+    // MW at the last step
+    readonly feedwaterHeating: number
+    readonly secondaryEnergy: SecondaryEnergy
     readonly condenserPressureZones: readonly CondenserPressureZone[]
     readonly condensateZones: readonly CondensateZone[]
     // bar
@@ -67,6 +70,32 @@ export type PrimaryReadout = Pick<
     // MW at the last step
     readonly heat: Heat
   }
+
+// MJ of the secondary side since the preset was loaded. In: from the primary loop, from the feedwater heating and with
+// the makeup water. Out: to the cooling water, with the reject water, with the steam to the atmosphere and, not taken,
+// with the steam that reaches a condenser without cooling water, while the bypass shuts. Stored: in the steam
+// generators and the hotwell
+export type SecondaryEnergy = {
+  readonly primary: number
+  readonly feedwaterHeating: number
+  readonly makeup: number
+  readonly coolingWater: number
+  readonly reject: number
+  readonly atmosphere: number
+  readonly uncooled: number
+  readonly stored: number
+}
+
+const NO_SECONDARY_ENERGY: SecondaryEnergy = {
+  primary: 0,
+  feedwaterHeating: 0,
+  makeup: 0,
+  coolingWater: 0,
+  reject: 0,
+  atmosphere: 0,
+  uncooled: 0,
+  stored: 0,
+}
 
 export type BypassReadout = {
   // Percent open
@@ -147,6 +176,14 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     fromCore,
   )
   let energy = { ...start.energy }
+  const secondaryHeat = () => steamGenerator.heat() + hotwell.heat()
+  const secondaryHeatAtStart = secondaryHeat()
+  let secondary = NO_SECONDARY_ENERGY
+  const heatingFeedwater = () => {
+    const { feedwaterFlow, steamFlow } = steamGenerator.readout()
+    return feedwaterHeating(feedwaterFlow, steamFlow, hotwell.temperature())
+  }
+  let heating = heatingFeedwater()
   let heat = NO_HEAT
   let pressureControl = start.pressureControl
   const pressurizer = createPressurizer(start.pressure, start.coolantAverage)
@@ -212,7 +249,20 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const condensed = bypassed * dt
       const supply = hotwell.available(condensed, dt)
       const steamed = steamGenerator.step(heat.steamGenerator, bypassed + released, dt, supply)
-      hotwell.step(condensed, condenser.temperature(), steamed.feedwater, released * dt, dt)
+      const carried = hotwell.step(condensed, condenser.temperature(), steamed.feedwater, released * dt, dt)
+      // After the hotwell, as the feedwater is drawn at the temperature it has mixed to
+      heating = heatingFeedwater()
+      const condensing = condenser.condensingHeat()
+      secondary = {
+        primary: secondary.primary + heat.steamGenerator * dt,
+        feedwaterHeating: secondary.feedwaterHeating + heating * dt,
+        makeup: secondary.makeup + carried.makeup,
+        coolingWater: secondary.coolingWater + condensing.coolingWater * dt,
+        reject: secondary.reject + carried.reject,
+        atmosphere: secondary.atmosphere + (released * dt * atPressure(inSteam).steamEnthalpy) / 1000,
+        uncooled: secondary.uncooled + condensing.uncooled * dt,
+        stored: secondaryHeat() - secondaryHeatAtStart,
+      }
       const average = coolantAverage(loop)
       const before = mass
       mass = loopMass(average)
@@ -312,6 +362,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         ...condenser.readout(),
         ...hotwell.readout(),
         ...steamValves.readout(),
+        feedwaterHeating: heating,
+        secondaryEnergy: secondary,
         condenserPressureZones: CONDENSER_PRESSURE_ZONES,
         condensateZones: CONDENSATE_ZONES,
         pressureControl,

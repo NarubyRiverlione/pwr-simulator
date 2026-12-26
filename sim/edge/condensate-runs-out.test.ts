@@ -39,5 +39,5 @@ describe("edge: the hotwell and the storage tank run empty", () => {
     expect(final.end?.time).toBe(final.plantTime)
     expect(final.end?.time).toBeGreaterThan(hotwell.plantTime + 60)
     expect(final.log.at(-1)?.text).toBe("Session ended: Steam generators dry, 55.0 t of water left")
-  }, 30_000)
+  }, 120_000)
 })

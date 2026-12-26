@@ -158,11 +158,12 @@ describe("condenser panel", () => {
     )
   })
 
-  it.each(["Feedwater"])("has a placeholder without controls: %s", (name) => {
-    show()
-    const plate = screen.getByRole("region", { name })
-    expect(plate.textContent).toContain("Not installed yet")
-    expect(within(plate).queryByRole("button")).toBeNull()
+  it("reads the feedwater heating in whole MW, without a minus before 0", () => {
+    show({ feedwaterHeating: 70.6 })
+    expect(text("Feedwater heating")).toBe("71 MW")
+    cleanup()
+    show({ feedwaterHeating: -0.04 })
+    expect(text("Feedwater heating")).toBe("0 MW")
   })
 
   it.each([

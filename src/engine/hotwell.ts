@@ -3,11 +3,14 @@
  * bypass steam goes into the hotwell and the feedwater comes out of it; steam to the atmosphere is counted as lost.
  * Water is kept as mass. In a step it arrives before it leaves, and the feedwater draws before reject, so an almost
  * empty hotwell passes on what comes in. Makeup passes what the hotwell has room for and reject what the tank has room
- * for, also with the switch on OPEN. The water of the hotwell has one temperature, mixed from what comes in.
+ * for, also with the switch on OPEN. The water of the hotwell has one temperature, mixed from what comes in. The heat of
+ * the water is its mass times WATER_HEAT and its temperature.
  */
 
 // kg/m³ of the water in the hotwell and the tank (A)
 export const CONDENSATE_DENSITY = 1000 // (A)
+// kJ/(kg·K) of the condensate and the tank water, whose enthalpy is this times its temperature in °C
+export const WATER_HEAT = 4.19
 // m³ at 100 % of the hotwell (A), and of the condensate storage tank
 export const HOTWELL_VOLUME = 602 // (A)
 export const TANK_VOLUME = 1700
@@ -65,6 +68,9 @@ export function createHotwell(temperature: number, start: Start = {}) {
   // kg that a valve would pass in this time
   const passes = (valve: HotwellValve, dt: number) => opening(valve) * VALVE_FLOW * dt
 
+  // MJ in this mass of water at this temperature
+  const heatOf = (kg: number, temperature: number) => (kg * WATER_HEAT * temperature) / 1000
+
   const mix = (condensed: number, at: number, madeUp: number) => {
     const total = mass + condensed + madeUp
     if (total > 0) water = (mass * water + condensed * at + madeUp * TANK_TEMPERATURE) / total
@@ -74,7 +80,8 @@ export function createHotwell(temperature: number, start: Start = {}) {
     // kg/s the feedwater can draw in this step, with these kg of condensate arriving
     available: (condensed: number, dt: number) =>
       (mass + condensed + Math.min(passes("makeup", dt), tank)) / dt,
-    // Takes the kg condensed and their °C, the kg/s of feedwater drawn and the kg of steam let out, over dt seconds
+    // Takes the kg condensed and their °C, the kg/s of feedwater drawn and the kg of steam let out, over dt seconds;
+    // returns the MJ that came from the tank with makeup and went back to it with reject
     step: (condensed: number, at: number, feedwater: number, released: number, dt: number) => {
       const offered = Math.min(passes("makeup", dt), tank)
       const asked = passes("reject", dt)
@@ -90,7 +97,10 @@ export function createHotwell(temperature: number, start: Start = {}) {
       lost += released
       makeupFlow = madeUp / dt
       rejectFlow = rejected / dt
+      return { makeup: heatOf(madeUp, TANK_TEMPERATURE), reject: heatOf(rejected, water) }
     },
+    // MJ held in the water of the hotwell, from 0 °C
+    heat: () => heatOf(mass, water),
     temperature: () => water,
     position: (valve: HotwellValve) => switches[valve],
     switchValve: (valve: HotwellValve, position: ValveSwitch) => {

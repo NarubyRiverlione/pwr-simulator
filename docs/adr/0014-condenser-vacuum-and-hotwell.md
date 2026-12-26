@@ -1,6 +1,6 @@
 # A condenser with vacuum, a hotwell, and a bypass that needs both
 
-**Status: accepted, partly built (M2.2): the condenser and its temperature and pressure, the four cooling water pumps, the air and the three vacuum pumps, the condenser shut-off on lost cooling water and on condenser pressure, the warning on that pressure, the steam relief valves by hand, the page "Condenser" with its placeholders, the hotwell and condensate storage tank with makeup and reject and their warnings, and the session limit "Steam generators dry". Not built yet: the feedwater heating.** Changes the bypass and the steam relief valves of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md), and adds a session limit to [ADR 0007](0007-protections-alarms-and-session-limits.md). Values and sources are in [the research](../research/condenser-and-hotwell.md); (A) marks an assumed value.
+**Status: accepted, partly built (M2.2): the condenser and its temperature and pressure, the four cooling water pumps, the air and the three vacuum pumps, the condenser shut-off on lost cooling water and on condenser pressure, the warning on that pressure, the steam relief valves by hand, the page "Condenser" with its placeholders, the hotwell and condensate storage tank with makeup and reject and their warnings, the session limit "Steam generators dry", and the feedwater heating with the energy balance of the secondary side.** Changes the bypass and the steam relief valves of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md), and adds a session limit to [ADR 0007](0007-protections-alarms-and-session-limits.md). Values and sources are in [the research](../research/condenser-and-hotwell.md); (A) marks an assumed value.
 
 Until now the bypass steam left the model and matching feedwater appeared. In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
 
@@ -39,6 +39,12 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 ## Feedwater heating
 
 The feedwater still arrives at the temperature of ADR 0013, but now starts as cold condensate. The heat for that, about 70 MW at 10 % power, 300 MW at 30 % and up to 510 MW with the bypass fully open, has a readout and counts in the energy balance. In M2.3 the stand-in heater takes over this value.
+
+It is the feedwater flow times the enthalpy of the feedwater, from the water tables at the rated steam pressure, less that of the hotwell water, 4.19 kJ/(kg·K) times its temperature, as the condenser and the hotwell count water. So one enthalpy is used on each side of the heater and the balance closes; the few kJ/kg by which the tables lie above 4.19 × T at 76.3 bar are in the heating.
+
+The balance of the secondary side: heat from the primary loop, feedwater heating and makeup in; cooling water, reject and steam to the atmosphere out; the rest stored in the steam generators and the hotwell. The condensate storage tank lies outside it: it stays at 12 °C, so the heat of rejected water is gone there.
+
+A simplification of the model: while the bypass is still shutting after the last cooling water pump stops, steam arrives and nothing takes its heat, about 202 MJ from 10 % power and 2015 MJ from 30 %. The balance names it as heat not taken, in the snapshot only.
 
 ## Session limit
 

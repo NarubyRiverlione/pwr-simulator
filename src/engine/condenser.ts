@@ -1,11 +1,14 @@
 /**
  * The condenser and its four cooling water pumps (ADR 0014). The bypass steam condenses at once: its temperature, and
  * with it the pressure, follows from the steam that arrives with its full enthalpy, the sea and the cooling water flow.
- * The sea takes that enthalpy less what the condensate keeps. The pressure cannot go below that of the water in the
+ * The sea takes that enthalpy less what the condensate keeps, also while the condenser is held at the temperature of
+ * warmer hotwell water. Without cooling water the heat of the steam that still arrives is taken nowhere, a
+ * simplification that the balance of the secondary side names. The pressure cannot go below that of the water in the
  * hotwell (hotwell.ts). Without cooling water nothing condenses, and the condenser stays at the temperature of that
  * water. The condenser pressure is that of the steam with that of the air on top (vacuum.ts); the temperature is the
  * saturation temperature of the steam alone.
  */
+import { WATER_HEAT } from "./hotwell.ts"
 import { createVacuum } from "./vacuum.ts"
 import type { VacuumSwitch } from "./vacuum.ts"
 import { saturationPressure } from "./water/index.ts"
@@ -19,8 +22,6 @@ export const SEA_TEMPERATURE = 12
 const CAPACITY_FLOW = 211
 // MW/K at full flow, with the square root of the flow below that
 const CONDUCTANCE = 239
-// kJ/(kg·K) of the condensate, whose enthalpy is this times its temperature in °C
-const WATER_HEAT = 4.19
 const MBAR_PER_BAR = 1000
 
 export type CondenserReadout = {
@@ -89,6 +90,12 @@ export function createCondenser(start: readonly boolean[], first: Arriving, air?
     cooled: () => running() > 0,
     pressure,
     temperature,
+    // MW the arriving steam gives off: its enthalpy less what the condensate keeps. The cooling water takes it; without
+    // cooling water nothing does
+    condensingHeat: () => {
+      const heat = (steam.flow * (steam.enthalpy - WATER_HEAT * temperature())) / 1000
+      return running() > 0 ? { coolingWater: heat, uncooled: 0 } : { coolingWater: 0, uncooled: heat }
+    },
     readout: (): CondenserReadout => ({
       condenserPressure: pressure(),
       condenserTemperature: temperature(),

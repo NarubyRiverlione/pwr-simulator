@@ -103,6 +103,8 @@ export function createSteamGenerator(start: number, heat: number, leaving = 0) {
     pressure: () => vessel.saturated.pressure,
     // kg of the water alone, without the steam with it
     water: () => vessel.water,
+    // MJ held in water and steam
+    heat: () => energy / 1000,
     // Takes the MW arriving, the kg/s of steam the valves take and the kg/s of feedwater there is at most; returns the energy that left with steam, less what
     // the feedwater brought, and the change of what is stored, both in MJ
     step: (arriving: number, steam: number, dt: number, supply = Number.POSITIVE_INFINITY) => {
