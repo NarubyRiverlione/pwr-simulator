@@ -17,7 +17,7 @@ None at the moment.
 ### #75 Free steam pressure, held by the bypass valve
 
 - The new page "Secondary loop" at 1920 and 1280 px: steam pressure and flow, with feedwater flow and a placeholder for the feedwater pumps below, in the first column; the bypass valve with its opening, and the room on the bypass below it, in the second, with red on the heat scale from the bypass limit; the third has placeholders for the turbine speed and the turbine valve.
-- The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The steam generator and the valve open the new page.
+- The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The valve opens the new page.
 - 10 % power: 76.3 bar, steam flow about 158 kg/s and the bypass 21 % open, all steady.
 - Raise power from critical to about 30 %: the pressure rises to about 77.7 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
 
