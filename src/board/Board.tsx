@@ -9,7 +9,7 @@ import { FeedwaterPanel } from "./FeedwaterPanel.tsx"
 import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
-import { usePage } from "./pages.ts"
+import { shortcutOf, usePage } from "./pages.ts"
 import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
 import { PrimaryOverview } from "./PrimaryOverview.tsx"
 import { SecondaryLoopPanel } from "./SecondaryLoopPanel.tsx"
@@ -41,6 +41,9 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         toggleLog={() => setLogOpen(!logOpen)}
       />
       <main>
+        <kbd className="page-key" title="Keyboard shortcut of this page">
+          {shortcutOf(page)}
+        </kbd>
         {snapshot.end && <SessionEndPanel end={snapshot.end} snapshot={snapshot} send={dispatch} />}
         {page === "primary" && (
           <PrimaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />

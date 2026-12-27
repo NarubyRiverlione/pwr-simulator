@@ -89,7 +89,22 @@ button:active:enabled {
 }
 
 main {
+  position: relative;
   padding: 8px 12px 12px;
+}
+
+/* The digit that opens the page, over the corner of the top right plate */
+.page-key {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  right: 4px;
+  min-width: 1.4em;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #f4f1e6;
+  font: bold 14px / 1.4 monospace;
+  text-align: center;
 }
 
 .plate {

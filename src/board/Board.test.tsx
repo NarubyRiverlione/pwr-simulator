@@ -152,6 +152,23 @@ describe("Board", () => {
     expect(heading()).toBe("Primary overview")
   })
 
+  it.each([
+    ["1", "Digit1", "Primary overview", "1"],
+    ["&", "Digit1", "Primary overview", "1"],
+    ["é", "Digit2", "Secondary overview", "2"],
+    ["3", "Numpad3", "Reactor", "3"],
+    ["4", "Digit4", "Primary loop", "4"],
+    ["5", "Digit5", "Secondary loop", "5"],
+    ["6", "Digit6", "Feedwater", "6"],
+    ["7", "Digit7", "Condenser", "7"],
+  ])("opens with the key %s (%s) the page %s, marked %s", async (key, code, title, mark) => {
+    window.location.hash = "#nowhere"
+    render(<Board snapshot={snapshot} send={send} />)
+    await press(key, { code })
+    expect(heading()).toBe(title)
+    expect(screen.getByTitle("Keyboard shortcut of this page").textContent).toBe(mark)
+  })
+
   it("leaves modified and other keys to the browser", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     await press("ArrowLeft", { altKey: true })

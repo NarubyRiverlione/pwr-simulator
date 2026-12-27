@@ -280,6 +280,7 @@ Good to know:
 - The primary overview: the four loops with their steam generators in the corners, and each reactor coolant pump in its own loop. Stop one pump: only that one goes grey.
 - The secondary overview: the steam to the condenser, the water back, and greyed out what epic 3 brings.
 - Click a steam generator on either overview: the page "Primary loop" opens. Esc goes to the primary overview, and the arrow keys pass both.
+- The keys 1 to 7 open the pages in the order of the arrow keys, also without Shift on an AZERTY keyboard. Each page shows its number in the top right corner without hiding anything, at 1920 and 1280 px.
 - Page "Secondary loop" with steam safety valves open: the lamp says how many, for example "2 of 5 steam safety valves open".
 
 Good to know:
