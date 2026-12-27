@@ -92,7 +92,7 @@ describe("Annunciator", () => {
           "Steam generator low",
           "Steam generator high",
         ],
-        ["Pressure high", "Hotwell low", "Hotwell high", "Tank low"],
+        ["Pressure high", "Hotwell low", "Hotwell high", "Tank low", "Deaerator low", "Deaerator high"],
       ])
       expect(lamps("Alarms")).toEqual(red())
       fireEvent.click(button("All"))

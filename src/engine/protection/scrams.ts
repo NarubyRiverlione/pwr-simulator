@@ -28,6 +28,7 @@ export type Readings = {
   readonly pressurizerValveOpen: boolean
   // Percent of the narrow range
   readonly steamGeneratorLevel: number
+  readonly deaeratorLevel: number
   // Percent of the hotwell, and m³ in the storage tank
   readonly hotwellLevel: number
   readonly tankContent: number

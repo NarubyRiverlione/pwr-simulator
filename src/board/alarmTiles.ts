@@ -31,6 +31,8 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "hotwell-low": { text: "Hotwell low", system: "condenser" },
   "hotwell-high": { text: "Hotwell high", system: "condenser" },
   "tank-low": { text: "Tank low", system: "condenser" },
+  "deaerator-low": { text: "Deaerator low", system: "condenser" },
+  "deaerator-high": { text: "Deaerator high", system: "condenser" },
   "flow-low": { text: "Flow low", system: "primary" },
   "delta-t-high": { text: "Delta T high", system: "primary" },
   "rhr-on": { text: "RHR on", system: "primary" },

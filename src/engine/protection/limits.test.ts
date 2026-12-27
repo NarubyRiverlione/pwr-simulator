@@ -32,6 +32,7 @@ const calm: Readings = {
   steamReliefValveOpen: false,
   steamSafetyValveOpen: false,
   steamGeneratorLevel: 40,
+  deaeratorLevel: 50,
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
@@ -342,6 +343,8 @@ describe("hotwell and storage tank", () => {
       ["hotwellLevel", "alarm", "below", 30],
       ["hotwellLevel", "alarm", "above", 70],
       ["storageTank", "alarm", "below", 901],
+      ["deaeratorLevel", "alarm", "below", 30],
+      ["deaeratorLevel", "alarm", "above", 70],
     ])
   })
 })

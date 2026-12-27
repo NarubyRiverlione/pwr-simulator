@@ -101,10 +101,11 @@ function checkSecondaryEnergy(start: Snapshot, now: Snapshot, fail: (what: strin
     fail("Energy balance of the secondary side does not close")
 }
 
-// Steam generators, hotwell, tank and what was lost to the atmosphere add up to what was there at the start
+// Steam generators, deaerator, hotwell, tank and what was lost to the atmosphere add up to what was there at the start
 function checkCondensate(start: Snapshot, now: Snapshot, fail: (what: string) => void): void {
   const changes = [
     now.steamWater.held - start.steamWater.held,
+    now.deaeratorWater - start.deaeratorWater,
     now.condensate.hotwell - start.condensate.hotwell,
     now.condensate.tank - start.condensate.tank,
     now.condensate.lost - start.condensate.lost,

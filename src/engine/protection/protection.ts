@@ -10,6 +10,8 @@ import {
   bypassNearLimit,
   condenserPressureHigh,
   countRateRisen,
+  deaeratorLevelHigh,
+  deaeratorLevelLow,
   exceeded,
   hotwellLevelHigh,
   hotwellLevelLow,
@@ -140,6 +142,8 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "hotwell-low": hotwellLevelLow(readings.hotwellLevel, alarms.standing("hotwell-low")),
       "hotwell-high": hotwellLevelHigh(readings.hotwellLevel, alarms.standing("hotwell-high")),
       "tank-low": storageTankLow(readings.tankContent, alarms.standing("tank-low")),
+      "deaerator-low": deaeratorLevelLow(readings.deaeratorLevel, alarms.standing("deaerator-low")),
+      "deaerator-high": deaeratorLevelHigh(readings.deaeratorLevel, alarms.standing("deaerator-high")),
       "flow-low": measured("flow-low", "flowLowAlarm"),
       "delta-t-high": measured("delta-t-high", "deltaTAlarm"),
       // Only with all four pumps: RHR belongs on in cold shutdown, and a warning lit from the start gets ignored

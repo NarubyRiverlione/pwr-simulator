@@ -4,7 +4,7 @@
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
- * table either. The warnings of the condenser pressure, the steam generator level, the hotwell and the storage tank are not: their gauges watch no
+ * table either. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
@@ -207,22 +207,30 @@ const TANK_LOW: Setpoint = { side: "below", at: ofTank(53), clearsAt: ofTank(55)
 
 export const hotwellLevelLow = (level: number, on: boolean) => holds(HOTWELL_LOW, level, on)
 export const hotwellLevelHigh = (level: number, on: boolean) => holds(HOTWELL_HIGH, level, on)
+// Percent of the deaerator
+const DEAERATOR_LOW: Setpoint = { side: "below", at: 30, clearsAt: 32 } // (A)
+const DEAERATOR_HIGH: Setpoint = { side: "above", at: 70, clearsAt: 68 } // (A)
+
+export const deaeratorLevelLow = (level: number, on: boolean) => holds(DEAERATOR_LOW, level, on)
+export const deaeratorLevelHigh = (level: number, on: boolean) => holds(DEAERATOR_HIGH, level, on)
 // Takes m³
 export const storageTankLow = (content: number, on: boolean) => holds(TANK_LOW, content, on)
 
 export type CondensateZone = {
-  readonly gauge: "hotwellLevel" | "storageTank"
+  readonly gauge: "hotwellLevel" | "storageTank" | "deaeratorLevel"
   readonly level: "alarm"
   readonly side: Limit["side"]
   // Percent of the hotwell, or m³ in the tank
   readonly at: number
 }
 
-// The yellow zones of the hotwell level and storage tank gauges
+// The yellow zones of the hotwell level, storage tank and deaerator level gauges
 export const CONDENSATE_ZONES: readonly CondensateZone[] = [
   { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_LOW.side, at: HOTWELL_LOW.at },
   { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_HIGH.side, at: HOTWELL_HIGH.at },
   { gauge: "storageTank", level: "alarm", side: TANK_LOW.side, at: TANK_LOW.at },
+  { gauge: "deaeratorLevel", level: "alarm", side: DEAERATOR_LOW.side, at: DEAERATOR_LOW.at },
+  { gauge: "deaeratorLevel", level: "alarm", side: DEAERATOR_HIGH.side, at: DEAERATOR_HIGH.at },
 ]
 
 // The heat to the steam generators in percent of what the bypass can take now

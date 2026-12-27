@@ -23,6 +23,8 @@ export const ALARMS = [
   { id: "hotwell-low", name: "Hotwell level low" },
   { id: "hotwell-high", name: "Hotwell level high" },
   { id: "tank-low", name: "Storage tank low" },
+  { id: "deaerator-low", name: "Deaerator level low" },
+  { id: "deaerator-high", name: "Deaerator level high" },
   { id: "flow-low", name: "Coolant flow low" },
   { id: "delta-t-high", name: "Delta T high" },
   { id: "rhr-on", name: "RHR on, no heat-up" },

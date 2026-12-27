@@ -1,6 +1,6 @@
 /**
  * The three condensate pumps, which take the water out of the hotwell (ADR 0015). What they can pass together is the
- * most the feedwater draws and reject takes, the feedwater first. They run at a fixed speed, start and stop at once and
+ * most the deaerator valve and reject get, the deaerator first. They run at a fixed speed, start and stop at once and
  * can always be switched on; without water in front of them they pass nothing.
  */
 import { FULL_LOAD_STEAM } from "./feedwater.ts"

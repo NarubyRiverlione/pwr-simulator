@@ -23,8 +23,8 @@ const run = (engine: Engine, seconds: number) => {
   return engine.snapshot()
 }
 
-const total = ({ steamWater, condensate }: Snapshot) =>
-  steamWater.held + condensate.hotwell + condensate.tank + condensate.lost
+const total = ({ steamWater, condensate, deaeratorWater }: Snapshot) =>
+  steamWater.held + deaeratorWater + condensate.hotwell + condensate.tank + condensate.lost
 
 describe("hotwell and condensate storage tank", () => {
   it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(

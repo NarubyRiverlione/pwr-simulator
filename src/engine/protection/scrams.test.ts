@@ -15,6 +15,7 @@ const calm: Readings = {
   steamReliefValveOpen: false,
   steamSafetyValveOpen: false,
   steamGeneratorLevel: 40,
+  deaeratorLevel: 50,
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,

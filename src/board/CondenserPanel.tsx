@@ -1,10 +1,10 @@
 /**
  * The condenser panel (ADR 0015): a column per vessel. The condenser with its pressure and temperature, the vacuum pumps
  * with the lamp of the condenser shut-off and the cooling water pumps; the hotwell with the storage tank, the makeup and
- * reject valves and the condensate pumps; and the feedwater heating, with a placeholder for the deaerator, over which
- * the reference card opens.
+ * reject valves and the condensate pumps; and the deaerator with its valve, over which the
+ * reference card opens, and the feedwater heating.
  */
-import type { Command, Snapshot } from "../engine/index.ts"
+import type { Command, Snapshot, ValveSwitch } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { CardDialog, CardToggle } from "./ReferenceCard.tsx"
@@ -41,6 +41,36 @@ function PumpRows({
       </button>
     </div>
   ))
+}
+
+// A valve with a switch: its flow and the buttons AUTO, OPEN and SHUT
+function ValveRow({
+  name,
+  label = name,
+  flow,
+  position,
+  switchValve,
+}: {
+  name: string
+  // The short name on the row, where the plate says the rest
+  label?: string
+  flow: number
+  position: ValveSwitch
+  switchValve: (position: ValveSwitch) => void
+}) {
+  return (
+    <div role="group" aria-label={name} className="controls pump-row">
+      <span>{label}</span>
+      <output aria-label={`${name} flow`} className="lcd">
+        {`${flow.toFixed(0)} kg/s`}
+      </output>
+      {VALVE_POSITIONS.map((next) => (
+        <button key={next} type="button" aria-pressed={position === next} onClick={() => switchValve(next)}>
+          {next.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export function CondenserPanel({
@@ -122,22 +152,13 @@ export function CondenserPanel({
         <section aria-label="Hotwell valves" className="plate">
           <h2>Hotwell valves</h2>
           {VALVES.map(({ valve, name }) => (
-            <div key={valve} role="group" aria-label={name} className="controls pump-row">
-              <span>{name}</span>
-              <output aria-label={`${name} flow`} className="lcd">
-                {`${snapshot[`${valve}Flow`].toFixed(0)} kg/s`}
-              </output>
-              {VALVE_POSITIONS.map((position) => (
-                <button
-                  key={position}
-                  type="button"
-                  aria-pressed={snapshot[`${valve}Switch`] === position}
-                  onClick={() => send({ type: "switchHotwellValve", valve, position })}
-                >
-                  {position.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            <ValveRow
+              key={valve}
+              name={name}
+              flow={snapshot[`${valve}Flow`]}
+              position={snapshot[`${valve}Switch`]}
+              switchValve={(position) => send({ type: "switchHotwellValve", valve, position })}
+            />
           ))}
         </section>
         <section aria-label="Condensate pumps" className="plate">
@@ -152,7 +173,22 @@ export function CondenserPanel({
       <div className="condenser-column">
         <section aria-label="Deaerator" className="plate">
           <h2>Deaerator</h2>
-          <p className="placeholder">Deaerator: not installed yet</p>
+          <div className="readings stacked">
+            <Reading name="Deaerator level" value={`${snapshot.deaeratorLevel.toFixed(1)} %`}>
+              <Scale
+                gauge="deaeratorLevel"
+                value={snapshot.deaeratorLevel}
+                limits={snapshot.condensateZones}
+              />
+            </Reading>
+          </div>
+          <ValveRow
+            name="Deaerator valve"
+            label="Valve"
+            flow={snapshot.deaeratorFlow}
+            position={snapshot.deaeratorSwitch}
+            switchValve={(position) => send({ type: "switchDeaeratorValve", position })}
+          />
           <CardDialog card="heat-up" openCard={openCard} showCard={showCard} />
         </section>
         <section aria-label="Feedwater" className="plate">

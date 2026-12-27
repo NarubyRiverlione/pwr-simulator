@@ -47,7 +47,7 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: feedwater from the hotwell into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
 **Steam generator level**:
 How full the steam generators are, in percent of the narrow range.
@@ -62,7 +62,7 @@ The rise of the level when more steam is taken, and its fall when less is, befor
 How warm the water is that goes into the steam generators. It follows the steam flow: the more steam leaves, the warmer.
 
 **Feedwater heating**:
-The heat that brings the feedwater from the hotwell to its temperature, in MW.
+The heat that brings the feedwater from the water in the deaerator to its temperature, in MW.
 
 **Bypass valve**:
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
@@ -83,10 +83,16 @@ An electric pump that takes air out of the condenser.
 _Avoid_: CAR, air extraction pump
 
 **Hotwell**:
-The bottom of the condenser, where the water collects and the feedwater draws from.
+The bottom of the condenser, where the water collects and the condensate pumps draw from.
 
 **Condensate pump**:
-A pump that takes the water out of the hotwell. The feedwater comes through it, and reject gets what the feedwater leaves.
+A pump that sends water from the hotwell to the deaerator. Reject gets what the deaerator leaves.
+
+**Deaerator**:
+The tank between the condensate pumps and the feedwater.
+
+**Deaerator valve**:
+The valve that lets condensate into the deaerator.
 
 **Condensate storage tank**:
 The store of clean water for the secondary side. The board reads it as "Storage tank".

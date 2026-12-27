@@ -1,6 +1,6 @@
 # Condensate, a deaerator and feedwater by hand
 
-**Status: accepted. Built: the two overviews, without the parts the rest of the milestone adds, the steam generator level with swell and shrink and its two warnings, and the condensate pumps with the page "Condenser" in three columns.** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
+**Status: accepted. Built: the two overviews, without the parts the rest of the milestone adds, the steam generator level with swell and shrink and its two warnings, the condensate pumps with the page "Condenser" in three columns, and the deaerator with its valve, level and warnings, not yet heated.** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
 
 Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes through pumps, a deaerator and a valve, and the operator holds the level of the steam generators by hand.
 
@@ -37,6 +37,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 
 - A tank of **500 m³** (A), normal level 50 %: about 4 minutes of full load.
 - **Its valve has a switch: AUTO, OPEN, SHUT**, like makeup and reject. Only the level of the steam generators is held by hand.
+- Fully open the valve passes 120 % of full-load flow (A), never more than the condensate pumps give. In AUTO it passes what the feedwater draws, and opens by that whole flow more for each 10 % the level is under 50 %, less for each 10 % over (A). A rule on the level alone, as for makeup and reject, could not be in balance at 50 % at every load.
 - A full deaerator takes no more condensate; an empty one gives the feed pumps nothing.
 - **Deaerator heating is switched on or off.** At low load it holds 105 °C with at most 100 MW (A), which warms a half-full tank from 12 °C in about 16 minutes. Above about 17 % load the temperature follows an extraction pressure in proportion to the load (A): 122 °C at 30 %, 165 °C (7 bar) at full load, with the heat that takes.
 - **The pressure is a result**: that at which the water boils, and atmospheric while it is below 100 °C (A).

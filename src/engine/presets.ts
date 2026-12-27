@@ -48,7 +48,7 @@ export type PlantState = {
   // The pumps of the condenser
   readonly coolingWaterPumps: readonly boolean[]
   readonly vacuumSwitches: readonly VacuumSwitch[]
-  // The pumps between the hotwell and the feedwater
+  // The pumps between the hotwell and the deaerator
   readonly condensatePumps: readonly boolean[]
   readonly residualHeatRemoval: boolean
   readonly pressureControl: boolean

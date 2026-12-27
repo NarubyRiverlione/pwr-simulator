@@ -365,6 +365,14 @@ export const drainCondensate: Operate = (snapshot, send) => {
   send({ type: "setSteamReliefOpening", percent: 100 })
 }
 
+// Plant time at which the condensate pumps are stopped
+export const CONDENSATE_STOPPED_AT = 60
+
+export const stopCondensatePumps: Operate = (snapshot, send) => {
+  if (snapshot.plantTime !== CONDENSATE_STOPPED_AT) return
+  for (const pump of snapshot.condensatePumps.keys()) send({ type: "switchCondensatePump", pump, on: false })
+}
+
 // Seconds from one short pull on the lever to the next on natural circulation
 const NATURAL_PULL_EVERY = 10
 

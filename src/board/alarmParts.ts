@@ -13,6 +13,7 @@ export type Part =
   | "bypass"
   | "condenser"
   | "hotwell"
+  | "deaerator"
 
 const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   scram: "reactor",
@@ -38,6 +39,8 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "hotwell-high": "hotwell",
   // The tank has no lamp of its own (ADR 0015)
   "tank-low": "hotwell",
+  "deaerator-low": "deaerator",
+  "deaerator-high": "deaerator",
 }
 
 // As serious as a scram. A choice of the board: the engine has no severity

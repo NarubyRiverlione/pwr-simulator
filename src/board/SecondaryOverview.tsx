@@ -1,6 +1,6 @@
 /**
  * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
- * hotwell, and greyed out what epic 3 brings.
+ * hotwell through the deaerator, and greyed out what epic 3 brings.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -37,6 +37,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       open: snapshot.makeupSwitch === "open" || snapshot.makeupFlow > 0,
     },
   ]
+  const deaeratorOpen = snapshot.deaeratorSwitch === "open" || snapshot.deaeratorFlow > 0
   const state = (open: boolean) => (open ? "open" : "shut")
   const pumpSets = [
     { name: "Cooling water pumps", pump: "Cooling water pump", y: 255, pumps: snapshot.coolingWaterPumps },
@@ -152,6 +153,19 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         {`${snapshot.hotwellLevel.toFixed(1)} %`}
       </Value>
       <PartLamp part="hotwell" name="Hotwell" x={1155} y={400} alarms={alarms} />
+
+      <PartLink page="condenser" name="Deaerator">
+        <rect className="body" x={645} y={335} width={140} height={140} rx={50} />
+        <Name x={715} y={388} lines={["Deaerator"]} />
+      </PartLink>
+      <Value x={657.5} y={423} name="Level" label="Deaerator level">
+        {`${snapshot.deaeratorLevel.toFixed(1)} %`}
+      </Value>
+      <PartLamp part="deaerator" name="Deaerator" x={750} y={357} alarms={alarms} />
+      <PartLink page="condenser" name={`Deaerator valve: ${state(deaeratorOpen)}`}>
+        <Valve x={828} y={430} open={deaeratorOpen} />
+        <Name x={828} y={462} lines={["Deaerator", "valve"]} />
+      </PartLink>
 
       {/* The condensate pumps, on the feedwater line */}
       <Name x={930} y={405} lines={["Condensate pumps"]} />

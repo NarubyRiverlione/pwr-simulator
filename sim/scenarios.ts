@@ -23,6 +23,7 @@ import {
   scramAndRestart,
   shutBypass,
   startPumps,
+  stopCondensatePumps,
   startUp,
   swapPreset,
   takeMoreSteam,
@@ -250,10 +251,21 @@ export const SCENARIOS = {
   ),
   "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
     preset: "power-10",
-    // Empty after about two hours; the steam generators then boil down until the session ends, dry
-    seconds: 7920,
+    // Hotwell and deaerator empty after about two hours and twenty minutes; the steam generators then boil down until
+    // the session ends, dry
+    seconds: 8790,
     operate: drainCondensate,
   }),
+  "condensate-pumps-stopped": named(
+    "condensate-pumps-stopped",
+    "Edge: the condensate pumps stopped at 10 % power",
+    {
+      preset: "power-10",
+      // The deaerator is empty after about 26 minutes
+      seconds: 1800,
+      operate: stopCondensatePumps,
+    },
+  ),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,

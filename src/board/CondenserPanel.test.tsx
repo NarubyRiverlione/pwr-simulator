@@ -36,7 +36,28 @@ describe("condenser panel", () => {
       ["Hotwell", "Hotwell valves", "Condensate pumps"],
       ["Deaerator", "Feedwater"],
     ])
-    expect(screen.getByRole("region", { name: "Deaerator" }).textContent).toContain("not installed yet")
+  })
+
+  it("reads the deaerator level on a scale with its bands, and the flow through its valve", () => {
+    show({ deaeratorLevel: 25, deaeratorFlow: 158.4 })
+    expect(text("Deaerator level")).toBe("25.0 %")
+    const scale = screen.getByRole("img", { name: "deaeratorLevel scale" })
+    expect((scale.querySelector(".needle") as HTMLElement).style.left).toBe("25%")
+    expect([...scale.querySelectorAll(".band-alarm")].map((band) => band.getAttribute("data-at"))).toEqual([
+      "30",
+      "70",
+    ])
+    expect(text("Deaerator valve flow")).toBe("158 kg/s")
+  })
+
+  it("has a switch of three positions for the deaerator valve", () => {
+    show({ deaeratorSwitch: "shut" })
+    const valve = within(screen.getByRole("group", { name: "Deaerator valve" }))
+    expect(valve.getByRole("button", { name: "SHUT" }).getAttribute("aria-pressed")).toBe("true")
+    for (const name of ["AUTO", "OPEN", "SHUT"]) fireEvent.click(valve.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      ["auto", "open", "shut"].map((position) => ({ type: "switchDeaeratorValve", position })),
+    )
   })
 
   it("reads the condenser pressure on a scale, its temperature and the cooling water flow", () => {

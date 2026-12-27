@@ -58,35 +58,44 @@ describe("condensate pumps", () => {
     })
   })
 
-  it("give the feedwater nothing while none runs, and it comes back with one", () => {
+  it("give the feedwater nothing once the deaerator is empty while none runs, and it comes back with one", () => {
     const engine = createEngine("power-10")
     engine.send({ type: "switchCondensatePump", pump: 0, on: false })
-    const stopped = run(engine, 60)
+    // The deaerator carries the feedwater for about 26 minutes
+    expect(run(engine, 60)).toMatchObject({ deaeratorFlow: 0 })
+    expect(engine.snapshot().feedwaterFlow).toBeGreaterThan(0)
+    const stopped = run(engine, 1740)
+    expect(stopped.deaeratorLevel).toBe(0)
     expect(stopped.feedwaterFlow).toBe(0)
     expect(stopped.steamFlow).toBeGreaterThan(0)
     engine.send({ type: "switchCondensatePump", pump: 1, on: true })
     expect(run(engine, 1).feedwaterFlow).toBeGreaterThan(0)
   })
 
-  it("never let the feedwater above what they pass together", () => {
-    // At full load one pump cannot keep up
+  it("never let the deaerator valve, nor the feedwater once the deaerator is empty, above what they pass", () => {
+    // At full load one pump cannot keep up, and the deaerator lasts about 4 minutes
     const engine = createEngine("power-100")
     engine.send({ type: "switchCondensatePump", pump: 1, on: false })
-    for (let second = 0; second < 60; second++) expect(run(engine, 1).feedwaterFlow).toBeLessThanOrEqual(HALF)
-    expect(engine.snapshot().feedwaterFlow).toBe(HALF)
+    for (let second = 0; second < 330; second++) {
+      const { deaeratorFlow, deaeratorLevel, feedwaterFlow } = run(engine, 1)
+      expect(deaeratorFlow).toBeLessThanOrEqual(HALF)
+      if (deaeratorLevel === 0) expect(feedwaterFlow).toBeLessThanOrEqual(HALF)
+    }
+    expect(engine.snapshot()).toMatchObject({ deaeratorLevel: 0, feedwaterFlow: HALF })
   })
 
-  it("give nothing from an empty hotwell", () => {
+  it("give nothing from an empty hotwell, once the deaerator is empty too", () => {
     // The steam all goes to the atmosphere, and the hotwell is not made up
     const engine = createEngine("power-10")
     engine.send({ type: "switchHotwellValve", valve: "makeup", position: "shut" })
     engine.send({ type: "setBypassMode", mode: "manual" })
     engine.send({ type: "setBypassOpening", percent: 0 })
-    const { hotwellLevel, feedwaterFlow, condensatePumps } = run(engine, 3000)
+    const { hotwellLevel, deaeratorLevel, feedwaterFlow, condensatePumps } = run(engine, 6000)
     expect(condensatePumps).toContain(true)
     expect(hotwellLevel).toBeCloseTo(0, 6)
+    expect(deaeratorLevel).toBeCloseTo(0, 6)
     expect(feedwaterFlow).toBeCloseTo(0, 6)
-  })
+  }, 30_000)
 
   it("are needed to reject, also with the switch on OPEN", () => {
     const engine = createEngine("power-10")
@@ -98,16 +107,16 @@ describe("condensate pumps", () => {
 
   // Makeup open gives the full tank room for what is rejected
   it.each([
-    // Full load on two pumps leaves less than the valve passes
-    ["power-100", (feedwater: number) => 2 * HALF - feedwater],
+    // Full load on two pumps leaves less than the reject valve passes
+    ["power-100", (deaerator: number) => 2 * HALF - deaerator],
     ["power-10", () => VALVE_FLOW],
-  ] as const)("give reject what the feedwater leaves, at %s", (preset, expected) => {
+  ] as const)("give reject what the deaerator valve leaves, at %s", (preset, expected) => {
     const engine = createEngine(preset)
     engine.send({ type: "switchHotwellValve", valve: "makeup", position: "open" })
     engine.send({ type: "switchHotwellValve", valve: "reject", position: "open" })
     // Long enough for the steam relief valves to open at full load
-    const { rejectFlow, feedwaterFlow } = run(engine, 300)
-    expect(rejectFlow).toBeCloseTo(expected(feedwaterFlow), 6)
+    const { rejectFlow, deaeratorFlow } = run(engine, 300)
+    expect(rejectFlow).toBeCloseTo(expected(deaeratorFlow), 6)
     expect(rejectFlow).toBeLessThanOrEqual(VALVE_FLOW)
   })
 })

@@ -48,7 +48,7 @@ const LAMPS = {
     "Residual heat removal",
     ...STEAM_GENERATORS,
   ],
-  [SECONDARY]: ["Steam generators", "Bypass valve", "Condenser", "Hotwell"],
+  [SECONDARY]: ["Steam generators", "Bypass valve", "Condenser", "Hotwell", "Deaerator"],
 }
 
 const show = (page: string, overrides: Partial<Snapshot> = {}) => {
@@ -130,6 +130,7 @@ describe("secondary overview", () => {
       ["Condenser pressure", "Pressure25 mbar"],
       ["Hotwell level", "Level50.0 %"],
       ["Storage tank content", "Content1234 m³"],
+      ["Deaerator level", "Level50.0 %"],
     ] as const)
       expect(value(name)).toBe(text)
   })
@@ -152,7 +153,7 @@ describe("secondary overview", () => {
 
   it("draws nothing of the later tickets of this milestone", () => {
     show(SECONDARY)
-    expect(diagram().queryByText(/level of|deaerator|\bheater|feed ?pump|feedwater/i)).toBeNull()
+    expect(diagram().queryByText(/level of|\bheater|feed ?pump|feedwater/i)).toBeNull()
   })
 
   it("shows by colour which valves and pumps are open or running", () => {
@@ -205,6 +206,8 @@ describe("both overviews", () => {
     [SECONDARY, "Vacuum pumps", "Condenser"],
     [SECONDARY, "Condensate pump 1: running", "Condenser"],
     [SECONDARY, "Condensate pump 3: off", "Condenser"],
+    [SECONDARY, "Deaerator", "Condenser"],
+    [SECONDARY, "Deaerator valve: shut", "Condenser"],
   ] as [string, string, string][])("on %s the part %s opens %s", async (page, part, heading) => {
     show(page)
     expect(await follow(part)).toBe(heading)
@@ -239,6 +242,8 @@ describe("both overviews", () => {
     ["hotwell-low", ["Hotwell"]],
     ["hotwell-high", ["Hotwell"]],
     ["tank-low", ["Hotwell"]],
+    ["deaerator-low", ["Deaerator"]],
+    ["deaerator-high", ["Deaerator"]],
   ] as [AlarmId, string[]][])("lights the lamps of the alarm %s and no other", (id, parts) => {
     for (const state of ["new", "acknowledged", "cleared"] as const)
       for (const page of [PRIMARY, SECONDARY] as const) {

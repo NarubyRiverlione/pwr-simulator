@@ -51,6 +51,7 @@ export type Command =
   | { readonly type: "switchVacuumPump"; readonly pump: number; readonly position: VacuumSwitch }
   | { readonly type: "switchCondensatePump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
+  | { readonly type: "switchDeaeratorValve"; readonly position: ValveSwitch }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -210,6 +211,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     condenserPressure: primary.condenserPressure(),
     ...primary.condensate(),
     steamGeneratorLevel: primary.steamGeneratorLevel(),
+    deaeratorLevel: primary.deaeratorLevel(),
     bypassWarmEnough: primary.bypassWarmEnough(),
     rodsIn: rods.allIn(),
     residualHeatRemoval: primary.inService(),
@@ -279,6 +281,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     primary.switchHotwellValve(valve, position)
     const name = valve === "makeup" ? "Makeup" : "Reject"
     return switched(null, changed, `${name} valve switched to ${position.toUpperCase()}`)
+  }
+
+  const switchDeaeratorValve = (position: ValveSwitch): CommandResult => {
+    const changed = primary.deaeratorValveSwitch() !== position
+    primary.switchDeaeratorValve(position)
+    return switched(null, changed, `Deaerator valve switched to ${position.toUpperCase()}`)
   }
 
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
@@ -356,14 +364,24 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         return noted(switchCoolingWaterPump(command.pump, command.on))
       case "switchVacuumPump":
         return noted(switchVacuumPump(command.pump, command.position))
-      case "switchCondensatePump":
-        return noted(switchCondensatePump(command.pump, command.on))
-      case "switchHotwellValve":
-        return noted(switchHotwellValve(command.valve, command.position))
       case "switchResidualHeatRemoval":
         return noted(switchResidualHeatRemoval(command.on))
       case "switchPressureControl":
         return noted(switchPressureControl(command.on))
+      default:
+        return undefined
+    }
+  }
+
+  // What moves the water of the secondary side
+  const waterCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "switchCondensatePump":
+        return noted(switchCondensatePump(command.pump, command.on))
+      case "switchHotwellValve":
+        return noted(switchHotwellValve(command.valve, command.position))
+      case "switchDeaeratorValve":
+        return noted(switchDeaeratorValve(command.position))
       default:
         return undefined
     }
@@ -429,6 +447,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     rodCommand,
     protectionCommand,
     equipmentCommand,
+    waterCommand,
     boronCommand,
     bypassCommand,
     steamReliefCommand,
