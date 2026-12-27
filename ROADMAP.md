@@ -40,11 +40,11 @@ Not split into milestones yet.
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
 
-Next: [#114](https://github.com/NarubyRiverlione/pwr-simulator/issues/114) Reference card "Bypass limit" covers the controls of the steam relief valve
+Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown
 
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#114](https://github.com/NarubyRiverlione/pwr-simulator/issues/114) Reference card "Bypass limit" covers the controls of the steam relief valve | M2.2 Condenser and hotwell | ready-for-agent |  |  |  |
+| 1 | [#114](https://github.com/NarubyRiverlione/pwr-simulator/issues/114) Reference card "Bypass limit" covers the controls of the steam relief valve | M2.2 Condenser and hotwell | ready-for-agent | NarubyRiverlione |  |  |
 | 2 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | Nice to have | ready-for-agent |  |  |  |
 | 3 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
 | 4 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
