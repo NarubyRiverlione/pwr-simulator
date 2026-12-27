@@ -4,7 +4,7 @@
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
- * table either. The warnings of the condenser pressure, the hotwell and the storage tank are not: their gauges watch no
+ * table either. The warnings of the condenser pressure, the steam generator level, the hotwell and the storage tank are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
@@ -176,6 +176,27 @@ export const CONDENSER_PRESSURE_ZONES: readonly CondenserPressureZone[] = [
   { gauge: "condenserPressure", level: "alarm", side: "above", at: CONDENSER_HIGH.at },
   { gauge: "condenserPressure", level: "scram", side: "above", at: CONDENSER_SHUT_OFF },
 ]
+
+// Percent of the narrow range
+const STEAM_GENERATOR_LOW: Setpoint = { side: "below", at: 25, clearsAt: 27 } // (A)
+const STEAM_GENERATOR_HIGH: Setpoint = { side: "above", at: 60, clearsAt: 58 } // (A)
+
+export const steamGeneratorLevelLow = (level: number, on: boolean) => holds(STEAM_GENERATOR_LOW, level, on)
+export const steamGeneratorLevelHigh = (level: number, on: boolean) => holds(STEAM_GENERATOR_HIGH, level, on)
+
+export type SteamGeneratorZone = {
+  readonly gauge: "steamGeneratorLevel"
+  readonly level: "alarm"
+  readonly side: Limit["side"]
+  // Percent of the narrow range
+  readonly at: number
+}
+
+// The yellow zones of the steam generator level gauge
+export const STEAM_GENERATOR_ZONES: readonly SteamGeneratorZone[] = [
+  STEAM_GENERATOR_LOW,
+  STEAM_GENERATOR_HIGH,
+].map(({ side, at }) => ({ gauge: "steamGeneratorLevel", level: "alarm", side, at }))
 
 // Percent of the hotwell
 const HOTWELL_LOW: Setpoint = { side: "below", at: 30, clearsAt: 32 } // (A)

@@ -17,6 +17,7 @@ export type {
   BypassHeatZone,
   CondensateZone,
   CondenserPressureZone,
+  SteamGeneratorZone,
   Gauge,
   Limit,
 } from "./protection/limits.ts"

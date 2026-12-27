@@ -12,7 +12,7 @@ import { liquid, saturationPressure } from "./water/index.ts"
 import type { State } from "./water/index.ts"
 
 // kg/s of steam at full load (A)
-const FULL_LOAD_STEAM = 1908
+export const FULL_LOAD_STEAM = 1908
 // °C without load and at full load and above (A)
 const COLDEST = 30
 const WARMEST = 227

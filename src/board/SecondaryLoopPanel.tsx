@@ -56,6 +56,15 @@ export function SecondaryLoopPanel({
         </section>
         <section aria-label="Feedwater" className="plate">
           <h2>Feedwater</h2>
+          <div className="readings stacked">
+            <Reading name="Steam generator level" value={percent(snapshot.steamGeneratorLevel)}>
+              <Scale
+                gauge="steamGeneratorLevel"
+                value={snapshot.steamGeneratorLevel}
+                limits={snapshot.steamGeneratorZones}
+              />
+            </Reading>
+          </div>
           <div className="readings">
             <Reading name="Feedwater flow" value={`${snapshot.feedwaterFlow.toFixed(0)} kg/s`} />
             <Reading name="Feedwater temperature" value={`${snapshot.feedwaterTemperature.toFixed(0)} °C`} />

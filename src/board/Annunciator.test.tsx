@@ -85,7 +85,13 @@ describe("Annunciator", () => {
       expect(ROWS.map((row) => lamps(row).map(([text]) => text))).toEqual([
         ["Short period", "Coolant cold", "Power high", "Neutrons rising"],
         ["Pressure low", "Pressure high", "Flow low", "Delta T high", "RHR on"],
-        ["Bypass near limit", "Bypass at limit", "Steam relief open"],
+        [
+          "Bypass near limit",
+          "Bypass at limit",
+          "Steam relief open",
+          "Steam generator low",
+          "Steam generator high",
+        ],
         ["Pressure high", "Hotwell low", "Hotwell high", "Tank low"],
       ])
       expect(lamps("Alarms")).toEqual(red())

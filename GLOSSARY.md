@@ -49,6 +49,15 @@ The fixed order and overlap in which the control banks are withdrawn and inserte
 **Secondary side**:
 The water and steam side of the plant: feedwater from the hotwell into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
+**Steam generator level**:
+How full the steam generators are, in percent of the narrow range.
+
+**Programmed level**:
+The level that belongs to the load: the steam flow against that of full load, a little behind it.
+
+**Swell** and **shrink**:
+The rise of the level when more steam is taken, and its fall when less is, before the water in the steam generators has changed.
+
 **Feedwater temperature**:
 How warm the water is that goes into the steam generators. It follows the steam flow: the more steam leaves, the warmer.
 

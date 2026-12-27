@@ -4,7 +4,7 @@ import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { atPressure } from "./saturation.ts"
 import { feedwaterTemperature, steamFlowFor } from "./feedwater.ts"
-import { createSteamGenerator } from "./steamGenerator.ts"
+import { createSteamGenerator, feedwaterAdmitted, levelAt, programmedLevelAt } from "./steamGenerator.ts"
 import { saturationPressure } from "./water/index.ts"
 
 function run(engine: Engine, seconds: number) {
@@ -36,10 +36,11 @@ describe("steam pressure", () => {
     ["heat without steam", 34.25, 0, 1],
     ["steam without heat", 0, 1, -1],
   ])("moves by about 0.026 bar/s at 76 bar for %s", (_, heat, part, sign) => {
-    const generator = createSteamGenerator(atPressure(76).temperature, 0)
     const { steamEnthalpy } = atPressure(76)
     // The steam that carries the 34.25 MW away, from the feedwater of its own flow
     const steam = part * steamFlowFor(34.25, steamEnthalpy)
+    // At rest at the load of that steam
+    const generator = createSteamGenerator(atPressure(76).temperature, steam)
     const start = generator.pressure()
     for (let i = 0; i < 100; i++) generator.step(heat, steam, 0.1)
     expect((sign * (generator.pressure() - start)) / 10).toBeCloseTo(0.026, 3)
@@ -176,5 +177,65 @@ describe("steam generator", () => {
     expect(snapshot.heat.steamGenerator).toBeLessThan(0)
     expect(snapshot.steamFlow).toBe(0)
     expect(balance(snapshot)).toBeCloseTo(0, 2)
+  })
+})
+
+describe("steam generator level", () => {
+  it("has a programmed level from 33 % without load to 44 % at 20 % load and more", () => {
+    expect([0, 0.1, 0.2, 1, 1.2, -0.1].map(programmedLevelAt)).toEqual([33, 38.5, 44, 44, 44, 33])
+  })
+
+  it("is the programmed level with a percent for each 0.5 t above the mass at the load, from 0 to 100 %", () => {
+    expect(levelAt(55, 0)).toBe(33)
+    expect(levelAt(45, 1)).toBe(44)
+    expect(levelAt(55.5, 0)).toBe(34)
+    expect(levelAt(38, 0)).toBe(0)
+    expect(levelAt(100, 0)).toBe(100)
+  })
+
+  it("swells by about 7.5 % from 0 to 10 % load, before any water is added", () => {
+    expect(levelAt(55, 0.1) - levelAt(55, 0)).toBeCloseTo(7.5, 9)
+  })
+
+  it("shrinks from 44 to about 27 % on a scram from 30 % load", () => {
+    const mass = 55 - 0.3 * 10
+    expect(levelAt(mass, 0.3)).toBe(44)
+    expect(levelAt(mass, 0)).toBe(27)
+  })
+
+  it("swells with the steam taken, lagged by 10 s, though the water only falls", () => {
+    const generator = createSteamGenerator(atPressure(76.3).temperature)
+    const water = generator.water()
+    expect(generator.level()).toBeCloseTo(33, 6)
+    for (let i = 0; i < 100; i++) generator.step(0, 190.8, 0.1, 0)
+    const { steamGeneratorLevel, programmedLevel } = generator.readout()
+    // 63 % of the way to 10 % load after one time constant
+    expect(programmedLevel).toBeCloseTo(33 + 0.632 * 5.5, 1)
+    expect(generator.water()).toBeLessThan(water)
+    expect(steamGeneratorLevel).toBeGreaterThan(36)
+  })
+
+  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
+    "starts %s with the level on its program and no warning",
+    (preset) => {
+      const { steamGeneratorLevel, programmedLevel, alarms } = createEngine(preset).snapshot()
+      expect(steamGeneratorLevel).toBeCloseTo(programmedLevel, 6)
+      expect(alarms).toEqual([])
+    },
+  )
+
+  // Not 100 %: the bypass cannot take that much, and the water runs out
+  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10"] as const)(
+    "keeps %s on its program",
+    (preset) => {
+      const { steamGeneratorLevel, programmedLevel } = run(createEngine(preset), 600)
+      expect(steamGeneratorLevel).toBeCloseTo(programmedLevel, 1)
+    },
+  )
+
+  it("takes no feedwater at 100 %", () => {
+    expect(feedwaterAdmitted(50, 99.9)).toBe(50)
+    expect(feedwaterAdmitted(50, 100)).toBe(0)
+    expect(feedwaterAdmitted(-5, 50)).toBe(0)
   })
 })

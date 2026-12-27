@@ -66,7 +66,9 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <Value x={37.5} y={305} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
       </Value>
-      {/* The level of the steam generators takes the place below, at 365 */}
+      <Value x={37.5} y={365} name="Level" label="Steam generator level">
+        {`${snapshot.steamGeneratorLevel.toFixed(1)} %`}
+      </Value>
       <PartLamp part="steamGenerator" name="Steam generators" x={142} y={165} alarms={alarms} />
       <Value x={200} y={245} name="Reactor power">
         {formatReactorPower(snapshot.power)}

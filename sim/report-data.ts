@@ -101,6 +101,14 @@ export const PANELS: readonly Panel[] = [
     unit: "bar",
     series: [series("steamPressure", "Steam", (s) => s.steamPressure)],
   },
+  {
+    title: "Steam generator level",
+    unit: "%",
+    series: [
+      series("steamGeneratorLevel", "Level", (s) => s.steamGeneratorLevel),
+      series("programmedLevel", "Programmed level", (s) => s.programmedLevel),
+    ],
+  },
   { title: "Steam flow", unit: "kg/s", series: [series("steamFlow", "Steam", (s) => s.steamFlow)] },
 ]
 

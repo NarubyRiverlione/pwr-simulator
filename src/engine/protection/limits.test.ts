@@ -9,6 +9,9 @@ import {
   CONDENSATE_ZONES,
   hotwellLevelHigh,
   hotwellLevelLow,
+  steamGeneratorLevelHigh,
+  steamGeneratorLevelLow,
+  STEAM_GENERATOR_ZONES,
   storageTankLow,
 } from "./limits.ts"
 import type { Gauge, Limit } from "./limits.ts"
@@ -28,6 +31,7 @@ const calm: Readings = {
   pressurizerValveOpen: false,
   steamReliefValveOpen: false,
   steamSafetyValveOpen: false,
+  steamGeneratorLevel: 40,
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
@@ -338,6 +342,26 @@ describe("hotwell and storage tank", () => {
       ["hotwellLevel", "alarm", "below", 30],
       ["hotwellLevel", "alarm", "above", 70],
       ["storageTank", "alarm", "below", 901],
+    ])
+  })
+})
+
+describe("steam generator level", () => {
+  it.each([
+    ["low below 25 %, clearing at 27 %", steamGeneratorLevelLow, 25, 24.9, 26.9, 27],
+    ["high above 60 %, clearing at 58 %", steamGeneratorLevelHigh, 60, 60.1, 58.1, 58],
+  ])("warns of a level %s", (_, warns, at, past, held, cleared) => {
+    expect(warns(at, false)).toBe(false)
+    expect(warns(past, false)).toBe(true)
+    expect(warns(held, false)).toBe(false)
+    expect(warns(held, true)).toBe(true)
+    expect(warns(cleared, true)).toBe(false)
+  })
+
+  it("gives the yellow zones of its gauge", () => {
+    expect(STEAM_GENERATOR_ZONES.map(({ side, at }) => [side, at])).toEqual([
+      ["below", 25],
+      ["above", 60],
     ])
   })
 })

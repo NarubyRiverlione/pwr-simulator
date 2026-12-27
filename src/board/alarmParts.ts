@@ -31,6 +31,8 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "bypass-at-limit": "bypass",
   "steam-relief-open": "steamGenerator",
   "steam-safety-open": "steamGenerator",
+  "steam-generator-low": "steamGenerator",
+  "steam-generator-high": "steamGenerator",
   "condenser-pressure-high": "condenser",
   "hotwell-low": "hotwell",
   "hotwell-high": "hotwell",

@@ -14,6 +14,7 @@ const snapshot: Snapshot = {
   deltaT: 35.14,
   pressure: 155.1,
   pressurizerLevel: 25.2,
+  steamGeneratorLevel: 100,
   flow: 100,
   marginToBoiling: 19.6,
   pumps: [true, true, true, false],
@@ -84,6 +85,7 @@ describe("primary overview", () => {
       ["Coolant flow", "Coolant flow100 %"],
       ["Residual heat removal state", "Out of service"],
       ...LOOPS.map((loop) => [`Steam generator ${loop} steam pressure`, "Steam pressure70.0 bar"]),
+      ...LOOPS.map((loop) => [`Steam generator ${loop} level`, "Level100.0 %"]),
     ] as [string, string][])
       expect(value(name)).toBe(text)
     cleanup()
@@ -91,9 +93,9 @@ describe("primary overview", () => {
     expect(value("Residual heat removal state")).toBe("In service")
   })
 
-  it("leaves out the coolant average and the level of the steam generators", () => {
+  it("leaves out the coolant average and what is on the secondary side", () => {
     show(PRIMARY)
-    expect(diagram().queryByText(/coolant average|generator level|feedwater|condenser|turbine/i)).toBeNull()
+    expect(diagram().queryByText(/coolant average|feedwater|condenser|turbine/i)).toBeNull()
   })
 
   it("shows a margin to boiling just below zero without a minus sign", () => {
@@ -121,6 +123,7 @@ describe("secondary overview", () => {
     for (const [name, text] of [
       ["Steam pressure", "Steam pressure70.0 bar"],
       ["Steam flow", "Steam flow1890 kg/s"],
+      ["Steam generator level", "Level100.0 %"],
       ["Reactor power", "Reactor power100 %"],
       ["Bypass valve", "Bypass valve26 %"],
       ["Condenser pressure", "Pressure25 mbar"],
@@ -225,6 +228,8 @@ describe("both overviews", () => {
     ["rhr-on", ["Residual heat removal"]],
     ["steam-relief-open", [...STEAM_GENERATORS, "Steam generators"]],
     ["steam-safety-open", [...STEAM_GENERATORS, "Steam generators"]],
+    ["steam-generator-low", [...STEAM_GENERATORS, "Steam generators"]],
+    ["steam-generator-high", [...STEAM_GENERATORS, "Steam generators"]],
     ["bypass-near-limit", ["Bypass valve"]],
     ["bypass-at-limit", ["Bypass valve"]],
     ["condenser-pressure-high", ["Condenser"]],

@@ -17,6 +17,8 @@ export const ALARMS = [
   { id: "bypass-at-limit", name: "Bypass at its limit" },
   { id: "steam-relief-open", name: "Steam relief valve open" },
   { id: "steam-safety-open", name: "Steam safety valve open" },
+  { id: "steam-generator-low", name: "Steam generator level low" },
+  { id: "steam-generator-high", name: "Steam generator level high" },
   { id: "condenser-pressure-high", name: "Condenser pressure high" },
   { id: "hotwell-low", name: "Hotwell level low" },
   { id: "hotwell-high", name: "Hotwell level high" },

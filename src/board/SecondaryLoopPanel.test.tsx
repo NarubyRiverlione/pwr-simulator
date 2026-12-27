@@ -16,6 +16,7 @@ const snapshot: Snapshot = {
   steamFlow: 580.2,
   feedwaterFlow: 579.6,
   feedwaterTemperature: 169.6,
+  steamGeneratorLevel: 41.26,
 }
 
 const send = vi.fn()
@@ -50,6 +51,17 @@ describe("secondary loop panel", () => {
     const valve = within(screen.getByRole("region", { name: "Bypass valve" }))
     expect(valve.getByLabelText("Bypass opening").textContent).toBe("76 %")
     expect(valve.getByRole("img", { name: "bypassOpening scale" })).toBeTruthy()
+  })
+
+  it("has the steam generator level with its scale and warning zones on the plate Feedwater", () => {
+    show()
+    const plate = within(screen.getByRole("region", { name: "Feedwater" }))
+    expect(plate.getByLabelText("Steam generator level").textContent).toBe("41.3 %")
+    const scale = plate.getByRole("img", { name: "steamGeneratorLevel scale" })
+    expect([...scale.querySelectorAll("[data-at]")].map((band) => band.getAttribute("data-at"))).toEqual([
+      "25",
+      "60",
+    ])
   })
 
   it.each([

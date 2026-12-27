@@ -13,6 +13,8 @@ import {
   exceeded,
   hotwellLevelHigh,
   hotwellLevelLow,
+  steamGeneratorLevelHigh,
+  steamGeneratorLevelLow,
   storageTankLow,
   watchedLimits,
   WORKING_PRESSURE,
@@ -122,6 +124,14 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "bypass-at-limit": bypassAtItsLimit(readings, alarms.standing("bypass-at-limit")),
       "steam-relief-open": readings.steamReliefValveOpen,
       "steam-safety-open": readings.steamSafetyValveOpen,
+      "steam-generator-low": steamGeneratorLevelLow(
+        readings.steamGeneratorLevel,
+        alarms.standing("steam-generator-low"),
+      ),
+      "steam-generator-high": steamGeneratorLevelHigh(
+        readings.steamGeneratorLevel,
+        alarms.standing("steam-generator-high"),
+      ),
       "condenser-pressure-high": condenserPressureHigh(
         readings.condenserPressure,
         readings.bypassWarmEnough,

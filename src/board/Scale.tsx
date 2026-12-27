@@ -12,6 +12,7 @@ import type {
   CondenserPressureZone,
   Gauge,
   Limit,
+  SteamGeneratorZone,
   SteamPressureZone,
 } from "../engine/index.ts"
 import { TANK_VOLUME } from "../engine/index.ts"
@@ -23,6 +24,7 @@ type SteamGauge =
   | "bypassOpening"
   | "steamReliefOpening"
   | "condenserPressure"
+  | "steamGeneratorLevel"
   | "hotwellLevel"
   | "storageTank"
 
@@ -36,7 +38,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   steamReliefOpening: { min: 0, max: 100 },
   // mbar, over decades up to about the atmosphere
   condenserPressure: { min: 10, max: 1000, log: true },
-  // Percent and m³
+  // Percent, percent and m³
+  steamGeneratorLevel: { min: 0, max: 100 },
   hotwellLevel: { min: 0, max: 100 },
   storageTank: { min: 0, max: TANK_VOLUME },
   power: { min: 0, max: 120 },
@@ -59,7 +62,14 @@ const DRAWN: readonly Limit["level"][] = ["block", "alarm", "scram"]
 type Props = {
   gauge: Gauge | SteamGauge
   value: number | null
-  limits: readonly (Limit | SteamPressureZone | BypassHeatZone | CondenserPressureZone | CondensateZone)[]
+  limits: readonly (
+    | Limit
+    | SteamPressureZone
+    | BypassHeatZone
+    | CondenserPressureZone
+    | CondensateZone
+    | SteamGeneratorZone
+  )[]
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up
   limit?: number

@@ -25,6 +25,8 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "bypass-at-limit": { text: "Bypass at limit", system: "secondary" },
   "steam-relief-open": { text: "Steam relief open", system: "secondary" },
   "steam-safety-open": { text: "Steam safety open", system: "secondary" },
+  "steam-generator-low": { text: "Steam generator low", system: "secondary" },
+  "steam-generator-high": { text: "Steam generator high", system: "secondary" },
   "condenser-pressure-high": { text: "Pressure high", system: "condenser" },
   "hotwell-low": { text: "Hotwell low", system: "condenser" },
   "hotwell-high": { text: "Hotwell high", system: "condenser" },

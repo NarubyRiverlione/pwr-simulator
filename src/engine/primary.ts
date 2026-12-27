@@ -31,8 +31,18 @@ import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
 import { createSteamGenerator, steamGeneratorConductance } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
-import { bypassHeatZones, CONDENSATE_ZONES, CONDENSER_PRESSURE_ZONES } from "./protection/limits.ts"
-import type { BypassHeatZone, CondensateZone, CondenserPressureZone } from "./protection/limits.ts"
+import {
+  bypassHeatZones,
+  CONDENSATE_ZONES,
+  CONDENSER_PRESSURE_ZONES,
+  STEAM_GENERATOR_ZONES,
+} from "./protection/limits.ts"
+import type {
+  BypassHeatZone,
+  CondensateZone,
+  CondenserPressureZone,
+  SteamGeneratorZone,
+} from "./protection/limits.ts"
 import { createSteamValves } from "./steamValves.ts"
 import type { SteamReliefMode, SteamValvesReadout } from "./steamValves.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
@@ -58,6 +68,7 @@ export type PrimaryReadout = Pick<
     readonly secondaryEnergy: SecondaryEnergy
     readonly condenserPressureZones: readonly CondenserPressureZone[]
     readonly condensateZones: readonly CondensateZone[]
+    readonly steamGeneratorZones: readonly SteamGeneratorZone[]
     // bar
     readonly pressureSetpoint: number
     // Coolant flow in percent of full flow
@@ -152,7 +163,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const bypass = createBypass(boiling < start.coolantAverage ? needed : 0, record)
   bypass.sense(start.coolantAverage)
   const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
-  const steamGenerator = createSteamGenerator(boiling, atStart, leaving)
+  const steamGenerator = createSteamGenerator(boiling, leaving)
   // The bypass valve takes no heat out of the steam
   const toCondenser = (pressure: number) => ({
     flow: bypassFlow(bypass.opening(), pressure),
@@ -347,6 +358,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     },
     steamPressure: steamGenerator.pressure,
     steamGeneratorWater: steamGenerator.water,
+    steamGeneratorLevel: steamGenerator.level,
     condenserPressure: condenser.pressure,
     condensate: hotwell.readout,
     bypassWarmEnough: bypass.warmEnough,
@@ -366,6 +378,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         secondaryEnergy: secondary,
         condenserPressureZones: CONDENSER_PRESSURE_ZONES,
         condensateZones: CONDENSATE_ZONES,
+        steamGeneratorZones: STEAM_GENERATOR_ZONES,
         pressureControl,
         pressureSetpoint: pressureSetpoint(coolantAverage(loop)),
         coolantAverage: coolantAverage(loop),

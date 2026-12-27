@@ -85,7 +85,9 @@ export function PrimaryOverview({ snapshot }: { snapshot: Snapshot }) {
               <rect className="body" x={vessel.x} y={vessel.y} width={140} height={200} rx={55} />
               <Name x={middle} y={vessel.y + 30} lines={["Steam", `generator ${number}`]} />
             </PartLink>
-            {/* The level of the steam generator takes the place above, at 87 */}
+            <Value x={middle - 57.5} y={vessel.y + 87} name="Level" label={`Steam generator ${number} level`}>
+              {`${snapshot.steamGeneratorLevel.toFixed(1)} %`}
+            </Value>
             <Value
               x={middle - 57.5}
               y={vessel.y + 141}
