@@ -119,10 +119,10 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={620} y={55} name="Primary pressure">
+      <Value x={620} y={55} width={115} name="Primary pressure">
         {`${snapshot.pressure.toFixed(0)} bar`}
       </Value>
-      <Value x={620} y={110} name="Pressurizer level">
+      <Value x={620} y={110} width={115} name="Pressurizer level">
         {`${snapshot.pressurizerLevel.toFixed(0)} %`}
       </Value>
       {lamp("pressurizer", "Pressurizer", 590, 50)}
