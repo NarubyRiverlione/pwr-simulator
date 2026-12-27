@@ -21,9 +21,9 @@ Each milestone leaves a working simulator and includes its own part of the board
   _Done when_ at 10 % power, taking about 3 % more steam by hand raises reactor power by about as much, with the rods still and the bypass not shutting off, and hot standby holds its pressure in automatic. _Done_ on 26 December 2026; the scenarios `steam-by-hand` and `hold-presets` show it.
 - **M2.2, condenser and hotwell** ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)): cooling water, vacuum, hotwell level, makeup and reject. The bypass is blocked without vacuum, and the steam relief valves get their hand control. The automatic feedwater now draws from the hotwell.
   _Done when_ the water mass balances over the loop, and losing vacuum closes the bypass and leaves the pressure to the steam relief valves. _Done_ on 26 December 2026; the scenarios `relief-cool-down` and `cooling-water-lost` show it, and every scenario checks the water balance.
-- **M2.3, condensate and feedwater pumps:** real pumps and valves, operated by hand, and the stand-in heater. Steam generator level becomes real.
+- **M2.3, condensate and feedwater pumps:** real pumps and valves, operated by hand, the deaerator between them, and the stand-in heater. Steam generator level becomes real.
   _Done when_ the operator can hold the level by hand at steady power, and stopping the pumps makes it fall.
-- **M2.4, control and protection:** automatic level control for the steam generators and the hotwell, level alarms, the low level scram and pump trips.
+- **M2.4, control and protection:** automatic level control for the steam generators, the hotwell and the deaerator, level alarms, the low level scram and pump trips, those of the deaerator included.
   _Done when_ the loop runs unattended in automatic, and a lost feedwater pump ends in a scram.
 - **M2.5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
   _Done when_ the owner has done that run on the board.
@@ -34,7 +34,7 @@ The water half of the loop gets one page of its own, beside "Secondary loop" ([A
 
 - **Condenser:** pressure and temperature, air extraction and cooling water (M2.2).
 - **Hotwell:** level, makeup and reject (M2.2), and the condensate pumps on the desk (M2.3).
-- **Feedwater heating:** its heat (M2.2), the stand-in heater (M2.3), later the heaters on extraction steam (epic 3), and a deaerator if there is one (open question 4). Their place on the page is chosen with M2.3.
+- **Feedwater heating:** its heat (M2.2), the stand-in heater (M2.3), later the heaters on extraction steam (epic 3), and the deaerator (M2.3). Their place on the page is chosen with M2.3.
 
 The feedwater pumps stay on "Secondary loop", next to the feedwater flow.
 
@@ -63,7 +63,7 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** Answered in [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md).
 2. **Shrink and swell of the steam generator level (M2.3).** Leaving it out is simpler; it is also what makes level control hard in a real plant. The choice decides whether the automatic control of M2.4 can work on level alone, or needs steam flow and feedwater flow as well, so it is made before M2.3 is split into tickets.
 3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. The plant's own use of power, and its switch between the grid and the generator, belongs here too. To be chosen when epic 3 is split up.
-4. **A deaerator (M2.3).** Steamboiler has one; this plan does not yet. It adds a tank with a level, a pressure and trips of its own, between the condensate and the feedwater pumps. Sizewell B has deaerators, its sister plants do not ([research](../research/condenser-and-hotwell.md)); the research for M2.3 has to find their size and pressure. It cannot replace the feedwater heaters: it works far below the 227 °C of the feedwater.
+4. **A deaerator (M2.3).** Decided by the owner on 27 December 2026: there is one, as at Sizewell B; its sister plants have none ([research](../research/condenser-and-hotwell.md)). It is a tank with a level and a pressure of its own, between the condensate and the feedwater pumps. It does not replace the feedwater heaters: it works far below the 227 °C of the feedwater. Still open, for the research of M2.3: its size and pressure, its trips, and where its heating steam comes from until the turbine.
 5. **Vacuum from cold (M2.2).** Answered in [ADR 0014](0014-condenser-vacuum-and-hotwell.md): electric vacuum pumps, which need no steam.
 6. **Auxiliary or startup feedwater (M2.3, M2.4).** After a lost feedwater pump and its scram, decay heat keeps boiling the steam generators dry, and the main pumps are large for the flow at low load. A small separate feedwater path would serve both.
 7. **Pressure on the way down (M2.5).** Without a running reactor coolant pump there is no spray, and auxiliary spray comes only with #56. The cooldown has to keep a pump running until the pressure is down, or the limit has to be documented.
