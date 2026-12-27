@@ -58,7 +58,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe branch" d="M1165 415 H1295 M1165 460 H1295" />
       <path className="pipe branch" d="M1185 290 H1295 M1185 335 H1250 V347 H1295" />
 
-      <PartLink page="primary-overview" name="Steam generators">
+      <PartLink page="primary" name="Steam generators">
         <rect className="body" x={20} y={140} width={150} height={330} rx={60} />
         <Name x={95} y={180} lines={["Steam", "generators"]} />
       </PartLink>

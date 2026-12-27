@@ -81,7 +81,7 @@ export function PrimaryOverview({ snapshot }: { snapshot: Snapshot }) {
         const running = snapshot.pumps[index] === true
         return (
           <g key={index}>
-            <PartLink page="secondary-overview" name={`Steam generator ${number}`}>
+            <PartLink page="primary" name={`Steam generator ${number}`}>
               <rect className="body" x={vessel.x} y={vessel.y} width={140} height={200} rx={55} />
               <Name x={middle} y={vessel.y + 30} lines={["Steam", `generator ${number}`]} />
             </PartLink>

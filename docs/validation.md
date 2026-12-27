@@ -279,7 +279,7 @@ Good to know:
 - At 1920 × 1080 and 1280 × 720, the header on every page: "Primary" and "Secondary" stand one above the other, the one shown is lit, and SCRAM stays on the first row.
 - The primary overview: the four loops with their steam generators in the corners, and each reactor coolant pump in its own loop. Stop one pump: only that one goes grey.
 - The secondary overview: the steam to the condenser, the water back, and greyed out what epic 3 brings.
-- Click a steam generator on either overview: the other one opens. Esc goes to the primary overview, and the arrow keys pass both.
+- Click a steam generator on either overview: the page "Primary loop" opens. Esc goes to the primary overview, and the arrow keys pass both.
 - Page "Secondary loop" with steam safety valves open: the lamp says how many, for example "2 of 5 steam safety valves open".
 
 Good to know:
