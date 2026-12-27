@@ -105,7 +105,7 @@ Good to know:
 
 ### #86 Reference card: why the bypass limit varies
 
-- Secondary loop page, "?" on "Room on the bypass": the card opens over the turbine placeholders and leaves the bypass controls, the knob and the readings free, at 1920 and 1280 px. It covers the controls of the steam relief valve, which came there with #104: #114.
+- Secondary loop page, "?" on "Room on the bypass": the card opens over the turbine placeholders and leaves the bypass controls, the knob and the readings free, at 1920 and 1280 px. #114 moved it off the controls of the steam relief valve.
 - The text of the card: is it clear and short enough?
 - The card stays open when a preset is loaded and closes when you leave the page.
 
@@ -262,6 +262,17 @@ Good to know:
 - Seen, not changed: in cold shutdown the decay heat can read "3.8e-11 %".
 - No recorded run and no golden or edge expectation changed.
 - CRAP above 6: `Board` 8.
+
+### #114 Reference card "Bypass limit" off the steam relief valve
+
+- In Chrome at 1920 × 1080 and 1280 × 720, page "Secondary loop", "?" on "Room on the bypass": the card opens below the plate "Steam relief valve", over the turbine placeholders, and is whole in the window. With the relief valve in automatic and in manual, its buttons and knob are free and work.
+- The rows are tighter and the text is a little smaller. Is it easy to read?
+
+Good to know:
+
+- The card follows the height of the relief valve plate, so it moves about 60 px down when you choose Manual, and back up in Automatic.
+- Measured in headless Chromium at 1280 × 720 in manual: 73 px are left below the card, or 21 px if the header wraps to two rows.
+- The content of the card is unchanged, and so are all recorded runs. No method above CRAP 6 in the changed files.
 
 ## Not tested yet
 
