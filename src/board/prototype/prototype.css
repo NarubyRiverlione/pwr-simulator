@@ -31,3 +31,5 @@ main .desk.p-level-desk { grid-template-columns: repeat(4, minmax(0, 1fr)); alig
 .mimic .valve-name { font-size: 15px; }
 .mimic .shaft { stroke: #333; stroke-width: 8; }
 .mimic .valve-name.middle { text-anchor: middle; }
+.mimic .pipe.thin { stroke-width: 8; }
+.mimic .later { opacity: 0.4; }

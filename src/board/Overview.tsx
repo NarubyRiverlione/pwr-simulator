@@ -11,7 +11,7 @@ import type { Page } from "./pages.ts"
 import { deaeratorLevel, feedFlow, levelOf, usePlant } from "./prototype/model.ts"
 
 // A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
-function Value(props: { x: number; y: number; width?: number; name?: string; children: string }) {
+export function Value(props: { x: number; y: number; width?: number; name?: string; children: string }) {
   const { x, y, width = 115, name, children } = props
   return (
     <g className="value" role="group" aria-label={name}>

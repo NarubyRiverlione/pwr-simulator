@@ -3,7 +3,16 @@
  */
 import { useEffect, useSyncExternalStore } from "react"
 
-export const PAGES = ["overview", "reactor", "primary", "secondary", "feedwater", "condenser"] as const
+export const PAGES = [
+  "overview",
+  "reactor",
+  "primary",
+  "secondary",
+  "feedwater",
+  "condenser",
+  "overview-primary",
+  "overview-secondary",
+] as const
 
 export type Page = (typeof PAGES)[number]
 
@@ -14,6 +23,8 @@ export const PAGE_NAMES: Readonly<Record<Page, string>> = {
   secondary: "Secondary loop",
   feedwater: "Feedwater",
   condenser: "Condenser",
+  "overview-primary": "Overview: primary",
+  "overview-secondary": "Overview: secondary",
 }
 
 const PAGE_STEPS: Readonly<Record<string, number>> = {

@@ -20,6 +20,7 @@ import {
   SecondaryPage,
   useVariant,
 } from "./prototype/FeedwaterPrototype.tsx"
+import { PrimaryOverview, SecondaryOverview } from "./prototype/SplitOverviews.tsx"
 import "./board.css"
 
 export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
@@ -58,6 +59,15 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         )}
         {page === "feedwater" &&
           (variant === "D" ? <FeedwaterD s={snapshot} /> : <FeedwaterB s={snapshot} />)}
+        {(page === "overview-primary" || page === "overview-secondary") && (
+          <div className="plate overview">
+            {page === "overview-primary" ? (
+              <PrimaryOverview snapshot={snapshot} />
+            ) : (
+              <SecondaryOverview snapshot={snapshot} />
+            )}
+          </div>
+        )}
         {page === "overview" && (
           <div className="plate overview">
             <h1>{PAGE_NAMES[page]}</h1>

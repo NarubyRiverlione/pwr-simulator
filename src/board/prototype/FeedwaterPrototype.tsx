@@ -758,6 +758,8 @@ export function PrototypeBar(props: {
     ...(variant === "B" || variant === "D" ? (["feedwater"] as const) : []),
     "condenser",
     "overview",
+    "overview-primary",
+    "overview-secondary",
   ]
   const lit = warnings(p)
   return (
@@ -773,7 +775,7 @@ export function PrototypeBar(props: {
       </button>
       {pages.map((to) => (
         <button key={to} type="button" aria-pressed={page === to} onClick={() => goTo(to)}>
-          {to}
+          {to.replace("overview-", "o: ")}
         </button>
       ))}
       |
