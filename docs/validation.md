@@ -395,6 +395,19 @@ Good to know:
 - In Chrome at 1280 × 720 the card "Heat-up" ends about 26 px below the window on "Primary loop", so its last step needs a scroll. It was as high before this ticket.
 - CRAP above 6: `approachByDilution` 10, `feedCommand` 9 and `createPrimaryLoop` 9.
 
+### #122 Golden scenarios for the feedwater by hand
+
+- `pnpm sim level-by-hand`: an hour at 10 % power. Twice the valve is set 1.5 points wrong and left for five minutes. The level falls to about 30 %, later rises to about 45 %, and the operator brings it back each time without a warning.
+- `pnpm sim feed-hand-over`: from 1 % power on the start-up feed pump to about 10 % on a feed pump and the valve, in half an hour. The handover comes after about three minutes, and the feedwater flow stays with the steam flow.
+
+Good to know:
+
+- An untouched 10 % preset already holds its level for an hour, so the first run needs the wrong settings to show the operator at work.
+- The handover run ends at 9.8 % power, as the scripted rod operator stops within 0.5 % of its target.
+- The report of every scenario now shows the feedwater flow beside the steam flow.
+- Two new recorded runs; no existing one changed. ADR 0015 is marked as built.
+- CRAP above 6: `approachByDilution` 10, not touched by this ticket.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
