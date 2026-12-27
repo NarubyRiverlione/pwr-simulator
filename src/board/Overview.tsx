@@ -59,7 +59,6 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         </text>
       </>,
     )
-  const running = snapshot.pumps.filter(Boolean).length
   return (
     <svg className="mimic" viewBox="0 0 1440 580">
       {/* The bezel and shadow of the screens, as on the LCDs of the panels */}
@@ -157,31 +156,28 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         "primary",
         "Reactor coolant pumps",
         <>
-          <rect className="body" x={605} y={340} width={70} height={200} rx={35} />
+          <rect className="body" x={525} y={340} width={70} height={200} rx={35} />
           {snapshot.pumps.map((on, pump) => (
             <circle
               key={pump}
               className={on ? "pump running" : "pump"}
-              cx={640}
+              cx={560}
               cy={375 + pump * 43}
               r={18}
             />
           ))}
-          <text className="name" x={640} y={310}>
+          <text className="name" x={560} y={310}>
             Reactor
           </text>
-          <text className="name" x={640} y={328}>
+          <text className="name" x={560} y={328}>
             coolant pumps
           </text>
         </>,
       )}
-      <Value x={345} y={528} width={115} name="Pumps running">
-        {`${running} of ${snapshot.pumps.length}`}
-      </Value>
-      <Value x={475} y={528} width={115} name="Coolant flow">
+      <Value x={345} y={528} width={160} name="Coolant flow">
         {`${snapshot.flow.toFixed(0)} %`}
       </Value>
-      {lamp("pumps", "Reactor coolant pumps", 672, 350)}
+      {lamp("pumps", "Reactor coolant pumps", 592, 350)}
 
       {link(
         "secondary",
