@@ -108,7 +108,7 @@ export function PrimaryOverview({ snapshot: s }: { snapshot: Snapshot }) {
         const y = (up: number) => (down ? 580 - up : up)
         return (
           <g key={i}>
-            <path className="pipe hot" d={`M${x(665)} ${y(215)} H${x(215)} V${y(90)} H${x(160)}`} />
+            <path className="pipe hot" d={`M${x(665)} ${y(215)} H${x(410)} V${y(90)} H${x(160)}`} />
             <path className="pipe cold" d={`M${x(665)} ${y(240)} H${x(100)} V${y(150)}`} />
             <Part page="overview-secondary" name={`Steam generator ${i + 1}`}>
               <rect
