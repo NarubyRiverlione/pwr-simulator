@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118 and #119 are answered under their Good to know. New ones are listed here.
 
-None at the moment.
+- **Q120.1** The reading "Feedwater temperature" is that of the water from the feed pumps, after the high pressure heater. It stays so while the start-up feed pump adds water of 12 °C. Keep it, or show the mix of both?
 
 ## To check per ticket
 
@@ -358,6 +358,22 @@ Good to know:
 - A lot of cold condensate can pull the deaerator below its temperature at low load. The heating never cools.
 - The feedwater heating reads a little above zero while the high pressure heater has nothing to do, as water at 76 bar holds slightly more heat than the constant for the deaerator says. The energy balance closes.
 - CRAP above 6: `approachByDilution` 10, not changed here.
+
+### #120 Page "Feedwater" with the feed pumps and the start-up feed pump
+
+- The new page "Feedwater", between "Secondary loop" and "Condenser": a column each for the feed pumps, the start-up feed pump and the steam generators. The feedwater valve is still a placeholder.
+- The mark under the scale of the steam generator level: it shows the programmed level.
+- The knob of the start-up feed pump: turned fully it changes the flow by 5 kg/s each second (A). Does it feel right?
+- The secondary overview: the two feed pumps, and the start-up feed pump on its own line from the storage tank. A click opens the page "Feedwater".
+- At 10 % power, stop the feed pump: the level falls, the warning for a low level comes on, and the session ends with the steam generators dry.
+
+Good to know:
+
+- No recorded run changed. Until #121 the feedwater is automatic: the feed pumps fill in what the start-up feed pump does not give.
+- "Feedwater flow" is the sum of both paths, "Feed pump flow" that of the feed pumps alone. "Flow set" is what the knob asks, also while the pump is off.
+- The mark for the programmed level is on the page "Feedwater" only, as ADR 0015 leaves the page "Secondary loop" as it is.
+- The high pressure heater on the secondary overview opens the page "Condenser", where the feedwater heating is.
+- CRAP above 6: `approachByDilution` 10, `runScenario` 10, `Board` 10, `check` 9, `play` 9 and `Scale` 8.
 
 ## Not tested yet
 
