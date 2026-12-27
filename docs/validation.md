@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. New ones are listed here.
 
-None are open.
+- **Q115.1** The two overview buttons in the header stand one above the other, because side by side they push SCRAM off the first row at 1280 px. Is that right, or should they stand side by side and something else give way?
 
 ## To check per ticket
 
@@ -273,6 +273,22 @@ Good to know:
 - The card follows the height of the relief valve plate, so it moves about 60 px down when you choose Manual, and back up in Automatic.
 - Measured in headless Chromium at 1280 × 720 in manual: 73 px are left below the card, or 21 px if the header wraps to two rows.
 - The content of the card is unchanged, and so are all recorded runs. No method above CRAP 6 in the changed files.
+
+### #115 Two overviews: primary and secondary
+
+- At 1920 × 1080 and 1280 × 720, the header on every page: "Plant overview" and "Secondary" stand one above the other, the one shown is lit, and SCRAM stays on the first row.
+- The primary overview: the four loops with their steam generators in the corners, and each reactor coolant pump in its own loop. Stop one pump: only that one goes grey.
+- The secondary overview: the steam to the condenser, the water back, and greyed out what epic 3 brings.
+- Click a steam generator on either overview: the other one opens. Esc goes to the primary overview, and the arrow keys pass both.
+- Page "Secondary loop" with steam safety valves open: the lamp says how many, for example "2 of 5 steam safety valves open".
+
+Good to know:
+
+- Compared with the layout in the ticket, the cooling water pumps and the vacuum pumps stand in a box each and 10 units lower, and the names of the reactor coolant pumps take two lines.
+- The status LCD may now become narrower at 1280 px, so that wide fonts do not push SCRAM off the first row. In Chrome on the Mac it is 323 px wide there.
+- Makeup and reject are green when the switch is on OPEN, or when water flows in AUTO.
+- The alarm of the storage tank lights the lamp of the hotwell, as before: ADR 0015 gives the tank no lamp.
+- No recorded run changed. CRAP above 6: `Board` 9, which chooses the page.
 
 ## Not tested yet
 
