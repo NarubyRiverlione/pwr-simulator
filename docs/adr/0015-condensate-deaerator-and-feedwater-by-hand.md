@@ -84,18 +84,38 @@ Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch
   - **Condenser:** its pressure and temperature, the vacuum pumps with the lamp of the condenser shut-off, and the cooling water pumps.
   - **Hotwell:** its level and the storage tank, makeup and reject, and the condensate pumps.
   - **Deaerator:** its level, temperature and pressure, its valve and its heating. Below it the feedwater heating.
-- **The page "Secondary loop" stays as it is**, with the steam generator level added to the plate "Feedwater". The placeholder for the feedwater pumps goes. The lamp of the steam safety valves says how many are open, as the overview no longer does.
+- **The page "Secondary loop" stays as it is**, with the steam generator level added to the plate "Feedwater". The placeholder for the feedwater pumps goes. The lamp of the steam safety valves says how many are open, as the overviews do not.
 - The deaerator level and the storage tank are on two pages, as they are what the pumps draw from.
 
-### Overview
+### Two overviews
 
-- **The primary loop moves to the left edge.** Residual heat removal is above the reactor and the reactor coolant pumps stand upright below the pressurizer. "Pumps running" goes: the colour of the pumps shows it. Residual heat removal is drawn to return into the reactor, where the real one returns to the cold legs.
-- **The steam line runs from the steam generator to the turbine**, top right, with the generator to its right. The steam relief and safety valves branch off upwards, and the bypass goes round the turbine into the condenser, which is below the turbine. The hotwell is below the condenser.
-- **The turbine, its valve and the generator are greyed out with "Not installed yet"** until epic 3, so that the diagram keeps its shape and shows why all steam takes the bypass.
-- **The feedwater runs back** from the hotwell through the deaerator and the feed pumps, which open the page "Feedwater". The start-up feed pump is a smaller circle beside them; that it draws from the storage tank is not shown.
-- **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves have no LCD; the bypass valve keeps its opening.
-- **Each vessel has its level inside:** steam generator, deaerator and hotwell. The deaerator gets a lamp for its warnings; those of the steam generator level use its lamp.
-- **Not on it for now:** the condensate pumps and the high pressure heater, nor, as before, the storage tank with makeup and reject, the cooling water pumps and the vacuum pumps.
+The single overview becomes two diagrams: it had no room for the whole path of the water, and the turbine of epic 3 has to fit as well.
+
+- **The primary overview is the start page**, the secondary overview the second page. The header has a button for each, "Plant overview" and "Secondary", and the one shown is lit. Its page title is in the header, as on the other pages. Esc goes to the primary overview.
+- **The steam generators link the two**: a click on them opens the other overview. Every other part with a panel opens that panel.
+
+**Primary overview**
+
+- The reactor is in the centre, with the pressurizer above it and residual heat removal below it. The four steam generators are in the corners, 1 and 2 on the left, 3 and 4 on the right.
+- **Each loop is drawn on its own**, with straight pipes: hot leg on the outside, cold leg on the inside, both on the side of the steam generator, and the reactor coolant pump in the cold leg.
+- **Each vessel has two readings inside:** the reactor its power and fuel temperature, the pressurizer its pressure and level, the steam generators their level and steam pressure.
+- Outside them are the hot legs, the cold legs, delta T and the coolant flow, once for all four loops, and the margin to boiling. **The margin stays because it is a limit** that cannot be read from the other values. The coolant average goes: it follows from the hot and cold legs, and the pages "Primary loop" and "Reactor" have it.
+- **Simplified on purpose:**
+  - The engine calculates the four loops as one. The four steam generators show the same values and light their lamps together; only the pumps differ.
+  - The pressurizer is drawn on the reactor, where the real one is on the hot leg of one loop.
+  - Both lines of residual heat removal are drawn on the reactor, where the real ones run from the hot legs and to the cold legs.
+
+**Secondary overview**
+
+- The four steam generators are one vessel, with steam pressure, steam flow and level. The reactor power is beside it, so that the main value of the other half is in sight.
+- **The steam line runs from there to the turbine.** The steam relief and safety valves branch off upwards, and the bypass goes round the turbine into the condenser.
+- **What epic 3 brings is greyed out with "Not installed yet":** the isolation valve, the turbine valve, the high and low pressure turbine with the separator and reheater between them, the generator and the grid. The diagram keeps its shape and shows why all steam takes the bypass.
+- **The whole path of the water is on it:** condenser, hotwell, condensate pumps, deaerator valve, deaerator, feed pumps, high pressure heater and feedwater valve, and the start-up feed pump on its own line from the storage tank. Also the storage tank with makeup and reject, the cooling water pumps and the vacuum pumps.
+- The deaerator gets a lamp for its warnings; those of the steam generator level use the lamp of the steam generators. The lamps of the bypass valve, condenser, hotwell and deaerator are on this overview only; from the start page their alarms show in the header.
+
+**On both**
+
+- **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves have no LCD; the bypass valve and the feedwater valve keep their opening.
 - **All LCDs have one width**, but for that of residual heat removal, which needs more.
 
 ## Names
@@ -111,6 +131,7 @@ They go into the glossary with the tickets that build them, as ADR 0012 says.
 - **High pressure heater**: what warms the feedwater after the feed pumps.
 - **Steam generator level**: how full the steam generators are, in percent of the narrow range.
 - **Programmed level**: the level that belongs to the load.
+- **Primary overview** and **secondary overview**: the two pages with a diagram of a part of the plant, from which each panel opens. They replace "Overview" in the glossary.
 - **Swell** and **shrink**: the rise of the level when more steam is taken, and its fall when less is, before the water in the steam generators has changed.
 
 ## Proof
@@ -132,7 +153,9 @@ The scenarios that exist need a scripted operator for the level. Many recorded r
 - **A deaerator that follows the feedwater curve down to cold:** rejected. It would have no pressure and no purpose at low load.
 - **The deaerator level by hand until M2.4:** rejected. Two levels by hand is too much for one operator.
 - **Other layouts of the board**, tried in the prototype. Everything on "Secondary loop" and "Condenser", as ADR 0012 had it: rejected, as the feedwater controls crowd the first page. "Secondary loop" as a wall and desk around the level: rejected, as it has to scroll at 1280 × 720 and leaves no place for the turbine.
-- **The turbine between the steam generator and the condenser on the overview:** rejected by the owner. It broke the line of the steam and left no room for the rest of epic 3.
+- **One overview for the whole plant**, first accepted here: replaced. It had to leave out the condensate pumps, the heater, the storage tank and the pumps of the condenser.
+- **The single overview as start page, with the two diagrams as detail:** rejected. It would draw everything twice.
+- **The primary overview with diagonal loops, or with all readings outside the vessels:** tried in the prototype and rejected.
 - **1 % power on the feed pumps:** rejected. The feedwater valve would stand at about 1 %, too coarse to hold a level.
 
 ## Consequences

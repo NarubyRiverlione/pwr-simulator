@@ -81,7 +81,7 @@ Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch
   - **Wall**, five small plates in one row, each with one reading: condenser pressure, condenser temperature, hotwell level, storage tank and feedwater heating. The two levels and the pressure have a gauge scale; that of the pressure is logarithmic.
   - **Desk**, three plates: the cooling water pumps with their flow; the vacuum pumps with the lamp of the condenser shut-off; the hotwell valves, makeup and reject, with their flows. The last one has a placeholder for the condensate pumps.
 - **The page "Secondary loop" keeps its three columns.** The hand control of the steam relief valves is a plate of its own, "Steam relief valve", at the top of the third column beside the bypass valve: the opening with its scale, Automatic and Manual, and the knob in manual. The turbine placeholders move down.
-- **The overview shows the condenser and the hotwell**, not the storage tank, makeup and reject: the page "Condenser" has them. The warning "Storage tank low" lights the lamp of the hotwell.
+- **The overview shows the condenser and the hotwell**, not the storage tank, makeup and reject: the page "Condenser" has them. ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) splits the overview in two and puts them on the secondary one.) The warning "Storage tank low" lights the lamp of the hotwell.
 
 ## Names
 
