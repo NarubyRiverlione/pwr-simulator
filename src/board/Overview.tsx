@@ -8,6 +8,7 @@ import { partCritical, partLamp } from "./alarmParts.ts"
 import type { Part } from "./alarmParts.ts"
 import { formatFixed, formatReactorPower } from "./format.ts"
 import type { Page } from "./pages.ts"
+import { deaeratorLevel, levelOf, usePlant } from "./prototype/model.ts"
 
 // A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
 function Value(props: { x: number; y: number; width?: number; name?: string; children: string }) {
@@ -42,6 +43,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       {shape}
     </a>
   )
+  const plant = usePlant(snapshot)
   const running = snapshot.pumps.filter(Boolean).length
   return (
     <svg className="mimic" viewBox="0 0 1440 580">
@@ -66,7 +68,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe steam" d="M1045 100 V320 H1130 M1045 230 H1130" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1347 185 V390" />
-      <path className="pipe cold" d="M1290 425 H1230 V560 H955 V480" />
+      <path className="pipe cold" d="M1290 425 H1200 M1130 475 V560 H955 V480" />
 
       {link(
         "reactor",
@@ -176,6 +178,22 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         </>,
       )}
       {lamp("steamGenerator", "Steam generator", 1005, 160)}
+      <Value x={900} y={262} width={110} name="Level">
+        {`${levelOf(plant).toFixed(1)} %`}
+      </Value>
+      {link(
+        "condenser",
+        "Deaerator",
+        <>
+          <rect className="body" x={1060} y={385} width={140} height={90} rx={30} />
+          <text className="name" x={1130} y={408}>
+            Deaerator
+          </text>
+        </>,
+      )}
+      <Value x={1075} y={437} width={110} name="Level">
+        {`${deaeratorLevel(plant).toFixed(1)} %`}
+      </Value>
       <Value x={875} y={46} width={115} name="Steam pressure">
         {`${snapshot.steamPressure.toFixed(1)} bar`}
       </Value>

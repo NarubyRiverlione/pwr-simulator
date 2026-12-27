@@ -4,20 +4,26 @@
  */
 import { useCallback, useState } from "react"
 import type { Command, Snapshot } from "../engine/index.ts"
-import { CondenserPanel } from "./CondenserPanel.tsx"
 import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
 import { Overview } from "./Overview.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
 import { PAGE_NAMES, usePage } from "./pages.ts"
 import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
-import { SecondaryLoopPanel } from "./SecondaryLoopPanel.tsx"
 import { SessionEndPanel } from "./SessionEndPanel.tsx"
 import { useOpenCard } from "./useOpenCard.ts"
+import {
+  CondenserPage,
+  FeedwaterB,
+  PrototypeBar,
+  SecondaryPage,
+  useVariant,
+} from "./prototype/FeedwaterPrototype.tsx"
 import "./board.css"
 
 export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   const page = usePage()
+  const [variant, setVariant] = useVariant()
   const [logOpen, setLogOpen] = useState(false)
   // Counts preset loads, so the reactor panel starts afresh and forgets a half-made selection
   const [loads, setLoads] = useState(0)
@@ -44,11 +50,12 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
           <PrimaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
         {page === "secondary" && (
-          <SecondaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+          <SecondaryPage variant={variant} s={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
         {page === "condenser" && (
-          <CondenserPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+          <CondenserPage variant={variant} s={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
+        {page === "feedwater" && <FeedwaterB s={snapshot} />}
         {page === "overview" && (
           <div className="plate overview">
             <h1>{PAGE_NAMES[page]}</h1>
@@ -59,6 +66,9 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
           <ReactorPanel key={loads} snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
       </main>
+      {import.meta.env.DEV && (
+        <PrototypeBar s={snapshot} send={dispatch} page={page} variant={variant} setVariant={setVariant} />
+      )}
       {logOpen && (
         <aside aria-label="Event log">
           <h2>Event log</h2>
