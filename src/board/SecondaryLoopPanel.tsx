@@ -8,7 +8,7 @@ import { BypassHeatReading } from "./BypassHeatReading.tsx"
 import { formatFixed } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
-import { ReferenceCard } from "./ReferenceCard.tsx"
+import { CardDialog, CardToggle } from "./ReferenceCard.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 import { SteamReliefControl } from "./SteamReliefControl.tsx"
@@ -67,7 +67,7 @@ export function SecondaryLoopPanel({
         <BypassControl snapshot={snapshot} send={send} />
         <section aria-label="Room on the bypass" className="plate">
           <h2>Room on the bypass</h2>
-          <ReferenceCard card="bypass-limit" openCard={openCard} showCard={showCard} />
+          <CardToggle card="bypass-limit" openCard={openCard} showCard={showCard} />
           <div className="readings">
             <BypassHeatReading {...snapshot} />
           </div>
@@ -82,6 +82,7 @@ export function SecondaryLoopPanel({
         <section aria-label="Turbine speed" className="plate">
           <h2>Turbine speed</h2>
           <p className="placeholder">Not installed yet</p>
+          <CardDialog card="bypass-limit" openCard={openCard} showCard={showCard} />
         </section>
         <section aria-label="Turbine valve" className="plate">
           <h2>Turbine valve</h2>

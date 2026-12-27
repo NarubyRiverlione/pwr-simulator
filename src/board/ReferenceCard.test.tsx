@@ -425,6 +425,16 @@ describe("Reference cards", () => {
     },
   )
 
+  it("draws the bypass card over the turbine placeholders, with its button on the room on the bypass", () => {
+    goTo("#secondary")
+    fireEvent.click(button(BYPASS))
+    expect(screen.getByRole("region", { name: "Turbine speed" }).lastElementChild).toBe(card(BYPASS))
+    expect(button(BYPASS).closest("section")?.getAttribute("aria-label")).toBe("Room on the bypass")
+    fireEvent.click(button("Close reference card"))
+    expect(card(BYPASS)).toBeNull()
+    expect(document.activeElement).toBe(button(BYPASS))
+  })
+
   it.each(["#overview", "#primary", "#reactor"])("closes the bypass card on leaving for %s", (page) => {
     goTo("#secondary")
     fireEvent.click(button(BYPASS))

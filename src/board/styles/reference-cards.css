@@ -9,7 +9,7 @@
   z-index: 0;
 }
 
-.plate:has(> .card-toggle, > .reference-card.heat-up) {
+.plate:has(> .card-toggle, > .reference-card.heat-up, > .reference-card.bypass-limit) {
   position: relative;
 }
 
@@ -57,9 +57,29 @@
   inset: auto calc(100% + 8px) 0 auto;
 }
 
-/* Right of the room on the bypass, level with its lower edge, over the turbine placeholders */
+/* Over the turbine placeholders, so it moves with the height of the relief valve plate above them */
 .reference-card.bypass-limit {
-  inset: auto auto 0 calc(100% + 8px);
+  inset: -8px auto auto -2px;
+  box-sizing: border-box;
+  width: calc(100% + 4px);
+  max-width: 27rem;
+  padding: 3px 10px 5px;
+  font-size: 0.75rem;
+  line-height: 1.15;
+}
+
+/* Low, so that it ends inside a 720 px high window also with the knob of the relief valve above it */
+.reference-card.bypass-limit table {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.reference-card.bypass-limit :is(th, td) {
+  padding-block: 0;
+}
+
+.reference-card.bypass-limit p {
+  margin-top: 3px;
 }
 
 .reference-card tr.marked {
