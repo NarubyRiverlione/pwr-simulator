@@ -5,6 +5,8 @@
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
+import { CardDialog, CardToggle } from "./ReferenceCard.tsx"
+import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 
 const POSITIONS = ["off", "standby", "on"] as const
@@ -15,7 +17,15 @@ const VALVES = [
   { valve: "reject", name: "Reject" },
 ] as const
 
-export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
+export function CondenserPanel({
+  snapshot,
+  send,
+  openCard,
+  showCard,
+}: CardState & {
+  snapshot: Snapshot
+  send: (command: Command) => void
+}) {
   return (
     <>
       <div className="wall condenser-wall">
@@ -82,6 +92,7 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
         </section>
         <section aria-label="Vacuum pumps" className="plate">
           <h2>Vacuum pumps</h2>
+          <CardToggle card="heat-up" openCard={openCard} showCard={showCard} />
           {snapshot.vacuumPumps.map((running, pump) => (
             <div key={pump} role="group" aria-label={`Pump ${pump + 1}`} className="controls pump-row">
               <span>Pump {pump + 1}</span>
@@ -105,6 +116,7 @@ export function CondenserPanel({ snapshot, send }: { snapshot: Snapshot; send: (
               state={["Bypass shut off", "Bypass available"]}
             />
           </div>
+          <CardDialog card="heat-up" openCard={openCard} showCard={showCard} />
         </section>
         <section aria-label="Hotwell valves" className="plate">
           <h2>Hotwell valves</h2>

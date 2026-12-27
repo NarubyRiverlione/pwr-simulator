@@ -1,6 +1,6 @@
 /**
  * The reference cards of the board. Their figures are fixed text from the pages of docs/plant/: the
- * board calculates no physics (ADR 0001). Each card belongs to the page its button is on.
+ * board calculates no physics (ADR 0001). Each card belongs to the pages that have its button.
  */
 import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
@@ -8,7 +8,7 @@ import type { Page } from "./pages.ts"
 
 export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "heat-up" | "scram-limits"
 
-type Card = { page: Page; title: string; name: string; content: ReactNode }
+type Card = { pages: readonly Page[]; title: string; name: string; content: ReactNode; note?: string }
 
 const STARTUP_RATE = (
   <>
@@ -80,21 +80,18 @@ const BYPASS_LIMIT = (
 )
 
 const HEAT_UP = (
-  <>
-    <CardTable
-      head={["Step", "Do", "Check"]}
-      rows={[
-        ["1", "Pressure control on", "Pressure at 25 bar or more"],
-        ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-        ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
-        ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
-        ["5", "RHR off", "Coolant average starts to rise"],
-        ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
-      ]}
-      marked="5"
-    />
-    <p>With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.</p>
-  </>
+  <CardTable
+    head={["Step", "Do", "Check"]}
+    rows={[
+      ["1", "Pressure control on", "Pressure at 25 bar or more"],
+      ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
+      ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
+      ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
+      ["5", "RHR off", "Coolant average starts to rise"],
+      ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+    ]}
+    marked="5"
+  />
 )
 
 const SCRAM_LIMITS = (
@@ -137,31 +134,32 @@ const SCRAM_LIMITS = (
 
 export const CARDS: Readonly<Record<CardId, Card>> = {
   "heat-up": {
-    page: "primary",
+    pages: ["primary", "condenser"],
     title: "Heat-up",
     name: "Reference card: heat-up",
     content: HEAT_UP,
+    note: "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
   },
   "scram-limits": {
-    page: "reactor",
+    pages: ["reactor"],
     title: "Scram and block limits",
     name: "Reference card: scram and block limits",
     content: SCRAM_LIMITS,
   },
   "startup-rate": {
-    page: "reactor",
+    pages: ["reactor"],
     title: "Startup rate",
     name: "Reference card: startup rate",
     content: STARTUP_RATE,
   },
   "boron-dosing": {
-    page: "reactor",
+    pages: ["reactor"],
     title: "Boron dosing",
     name: "Reference card: boron dosing",
     content: BORON_DOSING,
   },
   "bypass-limit": {
-    page: "secondary",
+    pages: ["secondary"],
     title: "Bypass limit",
     name: "Reference card: bypass limit",
     content: BYPASS_LIMIT,

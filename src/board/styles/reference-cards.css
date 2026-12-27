@@ -62,17 +62,6 @@
   inset: auto auto 0 calc(100% + 8px);
 }
 
-/* Below the last lamps of the pressurizer, level with its outer left edge, over the empty part of the desk */
-.reference-card.heat-up {
-  inset: auto auto auto -2px;
-  margin-top: 8px;
-}
-
-.reference-card.heat-up td:last-child {
-  width: 16rem;
-  white-space: normal;
-}
-
 .reference-card tr.marked {
   background: #ffd84d;
   font-weight: bold;
@@ -125,4 +114,41 @@
   width: 0;
   min-width: 100%;
   margin: 8px 0 0;
+}
+
+/* Below the last lamps of the pressurizer, or below the vacuum pumps on the page "Condenser" */
+.reference-card.heat-up {
+  inset: auto auto auto -2px;
+  margin-top: 2px;
+  padding: 4px 10px 6px;
+  line-height: 1.25;
+}
+
+/* Low, so that it ends inside a 720 px high window: the note is in the title line and the rows are tight */
+.reference-card.heat-up .card-title {
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+/* No width of its own: it takes what the table leaves in the title line */
+.reference-card.heat-up p {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.reference-card.heat-up table {
+  margin: 0;
+}
+
+.reference-card.heat-up :is(th, td) {
+  padding: 1px 4px;
+}
+
+.reference-card.heat-up td:last-child {
+  width: 16rem;
+  white-space: normal;
 }

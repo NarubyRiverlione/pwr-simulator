@@ -46,7 +46,9 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         {page === "secondary" && (
           <SecondaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
-        {page === "condenser" && <CondenserPanel snapshot={snapshot} send={send} />}
+        {page === "condenser" && (
+          <CondenserPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+        )}
         {page === "overview" && (
           <div className="plate overview">
             <h1>{PAGE_NAMES[page]}</h1>

@@ -118,12 +118,14 @@ describe("Reference cards", () => {
       .queryAllByRole("button", { name: /^Reference card:/ })
       .map((found) => found.closest("section")?.querySelector("h2")?.textContent)
 
-  it("has a button on the protections, neutrons, boron control, pressure and room on the bypass only", () => {
+  it("has a button on the protections, neutrons, boron control, pressure and room on the bypass and vacuum pumps only", () => {
     expect(subpanels()).toEqual(["Protections", "Neutrons", "Boron control"])
     goTo("#secondary")
     expect(subpanels()).toEqual(["Room on the bypass"])
     goTo("#primary")
     expect(subpanels()).toEqual(["Pressure"])
+    goTo("#condenser")
+    expect(subpanels()).toEqual(["Vacuum pumps"])
     goTo("#overview")
     expect(subpanels()).toEqual([])
     expect(screen.queryByRole("dialog")).toBeNull()
@@ -286,10 +288,95 @@ describe("Reference cards", () => {
     expect(document.activeElement).toBe(button(HEAT_UP))
   })
 
-  it.each(["#overview", "#secondary", "#reactor"])("closes the heat-up card on leaving for %s", (page) => {
+  it.each([
+    ["#primary", "#condenser", "Vacuum pumps"],
+    ["#condenser", "#primary", "Pressure"],
+  ])(
+    "keeps the heat-up card open from %s to %s, and closes it there with the focus on %s",
+    (from, to, plate) => {
+      goTo(from)
+      fireEvent.click(button(HEAT_UP))
+      goTo(to)
+      expect(card(HEAT_UP)).not.toBeNull()
+      expect(expanded(HEAT_UP)).toBe("true")
+      fireEvent.click(button("Close reference card"))
+      expect(card(HEAT_UP)).toBeNull()
+      expect(document.activeElement).toBe(button(HEAT_UP))
+      expect(button(HEAT_UP).closest("section")?.getAttribute("aria-label")).toBe(plate)
+    },
+  )
+
+  it("opens the heat-up card from the vacuum pumps, and keeps it over a preset load", () => {
+    goTo("#condenser")
+    fireEvent.click(button(HEAT_UP))
+    expect(screen.getByRole("region", { name: "Vacuum pumps" }).lastElementChild).toBe(card(HEAT_UP))
+    fireEvent.click(button("Preset: Cold shutdown ▾"))
+    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
+    expect(card(HEAT_UP)).not.toBeNull()
+  })
+
+  it.each(["#overview", "#secondary", "#reactor"])(
+    "hides the heat-up card on %s, and not for good",
+    (page) => {
+      goTo("#primary")
+      fireEvent.click(button(HEAT_UP))
+      goTo(page)
+      expect(screen.queryByRole("dialog")).toBeNull()
+      goTo("#primary")
+      expect(card(HEAT_UP)).not.toBeNull()
+    },
+  )
+
+  // The keys as the operator presses them; jsdom tells of the new hash later, so goTo does it here
+  const press = (key: string) => {
+    fireEvent.keyDown(document.activeElement ?? document.body, { key })
+    goTo(window.location.hash)
+  }
+
+  it("keeps the heat-up card over the secondary loop page with the arrow keys, both ways", () => {
     goTo("#primary")
     fireEvent.click(button(HEAT_UP))
-    goTo(page)
+    for (const [key, page] of [
+      ["ArrowRight", "#condenser"],
+      ["ArrowLeft", "#primary"],
+    ] as const) {
+      press(key)
+      expect(window.location.hash).toBe("#secondary")
+      expect(screen.queryByRole("dialog")).toBeNull()
+      press(key)
+      expect(window.location.hash).toBe(page)
+      expect(card(HEAT_UP)).not.toBeNull()
+    }
+  })
+
+  it.each(["#primary", "#condenser"])(
+    "brings the heat-up card back after Esc to the overview, on %s",
+    (page) => {
+      goTo("#primary")
+      fireEvent.click(button(HEAT_UP))
+      press("Escape")
+      expect(window.location.hash).toBe("#overview")
+      expect(screen.queryByRole("dialog")).toBeNull()
+      goTo(page)
+      expect(card(HEAT_UP)).not.toBeNull()
+      // The card that comes back leaves the focus where it is
+      expect(document.activeElement).toBe(document.body)
+    },
+  )
+
+  it("does not bring the heat-up card back after its close button", () => {
+    goTo("#primary")
+    fireEvent.click(button(HEAT_UP))
+    fireEvent.click(button("Close reference card"))
+    goTo("#condenser")
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("replaces the hidden heat-up card with a card opened elsewhere", () => {
+    goTo("#primary")
+    fireEvent.click(button(HEAT_UP))
+    goTo("#reactor")
+    fireEvent.click(button(BORON))
     goTo("#primary")
     expect(screen.queryByRole("dialog")).toBeNull()
   })
