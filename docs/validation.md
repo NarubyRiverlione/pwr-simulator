@@ -306,6 +306,22 @@ Good to know:
 - The test "warms with the loop, its pressure rising and no steam leaving" went over its limit of 30 s once under coverage (31.3 s) and passed in the other runs.
 - CRAP above 6: `Scale` 7 and `equipmentCommand` 7.
 
+### #117 Condensate pumps, and the page "Condenser" in three columns
+
+- The page "Condenser" at 1920 × 1080 and 1280 × 720: a column each for the condenser, the hotwell and the deaerator, which is still a placeholder.
+- Open the reference card "Heat-up" there: it lies over the third column, and the pumps and valves of the other two stay free. Step 5 is new: start a condensate pump.
+- The secondary overview: three pumps on the feedwater line, green when running. A click opens the page "Condenser".
+- Heat up from cold shutdown without a condensate pump: the level of the steam generators falls once steam is drawn. With one running it holds.
+
+Good to know:
+
+- No recorded run changed. Of the scenarios from cold shutdown, only those that make steam start a pump: the heat-up, the start-up and the heat-up without vacuum.
+- The card moved from below the vacuum pumps, as three columns leave no room there.
+- At 100 % power two pumps pass 1908 kg/s and the preset draws about 1836 kg/s, so little is left for reject.
+- One test in `pressurizer.test.ts` that heats up from cold shutdown now starts a condensate pump.
+- The test "warms with the loop, its pressure rising and no steam leaving" again went over its limit of 30 s once (31.1 s) with all tests at once, and takes 13 s alone.
+- CRAP above 6: `approachByDilution` 10, not changed here, and `equipmentCommand` 8.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
