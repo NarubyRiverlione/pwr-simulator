@@ -8,9 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118 and #119 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
-- **Q120.1** The reading "Feedwater temperature" is that of the water from the feed pumps, after the high pressure heater. It stays so while the start-up feed pump adds water of 12 °C. Keep it, or show the mix of both?
+None at the moment.
 
 ## To check per ticket
 
@@ -369,6 +369,7 @@ Good to know:
 
 Good to know:
 
+- Decided by the owner: "Feedwater temperature" stays that of the water from the feed pumps, after the high pressure heater, also while the start-up feed pump adds water of 12 °C.
 - No recorded run changed. Until #121 the feedwater is automatic: the feed pumps fill in what the start-up feed pump does not give.
 - "Feedwater flow" is the sum of both paths, "Feed pump flow" that of the feed pumps alone. "Flow set" is what the knob asks, also while the pump is off.
 - The mark for the programmed level is on the page "Feedwater" only, as ADR 0015 leaves the page "Secondary loop" as it is.
