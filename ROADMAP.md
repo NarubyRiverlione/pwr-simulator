@@ -21,7 +21,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | --------- | ------ | ------------ | ------------ |
 | [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ✔ done | 21/21 |  |
 | [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | ✔ done | 13/13 |  |
-| [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ◐ in progress ← next | 7/8 | [#122](https://github.com/NarubyRiverlione/pwr-simulator/issues/122) |
+| [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ◐ tickets closed: close the milestone or draft more ← next | 8/8 |  |
 | [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | · not drafted | 0/0 |  |
 | [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | · not drafted | 0/0 |  |
 
@@ -34,7 +34,7 @@ Not split into milestones yet.
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
-| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 8/18 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) |
+| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 8/19 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#125](https://github.com/NarubyRiverlione/pwr-simulator/issues/125) |
 
 ## Tickets
 
@@ -45,16 +45,16 @@ Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warni
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | Nice to have | ready-for-agent |  |  |  |
-| 2 | [#122](https://github.com/NarubyRiverlione/pwr-simulator/issues/122) Golden scenarios for the feedwater by hand | M2.3 Condensate and feedwater pumps | ready-for-agent | NarubyRiverlione |  |  |
-| 3 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
-| 4 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
-| 5 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
-| 6 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | Nice to have | needs-triage |  |  |  |
-| 7 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | Nice to have | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
-| 8 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | Nice to have | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
-| 9 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | ready-for-agent |  |  |  |
-| 10 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | Nice to have | needs-triage |  |  |  |
-| 11 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | Nice to have | needs-triage |  |  |  |
+| 2 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
+| 3 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
+| 4 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
+| 5 | [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) 1/M plot for the approach to critical | Nice to have | needs-triage |  |  |  |
+| 6 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | Nice to have | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
+| 7 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | Nice to have | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
+| 8 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | ready-for-agent |  |  |  |
+| 9 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | Nice to have | needs-triage |  |  |  |
+| 10 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | Nice to have | needs-triage |  |  |  |
+| 11 | [#125](https://github.com/NarubyRiverlione/pwr-simulator/issues/125) Investigate: is the page "Feedwater" needed, or can its parts move to "Condenser" and "Secondary loop"? | Nice to have | needs-triage |  |  |  |
 
 ## Needs validation
 
@@ -88,3 +88,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#119](https://github.com/NarubyRiverlione/pwr-simulator/issues/119) Deaerator heating and the high pressure heater | M2.3 Condensate and feedwater pumps |
 | [#120](https://github.com/NarubyRiverlione/pwr-simulator/issues/120) Page "Feedwater" with the feed pumps and the start-up feed pump | M2.3 Condensate and feedwater pumps |
 | [#121](https://github.com/NarubyRiverlione/pwr-simulator/issues/121) Feedwater valve by hand | M2.3 Condensate and feedwater pumps |
+| [#122](https://github.com/NarubyRiverlione/pwr-simulator/issues/122) Golden scenarios for the feedwater by hand | M2.3 Condensate and feedwater pumps |
