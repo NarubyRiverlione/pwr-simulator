@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:itch": "tsc -b && vite build --base=./ && rm -f pwr-itch.zip && cd dist && zip -qr ../pwr-itch.zip . -x '*.DS_Store'",
     "lint": "biome check --write && tsc -b --noEmit",
     "lint:ci": "biome ci && tsc -b --noEmit && knip",
     "knip": "knip",
