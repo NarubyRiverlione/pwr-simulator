@@ -89,7 +89,7 @@ function Pumps(props: { on: readonly boolean[]; x: number; y: number; r: number 
   )
 }
 
-// The loops as an X: from the reactor to a steam generator in each corner, the hot leg outside and the cold leg inside
+// From the reactor to a steam generator in each corner, the hot leg outside and the cold leg inside
 const LOOPS = [
   { right: false, down: false },
   { right: false, down: true },
@@ -108,70 +108,70 @@ export function PrimaryOverview({ snapshot: s }: { snapshot: Snapshot }) {
         const y = (up: number) => (down ? 580 - up : up)
         return (
           <g key={i}>
-            <path className="pipe hot" d={`M${x(660)} ${y(228)} L${x(160)} ${y(72)}`} />
-            <path className="pipe cold" d={`M${x(660)} ${y(252)} L${x(160)} ${y(148)}`} />
+            <path className="pipe hot" d={`M${x(665)} ${y(215)} H${x(125)} V${y(155)}`} />
+            <path className="pipe cold" d={`M${x(665)} ${y(240)} H${x(75)} V${y(150)}`} />
             <Part page="overview-secondary" name={`Steam generator ${i + 1}`}>
               <rect
                 className="body"
                 x={right ? 1270 : 30}
-                y={down ? 370 : 10}
+                y={down ? 410 : 10}
                 width={140}
-                height={200}
+                height={160}
                 rx={55}
               />
-              <Name x={x(100)} y={y(110) - 4}>
+              <Name x={x(100)} y={y(90) - 4}>
                 Steam
               </Name>
-              <Name x={x(100)} y={y(110) + 14}>
+              <Name x={x(100)} y={y(90) + 14}>
                 {`generator ${i + 1}`}
               </Name>
             </Part>
             <Part page="primary" name={`Reactor coolant pump ${i + 1}`}>
-              <circle className={pumpClass(s.pumps[i] ?? false)} cx={x(250)} cy={y(167)} r={22} />
-              <Name x={x(250)} y={down ? 382 : 208}>
+              <circle className={pumpClass(s.pumps[i] ?? false)} cx={x(75)} cy={y(207)} r={20} />
+              <Name x={x(75)} y={down ? 326 : 264}>
                 {`Pump ${i + 1}`}
               </Name>
             </Part>
           </g>
         )
       })}
-      {/* The surge line runs to the hot leg of one loop, not to the reactor; which loop is not sourced */}
-      <path className="pipe hot" d="M745 115 V155 H870 V198" />
+      {/* Drawn onto the reactor; the real surge line runs to the hot leg of one loop */}
+      <path className="pipe hot" d="M720 115 V210" />
       {/* Drawn into the reactor; the real one returns to the cold legs */}
-      <path className="pipe branch" d="M570 383 V510 H640 M720 470 V370" />
+      <path className="pipe branch" d="M570 365 V515 H640 M720 470 V370" />
 
       <Part page="reactor" name="Reactor">
-        <rect className="body" x={650} y={200} width={140} height={180} rx={45} />
+        <rect className="body" x={650} y={200} width={140} height={180} rx={30} />
         <Name x={720} y={295}>
           Reactor
         </Name>
       </Part>
       <Lamp s={s} part="reactor" x={770} y={217} />
-      <Value x={305} y={255} name="Power">
+      <Value x={130} y={282} name="Power">
         {formatReactorPower(s.power)}
       </Value>
-      <Value x={435} y={255} name="Fuel">
+      <Value x={260} y={282} name="Fuel">
         {`${s.fuel.toFixed(0)} °C`}
       </Value>
-      <Value x={305} y={308} name="Coolant average">
+      <Value x={390} y={282} name="Coolant average">
         {`${s.coolantAverage.toFixed(0)} °C`}
       </Value>
-      <Value x={435} y={308} name="Margin to boiling">
+      <Value x={520} y={282} name="Margin to boiling">
         {`${formatFixed(s.marginToBoiling, 0)} K`}
       </Value>
-      <Value x={890} y={255} name="Hot leg">
+      <Value x={805} y={282} name="Hot leg">
         {`${s.hotLeg.toFixed(0)} °C`}
       </Value>
-      <Value x={1020} y={255} name="Delta T">
+      <Value x={1065} y={282} name="Delta T">
         {`${formatFixed(s.deltaT, 1)} K`}
       </Value>
-      <Value x={890} y={308} name="Cold leg">
+      <Value x={935} y={282} name="Cold leg">
         {`${s.coldLeg.toFixed(0)} °C`}
       </Value>
-      <Value x={1020} y={308} name="Coolant flow">
+      <Value x={1195} y={282} name="Coolant flow">
         {`${s.flow.toFixed(0)} %`}
       </Value>
-      <Lamp s={s} part="pumps" x={1152} y={321} />
+      <Lamp s={s} part="pumps" x={1326} y={295} />
 
       <Part page="primary" name="Pressurizer">
         <rect className="body" x={665} y={8} width={110} height={115} rx={40} />
