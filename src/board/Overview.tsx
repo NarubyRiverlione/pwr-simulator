@@ -8,7 +8,7 @@ import { partCritical, partLamp } from "./alarmParts.ts"
 import type { Part } from "./alarmParts.ts"
 import { formatFixed, formatReactorPower } from "./format.ts"
 import type { Page } from "./pages.ts"
-import { deaeratorLevel, levelOf, usePlant } from "./prototype/model.ts"
+import { deaeratorLevel, feedFlow, levelOf, usePlant } from "./prototype/model.ts"
 
 // A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
 function Value(props: { x: number; y: number; width?: number; name?: string; children: string }) {
@@ -44,6 +44,21 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
     </a>
   )
   const plant = usePlant(snapshot)
+  // Green when open, as a running pump
+  const steamValve = (name: string, y: number, open: boolean) =>
+    link(
+      "secondary",
+      `${name}: ${open ? "open" : "shut"}`,
+      <>
+        <path
+          className={open ? "body valve-open" : "body"}
+          d={`M952 ${y - 13} L988 ${y + 13} V${y - 13} L952 ${y + 13} Z`}
+        />
+        <text className="valve-name" x={1020} y={y + 5}>
+          {name}
+        </text>
+      </>,
+    )
   const running = snapshot.pumps.filter(Boolean).length
   return (
     <svg className="mimic" viewBox="0 0 1440 580">
@@ -59,16 +74,16 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         </linearGradient>
       </defs>
       <title>Plant diagram</title>
-      <path className="pipe hot" d="M330 230 H880" />
-      <path className="pipe cold" d="M880 440 H330" />
+      <path className="pipe hot" d="M330 230 H740" />
+      <path className="pipe cold" d="M740 440 H330" />
       <path className="pipe hot" d="M560 230 V180" />
       <path className="pipe branch" d="M430 230 V440" />
-      <path className="pipe steam" d="M955 140 V100 H1265" />
+      <path className="pipe steam" d="M815 140 V100 H1265" />
       {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
-      <path className="pipe steam" d="M1045 100 V320 H1130 M1045 230 H1130" />
+      <path className="pipe steam" d="M930 100 V270 H1010 M930 190 H1010" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1347 185 V390" />
-      <path className="pipe cold" d="M1290 425 H1200 M1130 475 V560 H955 V480" />
+      <path className="pipe cold" d="M1290 425 H1200 M1130 475 V543 H815 V480" />
 
       {link(
         "reactor",
@@ -141,45 +156,72 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         "primary",
         "Reactor coolant pumps",
         <>
-          <rect className="body" x={600} y={405} width={200} height={70} rx={35} />
+          <rect className="body" x={605} y={340} width={70} height={200} rx={35} />
           {snapshot.pumps.map((on, pump) => (
             <circle
               key={pump}
               className={on ? "pump running" : "pump"}
-              cx={635 + pump * 43}
-              cy={440}
+              cx={640}
+              cy={375 + pump * 43}
               r={18}
             />
           ))}
-          <text className="name" x={700} y={498}>
-            Reactor coolant pumps
+          <text className="name" x={640} y={310}>
+            Reactor
+          </text>
+          <text className="name" x={640} y={328}>
+            coolant pumps
           </text>
         </>,
       )}
-      <Value x={525} y={528} width={160} name="Pumps running">
+      <Value x={345} y={528} width={115} name="Pumps running">
         {`${running} of ${snapshot.pumps.length}`}
       </Value>
-      <Value x={715} y={528} width={160} name="Coolant flow">
+      <Value x={475} y={528} width={115} name="Coolant flow">
         {`${snapshot.flow.toFixed(0)} %`}
       </Value>
-      {lamp("pumps", "Reactor coolant pumps", 795, 410)}
+      {lamp("pumps", "Reactor coolant pumps", 672, 350)}
 
       {link(
         "secondary",
         "Steam generator",
         <>
-          <rect className="body" x={880} y={140} width={150} height={340} rx={60} />
-          <text className="name" x={955} y={190}>
+          <rect className="body" x={740} y={140} width={150} height={340} rx={60} />
+          <text className="name" x={815} y={190}>
             Steam
           </text>
-          <text className="name" x={955} y={210}>
+          <text className="name" x={815} y={210}>
             generator
           </text>
         </>,
       )}
-      {lamp("steamGenerator", "Steam generator", 1005, 160)}
-      <Value x={900} y={262} width={110} name="Level">
+      {lamp("steamGenerator", "Steam generator", 865, 160)}
+      <Value x={760} y={262} width={110} name="Level">
         {`${levelOf(plant).toFixed(1)} %`}
+      </Value>
+      {/* The two feed pumps, and the smaller start-up feed pump */}
+      {link(
+        "feedwater",
+        "Feed pumps",
+        <>
+          <rect className="body" x={895} y={508} width={150} height={70} rx={35} />
+          {plant.feed.map((on, pump) => (
+            <circle
+              key={pump}
+              className={on ? "pump running" : "pump"}
+              cx={930 + pump * 43}
+              cy={543}
+              r={18}
+            />
+          ))}
+          <circle className={plant.startUp ? "pump running" : "pump"} cx={1012} cy={543} r={12} />
+          <text className="name" x={970} y={499}>
+            Feed pumps
+          </text>
+        </>,
+      )}
+      <Value x={910} y={440} width={125} name="Feedwater flow">
+        {`${feedFlow(plant).toFixed(0)} kg/s`}
       </Value>
       {link(
         "condenser",
@@ -194,31 +236,22 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <Value x={1075} y={437} width={110} name="Level">
         {`${deaeratorLevel(plant).toFixed(1)} %`}
       </Value>
-      <Value x={875} y={46} width={115} name="Steam pressure">
+      <Value x={840} y={46} width={115} name="Steam pressure">
         {`${snapshot.steamPressure.toFixed(1)} bar`}
       </Value>
-      <Value x={1005} y={46} width={115} name="Steam flow">
+      <Value x={970} y={46} width={115} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
       </Value>
+      {steamValve("Steam relief valve", 190, snapshot.steamReliefValveOpening > 0)}
+      {steamValve("Steam safety valve", 270, snapshot.steamSafetyValvesOpen > 0)}
       {link(
         "secondary",
-        "Steam relief valve",
-        <path className="body" d="M1072 217 L1108 243 V217 L1072 243 Z" />,
+        "Bypass valve",
+        <path
+          className={snapshot.bypassOpening > 0 ? "body valve-open" : "body"}
+          d="M1147 87 L1183 113 V87 L1147 113 Z"
+        />,
       )}
-      <Value x={1140} y={217} width={135} name="Steam relief valve">
-        {snapshot.steamReliefValveOpening > 0
-          ? `open ${Math.max(snapshot.steamReliefValveOpening, 1).toFixed(0)} %`
-          : "shut"}
-      </Value>
-      {link(
-        "secondary",
-        "Steam safety valve",
-        <path className="body" d="M1072 307 L1108 333 V307 L1072 333 Z" />,
-      )}
-      <Value x={1140} y={307} width={135} name="Steam safety valve">
-        {snapshot.steamSafetyValvesOpen > 0 ? `${snapshot.steamSafetyValvesOpen} of 5 open` : "shut"}
-      </Value>
-      {link("secondary", "Bypass valve", <path className="body" d="M1147 87 L1183 113 V87 L1147 113 Z" />)}
       {lamp("bypass", "Bypass valve", 1190, 78)}
       <Value x={1120} y={145} width={90} name="Bypass valve">
         {`${snapshot.bypassOpening.toFixed(0)} %`}

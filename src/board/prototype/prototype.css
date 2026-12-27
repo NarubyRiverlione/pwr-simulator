@@ -27,3 +27,5 @@ main .desk.p-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 main .wall.p-level-wall { grid-template-columns: 1.1fr 1.4fr 1fr; }
 main .desk.p-level-desk { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
 .p-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #1459a6; }
+.mimic .part .valve-open { fill: #34d058; }
+.mimic .valve-name { font-size: 15px; }
