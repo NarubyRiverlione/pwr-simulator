@@ -8,10 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115 and #116 are answered under their Good to know. New ones are listed here.
 
-- **Q115.1** The two overview buttons in the header stand one above the other, because side by side they push SCRAM off the first row at 1280 px. Is that right, or should they stand side by side and something else give way?
-- **Q116.1** The hidden preset at 100 % power does not stay on its level: the bypass cannot take that much steam, the water runs out and the warning for a low level comes on after 443 s. Is that acceptable until the turbine comes?
+None at the moment.
 
 ## To check per ticket
 
@@ -286,6 +285,7 @@ Good to know:
 Good to know:
 
 - Compared with the layout in the ticket, the cooling water pumps and the vacuum pumps stand in a box each and 10 units lower, and the names of the reactor coolant pumps take two lines.
+- Accepted by the owner, after the rename to "Primary" and "Secondary": the two overview buttons stay one above the other, because side by side they push SCRAM off the first row at 1280 px.
 - The status LCD may now become narrower at 1280 px, so that wide fonts do not push SCRAM off the first row. In Chrome on the Mac it is 323 px wide there.
 - Makeup and reject are green when the switch is on OPEN, or when water flows in AUTO.
 - The alarm of the storage tank lights the lamp of the hotwell, as before: ADR 0015 gives the tank no lamp.
@@ -302,6 +302,7 @@ Good to know:
 - The automatic feedwater now follows the steam flow with its lag of 10 s, no longer the heat arriving. Otherwise the level would settle beside its program.
 - Recorded anew with the owner's approval: `cool-down`, `raise-power`, `scram-restart` and `start-up`. In `steamValves.test.ts` the lower limit is 1.012 bar for the case without heat only.
 - The warning for a low level comes on in two scenarios: `hold-power-100` after 443 s and `condensate-runs-out` after 7449 s.
+- Accepted by the owner until the turbine comes: the hidden preset at 100 % power does not stay on its level. The bypass takes about 44 % power at most; the rest of the steam, about 1000 kg/s, leaves through the relief and safety valves to the atmosphere, and makeup returns at most 300 kg/s. The hotwell runs empty after about 7 minutes and the session ends after 545 s. The water balance closes. Up to the limit of the bypass no water is lost.
 - The scenario report has a graph of the level and the programmed level.
 - The test "warms with the loop, its pressure rising and no steam leaving" went over its limit of 30 s once under coverage (31.3 s) and passed in the other runs.
 - CRAP above 6: `Scale` 7 and `equipmentCommand` 7.
