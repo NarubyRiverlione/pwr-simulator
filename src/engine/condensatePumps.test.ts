@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest"
+import { createCondensatePumps } from "./condensatePumps.ts"
+import { createEngine } from "./engine.ts"
+import type { Engine } from "./engine.ts"
+import { FULL_LOAD_STEAM } from "./feedwater.ts"
+import { VALVE_FLOW } from "./hotwell.ts"
+
+const OFF = [false, false, false]
+const HALF = FULL_LOAD_STEAM / 2
+
+const run = (engine: Engine, seconds: number) => {
+  for (let i = 0; i < seconds * 10; i++) engine.step()
+  return engine.snapshot()
+}
+
+describe("condensate pumps", () => {
+  it("pass half of full-load flow each", () => {
+    const pumps = createCondensatePumps(OFF)
+    expect(pumps.capacity()).toBe(0)
+    for (const [pump, running] of [1, 2, 3].entries()) {
+      expect(pumps.switchPump(pump, true)).toBeNull()
+      expect(pumps.capacity()).toBe(running * HALF)
+    }
+    pumps.switchPump(1, false)
+    expect(pumps.readout().condensatePumps).toEqual([true, false, true])
+    expect(pumps.running(1)).toBe(false)
+  })
+
+  it.each([-1, 3, 0.5])("has no pump %f", (pump) => {
+    const pumps = createCondensatePumps(OFF)
+    expect(pumps.switchPump(pump, true)).toBe(`No condensate pump ${pump + 1}`)
+    expect(pumps.capacity()).toBe(0)
+  })
+
+  it.each([
+    ["cold-shutdown", 0],
+    ["hot-standby", 1],
+    ["critical", 1],
+    ["power-1", 1],
+    ["power-10", 1],
+    ["power-100", 2],
+  ] as const)("runs in %s: %i", (preset, running) => {
+    const { condensatePumps } = createEngine(preset).snapshot()
+    expect(condensatePumps).toEqual([0, 1, 2].map((pump) => pump < running))
+  })
+
+  it("are started and stopped by hand at once, also cold, and each change is logged", () => {
+    const engine = createEngine("cold-shutdown")
+    for (const on of [true, true, false])
+      expect(engine.send({ type: "switchCondensatePump", pump: 2, on })).toEqual({ ok: true })
+    expect(engine.snapshot().log.map(({ text }) => text)).toEqual([
+      "Started condensate pump 3",
+      "Stopped condensate pump 3",
+    ])
+    expect(engine.send({ type: "switchCondensatePump", pump: 3, on: true })).toEqual({
+      ok: false,
+      reason: "No condensate pump 4",
+    })
+  })
+
+  it("give the feedwater nothing while none runs, and it comes back with one", () => {
+    const engine = createEngine("power-10")
+    engine.send({ type: "switchCondensatePump", pump: 0, on: false })
+    const stopped = run(engine, 60)
+    expect(stopped.feedwaterFlow).toBe(0)
+    expect(stopped.steamFlow).toBeGreaterThan(0)
+    engine.send({ type: "switchCondensatePump", pump: 1, on: true })
+    expect(run(engine, 1).feedwaterFlow).toBeGreaterThan(0)
+  })
+
+  it("never let the feedwater above what they pass together", () => {
+    // At full load one pump cannot keep up
+    const engine = createEngine("power-100")
+    engine.send({ type: "switchCondensatePump", pump: 1, on: false })
+    for (let second = 0; second < 60; second++) expect(run(engine, 1).feedwaterFlow).toBeLessThanOrEqual(HALF)
+    expect(engine.snapshot().feedwaterFlow).toBe(HALF)
+  })
+
+  it("give nothing from an empty hotwell", () => {
+    // The steam all goes to the atmosphere, and the hotwell is not made up
+    const engine = createEngine("power-10")
+    engine.send({ type: "switchHotwellValve", valve: "makeup", position: "shut" })
+    engine.send({ type: "setBypassMode", mode: "manual" })
+    engine.send({ type: "setBypassOpening", percent: 0 })
+    const { hotwellLevel, feedwaterFlow, condensatePumps } = run(engine, 3000)
+    expect(condensatePumps).toContain(true)
+    expect(hotwellLevel).toBeCloseTo(0, 6)
+    expect(feedwaterFlow).toBeCloseTo(0, 6)
+  })
+
+  it("are needed to reject, also with the switch on OPEN", () => {
+    const engine = createEngine("power-10")
+    engine.send({ type: "switchHotwellValve", valve: "makeup", position: "open" })
+    engine.send({ type: "switchHotwellValve", valve: "reject", position: "open" })
+    engine.send({ type: "switchCondensatePump", pump: 0, on: false })
+    expect(run(engine, 1).rejectFlow).toBe(0)
+  })
+
+  // Makeup open gives the full tank room for what is rejected
+  it.each([
+    // Full load on two pumps leaves less than the valve passes
+    ["power-100", (feedwater: number) => 2 * HALF - feedwater],
+    ["power-10", () => VALVE_FLOW],
+  ] as const)("give reject what the feedwater leaves, at %s", (preset, expected) => {
+    const engine = createEngine(preset)
+    engine.send({ type: "switchHotwellValve", valve: "makeup", position: "open" })
+    engine.send({ type: "switchHotwellValve", valve: "reject", position: "open" })
+    // Long enough for the steam relief valves to open at full load
+    const { rejectFlow, feedwaterFlow } = run(engine, 300)
+    expect(rejectFlow).toBeCloseTo(expected(feedwaterFlow), 6)
+    expect(rejectFlow).toBeLessThanOrEqual(VALVE_FLOW)
+  })
+})

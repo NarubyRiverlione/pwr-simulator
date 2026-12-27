@@ -153,6 +153,18 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       <PartLamp part="hotwell" name="Hotwell" x={1155} y={400} alarms={alarms} />
 
+      {/* The condensate pumps, on the feedwater line */}
+      <Name x={930} y={405} lines={["Condensate pumps"]} />
+      {snapshot.condensatePumps.map((running, pump) => (
+        <PartLink
+          key={pump}
+          page="condenser"
+          name={`Condensate pump ${pump + 1}: ${running ? "running" : "off"}`}
+        >
+          <Pump x={930 + (pump - 1) * 30} y={430} r={12} running={running} />
+        </PartLink>
+      ))}
+
       <PartLink page="condenser" name="Storage tank">
         <rect className="body" x={1290} y={395} width={140} height={90} rx={8} />
         <Name x={1360} y={415} lines={["Storage tank"]} />

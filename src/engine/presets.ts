@@ -48,6 +48,8 @@ export type PlantState = {
   // The pumps of the condenser
   readonly coolingWaterPumps: readonly boolean[]
   readonly vacuumSwitches: readonly VacuumSwitch[]
+  // The pumps between the hotwell and the feedwater
+  readonly condensatePumps: readonly boolean[]
   readonly residualHeatRemoval: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
@@ -96,6 +98,7 @@ const HOT = {
   pumps: [true, true, true, true],
   coolingWaterPumps: [true, true, true, true],
   vacuumSwitches: ["on", "on", "standby"] as const,
+  condensatePumps: [true, false, false],
   residualHeatRemoval: false,
 }
 
@@ -117,6 +120,8 @@ function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
   })
 }
 
+const atFullPower = atPower(100, ["source-range", "intermediate-range", "power-range-low"])
+
 export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   "cold-shutdown": {
     ...COMMON,
@@ -127,6 +132,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     pumps: [false, false, false, false],
     coolingWaterPumps: [false, false, false, false],
     vacuumSwitches: ["off", "off", "off"],
+    condensatePumps: [false, false, false],
     residualHeatRemoval: true,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
@@ -140,5 +146,6 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   // The two other startup scrams can only be blocked above 10 %
   "power-1": atPower(1, ["source-range"]),
   "power-10": atPower(10, ["source-range"]),
-  "power-100": atPower(100, ["source-range", "intermediate-range", "power-range-low"]),
+  // Full load takes two condensate pumps
+  "power-100": { ...atFullPower, condensatePumps: [true, true, false] },
 }

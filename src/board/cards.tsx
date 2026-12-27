@@ -87,10 +87,11 @@ const HEAT_UP = (
       ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
       ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
       ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
-      ["5", "RHR off", "Coolant average starts to rise"],
-      ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ["5", "Start a condensate pump", "Feedwater can follow the steam"],
+      ["6", "RHR off", "Coolant average starts to rise"],
+      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
     ]}
-    marked="5"
+    marked="6"
   />
 )
 

@@ -10,6 +10,7 @@ const snapshot: Snapshot = {
   condenserTemperature: 21.23,
   coolingWaterPumps: [true, true, true, false],
   coolingWaterFlow: 38.625,
+  condensatePumps: [true, false, false],
 }
 
 const send = vi.fn()
@@ -24,19 +25,18 @@ describe("condenser panel", () => {
   })
   afterEach(cleanup)
 
-  it("has five plates on the wall and three on the desk", () => {
+  it("has a column per vessel", () => {
     show()
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Condenser")
-    expect(screen.getAllByRole("region").map((plate) => plate.getAttribute("aria-label"))).toEqual([
-      "Condenser",
-      "Temperature",
-      "Hotwell",
-      "Tank",
-      "Feedwater",
-      "Cooling water pumps",
-      "Vacuum pumps",
-      "Hotwell valves",
+    const columns = [...document.querySelectorAll(".condenser-column")].map((column) =>
+      [...column.querySelectorAll("section")].map((plate) => plate.getAttribute("aria-label")),
+    )
+    expect(columns).toEqual([
+      ["Condenser", "Vacuum pumps", "Cooling water pumps"],
+      ["Hotwell", "Hotwell valves", "Condensate pumps"],
+      ["Deaerator", "Feedwater"],
     ])
+    expect(screen.getByRole("region", { name: "Deaerator" }).textContent).toContain("not installed yet")
   })
 
   it("reads the condenser pressure on a scale, its temperature and the cooling water flow", () => {
@@ -53,7 +53,8 @@ describe("condenser panel", () => {
     show()
     expect(text("Cooling water pump 1 lamp")).toBe("Running")
     expect(text("Cooling water pump 4 lamp")).toBe("Off")
-    const pump = within(screen.getByRole("group", { name: "Pump 4" }))
+    const plate = within(screen.getByRole("region", { name: "Cooling water pumps" }))
+    const pump = within(plate.getByRole("group", { name: "Pump 4" }))
     fireEvent.click(pump.getByRole("button", { name: "ON" }))
     fireEvent.click(pump.getByRole("button", { name: "OFF" }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
@@ -134,12 +135,26 @@ describe("condenser panel", () => {
     expect(zones("storageTank scale")).toEqual([["alarm", "below", "901"]])
   })
 
+  it("has a lamp and two buttons for each condensate pump", () => {
+    show()
+    expect(text("Condensate pump 1 lamp")).toBe("Running")
+    expect(text("Condensate pump 2 lamp")).toBe("Off")
+    const plate = within(screen.getByRole("region", { name: "Condensate pumps" }))
+    expect(plate.getAllByRole("group")).toHaveLength(3)
+    const pump = within(plate.getByRole("group", { name: "Pump 2" }))
+    fireEvent.click(pump.getByRole("button", { name: "ON" }))
+    fireEvent.click(pump.getByRole("button", { name: "OFF" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchCondensatePump", pump: 1, on: true },
+      { type: "switchCondensatePump", pump: 1, on: false },
+    ])
+  })
+
   it("has a flow and a switch of three positions for makeup and reject", () => {
     show({ makeupFlow: 123.4, rejectFlow: 0, makeupSwitch: "open", rejectSwitch: "auto" })
     expect(text("Makeup flow")).toBe("123 kg/s")
     expect(text("Reject flow")).toBe("0 kg/s")
     const plate = screen.getByRole("region", { name: "Hotwell valves" })
-    expect(plate.querySelector(".placeholder")?.textContent).toBe("Condensate pumps: not installed yet")
     for (const [name, chosen] of [
       ["Makeup", "OPEN"],
       ["Reject", "AUTO"],

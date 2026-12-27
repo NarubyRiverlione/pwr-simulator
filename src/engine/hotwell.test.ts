@@ -77,6 +77,17 @@ describe("hotwell and condensate storage tank", () => {
   })
 
   it.each([
+    [1000, 300],
+    [120, 120],
+    [0, 0],
+    [-5, 0],
+  ])("rejects no more than the %f kg/s the condensate pumps have left: %f kg/s", (spare, flow) => {
+    const hotwell = createHotwell(30, { hotwell: at(95), tank: TANK / 2 })
+    hotwell.step(0, 30, 0, 0, 1, spare)
+    expect(hotwell.readout().rejectFlow).toBeCloseTo(flow, 6)
+  })
+
+  it.each([
     ["a full hotwell", "makeup", { hotwell: FULL, tank: TANK / 2 }],
     ["an empty tank", "makeup", { hotwell: at(10), tank: 0 }],
     ["a full tank", "reject", { hotwell: at(90), tank: TANK }],

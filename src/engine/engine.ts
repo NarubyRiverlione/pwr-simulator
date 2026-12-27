@@ -49,6 +49,7 @@ export type Command =
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchCoolingWaterPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchVacuumPump"; readonly pump: number; readonly position: VacuumSwitch }
+  | { readonly type: "switchCondensatePump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
@@ -267,6 +268,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(reason, changed, `Vacuum pump ${pump + 1} switched to ${position.toUpperCase()}`)
   }
 
+  const switchCondensatePump = (pump: number, on: boolean): CommandResult => {
+    const changed = primary.condensatePumpRunning(pump) !== on
+    const reason = primary.switchCondensatePump(pump, on)
+    return switched(reason, changed, `${on ? "Started" : "Stopped"} condensate pump ${pump + 1}`)
+  }
+
   const switchHotwellValve = (valve: HotwellValve, position: ValveSwitch): CommandResult => {
     const changed = primary.hotwellValveSwitch(valve) !== position
     primary.switchHotwellValve(valve, position)
@@ -349,6 +356,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         return noted(switchCoolingWaterPump(command.pump, command.on))
       case "switchVacuumPump":
         return noted(switchVacuumPump(command.pump, command.position))
+      case "switchCondensatePump":
+        return noted(switchCondensatePump(command.pump, command.on))
       case "switchHotwellValve":
         return noted(switchHotwellValve(command.valve, command.position))
       case "switchResidualHeatRemoval":

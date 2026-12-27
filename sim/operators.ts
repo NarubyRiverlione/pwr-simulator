@@ -107,6 +107,11 @@ const startVacuumPumps: Operate = (snapshot, send) => {
     if (position !== "on") send({ type: "switchVacuumPump", pump, position: "on" })
 }
 
+// One condensate pump, before steam is drawn: the feedwater comes through it
+const startCondensatePump: Operate = (snapshot, send) => {
+  if (!snapshot.condensatePumps.includes(true)) send({ type: "switchCondensatePump", pump: 0, on: true })
+}
+
 // Starts the reactor coolant pumps one by one, then takes residual heat removal out and lets pump heat do the rest
 const warmUp: Operate = (snapshot, send) => {
   const stopped = snapshot.pumps.indexOf(false)
@@ -118,12 +123,14 @@ const warmUp: Operate = (snapshot, send) => {
 export const heatUp: Operate = (snapshot, send) => {
   startCoolingWater(snapshot, send)
   startVacuumPumps(snapshot, send)
+  startCondensatePump(snapshot, send)
   warmUp(snapshot, send)
 }
 
 // The operator who forgets the vacuum
 export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
   startCoolingWater(snapshot, send)
+  startCondensatePump(snapshot, send)
   warmUp(snapshot, send)
 }
 

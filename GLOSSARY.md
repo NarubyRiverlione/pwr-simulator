@@ -85,6 +85,9 @@ _Avoid_: CAR, air extraction pump
 **Hotwell**:
 The bottom of the condenser, where the water collects and the feedwater draws from.
 
+**Condensate pump**:
+A pump that takes the water out of the hotwell. The feedwater comes through it, and reject gets what the feedwater leaves.
+
 **Condensate storage tank**:
 The store of clean water for the secondary side. The board reads it as "Storage tank".
 

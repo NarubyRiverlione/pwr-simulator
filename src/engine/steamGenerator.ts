@@ -5,7 +5,7 @@
  * energy is solved at every step. The load is the steam flow with a lag, and sets the water mass and the programmed
  * level. The level is how far the water is from that mass, so it swells and shrinks with the load (ADR 0015).
  * Feedwater is automatic: it replaces the steam taken and brings the water to what the load asks, as far as the hotwell
- * can give it, at the temperature of the steam flow of the step.
+ * and the condensate pumps can give it, at the temperature of the steam flow of the step.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
 import { FULL_LOAD_STEAM, feedwaterEnthalpy, feedwaterTemperature } from "./feedwater.ts"

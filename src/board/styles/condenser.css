@@ -1,20 +1,25 @@
-/* The condenser page: five equal plates on the wall and three on the desk. */
+/* The condenser page: a column per vessel. */
 
-.wall.condenser-wall {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.condenser-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
 }
 
-.desk.condenser-desk {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.condenser-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* The scale runs across its plate */
-.condenser-wall .readings.stacked {
+.condenser-columns .readings.stacked {
   align-items: stretch;
   text-align: center;
 }
 
-.condenser-wall .scale {
+.condenser-columns .scale {
   max-width: none;
 }
 

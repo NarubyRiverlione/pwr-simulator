@@ -230,10 +230,11 @@ describe("Reference cards", () => {
       ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
       ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
       ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
-      ["5", "RHR off", "Coolant average starts to rise"],
-      ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ["5", "Start a condensate pump", "Feedwater can follow the steam"],
+      ["6", "RHR off", "Coolant average starts to rise"],
+      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
     ])
-    expect(rows.map((row) => row.className)).toEqual(["", "", "", "", "marked", ""])
+    expect(rows.map((row) => row.className)).toEqual(["", "", "", "", "", "marked", ""])
     expect(card(HEAT_UP)?.textContent).toContain(
       "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
     )
@@ -256,7 +257,10 @@ describe("Reference cards", () => {
     expect(vacuum.condenserCause()).toBe("vacuum")
     vacuum.senseCondenser(true, 149.9)
     expect(vacuum.condenserCause()).toBeNull()
-    // Step 6
+    // Step 5: cold shutdown has none running, and without one no feedwater enters
+    const cold = createEngine("cold-shutdown")
+    expect(cold.snapshot().condensatePumps).not.toContain(true)
+    // Step 7
     expect(pressureSetpoint(177)).toBe(26)
     expect(pressureSetpoint(178)).toBeGreaterThan(26)
     expect(pressureSetpoint(createEngine("hot-standby").snapshot().coolantAverage)).toBe(155)
@@ -309,7 +313,9 @@ describe("Reference cards", () => {
   it("opens the heat-up card from the vacuum pumps, and keeps it over a preset load", () => {
     goTo("#condenser")
     fireEvent.click(button(HEAT_UP))
-    expect(screen.getByRole("region", { name: "Vacuum pumps" }).lastElementChild).toBe(card(HEAT_UP))
+    // Over the third column, away from the pumps of the steps
+    expect(screen.getByRole("region", { name: "Deaerator" }).lastElementChild).toBe(card(HEAT_UP))
+    expect(button(HEAT_UP).closest("section")?.getAttribute("aria-label")).toBe("Vacuum pumps")
     fireEvent.click(button("Preset: Cold shutdown ▾"))
     fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
     expect(card(HEAT_UP)).not.toBeNull()

@@ -164,6 +164,7 @@ describe("pressurizer in the plant", () => {
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on: true })
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchCoolingWaterPump", pump, on: true })
     for (const pump of [0, 1, 2]) engine.send({ type: "switchVacuumPump", pump, position: "on" })
+    engine.send({ type: "switchCondensatePump", pump: 0, on: true })
     engine.send({ type: "switchResidualHeatRemoval", on: false })
   }
 

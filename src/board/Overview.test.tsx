@@ -27,6 +27,7 @@ const snapshot: Snapshot = {
   tankContent: 1234.4,
   coolingWaterPumps: [true, false],
   vacuumPumps: [false, true],
+  condensatePumps: [true, false, false],
   makeupSwitch: "shut",
   makeupFlow: 0,
   rejectSwitch: "shut",
@@ -151,9 +152,7 @@ describe("secondary overview", () => {
 
   it("draws nothing of the later tickets of this milestone", () => {
     show(SECONDARY)
-    expect(
-      diagram().queryByText(/level of|condensate pump|deaerator|\bheater|feed ?pump|feedwater/i),
-    ).toBeNull()
+    expect(diagram().queryByText(/level of|deaerator|\bheater|feed ?pump|feedwater/i)).toBeNull()
   })
 
   it("shows by colour which valves and pumps are open or running", () => {
@@ -165,6 +164,8 @@ describe("secondary overview", () => {
     expect(open("Cooling water pump 1: running")).toContain("running")
     expect(open("Cooling water pump 2: off")).not.toContain("running")
     expect(open("Vacuum pump 2: running")).toContain("running")
+    expect(open("Condensate pump 1: running")).toContain("running")
+    for (const pump of [2, 3]) expect(open(`Condensate pump ${pump}: off`)).not.toContain("running")
     cleanup()
     show(SECONDARY, {
       steamReliefValveOpening: 0.2,
@@ -202,6 +203,8 @@ describe("both overviews", () => {
     [SECONDARY, "Reject valve: shut", "Condenser"],
     [SECONDARY, "Cooling water pumps", "Condenser"],
     [SECONDARY, "Vacuum pumps", "Condenser"],
+    [SECONDARY, "Condensate pump 1: running", "Condenser"],
+    [SECONDARY, "Condensate pump 3: off", "Condenser"],
   ] as [string, string, string][])("on %s the part %s opens %s", async (page, part, heading) => {
     show(page)
     expect(await follow(part)).toBe(heading)

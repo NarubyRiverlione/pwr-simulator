@@ -2,7 +2,7 @@
  * The hotwell and the condensate storage tank, with the makeup and reject valves between them (ADR 0014). The condensed
  * bypass steam goes into the hotwell and the feedwater comes out of it; steam to the atmosphere is counted as lost.
  * Water is kept as mass. In a step it arrives before it leaves, and the feedwater draws before reject, so an almost
- * empty hotwell passes on what comes in. Makeup passes what the hotwell has room for and reject what the tank has room
+ * empty hotwell passes on what comes in. Reject takes no more than the condensate pumps have left over (ADR 0015). Makeup passes what the hotwell has room for and reject what the tank has room
  * for, also with the switch on OPEN. The water of the hotwell has one temperature, mixed from what comes in. The heat of
  * the water is its mass times WATER_HEAT and its temperature.
  */
@@ -80,11 +80,19 @@ export function createHotwell(temperature: number, start: Start = {}) {
     // kg/s the feedwater can draw in this step, with these kg of condensate arriving
     available: (condensed: number, dt: number) =>
       (mass + condensed + Math.min(passes("makeup", dt), tank)) / dt,
-    // Takes the kg condensed and their °C, the kg/s of feedwater drawn and the kg of steam let out, over dt seconds;
-    // returns the MJ that came from the tank with makeup and went back to it with reject
-    step: (condensed: number, at: number, feedwater: number, released: number, dt: number) => {
+    // Takes the kg condensed and their °C, the kg/s of feedwater drawn and the kg of steam let out, over dt seconds, and
+    // the kg/s the condensate pumps have left for reject; returns the MJ that came from the tank with makeup and went
+    // back to it with reject
+    step: (
+      condensed: number,
+      at: number,
+      feedwater: number,
+      released: number,
+      dt: number,
+      spare = Number.POSITIVE_INFINITY,
+    ) => {
       const offered = Math.min(passes("makeup", dt), tank)
-      const asked = passes("reject", dt)
+      const asked = Math.min(passes("reject", dt), Math.max(spare, 0) * dt)
       const left = mass + condensed - feedwater * dt
       const wanted = Math.max(Math.min(asked, left + offered), 0)
       // Only what the hotwell has room for
