@@ -108,8 +108,8 @@ export function PrimaryOverview({ snapshot: s }: { snapshot: Snapshot }) {
         const y = (up: number) => (down ? 580 - up : up)
         return (
           <g key={i}>
-            <path className="pipe hot" d={`M${x(665)} ${y(215)} H${x(410)} V${y(90)} H${x(160)}`} />
-            <path className="pipe cold" d={`M${x(665)} ${y(240)} H${x(100)} V${y(150)}`} />
+            <path className="pipe hot" d={`M${x(665)} ${y(215)} H${x(410)} V${y(50)} H${x(160)}`} />
+            <path className="pipe cold" d={`M${x(665)} ${y(240)} H${x(330)} V${y(130)} H${x(160)}`} />
             <Part page="overview-secondary" name={`Steam generator ${i + 1}`}>
               <rect
                 className="body"
@@ -127,8 +127,8 @@ export function PrimaryOverview({ snapshot: s }: { snapshot: Snapshot }) {
               </Name>
             </Part>
             <Part page="primary" name={`Reactor coolant pump ${i + 1}`}>
-              <circle className={pumpClass(s.pumps[i] ?? false)} cx={x(100)} cy={y(207)} r={20} />
-              <Name x={x(160)} y={y(207) + 5}>
+              <circle className={pumpClass(s.pumps[i] ?? false)} cx={x(250)} cy={y(130)} r={26} />
+              <Name x={x(250)} y={y(172) + 5}>
                 {`Pump ${i + 1}`}
               </Name>
             </Part>
