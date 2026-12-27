@@ -29,6 +29,8 @@ export type Plant = {
   startUpFlow: number
   // MW of both heaters
   heat: number
+  // Epic 3, a dummy for the overview
+  turbine: boolean
 }
 
 const FULL = 1908
@@ -71,6 +73,7 @@ function fresh(s: Snapshot): Plant {
     mainFlow: 0,
     startUpFlow: 0,
     heat: 0,
+    turbine: false,
   }
   if (s.preset === "cold-shutdown") return base
   const warm = { ...base, condensate: [true, false, false], heating: true, temperature: 105, heated: 105 }
@@ -108,6 +111,7 @@ export const SITUATIONS: Readonly<Record<string, () => void>> = {
   "Level low": () => plant && change({ water: massAt(plant.load) - 4 * 500 * (programmed(plant.load) - 21) }),
   "Level high": () =>
     plant && change({ water: massAt(plant.load) + 4 * 500 * (64 - programmed(plant.load)) }),
+  "Turbine on/off": () => plant && change({ turbine: !plant.turbine }),
   "Deaerator low": () => change({ deaerator: DEAERATOR * 0.22 }),
 }
 

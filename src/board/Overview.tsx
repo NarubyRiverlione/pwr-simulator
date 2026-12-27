@@ -81,6 +81,9 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe steam" d="M815 140 V100 H1265" />
       {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
       <path className="pipe steam" d="M930 100 V20 H1010 M930 60 H1010" />
+      {/* Epic 3, only to see whether it fits: live steam down to the turbine, its exhaust to the condenser */}
+      <path className="pipe steam" d="M1080 100 V262 M1200 277 H1305 V185" />
+      <path className="shaft" d="M1035 277 H1060" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1347 185 V390" />
       <path className="pipe cold" d="M1290 425 H1200 M1130 475 V543 H815 V480" />
@@ -196,6 +199,45 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <Value x={757} y={262} name="Level">
         {`${levelOf(plant).toFixed(1)} %`}
       </Value>
+      {link(
+        "secondary",
+        "Turbine valve",
+        <>
+          <path
+            className={plant.turbine ? "body valve-open" : "body"}
+            d="M1067 172 H1093 L1067 208 H1093 Z"
+          />
+          <text className="valve-name" x={1102} y={195}>
+            Turbine valve
+          </text>
+        </>,
+      )}
+      {link(
+        "secondary",
+        "Turbine",
+        <>
+          <path className="body" d="M1060 257 L1200 227 V327 L1060 297 Z" />
+          <text className="name" x={1135} y={282}>
+            Turbine
+          </text>
+        </>,
+      )}
+      <Value x={1078} y={348} name="Turbine speed">
+        {plant.turbine ? "3000 rpm" : "0 rpm"}
+      </Value>
+      {link(
+        "secondary",
+        "Generator",
+        <>
+          <rect className="body" x={905} y={240} width={130} height={74} rx={8} />
+          <text className="name" x={970} y={262}>
+            Generator
+          </text>
+        </>,
+      )}
+      <Value x={912} y={275}>
+        {plant.turbine ? "1198 MW" : "0 MW"}
+      </Value>
       {/* The two feed pumps, and the smaller start-up feed pump */}
       {link(
         "feedwater",
@@ -246,11 +288,11 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         "Bypass valve",
         <path
           className={snapshot.bypassOpening > 0 ? "body valve-open" : "body"}
-          d="M1147 87 L1183 113 V87 L1147 113 Z"
+          d="M1187 87 L1223 113 V87 L1187 113 Z"
         />,
       )}
-      {lamp("bypass", "Bypass valve", 1190, 78)}
-      <Value x={1107} y={145} name="Bypass valve">
+      {lamp("bypass", "Bypass valve", 1230, 78)}
+      <Value x={1145} y={145} name="Bypass valve">
         {`${snapshot.bypassOpening.toFixed(0)} %`}
       </Value>
       {link(
