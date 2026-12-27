@@ -77,7 +77,7 @@ All yellow, in a new row "Condenser" of the warnings panel. All values are (A):
 
 Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch `prototype/condenser-page`).
 
-- **The page "Condenser" has a wall and a desk**, like the primary loop panel. This replaces the three columns of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md).
+- **The page "Condenser" has a wall and a desk**, like the primary loop panel, until M2.3 gives it three columns ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). This replaces the three columns of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md).
   - **Wall**, five small plates in one row, each with one reading: condenser pressure, condenser temperature, hotwell level, storage tank and feedwater heating. The two levels and the pressure have a gauge scale; that of the pressure is logarithmic.
   - **Desk**, three plates: the cooling water pumps with their flow; the vacuum pumps with the lamp of the condenser shut-off; the hotwell valves, makeup and reject, with their flows. The last one has a placeholder for the condensate pumps.
 - **The page "Secondary loop" keeps its three columns.** The hand control of the steam relief valves is a plate of its own, "Steam relief valve", at the top of the third column beside the bypass valve: the opening with its scale, Automatic and Manual, and the knob in manual. The turbine placeholders move down.

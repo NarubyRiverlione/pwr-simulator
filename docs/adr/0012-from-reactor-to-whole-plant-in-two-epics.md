@@ -30,13 +30,13 @@ Each milestone leaves a working simulator and includes its own part of the board
 
 #### The page "Condenser"
 
-The water half of the loop gets one page of its own, beside "Secondary loop" ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). It comes with M2.2, when it has something to show, and grows with the milestones. It has a wall of readings and a desk of controls, laid out in [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and covers:
+The water half of the loop gets one page of its own, beside "Secondary loop" ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). It comes with M2.2, when it has something to show, and grows with the milestones. It was laid out in [ADR 0014](0014-condenser-vacuum-and-hotwell.md) and gets three columns with M2.3 ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). It covers:
 
 - **Condenser:** pressure and temperature, air extraction and cooling water (M2.2).
-- **Hotwell:** level, makeup and reject (M2.2), and the condensate pumps on the desk (M2.3).
-- **Feedwater heating:** its heat (M2.2), the stand-in heater (M2.3), later the heaters on extraction steam (epic 3), and the deaerator (M2.3). Their place on the page is chosen with M2.3.
+- **Hotwell:** level, makeup and reject (M2.2), and the condensate pumps (M2.3).
+- **Feedwater heating:** its heat (M2.2), the stand-in heater (M2.3), later the heaters on extraction steam (epic 3), and the deaerator (M2.3). The deaerator has a column of its own.
 
-The feedwater pumps stay on "Secondary loop", next to the feedwater flow.
+The feed pumps, the start-up feed pump and the feedwater valve get a page of their own, "Feedwater", with M2.3 ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 
 ### Epic 3: turbine and generator
 

@@ -1,6 +1,6 @@
 # Condensate, a deaerator and feedwater by hand
 
-**Status: accepted, not built yet; the layout of the board is still open.** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
+**Status: accepted, not built yet.** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
 
 Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes through pumps, a deaerator and a valve, and the operator holds the level of the steam generators by hand.
 
@@ -74,11 +74,28 @@ All start with the level on its program and the flows in balance.
 
 ## Board
 
-Open: chosen from a throwaway prototype at 1920 and 1280 px. What has to find a place:
+Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch `prototype/feedwater-board`, layout D).
 
-- **Secondary loop:** steam generator level, feed pumps, start-up feed pump and the knob of the feedwater valve.
-- **Condenser:** condensate pumps; level, temperature and pressure of the deaerator, its valve and its heating.
-- **Overview:** steam generator level and the deaerator.
+- **A new page "Feedwater"**, between "Secondary loop" and "Condenser", in three columns:
+  - **Feed pumps:** the deaerator level, the two pumps and their flow.
+  - **Start-up feed pump:** the storage tank, the pump, the flow set and its knob.
+  - **Steam generators:** the level with a mark for the programmed level on its scale, the programmed level, the feedwater temperature, and the feedwater flow beside the steam flow. Below it the feedwater valve: its opening and its knob.
+- **The page "Condenser" gets three columns, one per vessel**, instead of the wall and desk of ADR 0014:
+  - **Condenser:** its pressure and temperature, the vacuum pumps with the lamp of the condenser shut-off, and the cooling water pumps.
+  - **Hotwell:** its level and the storage tank, makeup and reject, and the condensate pumps.
+  - **Deaerator:** its level, temperature and pressure, its valve and its heating. Below it the feedwater heating.
+- **The page "Secondary loop" stays as it is**, with the steam generator level added to the plate "Feedwater". The placeholder for the feedwater pumps goes. The lamp of the steam safety valves says how many are open, as the overview no longer does.
+- The deaerator level and the storage tank are on two pages, as they are what the pumps draw from.
+
+### Overview
+
+- **The primary loop moves to the left edge.** Residual heat removal is above the reactor and the reactor coolant pumps stand upright below the pressurizer. "Pumps running" goes: the colour of the pumps shows it. Residual heat removal is drawn to return into the reactor, where the real one returns to the cold legs.
+- **The steam line runs from the steam generator to the turbine**, top right, with the generator to its right. The steam relief and safety valves branch off upwards, and the bypass goes round the turbine into the condenser, which is below the turbine. The hotwell is below the condenser.
+- **The turbine, its valve and the generator are greyed out with "Not installed yet"** until epic 3, so that the diagram keeps its shape and shows why all steam takes the bypass.
+- **The feedwater runs back** from the hotwell through the deaerator and the feed pumps, which open the page "Feedwater". The start-up feed pump is a smaller circle beside them; that it draws from the storage tank is not shown.
+- **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves have no LCD; the bypass valve keeps its opening.
+- **Each vessel has its level inside:** steam generator, deaerator and hotwell. The deaerator gets a lamp for its warnings; those of the steam generator level use its lamp.
+- **All LCDs have one width**, but for that of residual heat removal, which needs more.
 
 ## Names
 
@@ -113,6 +130,8 @@ The scenarios that exist need a scripted operator for the level. Many recorded r
 - **Turbine-driven feed pumps with speed control:** rejected. The valve does the work.
 - **A deaerator that follows the feedwater curve down to cold:** rejected. It would have no pressure and no purpose at low load.
 - **The deaerator level by hand until M2.4:** rejected. Two levels by hand is too much for one operator.
+- **Other layouts of the board**, tried in the prototype. Everything on "Secondary loop" and "Condenser", as ADR 0012 had it: rejected, as the feedwater controls crowd the first page. "Secondary loop" as a wall and desk around the level: rejected, as it has to scroll at 1280 × 720 and leaves no place for the turbine.
+- **The turbine between the steam generator and the condenser on the overview:** rejected by the owner. It broke the line of the steam and left no room for the rest of epic 3.
 - **1 % power on the feed pumps:** rejected. The feedwater valve would stand at about 1 %, too coarse to hold a level.
 
 ## Consequences
