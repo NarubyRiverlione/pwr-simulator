@@ -300,7 +300,7 @@ Good to know:
 
 Good to know:
 
-- At 1280 × 720 only 6 px are left below the card. A browser with wider fonts wraps the header and then cuts it off at the bottom, over the "RHR on" button.
+- At 1280 × 720 only 6 px were left below the card; #112 made it lower. A browser with wider fonts wraps the header and then cuts it off at the bottom, over the "RHR on" button.
 - With the Tab key, the close button now comes after the controls of "Pressurizer" and no longer right after the "?" button. Closing puts the focus back on the "?" button.
 
 ### #87 Reference card: scram and block limits
@@ -376,7 +376,7 @@ Good to know:
 
 Good to know:
 
-- #101 had made the heat-up card so wide that it covered the RHR buttons at 1280 px; shorter text corrected that here. It is still about 41 px too tall for a window of 720 px (#112).
+- #101 had made the heat-up card so wide that it covered the RHR buttons at 1280 px; shorter text corrected that here. It was then still about 41 px too tall for a window of 720 px; #112 changed that.
 - The status keeps "CONDENSER NOT COOLED" for lost cooling water; air has its own text, "NO VACUUM".
 - The tile reads "Pressure high", as the full name does not fit; the event log has "Condenser pressure high".
 - New golden run `pull-vacuum` and edge run `heat-up-no-vacuum`. No existing recorded run or expected value changed.
@@ -454,6 +454,21 @@ Good to know:
 - The tank stays at 12 °C, so the heat of rejected water is gone there.
 - The time limit of the test `condensate-runs-out` went from 30 to 120 s, as it came close on a busy machine. No recorded run and no expected value changed.
 - CRAP above 6: `runScenario` 10, `check` 9, `play` 9.
+
+### #112 Reference card "Heat-up" on the page "Condenser" too
+
+- In Chrome at 1280 × 720 and 1920 × 1080, open the card with "?" on "Pressure" (primary loop page) and with "?" on "Vacuum pumps" (page "Condenser"): it is whole in the window and covers no reading, lamp or button.
+- The note on RHR is now small text in the title line of the card. Is it easy to read?
+- Open the card on the primary loop page and go to "Condenser" with the arrow keys: "Secondary loop" does not show it, "Condenser" does. After its close button it stays away on both pages.
+- Open the warnings panel with "All" while the card is open: nobody has looked at the two together yet.
+
+Good to know:
+
+- Measured in headless Chromium at 1280 × 720, with the header held on one row: the card ends at 705 px on the primary loop page and at 612 px on "Condenser". If the header wraps, it ends at 753 px on the primary loop page, so the last part needs scrolling.
+- A card with more than one page is kept when its page is left; a card with one page still closes.
+- Seen, not changed: in cold shutdown the decay heat can read "3.8e-11 %".
+- No recorded run and no golden or edge expectation changed.
+- CRAP above 6: `Board` 8.
 
 ## Not tested yet
 
