@@ -13,7 +13,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 
 - The feedwater is as warm as saturated water at the pressure of the extraction steam that heats it, and that **pressure is in proportion to the steam flow** (A): at full-load flow, 1908 kg/s, it is the saturation pressure of 227 °C, about 26.5 bar.
 - **Never below 30 °C** (A), also without steam flow, and never above 227 °C (A), also above full load.
-- The load is **all the steam that leaves the steam generators**, through any valve, and the temperature follows it at once. A heater with a warm-up time comes with M2.3, and can use the same curve.
+- The load is **all the steam that leaves the steam generators**, through any valve, and the temperature follows it at once. A heater with a lag comes with M2.3 and uses the same curve, but water from the warm deaerator is never below 105 °C ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 - The **bypass limit** is worked out with the feedwater temperature of the flow through the fully open valve, not of the present flow.
 - At 76.3 bar, a steady 1 % of full load gives about 59 °C and 14 kg/s, 10 % 122 °C and 152 kg/s, 30 % 164 °C and 497 kg/s.
 - No published part-load feedwater temperatures were found for the reference plant in a short search, so the curve is derived. The proportion of extraction pressure to steam flow is the usual rule for a turbine; until epic 3 the bypass stands in for that flow.

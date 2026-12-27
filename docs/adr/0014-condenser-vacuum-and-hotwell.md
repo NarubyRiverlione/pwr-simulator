@@ -30,16 +30,16 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 - The **hotwell** holds 602 m³ (100 %), with its normal level at 50 %. That the published figure is the full volume is assumed (A).
 - **Makeup** starts at 44 % and is fully open at 17 %. **Reject** starts at 58 % and is fully open at 83 %. These are the levels of the Westinghouse manual, on a scale of 48 inches (A). Each passes 300 kg/s fully open (A), as much as the steam relief valves together.
 - Each has a switch: **AUTO, OPEN, SHUT**. The level is too slow to need a knob.
-- Reject works without a condensate pump until M2.3 brings one.
+- Reject works without a condensate pump until M2.3 brings them; from then on it needs one ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 - Makeup passes nothing into a full hotwell, and reject nothing into a full tank, also with the switch on OPEN (A): the hotwell cannot hold what is in the tank.
-- A full hotwell still takes the condensate, as with reject on SHUT the water has nowhere else to go, and then reads above 100 %. The warning at 70 % comes long before. What a flooded hotwell does to the condenser is an open question for M2.3 ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)).
+- A full hotwell still takes the condensate, as with reject on SHUT the water has nowhere else to go, and then reads above 100 %. The warning at 70 % comes long before. A flooded hotwell has no further consequence ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 - The **condensate storage tank** holds 1700 m³ and starts full. Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
 - The feedwater draws from the hotwell and stops when that is empty.
 - The water has one density, 1000 kg/m³ (A). The hotwell water has one temperature, mixed from the condensate and the makeup, so that the heat balance closes; the tank is at 12 °C (A), as the sea. Real condensers reheat the condensate to saturation, which is left out.
 
 ## Feedwater heating
 
-The feedwater still arrives at the temperature of ADR 0013, but now starts as cold condensate. The heat for that, about 70 MW at 10 % power, 300 MW at 30 % and up to 510 MW with the bypass fully open, has a readout and counts in the energy balance. In M2.3 the stand-in heater takes over this value.
+The feedwater still arrives at the temperature of ADR 0013, but now starts as cold condensate. The heat for that, about 70 MW at 10 % power, 300 MW at 30 % and up to 510 MW with the bypass fully open, has a readout and counts in the energy balance. In M2.3 it becomes the heat of the deaerator and the high pressure heater together ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 
 It is the feedwater flow times the enthalpy of the feedwater, from the water tables at the rated steam pressure, less that of the hotwell water, 4.19 kJ/(kg·K) times its temperature, as the condenser and the hotwell count water. So one enthalpy is used on each side of the heater and the balance closes; the few kJ/kg by which the tables lie above 4.19 × T at 76.3 bar are in the heating.
 
