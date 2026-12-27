@@ -4,7 +4,8 @@
  * A: on the pages as they are: feedwater fills the first column of "Secondary loop", the deaerator joins the wall and desk of "Condenser".
  * B: a page of its own, "Feedwater", with the whole water path from left to right; the other two pages stay almost as they are.
  * C: "Secondary loop" becomes a wall and a desk built around the level; "Condenser" becomes three columns, one per vessel.
- * The overview is the same in all three.
+ * D: the mix the owner asked for: "Secondary loop" of B, "Condenser" of C, and "Feedwater" without what C's "Condenser" has.
+ * The overview is the same in all.
  */
 import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
@@ -41,6 +42,7 @@ const VARIANTS = {
   A: "On the pages as they are",
   B: "A page Feedwater",
   C: "Built around the level",
+  D: "Mix of B and C",
 } as const
 export type Variant = keyof typeof VARIANTS
 const KEYS = Object.keys(VARIANTS) as Variant[]
@@ -50,7 +52,7 @@ type PageProps = CardState & { s: Snapshot; send: Send }
 export function useVariant(): [Variant, (next: Variant) => void] {
   const [variant, setVariant] = useState<Variant>(() => {
     const asked = new URLSearchParams(window.location.search).get("variant")
-    return KEYS.find((key) => key === asked) ?? "A"
+    return KEYS.find((key) => key === asked) ?? "D"
   })
   return [
     variant,
@@ -495,6 +497,59 @@ export function FeedwaterB({ s }: { s: Snapshot }) {
   )
 }
 
+// D: from the deaerator on; the condensate pumps, the deaerator controls and the heating are on "Condenser"
+export function FeedwaterD({ s }: { s: Snapshot }) {
+  const p = usePlant(s)
+  return (
+    <div className="steam-columns">
+      <div className="steam-column">
+        <Plate name="Feed pumps">
+          <div className="readings">
+            <DeaeratorLevel p={p} />
+          </div>
+          <FeedPumps p={p} />
+          <div className="readings">
+            <Reading name="Flow of the feed pumps" value={`${p.mainFlow.toFixed(1)} kg/s`} />
+          </div>
+        </Plate>
+      </div>
+      <div className="steam-column">
+        <Plate name="Start-up feed pump">
+          <div className="readings">
+            <Tank s={s} />
+          </div>
+          <StartUpSwitch p={p} />
+          <div className="readings">
+            <StartUpSet p={p} />
+          </div>
+          <StartUpKnob p={p} />
+        </Plate>
+      </div>
+      <div className="steam-column">
+        <Plate name="Steam generators">
+          <div className="readings">
+            <Level p={p} mark />
+          </div>
+          <div className="readings">
+            <Programmed p={p} />
+            <FeedTemperature p={p} />
+          </div>
+          <div className="readings">
+            <FeedFlow p={p} />
+            <SteamFlow s={s} />
+          </div>
+        </Plate>
+        <Plate name="Feedwater valve">
+          <div className="readings">
+            <Opening p={p} scale />
+          </div>
+          <FeedKnob p={p} />
+        </Plate>
+      </div>
+    </div>
+  )
+}
+
 function SecondaryB(props: PageProps) {
   const { s, send } = props
   const p = usePlant(s)
@@ -666,8 +721,8 @@ function CondenserC({ s, send }: PageProps) {
   )
 }
 
-const SECONDARY = { A: SecondaryA, B: SecondaryB, C: SecondaryC }
-const CONDENSER = { A: CondenserA, B: CondenserB, C: CondenserC }
+const SECONDARY = { A: SecondaryA, B: SecondaryB, C: SecondaryC, D: SecondaryB }
+const CONDENSER = { A: CondenserA, B: CondenserB, C: CondenserC, D: CondenserC }
 export function SecondaryPage({ variant, ...props }: PageProps & { variant: Variant }) {
   const Shown = SECONDARY[variant]
   return <Shown {...props} />
@@ -694,13 +749,13 @@ export function PrototypeBar(props: {
   }, [send])
   // The page Feedwater exists in B only
   useEffect(() => {
-    if (page === "feedwater" && variant !== "B") goTo("secondary")
+    if (page === "feedwater" && variant !== "B" && variant !== "D") goTo("secondary")
   }, [page, variant])
   const turn = (by: number) =>
     setVariant(KEYS[(KEYS.indexOf(variant) + by + KEYS.length) % KEYS.length] as Variant)
   const pages: Page[] = [
     "secondary",
-    ...(variant === "B" ? (["feedwater"] as const) : []),
+    ...(variant === "B" || variant === "D" ? (["feedwater"] as const) : []),
     "condenser",
     "overview",
   ]
