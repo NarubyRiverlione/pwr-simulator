@@ -8,7 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116 and #118 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118 and #119 are answered under their Good to know. New ones are listed here.
 
 None at the moment.
 
@@ -339,6 +339,25 @@ Good to know:
 - The warning for a low deaerator level comes on in `hold-power-100` after 536 s, in `condensate-runs-out` after 7708 s and in the new edge scenario `condensate-pumps-stopped` after 692 s. That for a low steam generator level in `condensate-runs-out` now comes after 8365 s.
 - The test "cools a warm loop" in `primary.test.ts` went over its limit of 30 s once with all tests at once, and takes 15.5 s with four side by side.
 - CRAP above 6: `approachByDilution` 10, `runScenario` 10, `check` 9, `play` 9 and `Scale` 7.
+
+### #119 Deaerator heating and the high pressure heater
+
+- The third column of the page "Condenser": the temperature and pressure of the deaerator, and its heating switch. From cold shutdown with the heating on it reaches 105 °C after about 16 minutes.
+- The secondary overview: the temperature in the deaerator, and the high pressure heater on the line to the steam generators. A click on it opens the page "Condenser".
+- The reference card "Heat-up" has a new step 6: switch the deaerator heating on.
+
+Good to know:
+
+- Accepted by the owner:
+  - On the page "Condenser" the card "Heat-up" lies over the heating switch of its own step 6. Close the card to use it.
+  - The temperature of the deaerator follows the load of the steam generator level: the steam flow with its lag of 10 s.
+  - Above about 17 % load the heating gives what the condensate coming in takes, and at most 100 MW on top for the tank (A).
+  - The hidden preset at 100 % power does not start at rest: the deaerator falls from 165 to about 152 °C in the first half minute and comes back to about 163 °C.
+- Recorded anew with the owner's approval: `heat-up`, `start-up`, `raise-power`, `scram-restart`, `cool-down` and `relief-cool-down`. With warmer feedwater each kg of steam takes less heat: the first steam of a heat-up comes 6 minutes earlier, and the plant cools down a little slower.
+- Changed in the tests with the owner's approval: hot standby gives 6.0 kg/s of steam (was 5.4). After a scram with the bypass shut the steam relief valve opens once (was twice). In `bypass-limit` the valve may be up to 0.005 % short of fully open (was exactly open): it is full as the alarm comes on, and at 99.999 % by the end of that second.
+- A lot of cold condensate can pull the deaerator below its temperature at low load. The heating never cools.
+- The feedwater heating reads a little above zero while the high pressure heater has nothing to do, as water at 76 bar holds slightly more heat than the constant for the deaerator says. The energy balance closes.
+- CRAP above 6: `approachByDilution` 10, not changed here.
 
 ## Not tested yet
 
