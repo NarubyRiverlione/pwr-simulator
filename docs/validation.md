@@ -10,7 +10,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
-None at the moment.
+- **Q121.1** The reference card "Heat-up" stays at eight steps, as more do not fit on the page "Primary loop". To make room for the two feedwater steps, the cooling water and vacuum pumps became one step ("Cooling water and vacuum on"), and so did the condensate pump and the deaerator heating. The check "Cooling water flow 51.5 m³/s" went. Is that fine?
 
 ## To check per ticket
 
@@ -376,6 +376,37 @@ Good to know:
 - The mark for the programmed level is on the page "Feedwater" only, as ADR 0015 leaves the page "Secondary loop" as it is.
 - The high pressure heater on the secondary overview opens the page "Condenser", where the feedwater heating is.
 - CRAP above 6: `approachByDilution` 10, `runScenario` 10, `Board` 10, `check` 9, `play` 9 and `Scale` 8.
+
+### #121 Feedwater valve by hand
+
+- The page "Feedwater", third column: the feedwater valve with its opening and its knob. Turned fully the knob moves it by 2 % each second (A); one step is 0.1 %, about 2.3 kg/s. Does it feel right?
+- 10 % power: the valve stands at 6.9 % and the level stays within 2 % for an hour untouched. Open the valve a little: the feedwater flow goes above the steam flow and the level slowly rises.
+- 1 % power: the start-up feed pump feeds. Raise power and hand over to a feed pump and the valve at about 2 %.
+- Heat up from cold: nothing feeds the steam generators by itself. Without the start-up feed pump the level falls to the warning.
+- The secondary overview: the valve on the feedwater line, with the feedwater flow and the opening above it.
+- The card "Heat-up" with the feedwater steps, on "Primary loop" and "Condenser".
+
+Good to know:
+
+- The automatic feedwater is gone. In the scenarios a scripted operator holds the level: one look per 10 seconds, only with commands the board has. It hands over to the feed pumps above 28 kg/s and back below 20 kg/s.
+- Hot standby makes 5.2 kg/s of steam instead of 6.0, as the 12 °C water of the start-up feed pump takes more heat than that of the deaerator.
+- Recorded anew with the approval of the owner: `heat-up`, `start-up`, `raise-power`, `scram-restart`, `cool-down`, `relief-cool-down` and `steam-by-hand`. In `cool-down` the operator lowers the setpoint in steps of 4 K instead of 8 K below 180 °C, as a second warning "Bypass near its limit" came on otherwise.
+- Test expectations changed with the approval of the owner: the final steam flow of `heat-up` (5.1 kg/s), the peak temperature difference of `pumps-tripped` (33.86 K, 1.7 K short of the scram), and the order of two alarms after a scram with the bypass shut.
+- In Chrome at 1280 × 720 the card "Heat-up" ends about 26 px below the window on "Primary loop", so its last step needs a scroll. It was as high before this ticket.
+- CRAP above 6: `approachByDilution` 10, `feedCommand` 9 and `createPrimaryLoop` 9.
+
+### #122 Golden scenarios for the feedwater by hand
+
+- `pnpm sim level-by-hand`: an hour at 10 % power. Twice the valve is set 1.5 points wrong and left for five minutes. The level falls to about 30 %, later rises to about 45 %, and the operator brings it back each time without a warning.
+- `pnpm sim feed-hand-over`: from 1 % power on the start-up feed pump to about 10 % on a feed pump and the valve, in half an hour. The handover comes after about three minutes, and the feedwater flow stays with the steam flow.
+
+Good to know:
+
+- An untouched 10 % preset already holds its level for an hour, so the first run needs the wrong settings to show the operator at work.
+- The handover run ends at 9.8 % power, as the scripted rod operator stops within 0.5 % of its target.
+- The report of every scenario now shows the feedwater flow beside the steam flow.
+- Two new recorded runs; no existing one changed. ADR 0015 is marked as built.
+- CRAP above 6: `approachByDilution` 10, not touched by this ticket.
 
 ## Not tested yet
 

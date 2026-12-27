@@ -109,7 +109,14 @@ export const PANELS: readonly Panel[] = [
       series("programmedLevel", "Programmed level", (s) => s.programmedLevel),
     ],
   },
-  { title: "Steam flow", unit: "kg/s", series: [series("steamFlow", "Steam", (s) => s.steamFlow)] },
+  {
+    title: "Steam and feedwater flow",
+    unit: "kg/s",
+    series: [
+      series("steamFlow", "Steam", (s) => s.steamFlow),
+      series("feedwaterFlow", "Feedwater", (s) => s.feedwaterFlow),
+    ],
+  },
 ]
 
 const COLUMNS: readonly Series[] = PANELS.flatMap((panel) => panel.series)

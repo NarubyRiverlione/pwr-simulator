@@ -1,7 +1,7 @@
 /**
  * The feedwater panel (ADR 0015): three columns. The feed pumps with the deaerator level they draw from; the start-up
  * feed pump with the storage tank it draws from and the knob for its flow; and the steam generators with their level,
- * marked with the programmed level, and the flows. The feedwater valve is a placeholder.
+ * marked with the programmed level, and the flows, and below them the feedwater valve with its opening and its knob.
  */
 import { START_UP_FEED_MOST } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -12,12 +12,14 @@ import { PumpRows } from "./PumpRows.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
-// Change per second of the flow with the knob turned fully, in kg/s (A)
+// Change per second with the knob turned fully: of the start-up flow in kg/s and of the valve in percent (A)
 const FLOW_RATE = 5 // (A)
+const VALVE_RATE = 2 // (A)
 
 export function FeedwaterPanel({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
   const percent = (value: number) => `${formatFixed(value, 1)} %`
   const set = `${formatFixed(snapshot.startUpFeedSetting, 1)} kg/s`
+  const opening = percent(snapshot.feedwaterValveOpening)
   return (
     <div className="plate-columns">
       <div className="plate-column">
@@ -105,7 +107,20 @@ export function FeedwaterPanel({ snapshot, send }: { snapshot: Snapshot; send: (
         </section>
         <section aria-label="Feedwater valve" className="plate">
           <h2>Feedwater valve</h2>
-          <p className="placeholder">Not installed yet</p>
+          <div className="readings">
+            <Reading name="Valve opening" value={opening} />
+          </div>
+          <Knob
+            label="Feedwater valve knob"
+            value={snapshot.feedwaterValveOpening}
+            text={opening}
+            min={0}
+            max={100}
+            step={0.1}
+            rate={VALVE_RATE}
+            onChange={(value) => send({ type: "setFeedwaterValveOpening", percent: value, held: true })}
+            onRelease={() => send({ type: "releaseFeedwaterKnob" })}
+          />
         </section>
       </div>
     </div>

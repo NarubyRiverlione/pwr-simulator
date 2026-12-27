@@ -92,8 +92,8 @@ describe("deaerator in the engine", () => {
       const engine = createEngine(preset)
       expect(engine.snapshot().deaeratorLevel).toBe(50)
       const snapshot = run(engine, 1)
-      const { deaeratorFlow, feedwaterFlow, deaeratorLevel } = snapshot
-      expect(deaeratorFlow).toBeCloseTo(feedwaterFlow, 6)
+      const { deaeratorFlow, feedPumpFlow, deaeratorLevel } = snapshot
+      expect(deaeratorFlow).toBeCloseTo(feedPumpFlow, 6)
       expect(deaeratorLevel).toBeCloseTo(50, 6)
       expect(warnings(snapshot)).toEqual([])
     },
@@ -138,7 +138,8 @@ describe("deaerator in the engine", () => {
       valve(engine, position)
       engine.send({ type: "setSpeed", speed: 60 })
       let snapshot = engine.snapshot()
-      while (!warnings(snapshot).includes(id) && snapshot.plantTime < 1200) snapshot = run(engine, 1)
+      while (!warnings(snapshot).includes(id) && snapshot.plantTime < 1200 && snapshot.end === null)
+        snapshot = run(engine, 1)
       expect(warnings(snapshot)).toEqual([id])
       expect(snapshot.deaeratorLevel).toBeGreaterThan(from)
       expect(snapshot.deaeratorLevel).toBeLessThan(to)

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { createHotwell, HOTWELL_VOLUME, TANK_TEMPERATURE, TANK_VOLUME, VALVE_FLOW } from "./hotwell.ts"
@@ -208,8 +209,12 @@ describe("hotwell and storage tank warnings", () => {
   }
   const untilWarned = (engine: Engine, id: AlarmId) => {
     let snapshot = engine.snapshot()
-    while (!snapshot.alarms.some((alarm) => alarm.id === id) && snapshot.plantTime < 7200)
-      snapshot = run(engine, 1)
+    while (
+      !snapshot.alarms.some((alarm) => alarm.id === id) &&
+      snapshot.plantTime < 7200 &&
+      snapshot.end === null
+    )
+      snapshot = runHolding(engine, 1)
     return snapshot
   }
 

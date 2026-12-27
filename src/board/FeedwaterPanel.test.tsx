@@ -12,6 +12,7 @@ const snapshot: Snapshot = {
   tankContent: 1234.4,
   startUpFeedPump: false,
   startUpFeedSetting: 5.3,
+  feedwaterValveOpening: 7.7,
   steamGeneratorLevel: 41.26,
   programmedLevel: 38.5,
   feedwaterTemperature: 121.6,
@@ -50,6 +51,7 @@ describe("feedwater panel", () => {
       ["Feedwater temperature", "122 °C"],
       ["Feedwater flow", "177 kg/s"],
       ["Steam flow", "180 kg/s"],
+      ["Valve opening", "7.7 %"],
     ] as const)
       expect(text(name)).toBe(value)
   })
@@ -98,10 +100,18 @@ describe("feedwater panel", () => {
     ])
   })
 
-  it("has a placeholder for the feedwater valve", () => {
+  it("turns the feedwater valve from 0 to 100 % in steps of 0.1", () => {
     show()
     const valve = plate("Feedwater valve")
-    expect(valve.getByText("Not installed yet")).toBeTruthy()
+    const knob = valve.getByRole("slider", { name: "Feedwater valve knob" })
+    expect(knob.getAttribute("aria-valuemin")).toBe("0")
+    expect(knob.getAttribute("aria-valuemax")).toBe("100")
     expect(valve.queryByRole("button")).toBeNull()
+    fireEvent.keyDown(knob, { key: "ArrowRight" })
+    fireEvent.keyUp(knob, { key: "ArrowRight" })
+    expect(sent()).toEqual([
+      { type: "setFeedwaterValveOpening", percent: 7.8, held: true },
+      { type: "releaseFeedwaterKnob" },
+    ])
   })
 })

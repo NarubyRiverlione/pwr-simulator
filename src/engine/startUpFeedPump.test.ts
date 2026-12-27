@@ -41,7 +41,7 @@ describe("start-up feed pump", () => {
   })
 
   it("logs each switching, and one flow for a turn of the knob", () => {
-    const engine = createEngine("hot-standby")
+    const engine = createEngine("power-10")
     for (const on of [true, true, false]) engine.send({ type: "switchStartUpFeedPump", on })
     for (const flow of [0.1, 0.2, 5.3]) engine.send({ type: "setStartUpFeedFlow", flow, held: true })
     engine.send({ type: "releaseStartUpFeedKnob" })
@@ -71,17 +71,20 @@ describe("start-up feed pump", () => {
     expect(snapshot.feedwaterHeating).toBe(0)
   })
 
-  it("leaves the feed pumps to fill in what it does not give", () => {
+  it("adds to what the feedwater valve passes", () => {
     const engine = createEngine("power-10")
+    const valve = engine.snapshot().feedPumpFlow
     feed(engine, 30)
-    const snapshot = run(engine, 900)
+    const snapshot = run(engine, 60)
     expect(snapshot.startUpFeedFlow).toBe(30)
-    expect(snapshot.feedPumpFlow).toBeCloseTo(snapshot.steamFlow - 30, 0)
-    expect(snapshot.feedwaterFlow).toBeCloseTo(snapshot.steamFlow, 0)
+    expect(snapshot.feedPumpFlow).toBeCloseTo(valve, 9)
+    expect(snapshot.feedwaterFlow).toBeCloseTo(valve + 30, 9)
   })
 
   it("gives no water at a level of 100 %, and neither do the feed pumps", () => {
     const engine = createEngine("hot-standby")
+    engine.send({ type: "switchFeedPump", pump: 0, on: true })
+    engine.send({ type: "setFeedwaterValveOpening", percent: 0.5 })
     feed(engine, 30)
     let snapshot = engine.snapshot()
     for (let minute = 0; minute < 300 && snapshot.steamGeneratorLevel < 99.9; minute++)
@@ -91,8 +94,11 @@ describe("start-up feed pump", () => {
     for (let step = 0; step < 600; step++) {
       engine.step()
       snapshot = engine.snapshot()
-      expect(snapshot.feedPumpFlow).toBe(0)
-      if (snapshot.startUpFeedFlow === 0) held += 1
+      // Both paths stop together
+      if (snapshot.startUpFeedFlow === 0) {
+        expect(snapshot.feedPumpFlow).toBe(0)
+        held += 1
+      } else expect(snapshot.feedPumpFlow).toBeGreaterThan(0)
     }
     expect(held).toBeGreaterThan(0)
     expect(snapshot.startUpFeedPump).toBe(true)

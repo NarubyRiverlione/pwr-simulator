@@ -1,5 +1,6 @@
 import { feedwaterEnthalpy } from "./feedwater.ts"
 import { describe, expect, it } from "vitest"
+import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
 import { PRESETS } from "./presets.ts"
@@ -188,12 +189,12 @@ describe("rod withdrawal block", () => {
     engine.send({ type: "switchBypassOverride", on: true })
     engine.send({ type: "setBypassMode", mode: "manual" })
     engine.send({ type: "setBypassOpening", percent: 25 })
-    expect(run(engine, 36).coolantAverage).toBeLessThan(288)
+    expect(runHolding(engine, 36).coolantAverage).toBeLessThan(288)
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: false, reason: COLD_BLOCK })
     expect(engine.snapshot().status).toContain(COLD_BLOCK)
     // Pump heat alone warms it again
     engine.send({ type: "setBypassOpening", percent: 0 })
-    expect(run(engine, 200).coolantAverage).toBeGreaterThan(288)
+    expect(runHolding(engine, 200).coolantAverage).toBeGreaterThan(288)
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: true })
     expect(engine.snapshot().status).not.toContain(COLD_BLOCK)
   })

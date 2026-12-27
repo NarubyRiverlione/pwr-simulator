@@ -1,6 +1,7 @@
 /**
  * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
- * `pnpm sim <name>` draws them (ADR 0009).
+ * `pnpm sim <name>` draws them (ADR 0009). Where steam is made the operator also holds the level of the steam
+ * generators (ADR 0015), but for the scenarios in which the feedwater is lost.
  */
 import {
   approach,
@@ -10,6 +11,8 @@ import {
   diluteShutDown,
   heatUp,
   heatUpWithoutVacuum,
+  holding,
+  holdLevelAfterLeaving,
   loseAndRestorePressureControl,
   drainCondensate,
   loseCoolingWater,
@@ -20,6 +23,7 @@ import {
   raise,
   raiseOnNaturalCirculation,
   raisePastBypass,
+  raiseToHandOver,
   scramAndRestart,
   shutBypass,
   startPumps,
@@ -66,6 +70,9 @@ export const RELIEF_COOL_DOWN_SECONDS = 5 * HOUR
 // The steam relief valve opens after about an hour and a quarter; then some twenty minutes to settle
 export const PAST_BYPASS_SECONDS = 6000
 
+// About 10 % comes after some twenty minutes, and is then held
+export const HAND_OVER_SECONDS = HOUR / 2
+
 const named = (name: string, description: string, scenario: Scenario): NamedScenario => ({
   name,
   description,
@@ -100,53 +107,63 @@ export const SCENARIOS = {
   "heat-up": named("heat-up", "Golden: heat up from cold shutdown to hot standby on pump heat", {
     preset: "cold-shutdown",
     seconds: 15 * HOUR,
-    operate: heatUp,
+    operate: holding(heatUp),
   }),
   "pull-vacuum": named("pull-vacuum", "Golden: pull the vacuum from cold", {
     preset: "cold-shutdown",
     seconds: 1.5 * HOUR,
-    operate: pullVacuum,
+    operate: holding(pullVacuum),
   }),
   "approach-to-critical": named("approach-to-critical", "Golden: approach to critical from hot standby", {
     preset: "hot-standby",
     seconds: 2700,
-    operate: approach,
+    operate: holding(approach),
   }),
   "dilute-to-critical": named("dilute-to-critical", "Golden: approach to critical by dilution", {
     preset: "hot-standby",
     seconds: 4200,
-    operate: approachByDilution,
+    operate: holding(approachByDilution),
   }),
   "raise-power": named("raise-power", "Golden: raise power from critical to about 30 %", {
     preset: "critical",
     seconds: HOUR,
-    operate: raise,
+    operate: holding(raise),
   }),
   "scram-restart": named("scram-restart", "Golden: 3 hours to about 30 %, scram and restart", {
     preset: "critical",
     seconds: SCRAM_AT + END_AFTER,
-    operate: scramAndRestart(SCRAM_AT, RESTART_AFTER),
+    operate: holding(scramAndRestart(SCRAM_AT, RESTART_AFTER)),
   }),
   "start-up": named("start-up", "Golden: cold shutdown to about 30 % in one session", {
     preset: "cold-shutdown",
     seconds: START_UP_SECONDS,
-    operate: startUp,
+    operate: holding(startUp),
     compareSpeeds: false,
   }),
   "start-up-short": named("start-up-short", "Golden: hot standby to about 30 % with the start-up operator", {
     preset: "hot-standby",
     seconds: SHORT_START_UP_SECONDS,
-    operate: startUp,
+    operate: holding(startUp),
   }),
   "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
     preset: "power-10",
     seconds: HOUR,
-    operate: takeMoreSteam,
+    operate: holding(takeMoreSteam),
   }),
+  "level-by-hand": named("level-by-hand", "Golden: the level held by hand at 10 % for an hour", {
+    preset: "power-10",
+    seconds: HOUR,
+    operate: holdLevelAfterLeaving,
+  }),
+  "feed-hand-over": named(
+    "feed-hand-over",
+    "Golden: from 1 % to 10 %, handed over from the start-up feed pump to the feed pumps",
+    { preset: "power-1", seconds: HAND_OVER_SECONDS, operate: holding(raiseToHandOver) },
+  ),
   "lower-setpoint": named("lower-setpoint", "Golden: bypass setpoint lowered with the reactor shut down", {
     preset: "hot-standby",
     seconds: HOUR,
-    operate: lowerSetpoint,
+    operate: holding(lowerSetpoint),
   }),
   "cool-down": named(
     "cool-down",
@@ -154,14 +171,14 @@ export const SCENARIOS = {
     {
       preset: "hot-standby",
       seconds: COOL_DOWN_SECONDS,
-      operate: coolDown,
+      operate: holding(coolDown),
       compareSpeeds: false,
     },
   ),
   "cool-down-short": named("cool-down-short", "Golden: the first 20 minutes of the cooldown", {
     preset: "hot-standby",
     seconds: 1200,
-    operate: coolDown,
+    operate: holding(coolDown),
   }),
   "relief-cool-down": named(
     "relief-cool-down",
@@ -169,24 +186,24 @@ export const SCENARIOS = {
     {
       preset: "hot-standby",
       seconds: RELIEF_COOL_DOWN_SECONDS,
-      operate: coolDownOnRelief,
+      operate: holding(coolDownOnRelief),
       compareSpeeds: false,
     },
   ),
   "relief-cool-down-short": named(
     "relief-cool-down-short",
     "Golden: the first half hour of the cooldown on the steam relief valves",
-    { preset: "hot-standby", seconds: 1800, operate: coolDownOnRelief },
+    { preset: "hot-standby", seconds: 1800, operate: holding(coolDownOnRelief) },
   ),
   "bypass-shut-off": named("bypass-shut-off", "Edge: the bypass opened far at 10 % until it shuts off", {
     preset: "power-10",
     seconds: HOUR,
-    operate: openBypassFar,
+    operate: holding(openBypassFar),
   }),
   "heat-up-no-vacuum": named("heat-up-no-vacuum", "Edge: heat up without a vacuum", {
     preset: "cold-shutdown",
     seconds: 15 * HOUR,
-    operate: heatUpWithoutVacuum,
+    operate: holding(heatUpWithoutVacuum),
     compareSpeeds: false,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
@@ -197,12 +214,12 @@ export const SCENARIOS = {
   "continuous-withdrawal": named("continuous-withdrawal", "Edge: rods withdrawn until block and scram", {
     preset: "hot-standby",
     seconds: 2100,
-    operate: withdrawContinuously,
+    operate: holding(withdrawContinuously),
   }),
   "preset-changes": named("preset-changes", "Edge: another preset loaded during a run", {
     preset: "cold-shutdown",
     seconds: 600,
-    operate: swapPreset,
+    operate: holding(swapPreset),
   }),
   "pressure-control-off": named("pressure-control-off", "Edge: pressure control switched off and on", {
     preset: "cold-shutdown",
@@ -227,35 +244,39 @@ export const SCENARIOS = {
   "dilution-rods-in": named("dilution-rods-in", "Edge: dilution with all rods in until the alarm", {
     preset: "hot-standby",
     seconds: 3 * HOUR,
-    operate: diluteShutDown(60_000),
+    operate: holding(diluteShutDown(60_000)),
     compareSpeeds: false,
   }),
   "scram-bypass-shut": named("scram-bypass-shut", "Edge: scram at about 30 % with the bypass shut", {
     preset: "critical",
     seconds: BYPASS_SHUT_AT + 900,
-    operate: shutBypass(BYPASS_SHUT_AT, true),
+    operate: holding(shutBypass(BYPASS_SHUT_AT, true)),
   }),
   "bypass-shut": named("bypass-shut", "Edge: the bypass shut by hand at about 30 %", {
     preset: "critical",
     seconds: BYPASS_SHUT_AT + 900,
-    operate: shutBypass(BYPASS_SHUT_AT, false),
+    operate: holding(shutBypass(BYPASS_SHUT_AT, false)),
   }),
   "bypass-limit": named("bypass-limit", "Edge: power raised past what the bypass takes", {
     preset: "critical",
     seconds: PAST_BYPASS_SECONDS,
-    operate: raisePastBypass,
+    operate: holding(raisePastBypass),
   }),
   "cooling-water-lost": named(
     "cooling-water-lost",
     "Edge: the cooling water pumps lost one by one at about 30 %",
-    { preset: "critical", seconds: COOLING_LOST_AT + 1260, operate: loseCoolingWater(COOLING_LOST_AT) },
+    {
+      preset: "critical",
+      seconds: COOLING_LOST_AT + 1260,
+      operate: holding(loseCoolingWater(COOLING_LOST_AT)),
+    },
   ),
   "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
     preset: "power-10",
     // Hotwell and deaerator empty after about two hours and twenty minutes; the steam generators then boil down until
     // the session ends, dry
     seconds: 8790,
-    operate: drainCondensate,
+    operate: holding(drainCondensate),
   }),
   "condensate-pumps-stopped": named(
     "condensate-pumps-stopped",
@@ -276,17 +297,17 @@ export const SCENARIOS = {
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,
-    operate: losePump(PUMP_LOST_AT),
+    operate: holding(losePump(PUMP_LOST_AT)),
   }),
   "low-flow-delta-t": named("low-flow-delta-t", "Edge: power raised on natural circulation below 10 %", {
     preset: "power-1",
     seconds: 720,
-    operate: raiseOnNaturalCirculation,
+    operate: holding(raiseOnNaturalCirculation),
   }),
   "pumps-tripped": named("pumps-tripped", "Edge: all pumps tripped at full power, then the scram reset", {
     preset: "power-100",
     seconds: 300,
-    operate: tripAllPumps,
+    operate: holding(tripAllPumps),
   }),
 } satisfies Record<string, NamedScenario>
 

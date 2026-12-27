@@ -2,7 +2,7 @@
 
 **Status: accepted, built in M2.2: the condenser and its temperature and pressure, the four cooling water pumps, the air and the three vacuum pumps, the condenser shut-off on lost cooling water and on condenser pressure, the warning on that pressure, the steam relief valves by hand, the page "Condenser" with a placeholder for the condensate pumps of M2.3, the hotwell and condensate storage tank with makeup and reject and their warnings, the session limit "Steam generators dry", and the feedwater heating with the energy balance of the secondary side.** Changes the bypass and the steam relief valves of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md), and adds a session limit to [ADR 0007](0007-protections-alarms-and-session-limits.md). Values and sources are in [the research](../research/condenser-and-hotwell.md); (A) marks an assumed value.
 
-Until now the bypass steam left the model and matching feedwater appeared. In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
+Until now the bypass steam left the model and matching feedwater appeared. That automatic feedwater stayed in M2.2, drawing on the hotwell; [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) replaced it by the feedwater valve, set by hand (M2.3). In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
 
 ## Condenser
 

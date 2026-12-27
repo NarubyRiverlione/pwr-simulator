@@ -1,6 +1,6 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps and the start-up feed pump, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
@@ -17,11 +17,14 @@ import {
   createHighPressureHeater,
   feedwaterHeating,
   feedwaterTemperature,
+  FULL_LOAD_STEAM,
   steamFlowFor,
   tabledFeedwaterEnthalpy,
 } from "./feedwater.ts"
 import { createFeedPumps } from "./feedPumps.ts"
 import type { FeedPumpsReadout } from "./feedPumps.ts"
+import { createFeedwaterValve, FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
+import type { FeedwaterValveReadout } from "./feedwaterValve.ts"
 import { createHotwell, TANK_TEMPERATURE, WATER_HEAT } from "./hotwell.ts"
 import type { HotwellReadout, HotwellValve, ValveSwitch } from "./hotwell.ts"
 import {
@@ -78,6 +81,7 @@ export type PrimaryReadout = Pick<
   CondensatePumpsReadout &
   DeaeratorReadout &
   FeedPumpsReadout &
+  FeedwaterValveReadout &
   StartUpFeedReadout &
   SteamValvesReadout &
   Pick<PlantState, "pressureControl"> & {
@@ -184,12 +188,17 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
   // A heated deaerator starts at the temperature of the preset's load
   const heatedTo = start.deaeratorHeating ? deaeratorTarget(start.power / 100) : null
+  // kJ/kg of the water of the start-up feed pump
+  const startUpEnthalpy = WATER_HEAT * TANK_TEMPERATURE
   // Where the setpoint is reached, the bypass stands open enough to take what arrives, as far as it can
-  const needed = steamFlowFor(atStart, held.steamEnthalpy, heatedTo ?? 0) / BYPASS_RATED_FLOW
+  const wanted = start.startUpFeedPump
+    ? (atStart * 1000) / (held.steamEnthalpy - startUpEnthalpy)
+    : steamFlowFor(atStart, held.steamEnthalpy, heatedTo ?? 0)
+  const needed = wanted / BYPASS_RATED_FLOW
   const bypass = createBypass(boiling < start.coolantAverage ? needed : 0, record)
   bypass.sense(start.coolantAverage)
   const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
-  const steamGenerator = createSteamGenerator(boiling, leaving)
+  const steamGenerator = createSteamGenerator(boiling, leaving, start.startUpFeedPump)
   // The bypass valve takes no heat out of the steam
   const toCondenser = (pressure: number) => ({
     flow: bypassFlow(bypass.opening(), pressure),
@@ -209,8 +218,15 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     heating: start.deaeratorHeating,
   })
   const feedPumps = createFeedPumps(start.feedPumps)
-  const startUpFeedPump = createStartUpFeedPump(start.startUpFeedPump, record)
-  let startUpFeedFlow = 0
+  // At rest the path that runs gives the steam that the heat arriving makes, off the steps of its knob, so that the flows
+  // are in balance. That is what leaves, but at full load, where the bypass alone cannot take it: there the valve gives the
+  // steam of full load, which is what the condensate pumps of that preset pass
+  const bySmallPump = start.startUpFeedPump ? wanted : 0
+  const byValve =
+    !start.startUpFeedPump && start.feedPumps.includes(true) ? Math.min(wanted, FULL_LOAD_STEAM) : 0
+  const startUpFeedPump = createStartUpFeedPump(start.startUpFeedPump, record, bySmallPump)
+  const feedwaterValve = createFeedwaterValve((byValve / FEEDWATER_VALVE_FLOW) * 100, record)
+  let startUpFeedFlow = bySmallPump
   const heater = createHighPressureHeater(leaving)
   const steamValves = createSteamValves(record)
   let loop: LoopState = loopAtRest(
@@ -228,7 +244,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   let feedTemperature = heater.outlet(deaerator.temperature())
   // At rest the deaerator warms what comes in, where its load asks for the temperature it has
   const atRest = () => {
-    const flow = steamGenerator.readout().feedwaterFlow
+    const flow = steamGenerator.readout().feedPumpFlow
     const held = heatedTo !== null && deaeratorTarget(steamGenerator.load()) >= heatedTo
     const warmed = held ? warming(flow, condenser.temperature(), heatedTo) : 0
     return warmed + feedwaterHeating(flow, tabledFeedwaterEnthalpy(feedTemperature), deaerator.temperature())
@@ -303,14 +319,17 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const capacity = condensatePumps.capacity()
       const beside = Math.min(startUpFeedPump.demand(), hotwell.stock(dt))
       const source = Math.min(hotwell.available(condensed, dt, beside), capacity)
-      const supply = Math.min(deaerator.available(source, dt), feedPumps.capacity())
+      const main = Math.min(feedwaterValve.demand(), feedPumps.capacity(), deaerator.available(source, dt))
       heater.step(bypassed + released, dt)
       feedTemperature = heater.outlet(deaerator.temperature())
       const enthalpy = tabledFeedwaterEnthalpy(feedTemperature)
-      const steamed = steamGenerator.step(heat.steamGenerator, bypassed + released, dt, supply, enthalpy, {
-        flow: beside,
-        enthalpy: WATER_HEAT * TANK_TEMPERATURE,
-      })
+      const steamed = steamGenerator.step(
+        heat.steamGenerator,
+        bypassed + released,
+        dt,
+        { flow: main, enthalpy },
+        { flow: beside, enthalpy: startUpEnthalpy },
+      )
       startUpFeedFlow = steamed.startUp
       const inflow = deaerator.admits(steamed.feedPumps, source, dt)
       const carried = hotwell.step(
@@ -388,6 +407,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     startUpFeedPumpRunning: startUpFeedPump.running,
     setStartUpFeedFlow: startUpFeedPump.setFlow,
     releaseStartUpFeedKnob: startUpFeedPump.release,
+    setFeedwaterValveOpening: feedwaterValve.setOpening,
+    releaseFeedwaterKnob: feedwaterValve.release,
     switchVacuumPump: (pump: number, position: VacuumSwitch) => condenser.switchVacuumPump(pump, position),
     vacuumSwitch: condenser.vacuumSwitch,
     switchHotwellValve: (valve: HotwellValve, position: ValveSwitch) => hotwell.switchValve(valve, position),
@@ -460,6 +481,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         ...feedPumps.readout(),
         ...startUpFeedPump.readout(),
         startUpFeedFlow,
+        ...feedwaterValve.readout(),
         ...steamValves.readout(),
         feedwaterHeating: heating,
         feedwaterTemperature: feedTemperature,
