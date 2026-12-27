@@ -24,17 +24,18 @@ describe("feed pumps", () => {
   })
 
   it.each([
-    ["cold-shutdown", 1],
-    ["hot-standby", 1],
-    ["critical", 1],
-    ["power-1", 1],
-    ["power-10", 1],
-    ["power-100", 2],
-  ] as const)("runs in %s: %i, without the start-up feed pump", (preset, running) => {
+    ["cold-shutdown", 0, false],
+    ["hot-standby", 0, true],
+    ["critical", 0, true],
+    ["power-1", 0, true],
+    ["power-10", 1, false],
+    ["power-100", 2, false],
+  ] as const)("runs in %s: %i, with the start-up feed pump: %s", (preset, running, startUp) => {
     const snapshot = createEngine(preset).snapshot()
     expect(snapshot.feedPumps).toEqual([0, 1].map((pump) => pump < running))
-    expect(snapshot.startUpFeedPump).toBe(false)
-    expect(snapshot.startUpFeedFlow).toBe(0)
+    expect(snapshot.startUpFeedPump).toBe(startUp)
+    expect(snapshot.startUpFeedFlow > 0).toBe(startUp)
+    expect(snapshot.feedwaterValveOpening > 0).toBe(running > 0)
   })
 
   it("are started and stopped by hand at once, also cold, and each change is logged", () => {

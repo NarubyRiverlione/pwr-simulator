@@ -57,10 +57,11 @@ describe("edge: scram at about 30 % with the bypass shut by hand", () => {
 
       expect(came).toEqual([
         "SCRAM: manual",
-        // The steam has nowhere else to go. The feedwater of 105 °C or more takes too little to close the valve again
-        "Alarm: Steam relief valve open",
-        // The coolant shrinks after the scram and takes the pressurizer pressure with it
+        // The coolant shrinks after the scram and takes the pressurizer pressure with it. The operator fills the shrunk
+        // steam generators, which takes heat, so that the pressure reaches the relief valve only after that
         "Alarm: Pressurizer pressure low",
+        // The steam has nowhere else to go
+        "Alarm: Steam relief valve open",
       ])
     },
     LIMIT,

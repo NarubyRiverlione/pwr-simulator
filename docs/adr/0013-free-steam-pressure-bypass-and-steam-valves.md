@@ -2,7 +2,7 @@
 
 **Status: accepted, built in M2.1: the free steam pressure, the bypass valve in automatic with its setpoint and in manual, the knob that sets both, the steam relief and safety valves with their alarms, the feedwater temperature that follows the load, the low temperature shut-off with its override, and the two alarms of the bypass.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
 
-Until now the steam generator held a set pressure and made whatever steam flow that took. In M2.1 the pressure becomes a result: the valves set the steam flow, and the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Feedwater stays automatic, at a temperature that follows the steam flow, and the steam that leaves is gone from the model.
+Until now the steam generator held a set pressure and made whatever steam flow that took. In M2.1 the pressure becomes a result: the valves set the steam flow, and the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Feedwater stays automatic, at a temperature that follows the steam flow, and the steam that leaves is gone from the model. [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) has since replaced the automatic feedwater by pumps and a feedwater valve set by hand (M2.3).
 
 ## Steam generator
 

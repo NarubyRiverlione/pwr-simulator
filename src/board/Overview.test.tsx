@@ -28,6 +28,7 @@ const snapshot: Snapshot = {
   coolingWaterPumps: [true, false],
   vacuumPumps: [false, true],
   condensatePumps: [true, false, false],
+  feedPumps: [true, false],
   makeupSwitch: "shut",
   makeupFlow: 0,
   rejectSwitch: "shut",
@@ -153,8 +154,13 @@ describe("secondary overview", () => {
     expect(screen.queryByRole("link", { name })).toBeNull()
   })
 
-  it("has the feed pumps and the start-up feed pump, but not yet the feedwater valve", () => {
-    show(SECONDARY, { feedPumps: [true, false], startUpFeedPump: false })
+  it("has the feed pumps, the start-up feed pump and the feedwater valve with its flow and opening", () => {
+    show(SECONDARY, {
+      feedPumps: [true, false],
+      startUpFeedPump: false,
+      feedwaterValveOpening: 6.94,
+      feedwaterFlow: 158.6,
+    })
     const pump = (name: string) => screen.getByRole("link", { name }).querySelector(".pump")
     const at = (name: string) => [pump(name)?.getAttribute("cx"), pump(name)?.getAttribute("cy")]
     expect(at("Feed pump 1: running")).toEqual(["555", "510"])
@@ -163,7 +169,17 @@ describe("secondary overview", () => {
     expect(pump("Feed pump 1: running")?.classList).toContain("running")
     expect(pump("Start-up feed pump: off")?.classList).not.toContain("running")
     expect(document.querySelector('path[d="M1360 485 V562 H60 V465"]')).not.toBeNull()
-    expect(diagram().queryByText(/feedwater/i)).toBeNull()
+    const valve = screen.getByRole("link", { name: "Feedwater valve: open" }).querySelector(".valve")
+    expect(valve?.getAttribute("d")?.startsWith("M270 510 ")).toBe(true)
+    for (const [name, x, text] of [
+      ["Feedwater flow", "190", "159 kg/s"],
+      ["Feedwater valve", "320", "6.9 %"],
+    ] as const) {
+      const value = diagram().getByRole("group", { name })
+      const screenAt = value.querySelector(".screen")
+      expect([screenAt?.getAttribute("x"), screenAt?.getAttribute("y")]).toEqual([x, "430"])
+      expect(value.querySelector(".readout")?.textContent).toBe(text)
+    }
   })
 
   it("shows by colour which valves and pumps are open or running", () => {
@@ -222,6 +238,7 @@ describe("both overviews", () => {
     [SECONDARY, "Feed pump 1: running", "Feedwater"],
     [SECONDARY, "Feed pump 2: off", "Feedwater"],
     [SECONDARY, "Start-up feed pump: off", "Feedwater"],
+    [SECONDARY, "Feedwater valve: shut", "Feedwater"],
   ] as [string, string, string][])("on %s the part %s opens %s", async (page, part, heading) => {
     show(page)
     expect(await follow(part)).toBe(heading)

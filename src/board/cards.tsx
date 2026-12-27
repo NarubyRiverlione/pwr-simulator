@@ -85,14 +85,14 @@ const HEAT_UP = (
     rows={[
       ["1", "Pressure control on", "Pressure at 25 bar or more"],
       ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-      ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
-      ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
-      ["5", "Start a condensate pump", "Feedwater can follow the steam"],
-      ["6", "Switch the deaerator heating on", "Deaerator at 105 °C"],
-      ["7", "RHR off", "Coolant average starts to rise"],
-      ["8", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ["3", "Cooling water and vacuum on", "Condenser below 150 mbar"],
+      ["4", "Condensate pump, heating on", "Deaerator at 105 °C"],
+      ["5", "RHR off", "Coolant average starts to rise"],
+      ["6", "Level: start-up feed pump", "Steam generator level 33 %"],
+      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ["8", "Start-up flow = steam flow", "About 5 kg/s, level steady"],
     ]}
-    marked="7"
+    marked="5"
   />
 )
 

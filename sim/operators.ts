@@ -2,8 +2,13 @@
  * The scripted operators of the named scenarios. They keep nothing of their own and go by the snapshot alone, as the
  * runner replays a scenario at changing playback speeds.
  */
-import { BYPASS_SETPOINT_RANGE } from "../src/engine/index.ts"
-import type { Command, CommandResult, ScramId, Snapshot } from "../src/engine/index.ts"
+import {
+  BYPASS_SETPOINT_RANGE,
+  FEEDWATER_VALVE_FLOW,
+  START_UP_FEED_MOST,
+  STEP_SECONDS,
+} from "../src/engine/index.ts"
+import type { Command, CommandResult, Engine, ScramId, Snapshot } from "../src/engine/index.ts"
 import { saturationPressure, saturationTemperature } from "../src/engine/water/index.ts"
 
 export type Send = (command: Command) => CommandResult
@@ -95,6 +100,65 @@ export const scramAndRestart =
       if (Object.values(snapshot.rods).every((groups) => groups.every((percent) => percent === 0)))
         send({ type: "resetScram" })
     } else if (time >= scramAt + restartAfter) approach(snapshot, send)
+  }
+
+// Seconds from one look at the level to the next: what a person at the knobs can keep up (A)
+export const LEVEL_EVERY = 10
+// kg/s more feedwater than steam for each percent the level is below its program, so that it comes back in minutes (A)
+const FLOW_PER_PERCENT = 10
+// kg/s of feedwater wanted above which the operator hands over to the feed pumps, about 2 % power, and below which the
+// start-up feed pump takes over again (A)
+const TO_FEED_PUMPS = 28
+const TO_START_UP = 20
+
+const onTheKnob = (value: number, most: number) => Math.min(Math.max(Math.round(value * 10) / 10, 0), most)
+
+// Sets the start-up feed pump to this many kg/s and runs it
+function feedByStartUp(snapshot: Snapshot, send: Send, flow: number) {
+  const set = onTheKnob(flow, START_UP_FEED_MOST)
+  if (snapshot.startUpFeedSetting !== set) send({ type: "setStartUpFeedFlow", flow: set })
+  if (!snapshot.startUpFeedPump && set > 0) send({ type: "switchStartUpFeedPump", on: true })
+}
+
+function setValve(snapshot: Snapshot, send: Send, percent: number) {
+  const opening = onTheKnob(percent, 100)
+  if (snapshot.feedwaterValveOpening !== opening) send({ type: "setFeedwaterValveOpening", percent: opening })
+}
+
+// Holds the level on its program from what the board shows: as much feedwater as steam, and more or less for how far the
+// level is off. Small flows go by the start-up feed pump, larger ones through the feedwater valve
+export const holdLevel: Operate = (snapshot, send) => {
+  if (Math.round(snapshot.plantTime) % LEVEL_EVERY !== 0) return
+  const off = snapshot.programmedLevel - snapshot.steamGeneratorLevel
+  const wanted = Math.max(snapshot.steamFlow + FLOW_PER_PERCENT * off, 0)
+  const onValve = snapshot.feedwaterValveOpening > 0
+  if (wanted > (onValve ? TO_START_UP : TO_FEED_PUMPS)) {
+    if (!snapshot.feedPumps.includes(true)) send({ type: "switchFeedPump", pump: 0, on: true })
+    if (snapshot.startUpFeedPump) send({ type: "switchStartUpFeedPump", on: false })
+    // The valve by how far the flow is from what is wanted
+    const more = ((wanted - snapshot.feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
+    setValve(snapshot, send, snapshot.feedwaterValveOpening + more)
+  } else {
+    setValve(snapshot, send, 0)
+    feedByStartUp(snapshot, send, wanted)
+  }
+}
+
+// Steps an engine with this operator at the level, for tests that run a plant for a while without a scenario
+export function runHolding(engine: Engine, seconds: number): Snapshot {
+  for (let second = 0; second < seconds; second++) {
+    holdLevel(engine.snapshot(), engine.send)
+    for (let step = 0; step < 1 / STEP_SECONDS; step++) engine.step()
+  }
+  return engine.snapshot()
+}
+
+// An operator who does this and holds the level of the steam generators beside it
+export const holding =
+  (operate?: Operate): Operate =>
+  (snapshot, send) => {
+    operate?.(snapshot, send)
+    holdLevel(snapshot, send)
   }
 
 const startCoolingWater: Operate = (snapshot, send) => {
@@ -278,6 +342,10 @@ export const openBypassFar: Operate = (snapshot, send) => {
 // K the saturation temperature of the setpoint is lowered by each time, and the seconds between: 48 K/h
 const COOL_STEP = 8
 const COOL_EVERY = 600
+// The last step is smaller, as residual heat removal is about to take over: below this coolant average in °C, by this
+// many K. The cold water of the start-up feed pump takes more heat, which puts the bypass near its limit on a full step
+const COOL_END = 180
+const COOL_STEP_END = 4
 // bar: the lowest setpoint
 const LOWEST_SETPOINT = BYPASS_SETPOINT_RANGE[0]
 
@@ -291,7 +359,8 @@ export const coolDown: Operate = (snapshot, send) => {
   }
   if (Math.round(snapshot.plantTime) % COOL_EVERY !== BY_HAND_AT) return
   if (!snapshot.bypassOverride) send({ type: "switchBypassOverride", on: true })
-  const next = saturationPressure(saturationTemperature(snapshot.bypassSetpoint) - COOL_STEP)
+  const step = snapshot.coolantAverage < COOL_END ? COOL_STEP_END : COOL_STEP
+  const next = saturationPressure(saturationTemperature(snapshot.bypassSetpoint) - step)
   send({ type: "setBypassSetpoint", bar: Math.max(next, LOWEST_SETPOINT) })
 }
 

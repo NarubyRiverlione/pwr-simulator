@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { holdLevel } from "../../../sim/operators.ts"
 import { VALVE_ALARM } from "./alarms.ts"
 import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
@@ -216,6 +217,7 @@ function raise(engine: Engine, to: number, blocks: readonly ScramId[], done: () 
     if (reactivity < target - 1 && !rising) engine.send({ type: "moveRods", direction: "out" })
     else if (reactivity > target + 5) engine.send({ type: "moveRods", direction: "in" })
     else engine.send({ type: "releaseRods" })
+    holdLevel(engine.snapshot(), engine.send)
     run(engine, 1)
   }
 }

@@ -89,7 +89,7 @@ The bottom of the condenser, where the water collects and the condensate pumps d
 A pump that sends water from the hotwell to the deaerator. Reject gets what the deaerator leaves.
 
 **Deaerator**:
-The heated tank between the condensate pumps and the feedwater. Its heating is switched on or off; the pressure above its water follows from its temperature.
+The heated tank between the condensate pumps and the feed pumps. Its heating is switched on or off; the pressure above its water follows from its temperature.
 
 **Feed pump**:
 A pump that sends water from the deaerator to the steam generators.
@@ -98,6 +98,9 @@ _Avoid_: Main feedwater pump
 **Start-up feed pump**:
 The small pump that feeds the steam generators from the condensate storage tank.
 _Avoid_: Auxiliary feedwater pump, which names a safety system
+
+**Feedwater valve**:
+The valve that sets how much water of the feed pumps goes into the steam generators. It is set by hand only, and with it the operator holds the steam generator level.
 
 **High pressure heater**:
 What warms the feedwater after the feed pumps, by itself and a little behind the steam flow.

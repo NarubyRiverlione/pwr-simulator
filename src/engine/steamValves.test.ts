@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { feedwaterEnthalpy } from "./feedwater.ts"
 import { createSteamGenerator } from "./steamGenerator.ts"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "./steamValves.ts"
 
@@ -61,7 +62,10 @@ describe("steam relief valves at the atmosphere", () => {
     // At rest at the load of the steam that the heat boils off
     const generator = createSteamGenerator(101, (heat * 1000) / 2550)
     const valves = openByHand()
-    const step = () => generator.step(heat, valves.step(generator.pressure()), 0.1)
+    // Set by hand to what the heat boils off, from feedwater at its coldest
+    const boiled = (heat * 1000) / 2550
+    const feed = { flow: boiled, enthalpy: feedwaterEnthalpy(boiled) }
+    const step = () => generator.step(heat, valves.step(generator.pressure()), 0.1, feed)
     expect(generator.pressure()).toBeGreaterThan(1.04)
     for (let i = 0; i < 36_000; i++) step()
     const seen = Array.from({ length: 6000 }, () => {
@@ -71,7 +75,7 @@ describe("steam relief valves at the atmosphere", () => {
     const spread = (values: number[]) => Math.max(...values) - Math.min(...values)
     const pressures = seen.map(({ pressure }) => pressure)
     // The board shows 0.1 bar
-    // Without heat the level program still draws a little colder feedwater, which holds it just below 1.013 bar
+    // Without heat nothing flows, and it settles at about the atmosphere
     expect(Math.min(...pressures)).toBeGreaterThan(heat === 0 ? 1.012 : 1.013)
     expect(Math.max(...pressures)).toBeLessThan(1.015)
     // The board shows whole kg/s

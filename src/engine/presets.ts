@@ -104,8 +104,9 @@ const HOT = {
   vacuumSwitches: ["on", "on", "standby"] as const,
   condensatePumps: [true, false, false],
   deaeratorHeating: true,
-  feedPumps: [true, false],
-  startUpFeedPump: false,
+  // Up to 1 % the start-up feed pump feeds; its flow, and the opening of the valve above that, follow from the steam
+  feedPumps: [false, false],
+  startUpFeedPump: true,
   residualHeatRemoval: false,
 }
 
@@ -141,7 +142,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     vacuumSwitches: ["off", "off", "off"],
     condensatePumps: [false, false, false],
     deaeratorHeating: false,
-    feedPumps: [true, false],
+    feedPumps: [false, false],
     startUpFeedPump: false,
     residualHeatRemoval: true,
   },
@@ -155,7 +156,12 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   }),
   // The two other startup scrams can only be blocked above 10 %
   "power-1": atPower(1, ["source-range"]),
-  "power-10": atPower(10, ["source-range"]),
+  "power-10": { ...atPower(10, ["source-range"]), feedPumps: [true, false], startUpFeedPump: false },
   // Full load takes two condensate pumps and both feed pumps
-  "power-100": { ...atFullPower, condensatePumps: [true, true, false], feedPumps: [true, true] },
+  "power-100": {
+    ...atFullPower,
+    condensatePumps: [true, true, false],
+    feedPumps: [true, true],
+    startUpFeedPump: false,
+  },
 }

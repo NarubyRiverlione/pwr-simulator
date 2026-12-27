@@ -1,6 +1,6 @@
 /**
  * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
- * hotwell through the deaerator, the feed pumps and the high pressure heater, the start-up feed pump from the storage tank, and greyed out what epic 3 brings.
+ * hotwell through the deaerator, the feed pumps, the high pressure heater and the feedwater valve, the start-up feed pump from the storage tank, and greyed out what epic 3 brings.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -175,6 +175,16 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         <rect className="body" x={375} y={485} width={110} height={50} rx={8} />
         <Name x={430} y={506} lines={["High pressure", "heater"]} className="name small" />
       </PartLink>
+
+      <PartLink page="feedwater" name={`Feedwater valve: ${state(snapshot.feedwaterValveOpening > 0)}`}>
+        <Valve x={270} y={510} open={snapshot.feedwaterValveOpening > 0} />
+      </PartLink>
+      <Value x={190} y={430} name="Feedwater flow">
+        {`${snapshot.feedwaterFlow.toFixed(0)} kg/s`}
+      </Value>
+      <Value x={320} y={430} name="Feedwater valve">
+        {`${snapshot.feedwaterValveOpening.toFixed(1)} %`}
+      </Value>
 
       {/* The condensate pumps, on the feedwater line */}
       <Name x={930} y={405} lines={["Condensate pumps"]} />

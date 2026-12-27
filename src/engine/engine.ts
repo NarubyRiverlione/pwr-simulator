@@ -58,6 +58,9 @@ export type Command =
   // kg/s. Held while the knob turns, as for the bypass
   | { readonly type: "setStartUpFeedFlow"; readonly flow: number; readonly held?: boolean }
   | { readonly type: "releaseStartUpFeedKnob" }
+  // Percent open. Held while the knob turns
+  | { readonly type: "setFeedwaterValveOpening"; readonly percent: number; readonly held?: boolean }
+  | { readonly type: "releaseFeedwaterKnob" }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -425,6 +428,13 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       }
       case "releaseStartUpFeedKnob":
         primary.releaseStartUpFeedKnob()
+        return OK
+      case "setFeedwaterValveOpening": {
+        const reason = primary.setFeedwaterValveOpening(command.percent, command.held)
+        return noted(reason === null ? OK : refuse(reason))
+      }
+      case "releaseFeedwaterKnob":
+        primary.releaseFeedwaterKnob()
         return OK
       default:
         return undefined

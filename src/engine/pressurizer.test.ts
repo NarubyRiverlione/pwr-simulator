@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
 import { PRESETS } from "./presets.ts"
@@ -179,7 +180,7 @@ describe("pressurizer in the plant", () => {
     const engine = createEngine()
     heatUp(engine)
     for (let half = 0; half < 30; half++) {
-      const snapshot = run(engine, 1800)
+      const snapshot = runHolding(engine, 1800)
       expect(Math.abs(snapshot.pressure - snapshot.pressureSetpoint)).toBeLessThan(3)
       expect(snapshot.alarms).toEqual([])
     }

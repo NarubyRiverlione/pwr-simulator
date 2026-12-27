@@ -14,9 +14,14 @@ export type StartUpFeedReadout = {
   readonly startUpFeedSetting: number
 }
 
-export function createStartUpFeedPump(on: boolean, record: (text: string) => void = () => undefined) {
+// Takes whether it runs and the kg/s set at the start, which need not be on a step of the knob
+export function createStartUpFeedPump(
+  on: boolean,
+  record: (text: string) => void = () => undefined,
+  start = 0,
+) {
   let running = on
-  let setting = 0
+  let setting = start
   const log = createKnobLog(record)
   const settingNow = () => setting
 
