@@ -60,6 +60,23 @@ describe("condenser panel", () => {
     )
   })
 
+  it("reads the temperature and pressure of the deaerator", () => {
+    show({ deaeratorTemperature: 104.96, deaeratorPressure: 1.208 })
+    expect(text("Deaerator temperature")).toBe("105.0 °C")
+    expect(text("Deaerator pressure")).toBe("1.2 bar")
+  })
+
+  it("switches the deaerator heating on and off, with a lamp", () => {
+    show({ deaeratorHeating: false })
+    expect(text("Deaerator heating lamp")).toBe("Off")
+    const heating = within(screen.getByRole("group", { name: "Deaerator heating" }))
+    expect(heating.getByRole("button", { name: "OFF" }).getAttribute("aria-pressed")).toBe("true")
+    for (const name of ["ON", "OFF"]) fireEvent.click(heating.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      [true, false].map((on) => ({ type: "switchDeaeratorHeating", on })),
+    )
+  })
+
   it("reads the condenser pressure on a scale, its temperature and the cooling water flow", () => {
     show()
     expect(text("Condenser pressure")).toBe("25 mbar")

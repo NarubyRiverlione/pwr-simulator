@@ -1,8 +1,8 @@
 /**
  * The condenser panel (ADR 0015): a column per vessel. The condenser with its pressure and temperature, the vacuum pumps
  * with the lamp of the condenser shut-off and the cooling water pumps; the hotwell with the storage tank, the makeup and
- * reject valves and the condensate pumps; and the deaerator with its valve, over which the
- * reference card opens, and the feedwater heating.
+ * reject valves and the condensate pumps; and the deaerator with its temperature, pressure, valve and heating, over
+ * which the reference card opens, and the feedwater heating.
  */
 import type { Command, Snapshot, ValveSwitch } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
@@ -182,6 +182,10 @@ export function CondenserPanel({
               />
             </Reading>
           </div>
+          <div className="readings">
+            <Reading name="Deaerator temperature" value={`${snapshot.deaeratorTemperature.toFixed(1)} °C`} />
+            <Reading name="Deaerator pressure" value={`${snapshot.deaeratorPressure.toFixed(1)} bar`} />
+          </div>
           <ValveRow
             name="Deaerator valve"
             label="Valve"
@@ -189,6 +193,20 @@ export function CondenserPanel({
             position={snapshot.deaeratorSwitch}
             switchValve={(position) => send({ type: "switchDeaeratorValve", position })}
           />
+          <div role="group" aria-label="Deaerator heating" className="controls pump-row">
+            <span>Heating</span>
+            <Lamp name="Deaerator heating lamp" lit={snapshot.deaeratorHeating} state={["On", "Off"]} />
+            {[false, true].map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                aria-pressed={snapshot.deaeratorHeating === on}
+                onClick={() => send({ type: "switchDeaeratorHeating", on })}
+              >
+                {on ? "ON" : "OFF"}
+              </button>
+            ))}
+          </div>
           <CardDialog card="heat-up" openCard={openCard} showCard={showCard} />
         </section>
         <section aria-label="Feedwater" className="plate">

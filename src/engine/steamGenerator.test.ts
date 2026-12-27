@@ -81,7 +81,7 @@ describe("hot presets", () => {
   )
 
   // More flow gives warmer feedwater, which takes less heat: a loop through the pressure that must not swing
-  it("settles on a lower setpoint without hunting, the feedwater following the flow at once", () => {
+  it("settles on a lower setpoint without hunting, the feedwater following the flow", () => {
     const engine = createEngine("power-10")
     run(engine, 60)
     engine.send({ type: "setBypassSetpoint", bar: 74 })
@@ -90,8 +90,7 @@ describe("hot presets", () => {
     let turns = 0
     for (let i = 0; i < 36_000; i++) {
       engine.step()
-      const { steamPressure, steamFlow, feedwaterTemperature: temperature } = engine.snapshot()
-      expect(temperature).toBe(feedwaterTemperature(steamFlow))
+      const { steamPressure } = engine.snapshot()
       // Turns of the pressure, leaving out what is below a mbar
       if ((steamPressure - last) * direction < -0.001) {
         direction = -direction
@@ -101,7 +100,9 @@ describe("hot presets", () => {
     }
     // Down to the setpoint, once past it and back
     expect(turns).toBeLessThanOrEqual(2)
-    expect(engine.snapshot().steamPressure).toBeCloseTo(74, 2)
+    const { steamPressure, steamFlow, feedwaterTemperature: temperature } = engine.snapshot()
+    expect(steamPressure).toBeCloseTo(74, 2)
+    expect(temperature).toBeCloseTo(feedwaterTemperature(steamFlow), 3)
   })
 
   it("gives the heat, the limit of the bypass and the room between them in % of full power", () => {
@@ -149,9 +150,9 @@ describe("steam generator", () => {
     // With it what the core gives: nothing to speak of in hot standby, some tens of kW at critical
     const { core } = snapshot.heat
     expect(snapshot.heat.steamGenerator).toBeCloseTo(14 + core, 2)
-    // 14 MW over the 2.59 MJ/kg from feedwater at 41 °C to steam
-    expect(snapshot.steamFlow).toBeCloseTo(5.41, 1)
-    expect(snapshot.feedwaterTemperature).toBeCloseTo(feedwaterTemperature(snapshot.steamFlow), 9)
+    // 14 MW over the 2.32 MJ/kg from feedwater at 105 °C, that of the deaerator, to steam
+    expect(snapshot.steamFlow).toBeCloseTo(6.04, 1)
+    expect(snapshot.feedwaterTemperature).toBeCloseTo(105, 3)
     // The pump heat leaves with the steam, the heaters' with the pressurizer heat loss
     // The core's share grew to its value now, so it lies between none and that for the whole hour
     expect(snapshot.energy.removed).toBeGreaterThan((14 + 0.2277) * 3600 - 0.5)

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { bypassFlow, createBypass } from "../engine/bypass.ts"
 import { COOLING_WATER_FLOW } from "../engine/condenser.ts"
 import { countRateAt, FULL_POWER_MW } from "../engine/core/core.ts"
+import { deaeratorTarget } from "../engine/deaerator.ts"
 import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
 import { flowTarget, PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
@@ -231,10 +232,11 @@ describe("Reference cards", () => {
       ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
       ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
       ["5", "Start a condensate pump", "Feedwater can follow the steam"],
-      ["6", "RHR off", "Coolant average starts to rise"],
-      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ["6", "Switch the deaerator heating on", "Deaerator at 105 °C"],
+      ["7", "RHR off", "Coolant average starts to rise"],
+      ["8", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
     ])
-    expect(rows.map((row) => row.className)).toEqual(["", "", "", "", "", "marked", ""])
+    expect(rows.map((row) => row.className)).toEqual(["", "", "", "", "", "", "marked", ""])
     expect(card(HEAT_UP)?.textContent).toContain(
       "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
     )
@@ -260,7 +262,10 @@ describe("Reference cards", () => {
     // Step 5: cold shutdown has none running, and without one no feedwater enters
     const cold = createEngine("cold-shutdown")
     expect(cold.snapshot().condensatePumps).not.toContain(true)
-    // Step 7
+    // Step 6: cold shutdown has the heating off, and it holds 105 °C without load
+    expect(cold.snapshot().deaeratorHeating).toBe(false)
+    expect(deaeratorTarget(0)).toBe(105)
+    // Step 8
     expect(pressureSetpoint(177)).toBe(26)
     expect(pressureSetpoint(178)).toBeGreaterThan(26)
     expect(pressureSetpoint(createEngine("hot-standby").snapshot().coolantAverage)).toBe(155)

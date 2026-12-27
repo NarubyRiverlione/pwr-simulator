@@ -32,6 +32,7 @@ const snapshot: Snapshot = {
   makeupFlow: 0,
   rejectSwitch: "shut",
   rejectFlow: 0,
+  deaeratorTemperature: 105.04,
 }
 
 const PRIMARY = "#primary-overview"
@@ -131,6 +132,7 @@ describe("secondary overview", () => {
       ["Hotwell level", "Level50.0 %"],
       ["Storage tank content", "Content1234 m³"],
       ["Deaerator level", "Level50.0 %"],
+      ["Deaerator temperature", "Temperature105.0 °C"],
     ] as const)
       expect(value(name)).toBe(text)
   })
@@ -153,7 +155,7 @@ describe("secondary overview", () => {
 
   it("draws nothing of the later tickets of this milestone", () => {
     show(SECONDARY)
-    expect(diagram().queryByText(/level of|\bheater|feed ?pump|feedwater/i)).toBeNull()
+    expect(diagram().queryByText(/level of|feed ?pump|feedwater/i)).toBeNull()
   })
 
   it("shows by colour which valves and pumps are open or running", () => {
@@ -208,6 +210,7 @@ describe("both overviews", () => {
     [SECONDARY, "Condensate pump 3: off", "Condenser"],
     [SECONDARY, "Deaerator", "Condenser"],
     [SECONDARY, "Deaerator valve: shut", "Condenser"],
+    [SECONDARY, "High pressure heater", "Condenser"],
   ] as [string, string, string][])("on %s the part %s opens %s", async (page, part, heading) => {
     show(page)
     expect(await follow(part)).toBe(heading)

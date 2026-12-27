@@ -52,6 +52,7 @@ export type Command =
   | { readonly type: "switchCondensatePump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorValve"; readonly position: ValveSwitch }
+  | { readonly type: "switchDeaeratorHeating"; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -289,6 +290,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(null, changed, `Deaerator valve switched to ${position.toUpperCase()}`)
   }
 
+  const switchDeaeratorHeating = (on: boolean): CommandResult => {
+    const changed = primary.deaeratorHeatingOn() !== on
+    primary.switchDeaeratorHeating(on)
+    return switched(null, changed, `Deaerator heating switched ${on ? "on" : "off"}`)
+  }
+
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
     const changed = primary.inService() !== on
     const reason = primary.switchResidualHeatRemoval(on)
@@ -382,6 +389,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         return noted(switchHotwellValve(command.valve, command.position))
       case "switchDeaeratorValve":
         return noted(switchDeaeratorValve(command.position))
+      case "switchDeaeratorHeating":
+        return noted(switchDeaeratorHeating(command.on))
       default:
         return undefined
     }

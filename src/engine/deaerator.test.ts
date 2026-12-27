@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { createDeaerator, DEAERATOR_VALVE_FLOW, DEAERATOR_VOLUME } from "./deaerator.ts"
+import { bypassFlow } from "./bypass.ts"
+import { createDeaerator, deaeratorTarget, DEAERATOR_VALVE_FLOW, DEAERATOR_VOLUME } from "./deaerator.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
+import { feedwaterTemperature, tabledFeedwaterEnthalpy } from "./feedwater.ts"
 import { PRESET_NAMES } from "./presets.ts"
 import type { PresetId } from "./presets.ts"
 import type { AlarmId } from "./protection/alarms.ts"
+import { atPressure } from "./saturation.ts"
 
 const FULL = DEAERATOR_VOLUME * 1000
 const at = (percent: number) => (percent / 100) * FULL
@@ -28,6 +31,9 @@ describe("deaerator", () => {
       deaeratorWater: 250_000,
       deaeratorFlow: 0,
       deaeratorSwitch: "auto",
+      deaeratorTemperature: 20,
+      deaeratorPressure: 1.013,
+      deaeratorHeating: false,
     })
   })
 
@@ -40,7 +46,7 @@ describe("deaerator", () => {
     [55, 1908, 1908 - DEAERATOR_VALVE_FLOW / 2],
     [70, 500, 0],
   ])("lets in, in automatic at %f %% with %f kg/s drawn, %f kg/s", (level, drawn, flow) => {
-    expect(createDeaerator(20, at(level)).admits(drawn, PLENTY, 0.1)).toBeCloseTo(flow, 6)
+    expect(createDeaerator(20, { mass: at(level) }).admits(drawn, PLENTY, 0.1)).toBeCloseTo(flow, 6)
   })
 
   it("lets the whole flow in on OPEN and nothing on SHUT, but never more than there is to be had", () => {
@@ -55,14 +61,14 @@ describe("deaerator", () => {
   })
 
   it("takes no more than is drawn once full, also on OPEN", () => {
-    const deaerator = createDeaerator(20, FULL)
+    const deaerator = createDeaerator(20, { mass: FULL })
     deaerator.switchValve("open")
     expect(deaerator.admits(0, PLENTY, 0.1)).toBe(0)
     expect(deaerator.admits(100, PLENTY, 0.1)).toBeCloseTo(100, 6)
   })
 
   it("gives the feedwater nothing once empty, but what comes in", () => {
-    const empty = createDeaerator(20, 0)
+    const empty = createDeaerator(20, { mass: 0 })
     expect(empty.available(0, 0.1)).toBe(0)
     expect(empty.available(5000, 0.1)).toBe(DEAERATOR_VALVE_FLOW)
     empty.step(0, 30, 0, 0.1)
@@ -71,7 +77,7 @@ describe("deaerator", () => {
   })
 
   it("mixes its temperature from what comes in, and holds the heat of its water", () => {
-    const deaerator = createDeaerator(40, 1000)
+    const deaerator = createDeaerator(40, { mass: 1000 })
     deaerator.step(1000, 20, 500, 1)
     expect(deaerator.temperature()).toBe(30)
     expect(deaerator.readout()).toMatchObject({ deaeratorWater: 1500, deaeratorFlow: 1000 })
@@ -150,5 +156,127 @@ describe("deaerator in the engine", () => {
     const before = run(engine, 1)
     const later = run(engine, 120)
     expect(later.feedwaterHeating).toBeCloseTo(before.feedwaterHeating, 0)
+  })
+})
+
+describe("deaerator heating", () => {
+  // MJ that warm a half-full tank by 1 K
+  const PER_KELVIN = (250_000 * 4.19) / 1000
+
+  it.each([
+    [0, 105],
+    [0.1, 105],
+    [0.17, 105],
+    [0.3, 122],
+    [1, 165],
+  ])("holds at load %f about %i °C", (load, temperature) => {
+    expect(Math.abs(deaeratorTarget(load) - temperature)).toBeLessThan(0.5)
+  })
+
+  it("warms a half-full tank from 12 °C with 100 MW in about 16 minutes, and holds 105 °C", () => {
+    const deaerator = createDeaerator(12, { heating: true })
+    let seconds = 0
+    let most = 0
+    while (deaerator.temperature() < 105 - 1e-9) {
+      most = Math.max(most, deaerator.step(0, 12, 0, 1))
+      seconds += 1
+    }
+    expect(most).toBeCloseTo(100, 9)
+    expect(seconds / 60).toBeCloseTo(16.25, 2)
+    expect(deaerator.step(0, 12, 0, 1)).toBeCloseTo(0, 9)
+    expect(deaerator.temperature()).toBeCloseTo(105, 9)
+  })
+
+  it("gives no more than 100 MW at low load, also with much cold condensate coming in", () => {
+    const deaerator = createDeaerator(105, { heating: true })
+    expect(deaerator.step(1000, 12, 1000, 1, 0.1)).toBe(100)
+    expect(deaerator.temperature()).toBeLessThan(105)
+  })
+
+  it("above the low load gives what the condensate takes, and 100 MW on top for the tank", () => {
+    const deaerator = createDeaerator(105, { heating: true })
+    const target = deaeratorTarget(1)
+    expect(deaerator.step(1000, 40, 1000, 1, 1)).toBeCloseTo((1000 * 4.19 * (target - 40)) / 1000 + 100, 6)
+  })
+
+  it("never cools a tank warmer than the load asks, and does nothing while off or empty", () => {
+    const warm = createDeaerator(165, { heating: true })
+    expect(warm.step(0, 12, 0, 1, 0)).toBe(0)
+    expect(warm.temperature()).toBe(165)
+    const off = createDeaerator(20)
+    expect(off.step(0, 12, 0, 1, 1)).toBe(0)
+    expect(off.temperature()).toBe(20)
+    expect(createDeaerator(20, { mass: 0, heating: true }).step(0, 12, 0, 1, 1)).toBe(0)
+    off.switchHeating(true)
+    expect(off.heatingOn()).toBe(true)
+    expect(off.step(0, 12, 0, 1)).toBe(100)
+    expect(off.temperature()).toBeCloseTo(20 + 100 / PER_KELVIN, 9)
+  })
+
+  it.each([
+    [105, 1.21],
+    [165, 7.0],
+    [99, 1.013],
+    [12, 1.013],
+  ])("has at %i °C a pressure of %f bar", (temperature, pressure) => {
+    expect(createDeaerator(temperature).readout().deaeratorPressure).toBeCloseTo(pressure, 1)
+  })
+})
+
+describe("deaerator heating in the engine", () => {
+  it.each([
+    ["cold-shutdown", false, null],
+    ["hot-standby", true, 105],
+    ["critical", true, 105],
+    ["power-1", true, 105],
+    ["power-10", true, 105],
+    ["power-100", true, 165],
+  ] as const)("starts %s with the heating %s", (preset, on, temperature) => {
+    const snapshot = createEngine(preset).snapshot()
+    expect(snapshot.deaeratorHeating).toBe(on)
+    expect(snapshot.deaeratorTemperature).toBeCloseTo(temperature ?? snapshot.condenserTemperature, 0)
+  })
+
+  it.each(["hot-standby", "critical", "power-1", "power-10"] as const)("starts %s at rest", (preset) => {
+    const engine = createEngine(preset)
+    const start = engine.snapshot()
+    const later = run(engine, 60)
+    expect(later.deaeratorTemperature).toBeCloseTo(start.deaeratorTemperature, 3)
+    expect(later.feedwaterTemperature).toBeCloseTo(start.feedwaterTemperature, 1)
+    expect(later.feedwaterHeating).toBeCloseTo(start.feedwaterHeating, 1)
+  })
+
+  it("feeds at 1 % power with water of 105 °C, where the curve gives under 70 °C", () => {
+    const snapshot = run(createEngine("power-1"), 600)
+    expect(snapshot.feedwaterTemperature).toBeCloseTo(105, 3)
+    expect(feedwaterTemperature(snapshot.steamFlow)).toBeLessThan(70)
+  })
+
+  it("takes the bypass limit from the warmer feedwater at low flow", () => {
+    const engine = createEngine("hot-standby")
+    engine.send({ type: "setBypassSetpoint", bar: 9 })
+    engine.send({ type: "switchBypassOverride", on: true })
+    const { bypassLimit, steamPressure } = engine.snapshot()
+    // A quarter is not yet asked: the valve may open fully, 760 kg/s by the pressure
+    const flow = bypassFlow(1, steamPressure)
+    const fed = Math.max(feedwaterTemperature(flow), 105)
+    const takes = flow * (atPressure(steamPressure).steamEnthalpy - tabledFeedwaterEnthalpy(fed))
+    expect(bypassLimit).toBeCloseTo(takes / 1000 / 34.11, 6)
+  })
+
+  it("counts both heaters in the feedwater heating, logs the switch and closes the balance", () => {
+    const engine = createEngine("cold-shutdown")
+    for (const on of [true, true, false, true])
+      expect(engine.send({ type: "switchDeaeratorHeating", on })).toEqual({ ok: true })
+    const start = engine.snapshot()
+    const later = run(engine, 600)
+    expect(later.feedwaterHeating).toBeCloseTo(100, 6)
+    expect(later.secondaryEnergy.feedwaterHeating).toBeCloseTo(60_000, 3)
+    expect(later.secondaryEnergy.stored).toBeCloseTo(60_000, -1)
+    expect(start.log.map(({ text }) => text)).toEqual([
+      "Deaerator heating switched on",
+      "Deaerator heating switched off",
+      "Deaerator heating switched on",
+    ])
   })
 })

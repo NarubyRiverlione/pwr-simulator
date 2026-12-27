@@ -50,6 +50,7 @@ export type PlantState = {
   readonly vacuumSwitches: readonly VacuumSwitch[]
   // The pumps between the hotwell and the deaerator
   readonly condensatePumps: readonly boolean[]
+  readonly deaeratorHeating: boolean
   readonly residualHeatRemoval: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
@@ -99,6 +100,7 @@ const HOT = {
   coolingWaterPumps: [true, true, true, true],
   vacuumSwitches: ["on", "on", "standby"] as const,
   condensatePumps: [true, false, false],
+  deaeratorHeating: true,
   residualHeatRemoval: false,
 }
 
@@ -133,6 +135,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     coolingWaterPumps: [false, false, false, false],
     vacuumSwitches: ["off", "off", "off"],
     condensatePumps: [false, false, false],
+    deaeratorHeating: false,
     residualHeatRemoval: true,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },

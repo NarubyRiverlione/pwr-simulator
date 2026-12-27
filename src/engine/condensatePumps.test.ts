@@ -76,7 +76,7 @@ describe("condensate pumps", () => {
     // At full load one pump cannot keep up, and the deaerator lasts about 4 minutes
     const engine = createEngine("power-100")
     engine.send({ type: "switchCondensatePump", pump: 1, on: false })
-    for (let second = 0; second < 330; second++) {
+    for (let second = 0; second < 360; second++) {
       const { deaeratorFlow, deaeratorLevel, feedwaterFlow } = run(engine, 1)
       expect(deaeratorFlow).toBeLessThanOrEqual(HALF)
       if (deaeratorLevel === 0) expect(feedwaterFlow).toBeLessThanOrEqual(HALF)

@@ -5,10 +5,10 @@
  * energy is solved at every step. The load is the steam flow with a lag, and sets the water mass and the programmed
  * level. The level is how far the water is from that mass, so it swells and shrinks with the load (ADR 0015).
  * Feedwater is automatic: it replaces the steam taken and brings the water to what the load asks, as far as the deaerator
- * can give it, at the temperature of the steam flow of the step.
+ * can give it, with the enthalpy the high pressure heater gives it.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
-import { FULL_LOAD_STEAM, feedwaterEnthalpy, feedwaterTemperature } from "./feedwater.ts"
+import { FULL_LOAD_STEAM, feedwaterEnthalpy } from "./feedwater.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
 import type { SaturationPoint } from "./saturation.ts"
 
@@ -48,8 +48,6 @@ export type SteamGeneratorReadout = {
   readonly steamFlow: number
   // kg/s of feedwater at the last step
   readonly feedwaterFlow: number
-  // °C of the feedwater at that steam flow
-  readonly feedwaterTemperature: number
   // Percent of the narrow range, stopped at its ends, and the level that belongs to the load
   readonly steamGeneratorLevel: number
   readonly programmedLevel: number
@@ -133,17 +131,26 @@ export function createSteamGenerator(start: number, leaving = 0) {
     // kg of the water alone, without the steam with it
     water: () => vessel.water,
     level,
+    // The steam flow as a part of full load, with its lag
+    load: () => load,
     // MJ held in water and steam
     heat: () => energy / 1000,
-    // Takes the MW arriving, the kg/s of steam the valves take and the kg/s of feedwater there is at most; returns the energy that left with steam, less what
-    // the feedwater brought, and the change of what is stored, both in MJ
-    step: (arriving: number, steam: number, dt: number, supply = Number.POSITIVE_INFINITY) => {
+    // Takes the MW arriving, the kg/s of steam the valves take, the kg/s of feedwater there is at most and its kJ/kg, which
+    // without a heater is that of the curve; returns the energy that left with steam, less what the feedwater brought, and
+    // the change of what is stored, both in MJ
+    step: (
+      arriving: number,
+      steam: number,
+      dt: number,
+      supply = Number.POSITIVE_INFINITY,
+      enthalpy = feedwaterEnthalpy(steam),
+    ) => {
       const { steamEnthalpy } = vessel.saturated
       steamFlow = steam
       load += (steam / FULL_LOAD_STEAM - load) * (dt / LOAD_TIME_CONSTANT)
       const wanted = steam + (waterAt(load) - vessel.water) / MASS_TIME_CONSTANT
       feedwaterFlow = feedwaterAdmitted(Math.min(wanted, supply), level())
-      const carried = (steamFlow * steamEnthalpy - feedwaterFlow * feedwaterEnthalpy(steam)) * dt
+      const carried = (steamFlow * steamEnthalpy - feedwaterFlow * enthalpy) * dt
       const before = energy
       mass += (feedwaterFlow - steamFlow) * dt
       fed += feedwaterFlow * dt
@@ -156,7 +163,6 @@ export function createSteamGenerator(start: number, leaving = 0) {
       steamPressure: vessel.saturated.pressure,
       steamFlow,
       feedwaterFlow,
-      feedwaterTemperature: feedwaterTemperature(steamFlow),
       steamGeneratorLevel: level(),
       programmedLevel: programmedLevelAt(load),
       steamWater: { fed, steamed, held: mass },
