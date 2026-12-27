@@ -95,6 +95,7 @@ Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch
 - **The feedwater runs back** from the hotwell through the deaerator and the feed pumps, which open the page "Feedwater". The start-up feed pump is a smaller circle beside them; that it draws from the storage tank is not shown.
 - **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves have no LCD; the bypass valve keeps its opening.
 - **Each vessel has its level inside:** steam generator, deaerator and hotwell. The deaerator gets a lamp for its warnings; those of the steam generator level use its lamp.
+- **Not on it for now:** the condensate pumps and the high pressure heater, nor, as before, the storage tank with makeup and reject, the cooling water pumps and the vacuum pumps.
 - **All LCDs have one width**, but for that of residual heat removal, which needs more.
 
 ## Names
