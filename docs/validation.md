@@ -8,9 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115 and #116 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116 and #118 are answered under their Good to know. New ones are listed here.
 
-- **Q118.1** In AUTO the deaerator valve passes what the feedwater draws, and opens by its whole flow more for each 10 % the level is under 50 %, less for each 10 % over. Fully open it passes 120 % of full-load flow, 2290 kg/s (all A, in ADR 0015). It does not work between two fixed levels as makeup and reject do, because then the level could not stay at 50 % at every load. Is that right?
+None at the moment.
 
 ## To check per ticket
 
@@ -332,6 +332,7 @@ Good to know:
 
 Good to know:
 
+- Accepted by the owner: in AUTO the deaerator valve passes what the feedwater draws, with a correction that brings the level back to 50 % (ADR 0015), and does not work between two fixed levels as makeup and reject do.
 - No recorded run changed. The water starts as warm as the condensate, as nothing heats it before #119.
 - The edge scenario `condensate-runs-out` now runs for 8790 s instead of 7920 s, as the deaerator feeds the steam generators for 15 minutes more. Its test checks that there is no feedwater from the moment the deaerator is empty, no longer from when the hotwell is. The coordinator allowed this, as the ticket and ADR 0015 ask for it.
 - Four tests of #117 on the condensate pumps follow the new path: without a pump the feedwater stops once the deaerator is empty.
