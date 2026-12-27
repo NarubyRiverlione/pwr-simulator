@@ -13,16 +13,6 @@
   gap: 8px;
 }
 
-/* The scale runs across its plate */
-.plate-columns .readings.stacked {
-  align-items: stretch;
-  text-align: center;
-}
-
-.plate-columns .scale {
-  max-width: none;
-}
-
 .pump-row {
   margin-bottom: 8px;
 }
