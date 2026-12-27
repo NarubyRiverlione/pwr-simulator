@@ -80,7 +80,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe branch" d="M430 230 V95 H305 M215 140 V180" />
       <path className="pipe steam" d="M815 140 V100 H1265" />
       {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
-      <path className="pipe steam" d="M930 100 V270 H1010 M930 190 H1010" />
+      <path className="pipe steam" d="M930 100 V20 H1010 M930 60 H1010" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1347 185 V390" />
       <path className="pipe cold" d="M1290 425 H1200 M1130 475 V543 H815 V480" />
@@ -233,14 +233,14 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <Value x={1072} y={437} name="Level">
         {`${deaeratorLevel(plant).toFixed(1)} %`}
       </Value>
-      <Value x={840} y={46} name="Steam pressure">
+      <Value x={910} y={145} name="Steam pressure">
         {`${snapshot.steamPressure.toFixed(1)} bar`}
       </Value>
-      <Value x={970} y={46} name="Steam flow">
+      <Value x={910} y={200} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
       </Value>
-      {steamValve("Steam relief valve", 190, snapshot.steamReliefValveOpening > 0)}
-      {steamValve("Steam safety valve", 270, snapshot.steamSafetyValvesOpen > 0)}
+      {steamValve("Steam relief valve", 20, snapshot.steamReliefValveOpening > 0)}
+      {steamValve("Steam safety valve", 60, snapshot.steamSafetyValvesOpen > 0)}
       {link(
         "secondary",
         "Bypass valve",
