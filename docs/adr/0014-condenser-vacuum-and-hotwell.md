@@ -32,6 +32,7 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 - Each has a switch: **AUTO, OPEN, SHUT**. The level is too slow to need a knob.
 - Reject works without a condensate pump until M2.3 brings one.
 - Makeup passes nothing into a full hotwell, and reject nothing into a full tank, also with the switch on OPEN (A): the hotwell cannot hold what is in the tank.
+- A full hotwell still takes the condensate, as with reject on SHUT the water has nowhere else to go, and then reads above 100 %. The warning at 70 % comes long before. What a flooded hotwell does to the condenser is an open question for M2.3 ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)).
 - The **condensate storage tank** holds 1700 m³ and starts full. Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
 - The feedwater draws from the hotwell and stops when that is empty.
 - The water has one density, 1000 kg/m³ (A). The hotwell water has one temperature, mixed from the condensate and the makeup, so that the heat balance closes; the tank is at 12 °C (A), as the sea. Real condensers reheat the condensate to saturation, which is left out.
@@ -80,6 +81,7 @@ Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch
   - **Wall**, five small plates in one row, each with one reading: condenser pressure, condenser temperature, hotwell level, storage tank and feedwater heating. The two levels and the pressure have a gauge scale; that of the pressure is logarithmic.
   - **Desk**, three plates: the cooling water pumps with their flow; the vacuum pumps with the lamp of the condenser shut-off; the hotwell valves, makeup and reject, with their flows. The last one has a placeholder for the condensate pumps.
 - **The page "Secondary loop" keeps its three columns.** The hand control of the steam relief valves is a plate of its own, "Steam relief valve", at the top of the third column beside the bypass valve: the opening with its scale, Automatic and Manual, and the knob in manual. The turbine placeholders move down.
+- **The overview shows the condenser and the hotwell**, not the storage tank, makeup and reject: the page "Condenser" has them. The warning "Storage tank low" lights the lamp of the hotwell.
 
 ## Names
 

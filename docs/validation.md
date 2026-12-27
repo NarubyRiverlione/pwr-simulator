@@ -8,12 +8,9 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, and that of #105 on the hotwell water in ADR 0014. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. New ones are listed here.
 
-- **Q103.1** The heat-up card has two steps more since M2.2 and is about 41 px too tall for a window of 1280 × 720: the last step and the note need scrolling. How should it fit again? a) A small ticket for the layout: another place or tighter rows, with both steps kept. b) Merge the steps for the cooling water and the vacuum pumps, which gains 20 px, so it still needs tighter rows. c) Leave it. Recommended: a.
-- **Q105.2** The water in the storage tank is at 12 °C (A), as the sea. Is that right? Recommended: yes.
-- **Q105.3** With reject on SHUT a full hotwell still takes the condensate and reads above 100 %. Is that right? Recommended: yes, as the water has nowhere else to go and the warning at 70 % comes long before.
-- **Q105.4** The overview shows the hotwell, but not the tank, makeup and reject; the mockup draws makeup and reject. Are they wanted there? Recommended: no, the page "Condenser" has them.
+None are open.
 
 ## To check per ticket
 
@@ -88,18 +85,6 @@ Good to know:
 - At cold shutdown the heat to the steam generators can show "-0.0 %".
 - The worker saw SCRAM wrap at 1280 px with the "Cold shutdown" preset. In Chrome on the Mac it stays on the first row on every page.
 - CRAP above 6: `keyDown` 9, `control` 7, and unchanged `approachByDilution` 10 and `Board` 7. `Knob` and `seconds` got no score.
-
-### #80 Knip in lint:ci
-
-- Nothing to see in the app. `pnpm knip` reports nothing, and `pnpm lint:ci` now runs it.
-- The next deploy to Pages passes its lint step, which now includes knip.
-
-Good to know:
-
-- After pulling, run `pnpm install` once, or `pnpm lint:ci` does not find knip.
-- Besides the re-exports of the ticket, `BypassReadout` went, and the function `atWaterEnthalpy`: a leftover of the steam generator that #75 replaced.
-- Knip does not report code that only tests use.
-- No method above CRAP 6, and no recorded run changed.
 
 ### #78 Steam relief and safety valves
 
@@ -194,17 +179,8 @@ Good to know:
 - In the scenario the reactor settles at 49.9 % and 79.1 bar, with the safety valves shut and no scram.
 - During the known swing around the shut-off temperature (ADR 0013) both alarms come on about 40 times in 20 minutes.
 - The bypass limit reads the feedwater enthalpy from a table, within 0.01 kJ/kg: without it every engine step took 25 % longer. Nothing in the plant follows from it.
-- No recorded run changed. The list of alarms of `cool-down` did (Q79.2).
+- No recorded run changed. The list of alarms of `cool-down` did.
 - CRAP above 6: the unchanged `approachByDilution` 10, and `Scale` 7.
-
-### #95 Long engine runs in the tests
-
-- Nothing to see in the app: only `src/engine/primary.test.ts` changed.
-
-Good to know:
-
-- On `DevBox` with coverage, the hot range test went from 32.5 s to 2.0 s and the withdrawal block test from 22.7 s to 0.3 s. Both start warm, as the ticket asks, and both were seen to fail when the engine was made wrong on purpose.
-- `pnpm test` as a whole takes as long as before there, about 5.5 minutes: the golden scenarios set its length.
 
 ### #84 board.css split by panel
 
@@ -251,7 +227,7 @@ Good to know:
 Good to know:
 
 - Who follows the card gets the warning at step 2 and ends it at step 3, as the ticket asks.
-- A cooldown that takes RHR into service with four pumps running raises it too, and it stays lit. The ticket already says that the condition then needs another look.
+- A cooldown that takes RHR into service with four pumps running raises it too, and it stays lit. #113 changes that.
 - The event log and the tooltip say "RHR on, no heat-up", the tile "RHR on".
 - A test compares the figures on the card with the engine. The page is `docs/plant/heat-up.md`.
 - No recorded run changed by this ticket. The expected warnings of `heat-up`, `start-up` and `cool-down` did.
@@ -400,7 +376,7 @@ Good to know:
 
 Good to know:
 
-- #101 had made the heat-up card so wide that it covered the RHR buttons at 1280 px; shorter text corrected that here. It is still about 41 px too tall for a window of 720 px (Q103.1).
+- #101 had made the heat-up card so wide that it covered the RHR buttons at 1280 px; shorter text corrected that here. It is still about 41 px too tall for a window of 720 px (#112).
 - The status keeps "CONDENSER NOT COOLED" for lost cooling water; air has its own text, "NO VACUUM".
 - The tile reads "Pressure high", as the full name does not fit; the event log has "Condenser pressure high".
 - New golden run `pull-vacuum` and edge run `heat-up-no-vacuum`. No existing recorded run or expected value changed.

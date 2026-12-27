@@ -87,8 +87,6 @@ pipe("water", "M1260 600 H1211", "water")
 pipe("water", "M1169 600 H1132", "water")
 pipe("water", "M1020 600 H955 V482", "water")
 pipe("water", "M1075 625 V675 H1315 V642", "water")
-pipe("water", "M1760 570 L1622 588", "water")
-pipe("water", "M1620 615 L1758 635", "water")
 
 // Vacuum, cooling water, shaft, electricity, lube oil
 pipe("vacuum", "M1440 335 H1498")
@@ -150,8 +148,6 @@ box(1760, 376, 170, 38, 19, ["Cooling water out"])
 
 box(1500, 565, 120, 70, 4, ["Hotwell"])
 value(1515, 660, "Hotwell level", "50 %", 90)
-box(1762, 552, 110, 34, 17, ["Makeup"])
-box(1760, 620, 110, 34, 17, ["Reject"])
 pump(1431, 600, 180); name(1431, 640, "Condensate", "pump")
 box(1260, 560, 110, 80, 4, ["Deaerator"], true)
 value(1202, 696, "Deaerator temp.", "170 °C", 110)

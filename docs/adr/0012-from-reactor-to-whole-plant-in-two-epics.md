@@ -68,6 +68,7 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 6. **Auxiliary or startup feedwater (M2.3, M2.4).** After a lost feedwater pump and its scram, decay heat keeps boiling the steam generators dry, and the main pumps are large for the flow at low load. A small separate feedwater path would serve both.
 7. **Pressure on the way down (M2.5).** Without a running reactor coolant pump there is no spray, and auxiliary spray comes only with #56. The cooldown has to keep a pump running until the pressure is down, or the limit has to be documented.
 8. **What else the turbine needs (epic 3).** To be placed when the epic is split up: a moisture separator and reheater between the high and low pressure turbine; a scram on a turbine trip above about 50 % power, as the bypass takes only 40 %; and the reference temperature that follows turbine load, with automatic rod control on it. Values need a source.
+9. **A flooded hotwell (M2.3).** A full hotwell still takes condensate and reads above 100 %, without a consequence ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)). With the automatic feedwater of M2.2 the excess stays small. With feedwater by hand, up to about 165 t can boil out of the steam generators before the session limit, about 27 % of the hotwell. In a real plant the water would reach the condenser tubes and spoil the vacuum.
 
 ## Consequences
 
