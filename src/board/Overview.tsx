@@ -77,7 +77,8 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe hot" d="M330 230 H740" />
       <path className="pipe cold" d="M740 440 H330" />
       <path className="pipe hot" d="M560 230 V180" />
-      <path className="pipe branch" d="M430 230 V440" />
+      {/* Drawn into the reactor; the real one returns to the cold legs */}
+      <path className="pipe branch" d="M430 230 V95 H305 M215 140 V180" />
       <path className="pipe steam" d="M815 140 V100 H1265" />
       {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
       <path className="pipe steam" d="M930 100 V270 H1010 M930 190 H1010" />
@@ -127,7 +128,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       {lamp("pressurizer", "Pressurizer", 590, 50)}
 
-      <Value x={345} y={150} width={160} name="Hot leg">
+      <Value x={345} y={262} width={160} name="Hot leg">
         {`${snapshot.hotLeg.toFixed(0)} °C`}
       </Value>
       <Value x={345} y={472} width={160} name="Cold leg">
@@ -138,19 +139,19 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         "primary",
         "Residual heat removal",
         <>
-          <rect className="body" x={370} y={290} width={180} height={90} rx={8} />
-          <text className="name" x={460} y={315}>
+          <rect className="body" x={125} y={50} width={180} height={90} rx={8} />
+          <text className="name" x={215} y={75}>
             Residual heat
           </text>
-          <text className="name" x={460} y={333}>
+          <text className="name" x={215} y={93}>
             removal
           </text>
         </>,
       )}
-      <Value x={375} y={344} width={170}>
+      <Value x={130} y={104} width={170}>
         {snapshot.residualHeatRemoval ? "In service" : "Out of service"}
       </Value>
-      {lamp("residualHeatRemoval", "Residual heat removal", 535, 305)}
+      {lamp("residualHeatRemoval", "Residual heat removal", 290, 65)}
 
       {link(
         "primary",
