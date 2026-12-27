@@ -21,6 +21,7 @@ const snapshot: Snapshot = {
   residualHeatRemoval: false,
   steamPressure: 70.04,
   steamFlow: 1890.4,
+  feedwaterFlow: 1875.2,
   bypassOpening: 26.4,
   condenserPressure: 25.4,
   hotwellLevel: 49.96,
@@ -125,6 +126,7 @@ describe("secondary overview", () => {
     for (const [name, text] of [
       ["Steam pressure", "Steam pressure70.0 bar"],
       ["Steam flow", "Steam flow1890 kg/s"],
+      ["Feedwater flow", "Feedwater flow1875 kg/s"],
       ["Steam generator level", "Level100.0 %"],
       ["Reactor power", "Reactor power100 %"],
       ["Bypass valve", "Bypass valve26 %"],
@@ -163,7 +165,7 @@ describe("secondary overview", () => {
     expect(pump("Feed pump 1: running")?.classList).toContain("running")
     expect(pump("Start-up feed pump: off")?.classList).not.toContain("running")
     expect(document.querySelector('path[d="M1360 485 V562 H60 V465"]')).not.toBeNull()
-    expect(diagram().queryByText(/feedwater/i)).toBeNull()
+    expect(diagram().queryByText(/feedwater valve/i)).toBeNull()
   })
 
   it("shows by colour which valves and pumps are open or running", () => {
