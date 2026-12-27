@@ -88,13 +88,13 @@ export function check(start: Snapshot, now: Snapshot): void {
 export function secondaryGap(start: Snapshot, now: Snapshot) {
   const change = (name: keyof Snapshot["secondaryEnergy"]) =>
     now.secondaryEnergy[name] - start.secondaryEnergy[name]
-  const into = change("primary") + change("feedwaterHeating") + change("makeup")
+  const into = change("primary") + change("feedwaterHeating") + change("makeup") + change("startUpFeed")
   const out = change("coolingWater") + change("reject") + change("atmosphere") + change("uncooled")
   const stored = change("stored")
   return { gap: into - out - stored, moved: Math.max(Math.abs(into), Math.abs(out), Math.abs(stored)) }
 }
 
-// Primary heat, feedwater heating and makeup against cooling water, reject, atmosphere, heat not taken and what is stored
+// Primary heat, feedwater heating, makeup and start-up feed against cooling water, reject, atmosphere, heat not taken and what is stored
 function checkSecondaryEnergy(start: Snapshot, now: Snapshot, fail: (what: string) => void): void {
   const { gap, moved } = secondaryGap(start, now)
   if (Math.abs(gap) > ENERGY_TOLERANCE * moved + SECONDARY_ROUNDING)

@@ -6,6 +6,7 @@
  */
 import type { Command, Snapshot, ValveSwitch } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
+import { PumpRows } from "./PumpRows.tsx"
 import { Reading } from "./Reading.tsx"
 import { CardDialog, CardToggle } from "./ReferenceCard.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
@@ -18,30 +19,6 @@ const VALVES = [
   { valve: "makeup", name: "Makeup" },
   { valve: "reject", name: "Reject" },
 ] as const
-
-// A row for each pump of a set: its lamp and the buttons OFF and ON
-function PumpRows({
-  name,
-  pumps,
-  switchPump,
-}: {
-  name: string
-  pumps: readonly boolean[]
-  switchPump: (pump: number, on: boolean) => void
-}) {
-  return pumps.map((running, pump) => (
-    <div key={pump} role="group" aria-label={`Pump ${pump + 1}`} className="controls pump-row">
-      <span>Pump {pump + 1}</span>
-      <Lamp name={`${name} ${pump + 1} lamp`} lit={running} state={["Running", "Off"]} />
-      <button type="button" onClick={() => switchPump(pump, false)}>
-        OFF
-      </button>
-      <button type="button" onClick={() => switchPump(pump, true)}>
-        ON
-      </button>
-    </div>
-  ))
-}
 
 // A valve with a switch: its flow and the buttons AUTO, OPEN and SHUT
 function ValveRow({
@@ -83,8 +60,8 @@ export function CondenserPanel({
   send: (command: Command) => void
 }) {
   return (
-    <div className="condenser-columns">
-      <div className="condenser-column">
+    <div className="plate-columns">
+      <div className="plate-column">
         <section aria-label="Condenser" className="plate">
           <h2>Condenser</h2>
           <div className="readings stacked">
@@ -137,7 +114,7 @@ export function CondenserPanel({
           </div>
         </section>
       </div>
-      <div className="condenser-column">
+      <div className="plate-column">
         <section aria-label="Hotwell" className="plate">
           <h2>Hotwell</h2>
           <div className="readings stacked">
@@ -170,7 +147,7 @@ export function CondenserPanel({
           />
         </section>
       </div>
-      <div className="condenser-column">
+      <div className="plate-column">
         <section aria-label="Deaerator" className="plate">
           <h2>Deaerator</h2>
           <div className="readings stacked">

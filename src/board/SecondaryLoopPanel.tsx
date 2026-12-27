@@ -1,6 +1,6 @@
 /**
  * The secondary loop panel in three columns: steam and feedwater, then the bypass valve with the room on the bypass, then
- * the steam relief valve (ADR 0014). The feedwater pumps and the turbine speed and valve are placeholders (ADR 0013).
+ * the steam relief valve (ADR 0014). The turbine speed and valve are placeholders (ADR 0013).
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { BypassControl } from "./BypassControl.tsx"
@@ -69,10 +69,6 @@ export function SecondaryLoopPanel({
             <Reading name="Feedwater flow" value={`${snapshot.feedwaterFlow.toFixed(0)} kg/s`} />
             <Reading name="Feedwater temperature" value={`${snapshot.feedwaterTemperature.toFixed(0)} °C`} />
           </div>
-          <fieldset>
-            <legend>Feedwater pumps</legend>
-            <p className="placeholder">Not installed yet</p>
-          </fieldset>
         </section>
       </div>
       <div className="steam-column">

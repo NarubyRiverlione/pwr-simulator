@@ -64,10 +64,14 @@ describe("secondary loop panel", () => {
     ])
   })
 
+  it("has no feedwater pumps, which are on the page Feedwater", () => {
+    show()
+    expect(screen.queryByText(/feedwater pumps/i)).toBeNull()
+  })
+
   it.each([
     ["region", "Turbine speed"],
     ["region", "Turbine valve"],
-    ["group", "Feedwater pumps"],
   ])("has a placeholder without controls: %s %s", (role, name) => {
     show()
     const placeholder = screen.getByRole(role, { name })

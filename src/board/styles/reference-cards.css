@@ -5,7 +5,7 @@
 .steam-columns,
 .wall,
 .desk,
-.condenser-columns {
+.plate-columns {
   position: relative;
   z-index: 0;
 }
@@ -175,7 +175,7 @@
 }
 
 /* Over the third column of the page "Condenser" and no wider, so that the pumps and valves of the other two stay free */
-.condenser-columns .reference-card.heat-up {
+.plate-columns .reference-card.heat-up {
   inset: -2px -2px auto auto;
   box-sizing: border-box;
   width: calc(100% + 4px);
@@ -184,11 +184,11 @@
 }
 
 /* The cells wrap to keep it in that width */
-.condenser-columns .reference-card.heat-up table {
+.plate-columns .reference-card.heat-up table {
   width: 100%;
   white-space: normal;
 }
 
-.condenser-columns .reference-card.heat-up td:last-child {
+.plate-columns .reference-card.heat-up td:last-child {
   width: auto;
 }

@@ -28,7 +28,7 @@ describe("condenser panel", () => {
   it("has a column per vessel", () => {
     show()
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Condenser")
-    const columns = [...document.querySelectorAll(".condenser-column")].map((column) =>
+    const columns = [...document.querySelectorAll(".plate-column")].map((column) =>
       [...column.querySelectorAll("section")].map((plate) => plate.getAttribute("aria-label")),
     )
     expect(columns).toEqual([

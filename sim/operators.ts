@@ -398,3 +398,11 @@ export const tripAllPumps: Operate = (snapshot, send) => {
   if (snapshot.plantTime === 0) for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: false })
   else if (snapshot.scram !== null) send({ type: "resetScram" })
 }
+
+// Plant time at which the feed pumps are stopped
+export const FEED_STOPPED_AT = 60
+
+export const stopFeedPumps: Operate = (snapshot, send) => {
+  if (snapshot.plantTime !== FEED_STOPPED_AT) return
+  for (const pump of snapshot.feedPumps.keys()) send({ type: "switchFeedPump", pump, on: false })
+}

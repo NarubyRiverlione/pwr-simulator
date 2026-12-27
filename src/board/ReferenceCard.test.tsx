@@ -344,16 +344,18 @@ describe("Reference cards", () => {
     goTo(window.location.hash)
   }
 
-  it("keeps the heat-up card over the secondary loop page with the arrow keys, both ways", () => {
+  it("keeps the heat-up card over the pages between with the arrow keys, both ways", () => {
     goTo("#primary")
     fireEvent.click(button(HEAT_UP))
-    for (const [key, page] of [
-      ["ArrowRight", "#condenser"],
-      ["ArrowLeft", "#primary"],
+    for (const [key, between, page] of [
+      ["ArrowRight", ["#secondary", "#feedwater"], "#condenser"],
+      ["ArrowLeft", ["#feedwater", "#secondary"], "#primary"],
     ] as const) {
-      press(key)
-      expect(window.location.hash).toBe("#secondary")
-      expect(screen.queryByRole("dialog")).toBeNull()
+      for (const other of between) {
+        press(key)
+        expect(window.location.hash).toBe(other)
+        expect(screen.queryByRole("dialog")).toBeNull()
+      }
       press(key)
       expect(window.location.hash).toBe(page)
       expect(card(HEAT_UP)).not.toBeNull()

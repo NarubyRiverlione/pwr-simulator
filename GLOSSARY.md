@@ -47,7 +47,7 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the high pressure heater into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
 **Steam generator level**:
 How full the steam generators are, in percent of the narrow range.
@@ -59,7 +59,7 @@ The level that belongs to the load: the steam flow against that of full load, a 
 The rise of the level when more steam is taken, and its fall when less is, before the water in the steam generators has changed.
 
 **Feedwater temperature**:
-How warm the water is that goes into the steam generators: the more steam leaves, the warmer, and never colder than the water in the deaerator.
+How warm the water is that the feed pumps send into the steam generators: the more steam leaves, the warmer, and never colder than the water in the deaerator. The water of the start-up feed pump is as cold as the condensate storage tank.
 
 **Feedwater heating**:
 The heat of the deaerator heating and the high pressure heater together, in MW.
@@ -91,8 +91,16 @@ A pump that sends water from the hotwell to the deaerator. Reject gets what the 
 **Deaerator**:
 The heated tank between the condensate pumps and the feedwater. Its heating is switched on or off; the pressure above its water follows from its temperature.
 
+**Feed pump**:
+A pump that sends water from the deaerator to the steam generators.
+_Avoid_: Main feedwater pump
+
+**Start-up feed pump**:
+The small pump that feeds the steam generators from the condensate storage tank.
+_Avoid_: Auxiliary feedwater pump, which names a safety system
+
 **High pressure heater**:
-What warms the feedwater after the deaerator, by itself and a little behind the steam flow.
+What warms the feedwater after the feed pumps, by itself and a little behind the steam flow.
 
 **Deaerator valve**:
 The valve that lets condensate into the deaerator.

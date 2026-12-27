@@ -1,25 +1,25 @@
-/* The condenser page: a column per vessel. */
+/* The condenser and feedwater pages: three columns of plates, and the rows of their switches. */
 
-.condenser-columns {
+.plate-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   align-items: start;
 }
 
-.condenser-column {
+.plate-column {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 /* The scale runs across its plate */
-.condenser-columns .readings.stacked {
+.plate-columns .readings.stacked {
   align-items: stretch;
   text-align: center;
 }
 
-.condenser-columns .scale {
+.plate-columns .scale {
   max-width: none;
 }
 

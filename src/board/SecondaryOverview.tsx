@@ -1,6 +1,6 @@
 /**
  * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
- * hotwell through the deaerator and the high pressure heater, and greyed out what epic 3 brings.
+ * hotwell through the deaerator, the feed pumps and the high pressure heater, the start-up feed pump from the storage tank, and greyed out what epic 3 brings.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -54,6 +54,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1100 340 V390" />
       <path className="pipe cold" d="M1035 430 H715 V510 H130 V465" />
+      <path className="pipe branch" d="M1360 485 V562 H60 V465" />
       <path className="pipe branch" d="M1165 415 H1295 M1165 460 H1295" />
       <path className="pipe branch" d="M1185 290 H1295 M1185 335 H1250 V347 H1295" />
 
@@ -186,6 +187,18 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
           <Pump x={930 + (pump - 1) * 30} y={430} r={12} running={running} />
         </PartLink>
       ))}
+
+      {/* The feed pumps, on the feedwater line, and the start-up feed pump on its own */}
+      <Name x={570} y={485} lines={["Feed pumps"]} />
+      {snapshot.feedPumps.map((running, pump) => (
+        <PartLink key={pump} page="feedwater" name={`Feed pump ${pump + 1}: ${running ? "running" : "off"}`}>
+          <Pump x={570 + (pump - 0.5) * 30} y={510} r={12} running={running} />
+        </PartLink>
+      ))}
+      <Name x={850} y={540} lines={["Start-up feed pump"]} />
+      <PartLink page="feedwater" name={`Start-up feed pump: ${snapshot.startUpFeedPump ? "running" : "off"}`}>
+        <Pump x={850} y={562} r={12} running={snapshot.startUpFeedPump} />
+      </PartLink>
 
       <PartLink page="condenser" name="Storage tank">
         <rect className="body" x={1290} y={395} width={140} height={90} rx={8} />

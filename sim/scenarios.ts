@@ -24,6 +24,7 @@ import {
   shutBypass,
   startPumps,
   stopCondensatePumps,
+  stopFeedPumps,
   startUp,
   swapPreset,
   takeMoreSteam,
@@ -266,6 +267,12 @@ export const SCENARIOS = {
       operate: stopCondensatePumps,
     },
   ),
+  "feed-pumps-stopped": named("feed-pumps-stopped", "Edge: the feed pumps stopped at 10 % power", {
+    preset: "power-10",
+    // The steam generators are dry after about 20 minutes
+    seconds: 1800,
+    operate: stopFeedPumps,
+  }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,

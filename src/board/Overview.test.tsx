@@ -153,9 +153,17 @@ describe("secondary overview", () => {
     expect(screen.queryByRole("link", { name })).toBeNull()
   })
 
-  it("draws nothing of the later tickets of this milestone", () => {
-    show(SECONDARY)
-    expect(diagram().queryByText(/level of|feed ?pump|feedwater/i)).toBeNull()
+  it("has the feed pumps and the start-up feed pump, but not yet the feedwater valve", () => {
+    show(SECONDARY, { feedPumps: [true, false], startUpFeedPump: false })
+    const pump = (name: string) => screen.getByRole("link", { name }).querySelector(".pump")
+    const at = (name: string) => [pump(name)?.getAttribute("cx"), pump(name)?.getAttribute("cy")]
+    expect(at("Feed pump 1: running")).toEqual(["555", "510"])
+    expect(at("Feed pump 2: off")).toEqual(["585", "510"])
+    expect(at("Start-up feed pump: off")).toEqual(["850", "562"])
+    expect(pump("Feed pump 1: running")?.classList).toContain("running")
+    expect(pump("Start-up feed pump: off")?.classList).not.toContain("running")
+    expect(document.querySelector('path[d="M1360 485 V562 H60 V465"]')).not.toBeNull()
+    expect(diagram().queryByText(/feedwater/i)).toBeNull()
   })
 
   it("shows by colour which valves and pumps are open or running", () => {
@@ -211,6 +219,9 @@ describe("both overviews", () => {
     [SECONDARY, "Deaerator", "Condenser"],
     [SECONDARY, "Deaerator valve: shut", "Condenser"],
     [SECONDARY, "High pressure heater", "Condenser"],
+    [SECONDARY, "Feed pump 1: running", "Feedwater"],
+    [SECONDARY, "Feed pump 2: off", "Feedwater"],
+    [SECONDARY, "Start-up feed pump: off", "Feedwater"],
   ] as [string, string, string][])("on %s the part %s opens %s", async (page, part, heading) => {
     show(page)
     expect(await follow(part)).toBe(heading)

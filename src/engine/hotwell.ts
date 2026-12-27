@@ -1,7 +1,7 @@
 /**
  * The hotwell and the condensate storage tank, with the makeup and reject valves between them (ADR 0014). The condensed
  * bypass steam goes into the hotwell and the condensate pumps take it out; steam to the atmosphere is counted as lost.
- * Water is kept as mass. In a step it arrives before it leaves, and the deaerator valve draws before reject, so an almost
+ * The start-up feed pump draws from the tank too, before makeup (ADR 0015). Water is kept as mass. In a step it arrives before it leaves, and the deaerator valve draws before reject, so an almost
  * empty hotwell passes on what comes in. Reject takes no more than the condensate pumps have left over (ADR 0015). Makeup passes what the hotwell has room for and reject what the tank has room
  * for, also with the switch on OPEN. The water of the hotwell has one temperature, mixed from what comes in. The heat of
  * the water is its mass times WATER_HEAT and its temperature.
@@ -77,12 +77,15 @@ export function createHotwell(temperature: number, start: Start = {}) {
   }
 
   return {
-    // kg/s the condensate pumps can draw in this step, with these kg of condensate arriving
-    available: (condensed: number, dt: number) =>
-      (mass + condensed + Math.min(passes("makeup", dt), tank)) / dt,
+    // kg/s the condensate pumps can draw in this step, with these kg of condensate arriving and these kg/s taken out
+    // of the tank beside makeup
+    available: (condensed: number, dt: number, beside = 0) =>
+      (mass + condensed + Math.max(Math.min(passes("makeup", dt), tank - beside * dt), 0)) / dt,
+    // kg/s the tank can give in this step
+    stock: (dt: number) => tank / dt,
     // Takes the kg condensed and their °C, the kg/s drawn for the deaerator and the kg of steam let out, over dt seconds, and
-    // the kg/s the condensate pumps have left for reject; returns the MJ that came from the tank with makeup and went
-    // back to it with reject
+    // the kg/s the condensate pumps have left for reject and those the start-up feed pump drew from the tank; returns
+    // the MJ that came from the tank with makeup and with that pump, and went back to it with reject
     step: (
       condensed: number,
       at: number,
@@ -90,7 +93,11 @@ export function createHotwell(temperature: number, start: Start = {}) {
       released: number,
       dt: number,
       spare = Number.POSITIVE_INFINITY,
+      beside = 0,
     ) => {
+      // At most what the tank holds, so rounding cannot take it below nothing
+      const fed = Math.min(beside * dt, tank)
+      tank -= fed
       const offered = Math.min(passes("makeup", dt), tank)
       const asked = Math.min(passes("reject", dt), Math.max(spare, 0) * dt)
       const left = mass + condensed - drawn * dt
@@ -105,7 +112,11 @@ export function createHotwell(temperature: number, start: Start = {}) {
       lost += released
       makeupFlow = madeUp / dt
       rejectFlow = rejected / dt
-      return { makeup: heatOf(madeUp, TANK_TEMPERATURE), reject: heatOf(rejected, water) }
+      return {
+        makeup: heatOf(madeUp, TANK_TEMPERATURE),
+        startUpFeed: heatOf(fed, TANK_TEMPERATURE),
+        reject: heatOf(rejected, water),
+      }
     },
     // MJ held in the water of the hotwell, from 0 °C
     heat: () => heatOf(mass, water),

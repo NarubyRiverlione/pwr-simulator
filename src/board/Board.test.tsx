@@ -30,7 +30,7 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#secondary-overview", "#reactor", "#primary", "#secondary", "#condenser"])(
+  it.each(["", "#secondary-overview", "#reactor", "#primary", "#secondary", "#feedwater", "#condenser"])(
     "has the header on page '%s'",
     (address) => {
       window.location.hash = address
@@ -91,7 +91,7 @@ describe("Board", () => {
   it("passes every page in order with the arrow keys", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     const titles = []
-    for (let page = 0; page < 6; page++) {
+    for (let page = 0; page < 7; page++) {
       titles.push(heading())
       await press("ArrowRight")
     }
@@ -101,6 +101,7 @@ describe("Board", () => {
       "Reactor",
       "Primary loop",
       "Secondary loop",
+      "Feedwater",
       "Condenser",
     ])
     expect(heading()).toBe("Primary overview")

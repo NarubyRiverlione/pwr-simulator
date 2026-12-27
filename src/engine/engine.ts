@@ -53,6 +53,11 @@ export type Command =
   | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorValve"; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorHeating"; readonly on: boolean }
+  | { readonly type: "switchFeedPump"; readonly pump: number; readonly on: boolean }
+  | { readonly type: "switchStartUpFeedPump"; readonly on: boolean }
+  // kg/s. Held while the knob turns, as for the bypass
+  | { readonly type: "setStartUpFeedFlow"; readonly flow: number; readonly held?: boolean }
+  | { readonly type: "releaseStartUpFeedKnob" }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -277,6 +282,18 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(reason, changed, `${on ? "Started" : "Stopped"} condensate pump ${pump + 1}`)
   }
 
+  const switchFeedPump = (pump: number, on: boolean): CommandResult => {
+    const changed = primary.feedPumpRunning(pump) !== on
+    const reason = primary.switchFeedPump(pump, on)
+    return switched(reason, changed, `${on ? "Started" : "Stopped"} feed pump ${pump + 1}`)
+  }
+
+  const switchStartUpFeedPump = (on: boolean): CommandResult => {
+    const changed = primary.startUpFeedPumpRunning() !== on
+    primary.switchStartUpFeedPump(on)
+    return switched(null, changed, `${on ? "Started" : "Stopped"} start-up feed pump`)
+  }
+
   const switchHotwellValve = (valve: HotwellValve, position: ValveSwitch): CommandResult => {
     const changed = primary.hotwellValveSwitch(valve) !== position
     primary.switchHotwellValve(valve, position)
@@ -396,6 +413,24 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const feedCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "switchFeedPump":
+        return noted(switchFeedPump(command.pump, command.on))
+      case "switchStartUpFeedPump":
+        return noted(switchStartUpFeedPump(command.on))
+      case "setStartUpFeedFlow": {
+        const reason = primary.setStartUpFeedFlow(command.flow, command.held)
+        return noted(reason === null ? OK : refuse(reason))
+      }
+      case "releaseStartUpFeedKnob":
+        primary.releaseStartUpFeedKnob()
+        return OK
+      default:
+        return undefined
+    }
+  }
+
   const boronCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "startInjection": {
@@ -457,6 +492,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     protectionCommand,
     equipmentCommand,
     waterCommand,
+    feedCommand,
     boronCommand,
     bypassCommand,
     steamReliefCommand,

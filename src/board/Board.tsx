@@ -5,6 +5,7 @@
 import { useCallback, useState } from "react"
 import type { Command, Snapshot } from "../engine/index.ts"
 import { CondenserPanel } from "./CondenserPanel.tsx"
+import { FeedwaterPanel } from "./FeedwaterPanel.tsx"
 import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
@@ -47,6 +48,7 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         {page === "secondary" && (
           <SecondaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
+        {page === "feedwater" && <FeedwaterPanel snapshot={snapshot} send={send} />}
         {page === "condenser" && (
           <CondenserPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}

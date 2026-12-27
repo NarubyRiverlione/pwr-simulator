@@ -4,7 +4,7 @@
  * band. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
  * negative or zero is not a short one, as to the protections, and sits at the long end. The scale of an
  * instrument that is off is grey, with no needle and no bands, and keeps its place. A scale can also be red from the most
- * the equipment can take.
+ * the equipment can take, and have a mark under it for where the value belongs.
  */
 import type {
   BypassHeatZone,
@@ -75,9 +75,11 @@ type Props = {
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up
   limit?: number
+  // Where the value belongs now, such as a programmed level
+  mark?: number
 }
 
-export function Scale({ gauge, value, limits, off, limit: most }: Props) {
+export function Scale({ gauge, value, limits, off, limit: most, mark }: Props) {
   const name = `${gauge} scale`
   if (off) return <span className="scale off" role="img" aria-label={name} style={{ display: "block" }} />
   const { min, max, log } = SCALES[gauge]
@@ -112,6 +114,7 @@ export function Scale({ gauge, value, limits, off, limit: most }: Props) {
           style={{ left: `${at(most)}%`, width: `${100 - at(most)}%` }}
         />
       )}
+      {mark !== undefined && <span className="mark" data-at={mark} style={{ left: `${at(mark)}%` }} />}
       <span className="needle" style={{ left: `${at(needle)}%` }} />
     </span>
   )

@@ -9,6 +9,7 @@ export const PAGES = [
   "reactor",
   "primary",
   "secondary",
+  "feedwater",
   "condenser",
 ] as const
 
@@ -20,6 +21,7 @@ export const PAGE_NAMES: Readonly<Record<Page, string>> = {
   reactor: "Reactor",
   primary: "Primary loop",
   secondary: "Secondary loop",
+  feedwater: "Feedwater",
   condenser: "Condenser",
 }
 

@@ -4,8 +4,9 @@
  * mass of water and steam together and the internal energy; the temperature at which both fit the volume and hold the
  * energy is solved at every step. The load is the steam flow with a lag, and sets the water mass and the programmed
  * level. The level is how far the water is from that mass, so it swells and shrinks with the load (ADR 0015).
- * Feedwater is automatic: it replaces the steam taken and brings the water to what the load asks, as far as the deaerator
- * can give it, with the enthalpy the high pressure heater gives it.
+ * Feedwater comes on two paths (ADR 0015). The main one is automatic: it replaces the steam taken and brings the water to
+ * what the load asks, less what comes beside it, as far as the deaerator and the feed pumps can give it, with the enthalpy
+ * the high pressure heater gives it. Beside it comes what is set by hand on the start-up feed pump, with its own enthalpy.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
 import { FULL_LOAD_STEAM, feedwaterEnthalpy } from "./feedwater.ts"
@@ -46,8 +47,9 @@ export type SteamGeneratorReadout = {
   readonly steamPressure: number
   // kg/s leaving at the last step
   readonly steamFlow: number
-  // kg/s of feedwater at the last step
+  // kg/s of feedwater at the last step, from both paths, and of the main one alone
   readonly feedwaterFlow: number
+  readonly feedPumpFlow: number
   // Percent of the narrow range, stopped at its ends, and the level that belongs to the load
   readonly steamGeneratorLevel: number
   readonly programmedLevel: number
@@ -121,6 +123,7 @@ export function createSteamGenerator(start: number, leaving = 0) {
   let energy = vessel.energy
   let steamFlow = leaving
   let feedwaterFlow = leaving
+  let mainFlow = leaving
   let fed = 0
   let steamed = 0
   const level = () => levelAt(vessel.water / COUNT / 1000, load)
@@ -135,34 +138,41 @@ export function createSteamGenerator(start: number, leaving = 0) {
     load: () => load,
     // MJ held in water and steam
     heat: () => energy / 1000,
-    // Takes the MW arriving, the kg/s of steam the valves take, the kg/s of feedwater there is at most and its kJ/kg, which
-    // without a heater is that of the curve; returns the energy that left with steam, less what the feedwater brought, and
-    // the change of what is stored, both in MJ
+    // Takes the MW arriving, the kg/s of steam the valves take, the kg/s of main feedwater there is at most and its kJ/kg,
+    // which without a heater is that of the curve, and the flow beside it with its kJ/kg; returns the energy that left with
+    // steam, less what the feedwater brought, and the change of what is stored, both in MJ, and the kg/s of both paths
     step: (
       arriving: number,
       steam: number,
       dt: number,
       supply = Number.POSITIVE_INFINITY,
       enthalpy = feedwaterEnthalpy(steam),
+      beside = { flow: 0, enthalpy: 0 },
     ) => {
       const { steamEnthalpy } = vessel.saturated
       steamFlow = steam
       load += (steam / FULL_LOAD_STEAM - load) * (dt / LOAD_TIME_CONSTANT)
       const wanted = steam + (waterAt(load) - vessel.water) / MASS_TIME_CONSTANT
-      feedwaterFlow = feedwaterAdmitted(Math.min(wanted, supply), level())
-      const carried = (steamFlow * steamEnthalpy - feedwaterFlow * enthalpy) * dt
+      const full = level()
+      const besideFlow = feedwaterAdmitted(beside.flow, full)
+      mainFlow = feedwaterAdmitted(Math.min(wanted - besideFlow, supply), full)
+      feedwaterFlow = mainFlow + besideFlow
+      const brought = mainFlow * enthalpy + besideFlow * beside.enthalpy
+      const carried = (steamFlow * steamEnthalpy - brought) * dt
       const before = energy
       mass += (feedwaterFlow - steamFlow) * dt
       fed += feedwaterFlow * dt
       steamed += steamFlow * dt
       energy += arriving * 1000 * dt - carried
       vessel = settle(mass, energy, vessel.saturated.temperature)
-      return { removed: carried / 1000, stored: (energy - before) / 1000, feedwater: feedwaterFlow }
+      const flows = { feedPumps: mainFlow, startUp: besideFlow }
+      return { removed: carried / 1000, stored: (energy - before) / 1000, ...flows }
     },
     readout: (): SteamGeneratorReadout => ({
       steamPressure: vessel.saturated.pressure,
       steamFlow,
       feedwaterFlow,
+      feedPumpFlow: mainFlow,
       steamGeneratorLevel: level(),
       programmedLevel: programmedLevelAt(load),
       steamWater: { fed, steamed, held: mass },
