@@ -91,7 +91,7 @@ Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch
 
 The single overview becomes two diagrams: it had no room for the whole path of the water, and the turbine of epic 3 has to fit as well.
 
-- **The primary overview is the start page**, the secondary overview the second page. The header has a button for each, "Plant overview" and "Secondary", and the one shown is lit. Its page title is in the header, as on the other pages. Esc goes to the primary overview.
+- **The primary overview is the start page**, the secondary overview the second page. The header has a button for each, "Primary" and "Secondary", and the one shown is lit. Its page title is in the header, as on the other pages. Esc goes to the primary overview.
 - **The steam generators link the two**: a click on them opens the other overview. Every other part with a panel opens that panel.
 
 **Primary overview**
