@@ -70,7 +70,10 @@ describe("secondary loop panel", () => {
     cleanup()
     show({ steamReliefValveOpening: 12, steamSafetyValvesOpen: 1 })
     expect(text("Steam relief valve lamp")).toBe("Steam relief valve open")
-    expect(text("Steam safety valve lamp")).toBe("Steam safety valve open")
+    expect(text("Steam safety valve lamp")).toBe("1 of 5 steam safety valves open")
+    cleanup()
+    show({ steamSafetyValvesOpen: 3 })
+    expect(text("Steam safety valve lamp")).toBe("3 of 5 steam safety valves open")
   })
 
   it("shows the heat to the steam generators against the bypass limit", () => {

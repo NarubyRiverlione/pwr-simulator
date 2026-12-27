@@ -201,7 +201,7 @@ describe("gauges", () => {
     expect(screen.getByLabelText(name).parentElement?.querySelector(".scale")).toBeNull()
   })
 
-  it("shows the margin to boiling on the primary loop panel and the overview, not the reactor panel", () => {
+  it("shows the margin to boiling on the primary loop panel and the primary overview, not the reactor panel", () => {
     show("#primary", { marginToBoiling: 27.34 })
     expect(screen.getByLabelText("Margin to boiling").textContent).toBe("27.3 K")
     cleanup()

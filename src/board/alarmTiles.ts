@@ -6,7 +6,7 @@
 import type { AlarmId } from "../engine/index.ts"
 import type { Page } from "./pages.ts"
 
-export type System = Exclude<Page, "overview">
+export type System = Exclude<Page, "primary-overview" | "secondary-overview">
 
 // The rows of the warnings panel, top to bottom
 export const SYSTEMS: readonly System[] = ["reactor", "primary", "secondary", "condenser"]

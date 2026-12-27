@@ -10,6 +10,12 @@ import type { Page } from "./pages.ts"
 import { PresetMenu } from "./PresetMenu.tsx"
 import { StatusLcd } from "./StatusLcd.tsx"
 
+// The buttons to the overviews; the one shown is lit
+const OVERVIEWS = [
+  ["primary-overview", "Plant overview"],
+  ["secondary-overview", "Secondary"],
+] as const
+
 type Props = {
   snapshot: Snapshot
   send: (command: Command) => void
@@ -21,10 +27,21 @@ type Props = {
 export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
   return (
     <header>
-      <button type="button" onClick={() => goTo("overview")}>
-        Plant overview
-      </button>
-      <div className="page-title">{page !== "overview" && <h1>{PAGE_NAMES[page]}</h1>}</div>
+      <div className="overview-buttons">
+        {OVERVIEWS.map(([overview, name]) => (
+          <button
+            key={overview}
+            type="button"
+            aria-pressed={page === overview}
+            onClick={() => goTo(overview)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="page-title">
+        <h1>{PAGE_NAMES[page]}</h1>
+      </div>
       <StatusLcd status={snapshot.status} />
       <output aria-label="Plant time">{formatPlantTime(snapshot.plantTime)}</output>
       <fieldset>

@@ -3,12 +3,20 @@
  */
 import { useEffect, useSyncExternalStore } from "react"
 
-export const PAGES = ["overview", "reactor", "primary", "secondary", "condenser"] as const
+export const PAGES = [
+  "primary-overview",
+  "secondary-overview",
+  "reactor",
+  "primary",
+  "secondary",
+  "condenser",
+] as const
 
 export type Page = (typeof PAGES)[number]
 
 export const PAGE_NAMES: Readonly<Record<Page, string>> = {
-  overview: "Overview",
+  "primary-overview": "Primary overview",
+  "secondary-overview": "Secondary overview",
   reactor: "Reactor",
   primary: "Primary loop",
   secondary: "Secondary loop",
@@ -24,7 +32,7 @@ const PAGE_STEPS: Readonly<Record<string, number>> = {
 
 function currentPage(): Page {
   const address = window.location.hash.slice(1)
-  return PAGES.find((page) => page === address) ?? "overview"
+  return PAGES.find((page) => page === address) ?? "primary-overview"
 }
 
 export function goTo(page: Page): void {
@@ -44,7 +52,7 @@ function subscribe(changed: () => void) {
 // Arrows and Escape in an input are for what is typed there
 const isTyped = ({ target }: KeyboardEvent) => target instanceof HTMLInputElement
 
-// The page from the address; arrow keys and Page Up/Down move between pages, Esc goes to the overview
+// The page from the address; arrow keys and Page Up/Down move between pages, Esc goes to the primary overview
 export function usePage(): Page {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -56,7 +64,7 @@ export function usePage(): Page {
         const next = PAGES.indexOf(currentPage()) + step + PAGES.length
         goTo(PAGES[next % PAGES.length] as Page)
       } else if (event.key === "Escape") {
-        goTo("overview")
+        goTo("primary-overview")
       }
     }
     window.addEventListener("keydown", onKey)

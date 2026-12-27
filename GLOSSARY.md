@@ -257,8 +257,12 @@ A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as
 **Panel**:
 One page of the operator board, with the instruments and controls of one part of the plant.
 
-**Overview**:
-The page with the plant diagram, from which each panel opens.
+**Primary overview**:
+The page with the diagram of the primary side, from which its panels open. It is the start page.
+_Avoid_: Overview (without saying which)
+
+**Secondary overview**:
+The page with the diagram of the secondary side, from which its panels open.
 
 **Core display**:
 The part of the reactor panel that shows how far each rod group is withdrawn.

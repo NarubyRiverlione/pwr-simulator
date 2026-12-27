@@ -8,7 +8,7 @@ Browser only. Version 0.3 (the MVP plus boron) is live at <https://narubyriverli
 - **Commands**: `pnpm dev`, `build`, `build:itch` (relative paths, zipped to `pwr-itch.zip` for itch.io), `lint` (fixes) / `lint:ci`, `knip` (unused files, dependencies and exports; part of `lint:ci`), `test` (with 90 % coverage threshold), `test:unit`, `test:ui`, `test:sim:golden`, `test:sim:edge`, `sim <name>` (run a scenario and write its report), `sim:serve`, `sim:view [name]` (default `approach-to-critical`), `roadmap`, `crap` (CRAP report on `src/`, or on the files given).
 - **Assumed values**: values marked (A) in the spec carry an `(A)` comment in code; only those may be tuned.
 - **Comments**: file-level doc block at the top only, single-line comments elsewhere.
-- **Readouts**: the default style for every value on the board is the LCD of the reactor panel: the name above, the value and its unit on a green LCD (`Reading` and `.lcd`; `.mimic .value` on the overview diagram). A panel adds the gauge scale where the value has one. The plant time clock in the header stays dark on purpose: it belongs to the simulator, not to the plant.
+- **Readouts**: the default style for every value on the board is the LCD of the reactor panel: the name above, the value and its unit on a green LCD (`Reading` and `.lcd`; `.mimic .value` on the overview diagrams). A panel adds the gauge scale where the value has one. The plant time clock in the header stays dark on purpose: it belongs to the simulator, not to the plant.
 
 - **Screen sizes**: verify a layout change in the browser on both a big and a small screen: at 1920px wide and on a laptop at 1280px. Unit tests do not see a panel that wraps.
 

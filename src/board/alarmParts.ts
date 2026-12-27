@@ -1,5 +1,5 @@
 /**
- * Which part of the plant diagram each alarm belongs to, and the lamp state that gives a part. A new alarm
+ * Which part of the plant diagrams each alarm belongs to, and the lamp state that gives a part. A new alarm
  * does not type check until it has a part here. Also which alarms light red; the rest light yellow-orange.
  */
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
@@ -34,7 +34,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "condenser-pressure-high": "condenser",
   "hotwell-low": "hotwell",
   "hotwell-high": "hotwell",
-  // The tank has no part on the diagram
+  // The tank has no lamp of its own (ADR 0015)
   "tank-low": "hotwell",
 }
 

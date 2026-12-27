@@ -1,6 +1,6 @@
 # Condensate, a deaerator and feedwater by hand
 
-**Status: accepted, not built yet.** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
+**Status: accepted. Built: the two overviews, without the parts the rest of the milestone adds.** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
 
 Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes through pumps, a deaerator and a valve, and the operator holds the level of the steam generators by hand.
 

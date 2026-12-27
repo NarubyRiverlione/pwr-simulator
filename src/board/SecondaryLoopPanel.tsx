@@ -47,7 +47,10 @@ export function SecondaryLoopPanel({
             <Lamp
               name="Steam safety valve lamp"
               lit={snapshot.steamSafetyValvesOpen > 0}
-              state={["Steam safety valve open", "Steam safety valve shut"]}
+              state={[
+                `${snapshot.steamSafetyValvesOpen} of 5 steam safety valves open`,
+                "Steam safety valve shut",
+              ]}
             />
           </div>
         </section>

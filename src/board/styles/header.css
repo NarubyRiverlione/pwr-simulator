@@ -56,7 +56,15 @@ header h1 {
   font-size: 1rem;
 }
 
-/* As wide on every page, also without a title, so the status LCD keeps its width; a long title takes two lines */
+/* One above the other, so the second takes no room from the first row */
+.overview-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 4px;
+}
+
+/* As wide on every page, so the status LCD keeps its width; a long title takes two lines */
 .page-title {
   flex: none;
   width: 5.5rem;
@@ -72,7 +80,9 @@ header h1 {
 
 /* A laptop screen: the longest standing message stays on one line at 1280px */
 @media (width < 1600px) {
+  /* The floor is low so that wide fonts narrow the LCD instead of pushing SCRAM off the first row */
   .status-lcd {
+    min-width: 14rem;
     font-size: 0.7rem;
   }
 }

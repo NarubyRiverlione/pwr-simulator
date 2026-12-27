@@ -1,0 +1,170 @@
+/**
+ * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
+ * hotwell, and greyed out what epic 3 brings.
+ */
+import type { ReactNode } from "react"
+import type { Snapshot } from "../engine/index.ts"
+import { formatReactorPower } from "./format.ts"
+import { Diagram, Name, PartLamp, PartLink, Pump, Valve, Value } from "./overviewParts.tsx"
+
+// A part of epic 3: greyed out, with its name and that it is not there, and nothing to open
+function Absent(props: { name: string; lines?: string[]; x: number; y: number; children?: ReactNode }) {
+  const { name, lines = [name], x, y, children } = props
+  return (
+    <g className="absent" role="group" aria-label={name}>
+      {children}
+      <Name x={x} y={y} lines={[...lines, "Not installed yet"]} />
+    </g>
+  )
+}
+
+export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
+  const { alarms } = snapshot
+  const reliefOpen = snapshot.steamReliefValveOpening > 0
+  const safetyOpen = snapshot.steamSafetyValvesOpen > 0
+  const bypassOpen = snapshot.bypassOpening > 0
+  const hotwellValves = [
+    {
+      name: "Reject",
+      y: 415,
+      nameY: 397,
+      open: snapshot.rejectSwitch === "open" || snapshot.rejectFlow > 0,
+    },
+    {
+      name: "Makeup",
+      y: 460,
+      nameY: 490,
+      open: snapshot.makeupSwitch === "open" || snapshot.makeupFlow > 0,
+    },
+  ]
+  const state = (open: boolean) => (open ? "open" : "shut")
+  const pumpSets = [
+    { name: "Cooling water pumps", pump: "Cooling water pump", y: 255, pumps: snapshot.coolingWaterPumps },
+    { name: "Vacuum pumps", pump: "Vacuum pump", y: 322, pumps: snapshot.vacuumPumps },
+  ]
+  return (
+    <Diagram title="Secondary side of the plant">
+      <path className="pipe steam" d="M95 145 V100 H760" />
+      {/* The steam relief and safety valves branch off before the bypass, to the atmosphere */}
+      <path className="pipe steam" d="M230 100 V20 H310 M230 60 H310" />
+      <path className="pipe steam" d="M600 100 V290 H1020" />
+      <path className="pipe absent" d="M850 125 H880 V180 M985 180 V125 H1000 M1065 110 V250" />
+      <path className="pipe absent shaft" d="M850 100 H1000 M1130 100 H1170 M1310 100 H1360" />
+      {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
+      <path className="pipe cold" d="M1100 340 V390" />
+      <path className="pipe cold" d="M1035 430 H715 V510 H130 V465" />
+      <path className="pipe branch" d="M1165 415 H1295 M1165 460 H1295" />
+      <path className="pipe branch" d="M1185 290 H1295 M1185 335 H1250 V347 H1295" />
+
+      <PartLink page="primary-overview" name="Steam generators">
+        <rect className="body" x={20} y={140} width={150} height={330} rx={60} />
+        <Name x={95} y={180} lines={["Steam", "generators"]} />
+      </PartLink>
+      <Value x={37.5} y={245} name="Steam pressure">
+        {`${snapshot.steamPressure.toFixed(1)} bar`}
+      </Value>
+      <Value x={37.5} y={305} name="Steam flow">
+        {`${snapshot.steamFlow.toFixed(0)} kg/s`}
+      </Value>
+      {/* The level of the steam generators takes the place below, at 365 */}
+      <PartLamp part="steamGenerator" name="Steam generators" x={142} y={165} alarms={alarms} />
+      <Value x={200} y={245} name="Reactor power">
+        {formatReactorPower(snapshot.power)}
+      </Value>
+
+      <PartLink page="secondary" name={`Steam safety valve: ${state(safetyOpen)}`}>
+        <Valve x={270} y={20} open={safetyOpen} />
+        <text className="name start" x={320} y={25}>
+          Steam safety valve
+        </text>
+      </PartLink>
+      <PartLink page="secondary" name={`Steam relief valve: ${state(reliefOpen)}`}>
+        <Valve x={270} y={60} open={reliefOpen} />
+        <text className="name start" x={320} y={65}>
+          Steam relief valve
+        </text>
+      </PartLink>
+
+      <Absent name="Isolation valve" x={480} y={132}>
+        <path className="body" d="M480 100 l-18 -13 v26 l36 -26 v26 Z" />
+      </Absent>
+      <Absent name="Turbine valve" x={695} y={132}>
+        <path className="body" d="M695 100 l-18 -13 v26 l36 -26 v26 Z" />
+      </Absent>
+      <Absent name="High pressure turbine" lines={["High pressure", "turbine"]} x={805} y={18}>
+        <path className="body" d="M760 80 L850 60 V140 L760 120 Z" />
+      </Absent>
+      <Absent name="Separator and reheater" lines={["Separator and", "reheater"]} x={932.5} y={188}>
+        <rect className="body" x={865} y={172} width={135} height={56} rx={6} />
+      </Absent>
+      <Absent name="Low pressure turbine" lines={["Low pressure", "turbine"]} x={1065} y={18}>
+        <path className="body" d="M1000 70 L1065 90 L1130 70 V130 L1065 110 L1000 130 Z" />
+      </Absent>
+      <Absent name="Generator" x={1240} y={96}>
+        <rect className="body" x={1170} y={62} width={140} height={76} rx={30} />
+      </Absent>
+      <Absent name="Grid" x={1380} y={132}>
+        <path className="body" d="M1360 80 L1385 100 L1360 120 Z" />
+      </Absent>
+
+      <PartLink page="secondary" name={`Bypass valve: ${state(bypassOpen)}`}>
+        <Valve x={600} y={195} open={bypassOpen} upright />
+      </PartLink>
+      <PartLamp part="bypass" name="Bypass valve" x={570} y={195} alarms={alarms} />
+      <Value x={625} y={187} name="Bypass valve">
+        {`${snapshot.bypassOpening.toFixed(0)} %`}
+      </Value>
+
+      <PartLink page="condenser" name="Condenser">
+        <rect className="body" x={1010} y={245} width={180} height={100} rx={8} />
+        <Name x={1100} y={268} lines={["Condenser"]} />
+      </PartLink>
+      <Value x={1042.5} y={303} name="Pressure" label="Condenser pressure">
+        {`${snapshot.condenserPressure.toFixed(0)} mbar`}
+      </Value>
+      <PartLamp part="condenser" name="Condenser" x={1170} y={263} alarms={alarms} />
+
+      {pumpSets.map(({ name, pump, y, pumps }) => (
+        <g key={name}>
+          <PartLink page="condenser" name={name}>
+            <rect className="body" x={1278} y={y} width={160} height={52} rx={8} />
+            <Name x={1358} y={y + 17} lines={[name]} className="name small" />
+          </PartLink>
+          {pumps.map((running, index) => (
+            <PartLink
+              key={index}
+              page="condenser"
+              name={`${pump} ${index + 1}: ${running ? "running" : "off"}`}
+            >
+              <Pump x={1358 + (index - (pumps.length - 1) / 2) * 40} y={y + 35} r={12} running={running} />
+            </PartLink>
+          ))}
+        </g>
+      ))}
+
+      <PartLink page="condenser" name="Hotwell">
+        <rect className="body" x={1030} y={385} width={140} height={90} rx={8} />
+        <Name x={1100} y={405} lines={["Hotwell"]} />
+      </PartLink>
+      <Value x={1042.5} y={437} name="Level" label="Hotwell level">
+        {`${snapshot.hotwellLevel.toFixed(1)} %`}
+      </Value>
+      <PartLamp part="hotwell" name="Hotwell" x={1155} y={400} alarms={alarms} />
+
+      <PartLink page="condenser" name="Storage tank">
+        <rect className="body" x={1290} y={395} width={140} height={90} rx={8} />
+        <Name x={1360} y={415} lines={["Storage tank"]} />
+      </PartLink>
+      <Value x={1302.5} y={447} name="Content" label="Storage tank content">
+        {`${snapshot.tankContent.toFixed(0)} m³`}
+      </Value>
+
+      {hotwellValves.map(({ name, y, nameY, open }) => (
+        <PartLink key={name} page="condenser" name={`${name} valve: ${state(open)}`}>
+          <Valve x={1230} y={y} open={open} />
+          <Name x={1230} y={nameY} lines={[name]} />
+        </PartLink>
+      ))}
+    </Diagram>
+  )
+}

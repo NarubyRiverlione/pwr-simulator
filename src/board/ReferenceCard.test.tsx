@@ -126,7 +126,7 @@ describe("Reference cards", () => {
     expect(subpanels()).toEqual(["Pressure"])
     goTo("#condenser")
     expect(subpanels()).toEqual(["Vacuum pumps"])
-    goTo("#overview")
+    goTo("#primary-overview")
     expect(subpanels()).toEqual([])
     expect(screen.queryByRole("dialog")).toBeNull()
   })
@@ -315,7 +315,7 @@ describe("Reference cards", () => {
     expect(card(HEAT_UP)).not.toBeNull()
   })
 
-  it.each(["#overview", "#secondary", "#reactor"])(
+  it.each(["#primary-overview", "#secondary-overview", "#secondary", "#reactor"])(
     "hides the heat-up card on %s, and not for good",
     (page) => {
       goTo("#primary")
@@ -355,7 +355,7 @@ describe("Reference cards", () => {
       goTo("#primary")
       fireEvent.click(button(HEAT_UP))
       press("Escape")
-      expect(window.location.hash).toBe("#overview")
+      expect(window.location.hash).toBe("#primary-overview")
       expect(screen.queryByRole("dialog")).toBeNull()
       goTo(page)
       expect(card(HEAT_UP)).not.toBeNull()
@@ -435,14 +435,17 @@ describe("Reference cards", () => {
     expect(document.activeElement).toBe(button(BYPASS))
   })
 
-  it.each(["#overview", "#primary", "#reactor"])("closes the bypass card on leaving for %s", (page) => {
-    goTo("#secondary")
-    fireEvent.click(button(BYPASS))
-    goTo(page)
-    expect(screen.queryByRole("dialog")).toBeNull()
-    goTo("#secondary")
-    expect(screen.queryByRole("dialog")).toBeNull()
-  })
+  it.each(["#primary-overview", "#primary", "#reactor"])(
+    "closes the bypass card on leaving for %s",
+    (page) => {
+      goTo("#secondary")
+      fireEvent.click(button(BYPASS))
+      goTo(page)
+      expect(screen.queryByRole("dialog")).toBeNull()
+      goTo("#secondary")
+      expect(screen.queryByRole("dialog")).toBeNull()
+    },
+  )
 
   it("closes a reactor card on going straight to the secondary loop page", () => {
     fireEvent.click(button(BORON))

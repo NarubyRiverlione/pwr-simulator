@@ -30,7 +30,7 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#reactor", "#primary", "#secondary", "#condenser"])(
+  it.each(["", "#secondary-overview", "#reactor", "#primary", "#secondary", "#condenser"])(
     "has the header on page '%s'",
     (address) => {
       window.location.hash = address
@@ -66,7 +66,7 @@ describe("Board", () => {
     expect(screen.queryByRole("complementary")).toBeNull()
   })
 
-  it("takes the page from the address and falls back to the overview", () => {
+  it("takes the page from the address and falls back to the primary overview", () => {
     window.location.hash = "#primary"
     render(<Board snapshot={snapshot} send={send} />)
     expect(heading()).toBe("Primary loop")
@@ -74,29 +74,65 @@ describe("Board", () => {
     cleanup()
     window.location.hash = "#nowhere"
     render(<Board snapshot={snapshot} send={send} />)
-    expect(heading()).toBe("Overview")
+    expect(heading()).toBe("Primary overview")
   })
 
   it.each([
-    ["ArrowRight", "#reactor"],
-    ["PageDown", "#reactor"],
+    ["ArrowRight", "#secondary-overview"],
+    ["PageDown", "#secondary-overview"],
     ["ArrowLeft", "#condenser"],
     ["PageUp", "#condenser"],
-  ])("moves with %s from the overview to %s", async (key, address) => {
+  ])("moves with %s from the primary overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)
     expect(window.location.hash).toBe(address)
   })
 
-  it("goes to the overview with Esc and with the overview button", async () => {
+  it("passes every page in order with the arrow keys", async () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    const titles = []
+    for (let page = 0; page < 6; page++) {
+      titles.push(heading())
+      await press("ArrowRight")
+    }
+    expect(titles).toEqual([
+      "Primary overview",
+      "Secondary overview",
+      "Reactor",
+      "Primary loop",
+      "Secondary loop",
+      "Condenser",
+    ])
+    expect(heading()).toBe("Primary overview")
+  })
+
+  it.each([
+    ["", "Plant overview"],
+    ["#secondary-overview", "Secondary"],
+    ["#secondary", null],
+  ])("lights the header button of the overview shown on page '%s'", (address, lit) => {
+    window.location.hash = address
+    render(<Board snapshot={snapshot} send={send} />)
+    for (const name of ["Plant overview", "Secondary"])
+      expect(button(name).getAttribute("aria-pressed")).toBe(String(name === lit))
+  })
+
+  it("opens the secondary overview with its button", async () => {
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.click(button("Secondary"))
+    await settle()
+    expect(heading()).toBe("Secondary overview")
+  })
+
+  it("goes to the primary overview with Esc and with the overview button", async () => {
     window.location.hash = "#primary"
     render(<Board snapshot={snapshot} send={send} />)
     await press("Escape")
-    expect(heading()).toBe("Overview")
+    expect(heading()).toBe("Primary overview")
     await press("ArrowRight")
     fireEvent.click(button("Plant overview"))
     await settle()
-    expect(heading()).toBe("Overview")
+    expect(heading()).toBe("Primary overview")
   })
 
   it("only closes the preset menu with Esc, and goes to the overview with the next one", async () => {
@@ -112,7 +148,7 @@ describe("Board", () => {
     expect(document.activeElement).toBe(toggle)
     expect(window.location.hash).toBe("#primary")
     await press("Escape")
-    expect(heading()).toBe("Overview")
+    expect(heading()).toBe("Primary overview")
   })
 
   it("leaves modified and other keys to the browser", async () => {
@@ -120,16 +156,5 @@ describe("Board", () => {
     await press("ArrowLeft", { altKey: true })
     await press("a")
     expect(window.location.hash).toBe("")
-  })
-})
-
-describe("Overview", () => {
-  afterEach(cleanup)
-
-  it("shows the steam pressure and steam flow", () => {
-    window.location.hash = ""
-    render(<Board snapshot={{ ...snapshot, steamPressure: 75.97, steamFlow: 7.8 }} send={send} />)
-    expect(screen.getByRole("group", { name: "Steam pressure" }).textContent).toBe("Steam pressure76.0 bar")
-    expect(screen.getByRole("group", { name: "Steam flow" }).textContent).toBe("Steam flow8 kg/s")
   })
 })

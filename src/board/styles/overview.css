@@ -1,14 +1,12 @@
-/* The overview page: the plant diagram and its lamps. */
+/* The two overviews: their diagrams and lamps. */
 
-/* The title lies over the diagram's empty corner, so it takes no row of its own */
 .plate.overview {
-  position: relative;
   flex: 1;
   min-height: 0;
   margin-top: 4px;
 }
 
-/* The overview page is as high as the window; the diagram takes what the header leaves */
+/* An overview is as high as the window; the diagram takes what the header leaves */
 #root:has(.overview) {
   display: flex;
   flex-direction: column;
@@ -25,13 +23,6 @@
 .overview .mimic {
   display: block;
   height: 100%;
-}
-
-.overview h1 {
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  margin: 0;
 }
 
 .mimic {
@@ -56,6 +47,14 @@
   font-size: 15px;
   font-weight: bold;
   text-anchor: middle;
+}
+
+.mimic .name.start {
+  text-anchor: start;
+}
+
+.mimic .name.small {
+  font-size: 13px;
 }
 
 .pipe {
@@ -99,13 +98,33 @@
   font-size: 17px;
 }
 
-.pump {
+/* Grey when off or shut, green when running or open */
+.mimic .pump,
+.mimic .valve {
   fill: #777;
-  stroke: #333;
 }
 
-.pump.running {
+.mimic .pump.running,
+.mimic .valve.open {
   fill: #34d058;
+}
+
+/* Not built yet: faint and dashed */
+.mimic .absent .body {
+  fill: #cbcbcb;
+  stroke: #999;
+  stroke-dasharray: 6 4;
+}
+
+.mimic .absent .name {
+  fill: #666;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.pipe.absent {
+  stroke: #b4b4b4;
+  stroke-width: 8;
 }
 
 .part-lamp {
