@@ -1,26 +1,29 @@
 /**
- * The primary loop panel: pumps, pressurizer, flow, temperatures, residual heat removal with decay
- * heat, and energy totals.
+ * The primary loop panel: pumps, pressurizer, flow, temperatures, and residual heat removal with decay
+ * heat.
  * Lamps show the state of the equipment from the snapshot, not the last command.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
-import { formatPower } from "./format.ts"
+import { formatFixed, formatPower } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { PressurizerControls, PressurizerReadings } from "./PressurizerSection.tsx"
 import { Reading } from "./Reading.tsx"
+import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 
 export function PrimaryLoopPanel({
   snapshot,
   send,
-}: {
+  openCard,
+  showCard,
+}: CardState & {
   snapshot: Snapshot
   send: (command: Command) => void
 }) {
   return (
     <>
       <div className="wall">
-        <PressurizerReadings snapshot={snapshot} />
+        <PressurizerReadings snapshot={snapshot} openCard={openCard} showCard={showCard} />
         <section aria-label="Coolant" className="plate">
           <h2>Coolant</h2>
           <div className="readings">
@@ -29,21 +32,16 @@ export function PrimaryLoopPanel({
             </Reading>
             <Reading name="Hot leg" value={`${snapshot.hotLeg.toFixed(1)} °C`} />
             <Reading name="Cold leg" value={`${snapshot.coldLeg.toFixed(1)} °C`} />
+            <Reading name="Delta T" value={`${formatFixed(snapshot.deltaT, 1)} K`}>
+              <Scale gauge="deltaT" value={snapshot.deltaT} limits={snapshot.limits} />
+            </Reading>
             <Reading name="Coolant average" value={`${snapshot.coolantAverage.toFixed(1)} °C`}>
               <Scale gauge="coolantAverage" value={snapshot.coolantAverage} limits={snapshot.limits} />
             </Reading>
-            <Reading name="Margin to boiling" value={`${snapshot.marginToBoiling.toFixed(1)} K`}>
+            <Reading name="Margin to boiling" value={`${formatFixed(snapshot.marginToBoiling, 1)} K`}>
               <Scale gauge="marginToBoiling" value={snapshot.marginToBoiling} limits={snapshot.limits} />
             </Reading>
             <Reading name="Fuel temperature" value={`${snapshot.fuel.toFixed(1)} °C`} />
-          </div>
-        </section>
-        <section aria-label="Energy" className="plate">
-          <h2>Energy since the preset</h2>
-          <div className="readings">
-            <Reading name="Heat added" value={`${(snapshot.energy.added / 1000).toFixed(1)} GJ`} />
-            <Reading name="Heat removed" value={`${(snapshot.energy.removed / 1000).toFixed(1)} GJ`} />
-            <Reading name="Heat stored" value={`${(snapshot.energy.stored / 1000).toFixed(1)} GJ`} />
           </div>
         </section>
       </div>
@@ -65,7 +63,7 @@ export function PrimaryLoopPanel({
             </fieldset>
           ))}
         </section>
-        <PressurizerControls snapshot={snapshot} send={send} />
+        <PressurizerControls snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         <section aria-label="Residual heat removal" className="plate">
           <h2>Residual heat removal</h2>
           <div className="readings">

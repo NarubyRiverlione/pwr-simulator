@@ -1,0 +1,43 @@
+# Scram and block limits
+
+Every scram with its limit, the withdrawal blocks and the scram reset. ADR 0007 gives the reasons.
+
+## Scrams
+
+| Scram                         | Limit                    | Active           | Can be blocked                           |
+| ----------------------------- | ------------------------ | ---------------- | ---------------------------------------- |
+| Source range high             | 100 000 counts/s or more | until blocked    | above 1 × 10⁻⁴ % power (10 000 counts/s) |
+| Intermediate range high       | 25 % power or more       | until blocked    | above 10 % power                         |
+| Power range high, low setting | 25 % power or more       | until blocked    | above 10 % power                         |
+| Power range high              | 109 % power or more      | always           | no                                       |
+| Short period                  | below 15 s               | always           | no                                       |
+| Pressurizer pressure low      | below 129.6 bar          | above 10 % power | no                                       |
+| Pressurizer pressure high     | above 165.5 bar          | always           | no                                       |
+| Coolant flow low              | below 90 %               | above 10 % power | no                                       |
+| Margin to boiling low         | below 8 K                | always           | no                                       |
+| Overpower delta T             | above 35.6 K             | always           | no                                       |
+
+A scram block comes off by itself when power falls back to its block point.
+
+## Withdrawal blocks
+
+Rods can still be inserted.
+
+| Block                                    | Applies to    |
+| ---------------------------------------- | ------------- |
+| Reactor period below 30 s                | all rods      |
+| Average coolant temperature below 288 °C | all rods      |
+| Scram not reset                          | all rods      |
+| Shutdown banks not fully out             | control banks |
+
+## Scram reset
+
+Only with all rods in and no active scram past its limit.
+
+## In the simulator
+
+- 35.6 K is 109 % of delta T at full power.
+
+The figures come from the engine; a test compares the card with it.
+
+On the board this is a reference card: the "?" button on the Protections subpanel of the reactor page opens it to the right of the subpanel, over the neutron readings and the core display.

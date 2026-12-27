@@ -4,12 +4,15 @@
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
+import { CardDialog, CardToggle } from "./ReferenceCard.tsx"
+import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 
-export function PressurizerReadings({ snapshot }: { snapshot: Snapshot }) {
+export function PressurizerReadings({ snapshot, openCard, showCard }: CardState & { snapshot: Snapshot }) {
   return (
     <section aria-label="Pressure" className="plate">
       <h2>Pressure</h2>
+      <CardToggle card="heat-up" openCard={openCard} showCard={showCard} />
       <div className="readings">
         <Reading name="Primary pressure" value={`${snapshot.pressure.toFixed(1)} bar`}>
           <Scale gauge="pressure" value={snapshot.pressure} limits={snapshot.limits} />
@@ -26,7 +29,9 @@ export function PressurizerReadings({ snapshot }: { snapshot: Snapshot }) {
 export function PressurizerControls({
   snapshot,
   send,
-}: {
+  openCard,
+  showCard,
+}: CardState & {
   snapshot: Snapshot
   send: (command: Command) => void
 }) {
@@ -44,16 +49,17 @@ export function PressurizerControls({
       </div>
       <div className="controls">
         <Lamp
-          name="Relief valve lamp"
-          lit={snapshot.reliefValvesOpen}
-          state={["Relief valves open", "Relief valves shut"]}
+          name="Pressurizer relief valve lamp"
+          lit={snapshot.pressurizerReliefValvesOpen}
+          state={["Pressurizer relief valves open", "Pressurizer relief valves shut"]}
         />
         <Lamp
-          name="Safety valve lamp"
-          lit={snapshot.safetyValvesOpen}
-          state={["Safety valves open", "Safety valves shut"]}
+          name="Pressurizer safety valve lamp"
+          lit={snapshot.pressurizerSafetyValvesOpen}
+          state={["Pressurizer safety valves open", "Pressurizer safety valves shut"]}
         />
       </div>
+      <CardDialog card="heat-up" openCard={openCard} showCard={showCard} />
     </section>
   )
 }

@@ -1,0 +1,41 @@
+/* The condenser page: five equal plates on the wall and three on the desk. */
+
+.wall.condenser-wall {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.desk.condenser-desk {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* The scale runs across its plate */
+.condenser-wall .readings.stacked {
+  align-items: stretch;
+  text-align: center;
+}
+
+.condenser-wall .scale {
+  max-width: none;
+}
+
+.pump-row {
+  margin-bottom: 8px;
+}
+
+/* So the switches of a row stay put, whatever the lamp reads */
+.pump-row .lamp {
+  min-width: 5.4em;
+  margin: 0 2px;
+  text-align: left;
+}
+
+/* So the flows of the two valves line up, whatever they read */
+.pump-row .lcd {
+  display: inline-block;
+  min-width: 7em;
+  text-align: right;
+}
+
+.pump-row > span:first-child {
+  min-width: 3.8em;
+}

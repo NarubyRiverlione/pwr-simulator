@@ -22,6 +22,14 @@ describe("decay heat", () => {
     expect(Math.abs(after(60 * DAY, seconds) / percent - 1)).toBeLessThan(0.01)
   })
 
+  it("is within the plant band an hour after two days at 30 %", () => {
+    const decay = createDecayHeat()
+    decay.step(0.3, 2 * DAY)
+    decay.step(0, 3600)
+    // 30 % of the 1.3 ± 0.3 % after a long run at full power (ADR 0009)
+    expect(Math.abs(decay.heat() * 100 - 0.39)).toBeLessThanOrEqual(0.09)
+  })
+
   it("is zero in a core that has not been at power", () => {
     expect(createDecayHeat().heat()).toBe(0)
   })

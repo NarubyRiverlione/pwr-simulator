@@ -47,13 +47,80 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the steam generator: feedwater in, steam out.
+The water and steam side of the plant: feedwater from the hotwell into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+
+**Feedwater temperature**:
+How warm the water is that goes into the steam generators. It follows the steam flow: the more steam leaves, the warmer.
+
+**Feedwater heating**:
+The heat that brings the feedwater from the hotwell to its temperature, in MW.
+
+**Bypass valve**:
+The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
+_Avoid_: Steam dump, dump valve
+
+**Condenser**:
+Where bypass steam turns back into water, under vacuum, by cooling with sea water.
+
+**Condenser pressure**:
+The absolute pressure in the condenser, in mbar. "Vacuum" names the state and is never a number.
+
+**Cooling water pump**:
+A pump that sends sea water through the condenser.
+_Avoid_: Circulating water pump
+
+**Vacuum pump**:
+An electric pump that takes air out of the condenser.
+_Avoid_: CAR, air extraction pump
+
+**Hotwell**:
+The bottom of the condenser, where the water collects and the feedwater draws from.
+
+**Condensate storage tank**:
+The store of clean water for the secondary side. The board reads it as "Storage tank".
+
+**Makeup**:
+Water from the condensate storage tank into the hotwell, through the makeup valve.
+
+**Reject**:
+Water from the hotwell back into the condensate storage tank, through the reject valve.
+
+**Condenser shut-off**:
+The shutting of the bypass valve by itself for lack of vacuum or cooling water.
+_Avoid_: Condenser interlock
+
+**Low temperature shut-off**:
+The shutting of the bypass valve by itself when the coolant gets too cold, so that an open valve cannot overcool the core.
+_Avoid_: Interlock
+
+**Low temperature override**:
+The operator's permission for the bypass valve to open a quarter while the coolant is below the shut-off temperature, for a cooldown.
+_Avoid_: Bypass of the bypass, interlock bypass
+
+**Steam relief valve**:
+A valve that lets steam from the steam generators out to the atmosphere. In automatic it opens as far as the steam pressure asks; in manual it holds the opening the operator asks for. No shut-off acts on it.
+_Avoid_: Relief valve (without saying which), atmospheric dump valve
+
+**Steam safety valve**:
+A spring valve that lets steam from the steam generators out to the atmosphere when the steam relief valve is not enough. It opens at once and closes only well below the pressure that opened it.
+_Avoid_: Safety valve (without saying which)
+
+**Pressurizer relief valve**:
+The valve that opens first when the pressure of the primary loop is too high.
+_Avoid_: Relief valve (without saying which), PORV
+
+**Pressurizer safety valve**:
+The valve that opens when the pressurizer relief valve cannot hold the primary pressure.
+_Avoid_: Safety valve (without saying which)
+
+**Room on the bypass**:
+How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
+
+**Bypass limit**:
+The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power. The room left is the bypass limit less the heat to the steam generators.
 
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
-
-**Electrical output**:
-What the plant would deliver to the grid, in MWe. Only an estimate from the heat the steam generators carry off: no turbine or generator is simulated. It is nothing while scrammed, at low reactor power or without steam.
 
 **Decay heat**:
 The heat the fuel keeps producing after the chain reaction has stopped.
@@ -86,10 +153,23 @@ The reading of reactor power over its decades, between the source range and full
 A condition under which rods can be inserted but not withdrawn.
 
 **Alarm**:
-A warning the operator has to acknowledge.
+A red call on the annunciator, for what is as serious as a scram, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
+
+**Warning**:
+A yellow call on the annunciator, less serious than an alarm, which the operator has to acknowledge.
+
+**Clearing point**:
+The value at which the condition of an alarm or warning on a measured value ends, a little back past the setpoint where it came on.
+_Avoid_: Margin (that is the margin to boiling), hysteresis
 
 **Acknowledge**:
-The operator's sign that an alarm has been seen; it silences the horn and changes nothing in the plant.
+The operator's sign that an alarm or warning has been seen; it silences the horn and changes nothing in the plant.
+
+**Delta T**:
+How much warmer the hot leg is than the cold leg: the heat the coolant takes from the core for the flow there is.
+
+**Overpower delta T**:
+The scram on a delta T that is too high, against too much power in the fuel, or too much power for the flow. A real plant's setpoint varies with coolant temperature; this one is fixed.
 
 **Margin to boiling**:
 How far the coolant leaving the core is below the temperature at which it would boil.
@@ -170,7 +250,7 @@ The preset with a cold, subcritical reactor and the pumps off.
 The preset at working temperature and pressure with all rods in.
 
 **Power preset**:
-A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there.
+A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The board does not offer 100 % until the turbine is built.
 
 ### Board
 
@@ -184,7 +264,11 @@ The page with the plant diagram, from which each panel opens.
 The part of the reactor panel that shows how far each rod group is withdrawn.
 
 **Annunciator**:
-The row of alarm lamps shown on every page.
+The lamps for alarms and warnings on every page: a row of alarms in the header, and a panel of warnings, a row per system, that opens over the page.
+
+**Knob**:
+A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, the faster the value changes, in real seconds, and it springs back to HOLD when let go.
+_Avoid_: Dial, slider
 
 **Reference card**:
 A table the operator can open beside the instruments or controls it is about.
@@ -196,7 +280,7 @@ _Avoid_: Cheatsheet, popup
 A scripted run of the plant without a screen, with checks on what happens.
 
 **Golden path**:
-The scenarios of normal operation, from cold shutdown to full power and back to a scram.
+The scenarios of normal operation, from cold shutdown to about 30 % of full power and back to a scram. It reaches full power again once the turbine is built.
 
 ### Boundary
 

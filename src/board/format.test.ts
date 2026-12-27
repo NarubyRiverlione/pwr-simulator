@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatPower, formatReactorPower } from "./format.ts"
+import { formatFixed, formatPeriod, formatPower, formatReactorPower } from "./format.ts"
 
 describe("reactor power", () => {
   it.each([
@@ -30,5 +30,24 @@ describe("other power", () => {
     [99.6, "100 %"],
   ])("reads %s as %s", (power, text) => {
     expect(formatPower(power)).toBe(text)
+  })
+})
+
+describe("a value that rounds to zero", () => {
+  it.each([
+    [-0.02, 1, "0.0"],
+    [-0, 1, "0.0"],
+    [-0.4, 0, "0"],
+    [-0.06, 1, "-0.1"],
+    [-7.44, 1, "-7.4"],
+    [-12, 0, "-12"],
+    [3.25, 1, "3.3"],
+  ])("reads %f with %i decimals as %s", (value, decimals, text) => {
+    expect(formatFixed(value, decimals)).toBe(text)
+  })
+
+  it("reads a period just below zero without a sign", () => {
+    expect(formatPeriod(-0.2)).toBe("0 s")
+    expect(formatPeriod(-80)).toBe("-80 s")
   })
 })

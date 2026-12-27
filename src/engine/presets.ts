@@ -3,13 +3,16 @@
  */
 
 import { FULL_POWER_MW } from "./core/core.ts"
+import { BYPASS_SETPOINT } from "./bypass.ts"
 import { solveCritical, solveCriticalInSequence } from "./core/critical.ts"
 import { DECAY_SHARE } from "./core/decayHeat.ts"
 import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
 import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
-import { steamGeneratorConductance, workingTemperature } from "./steamGenerator.ts"
+import type { VacuumSwitch } from "./vacuum.ts"
+import { atPressure } from "./saturation.ts"
+import { steamGeneratorConductance } from "./steamGenerator.ts"
 
 export type PresetId = "cold-shutdown" | "hot-standby" | "critical" | "power-1" | "power-10" | "power-100"
 
@@ -42,6 +45,9 @@ export type PlantState = {
   readonly power: number
   readonly decayHeat: number
   readonly pumps: readonly boolean[]
+  // The pumps of the condenser
+  readonly coolingWaterPumps: readonly boolean[]
+  readonly vacuumSwitches: readonly VacuumSwitch[]
   readonly residualHeatRemoval: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
@@ -78,15 +84,18 @@ const COMMON = {
   blockedScrams: [],
 }
 
-// The hot presets rest on the steam generator: as far above its working temperature as passes the heat on
+// The hot presets rest on the steam generator, at the bypass setpoint: as far above its temperature as passes the heat on
 const PUMP_HEAT = PUMP_COUNT * PUMP_HEAT_MW
-const coolantPassing = (heat: number) => workingTemperature(heat) + heat / steamGeneratorConductance(1)
+const coolantPassing = (heat: number) =>
+  atPressure(BYPASS_SETPOINT).temperature + heat / steamGeneratorConductance(1)
 
 const HOT = {
   ...COMMON,
   ...atRest(coolantPassing(PUMP_HEAT)),
   pressure: 155,
   pumps: [true, true, true, true],
+  coolingWaterPumps: [true, true, true, true],
+  vacuumSwitches: ["on", "on", "standby"] as const,
   residualHeatRemoval: false,
 }
 
@@ -116,6 +125,8 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     pressure: 26,
     power: 0,
     pumps: [false, false, false, false],
+    coolingWaterPumps: [false, false, false, false],
+    vacuumSwitches: ["off", "off", "off"],
     residualHeatRemoval: true,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },

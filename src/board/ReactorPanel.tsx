@@ -1,7 +1,8 @@
 /**
- * The reactor panel in three columns: the protections and boron readings on the left, the neutron readings over the
- * core display in the middle, and rod and boron control on the right. The coolant is under the core display in a wide
- * window and on the left in a narrow one.
+ * The reactor panel in three columns: the protections on the left, the neutron readings over the core display in the
+ * middle, and rod and boron control on the right. The coolant and the boron readings are side by side under the core
+ * display in a wide window and on the left in a narrow one. The room on the left in a wide window is kept for the
+ * reactor mode switch.
  * Temperature gauges follow later.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -21,11 +22,12 @@ export function ReactorPanel({ snapshot, send, openCard, showCard }: Props) {
   const moving = snapshot.speed === 0 ? [] : snapshot.moving
   const wide = useWideScreen()
   const coolant = <CoolantReadings {...snapshot} />
+  const boron = <BoronReadings {...snapshot} />
   return (
     <div className={wide ? "reactor-columns wide" : "reactor-columns"}>
       <div className="side-column left">
-        <Protections {...snapshot} send={send} />
-        <BoronReadings {...snapshot} />
+        <Protections {...snapshot} send={send} openCard={openCard} showCard={showCard} />
+        {!wide && boron}
         {!wide && coolant}
       </div>
       <div className="middle-column">
@@ -35,7 +37,12 @@ export function ReactorPanel({ snapshot, send, openCard, showCard }: Props) {
           <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
         </div>
       </div>
-      {wide && coolant}
+      {wide && (
+        <div className="coolant-row">
+          {coolant}
+          {boron}
+        </div>
+      )}
       <div className="side-column right">
         <RodControl snapshot={snapshot} send={send} />
         <BoronControl {...snapshot} send={send} openCard={openCard} showCard={showCard} />

@@ -1,38 +1,35 @@
 import { describe, expect, it } from "vitest"
 import type { Snapshot } from "../../src/engine/index.ts"
-import { HOLD_POWER } from "../operators.ts"
+import { HOLD_POWER, RAISED_POWER } from "../operators.ts"
 import { compareRecorded } from "../recorded.ts"
 import { runScenario } from "../scenario.ts"
-import { RESTART_AFTER, SCENARIOS, SCRAM_AT, SHORT_SCRAM_AT } from "../scenarios.ts"
+import { RESTART_AFTER, SCENARIOS, SCRAM_AT } from "../scenarios.ts"
+import { expectRaisedPlant, expectRaisedPower } from "./bands.ts"
 
 const RESTART_AT = SCRAM_AT + RESTART_AFTER
 
-describe("golden: scram from full power and restart", () => {
-  // Two days of plant time, stepped once
-  it("leaves decay heat in the fuel, resets and comes back to critical", { timeout: 600_000 }, () => {
+describe("golden: scram from about 30 % and restart", () => {
+  it("leaves decay heat in the fuel, resets and comes back to critical", { timeout: 120_000 }, () => {
     const { final, samples } = runScenario(SCENARIOS["scram-restart"])
     const at = (seconds: number) => samples[seconds / 60] as Snapshot
 
     const before = at(SCRAM_AT)
-    expect(Math.abs(before.power - 100)).toBeLessThan(1)
-    expect(before.decayHeat).toBeGreaterThan(5.5)
+    expectRaisedPower(before)
+    // 30 % of the 5.5 % after a run at full power
+    expect(before.decayHeat).toBeGreaterThan(1.65)
     // Decay heat is part of the 3411 MW, not on top of it
     expect(before.heat.core).toBeLessThanOrEqual(34.11 * before.power)
-    expect(before.heat.core).toBeGreaterThan(34.11 * 99)
-    expect(Math.abs(before.coolantAverage - 309)).toBeLessThanOrEqual(2)
-    expect(Math.abs(before.hotLeg - 325)).toBeLessThanOrEqual(4)
-    expect(Math.abs(before.coldLeg - 290)).toBeLessThanOrEqual(4)
-    expect(Math.abs(before.steamPressure - 70)).toBeLessThanOrEqual(1)
-    expect(Math.abs(before.fuel - 850)).toBeLessThanOrEqual(50)
-
-    // With the decay heat built up, and nothing while scrammed although steam still flows
-    expect(Math.abs(before.electricalOutput - 1200)).toBeLessThan(10)
+    expect(before.heat.core).toBeGreaterThan(34.11 * 0.99 * RAISED_POWER)
+    expectRaisedPlant(before)
 
     const shut = at(RESTART_AT)
-    expect(Math.abs(shut.decayHeat - 1.3)).toBeLessThanOrEqual(0.3)
+    // After three hours the slowest group has hardly built up; decayHeat.test.ts has the figure after two days
+    expect(Math.abs(shut.decayHeat - 0.19)).toBeLessThanOrEqual(0.04)
     expect(shut.scram).toBeNull()
-    expect(at(SCRAM_AT + 60).steamFlow).toBeGreaterThan(0)
-    expect(at(SCRAM_AT + 60).electricalOutput).toBe(0)
+    // The coolant dips below the shut-off temperature for a few minutes: the bypass shuts, and opens again by itself
+    expect(at(SCRAM_AT + 60)).toMatchObject({ bypassMaxOpening: 0, steamFlow: 0 })
+    expect(at(SCRAM_AT + 600).bypassMaxOpening).toBe(100)
+    expect(at(SCRAM_AT + 600).steamFlow).toBeGreaterThan(0)
     expect(shut.power).toBeLessThan(HOLD_POWER)
     // Nothing but decay heat is left, and it is still steaming off with the pump heat
     expect(shut.heat.core / (34.11 * shut.decayHeat)).toBeCloseTo(1, 2)
@@ -56,7 +53,7 @@ describe("golden: scram from full power and restart", () => {
     expect(alarms.map((e) => e.text)).toEqual(["Alarm: Pressurizer pressure low"])
     expect(alarms[0]?.time).toBeGreaterThan(SCRAM_AT)
 
-    // Every half hour of the long run, then every minute from just before the scram
+    // Every half hour at first, then every minute from just before the scram
     const kept = samples.filter((_, minute) => minute % 30 === 0 || minute * 60 >= SCRAM_AT - 600)
     const file = new URL("scram-restart.json", import.meta.url)
     const differences = compareRecorded(file, kept, {
@@ -71,15 +68,5 @@ describe("golden: scram from full power and restart", () => {
       bankD: { value: (s) => s.rods.D[0] as number, within: 0.5 },
     })
     expect(differences).toEqual([])
-  })
-
-  // The runner itself throws when a playback speed gives another result
-  it("runs the same at every playback speed", { timeout: 120_000 }, () => {
-    const { final, samples } = runScenario(SCENARIOS["scram-restart-short"])
-    expect(Math.abs((samples[SHORT_SCRAM_AT / 60] as Snapshot).power - 100)).toBeLessThan(1)
-    expect(final.log.filter((e) => e.kind === "scram").map((e) => e.text)).toEqual(["SCRAM: manual"])
-    expect(final.log.map((entry) => entry.text)).toContain("Scram reset")
-    expect(final.scram).toBeNull()
-    expect(final.power).toBeGreaterThanOrEqual(HOLD_POWER)
   })
 })

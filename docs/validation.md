@@ -8,84 +8,260 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35). New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. New ones are listed here.
 
-### #11 Boron: concentration, borate and dilute
-
-- **Q11.1** Without pumps and without residual heat removal the mixing lag is 10 minutes (A), the same as on residual heat removal alone. Natural circulation by itself would suggest about 5 minutes. Proposal: keep 10 minutes.
-- **Q11.2** The concentration shows two decimals, so that a single litre is visible. The balanced presets therefore read a fraction off 825, such as 824.89 ppm. Proposal: keep.
-- **Q11.3** An injection that reaches its amount is logged ("Borating done"). Proposal: keep.
-
-### #65 Rod lever taps
-
-- **Q65.1** With Latch off, the board has no button that cancels waiting taps: many quick clicks all run. Switching Latch on and off, or a scram, does clear them. Proposal: accept, and open a ticket if it bothers in use.
-- **Q65.2** Leaving the page or the window with Latch off keeps the waiting taps. Proposal: keep.
-- **Q65.3** With Latch on, a click followed by another selection before the next engine step moves nothing, as a latched press is not a tap. Proposal: keep.
-
-### #71 Code review defects
-
-- **Q71.1** With Latch on, press Out and let go, then scram: the scram takes the lever, but the engine still counts it as held on out until the next press and release. If the coolant then drops below 288 °C, the coolant cold alarm could rise with nobody on the lever. This was already so before #71. Proposal: fix it in a new ticket.
+None are open.
 
 ## To check per ticket
 
-### #11 Boron: concentration, borate and dilute
+### #75 Free steam pressure, held by the bypass valve
 
-On the reactor page, with boron control on the right and the concentration on the left:
-
-- Hot standby, Dilute 250 L, Start: the concentration falls by about 1 ppm and settles some 40 s after the injection ends; reactivity rises by about 12 pcm.
-- Hot standby, Borate 30 L: about 1 ppm up and 11 pcm down.
-- Cold shutdown with residual heat removal off, Start: refused, and the status LCD says why. Switched off during an injection: the injection stops, is logged and does not resume.
-- Hot standby, Dilute 25000 L at 300×, repeated until about 60000 L is in: the alarm "Neutron level rising while shut down" lights and playback drops to 1×.
+- The new page "Secondary loop" at 1920 and 1280 px: steam pressure and flow, with feedwater flow and a placeholder for the feedwater pumps below, in the first column; the bypass valve with its opening, and the room on the bypass below it, in the second, with red on the heat scale from the bypass limit; the third has placeholders for the turbine speed and the turbine valve.
+- The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The steam generator and the valve open the new page.
+- 10 % power: 76.3 bar, steam flow about 158 kg/s and the bypass 21 % open, all steady.
+- Raise power from critical to about 30 %: the pressure rises to about 77.7 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
 
 Good to know:
 
-- Assumed (A): borate 1.9 L/s, dilute 5.0 L/s, one loop transit as the mixing lag with pumps running, 10 minutes without.
-- `scram-restart` was recorded anew with the owner's approval: the moderator now follows the concentration. The largest difference is 0.217 bar in one pressure sample; the rod positions are the same.
-- Arrow keys and Esc no longer change the page while an input has the focus.
-- The scenario reports have a boron graph.
-- CRAP above 6: `approachByDilution` 10 (a scenario operator), `perform` 7.
+- After a scram from 30 % the bypass closes with a lag. The coolant dips to about 289.1 °C and the primary pressure to 139 bar (147 bar before). The low temperature shut-off of #77 acts below 289.4 °C, so it will act there; ADR 0013 asks for that.
+- Hot standby comes about half an hour later in a heat-up, after about 14.5 hours, with the colder feedwater of #81: filling the steam space evaporates about 16 t of water. The heat-up scenario runs 15 hours instead of 14.5; its checks are unchanged.
+- The hidden 100 % preset no longer holds steady, as the bypass takes 40 %. That check is parked until epic 3. The test of the scram at 109 % now starts from this preset.
+- Until #78 nothing limits the steam pressure once the bypass is fully open.
+- Recorded anew: `hold-presets`, `approach-to-critical`, `dilute-to-critical`, `raise-power`, `scram-restart`, `heat-up` and `start-up`. The closing comment gives the reason for each; no tolerance changed.
+- `raise-power` got a time limit of 120 s, as its scripted operator moves the rods more often and the run takes longer.
+- CRAP above 6: `runScenario` 10, `check` 9, `play` 7, `Board` 7 and `Scale` 7. The methods of `Overview` got no score.
 
-### #65 Rod lever taps
+### #76 Operate the bypass valve
 
-- Hot standby, SA, Fast: one click on Out gives one step. Holding Out for about 2 s keeps the rods running, and they stop on a whole step.
-- Hot standby, SA, normal speed: two quick clicks on Out give step 2; Out and then In returns to where it was.
-- Pause, SA, click Out, select bank A, resume: SA moves one step.
-- Cold shutdown, Latch on, SA, hold Out: the coolant cold alarm stands until the lever is let go.
-- Pause, Latch on, SA, press Out twice, resume: nothing moves.
-
-Good to know:
-
-- Assumed (A): a tap is shorter than 0.3 s of plant time, three engine steps.
-- A held lever waits while one of its rods still has a waiting tap.
-- A tap out on a control bank is dropped if a shutdown bank starts in during the same engine step.
-- No golden or edge run was recorded anew.
-- CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7.
-
-### #63 Reference cards
-
-On the reactor page:
-
-- "?" on Neutrons: the startup rate card opens below it, over the core display. Move rods with the card open.
-- "?" on Boron control: the boron dosing card replaces it and opens to the left. Start and stop an injection with the card open.
-- Close a card with its "?" and with its ✕. Open one, press Esc and come back: no card.
+- On the Secondary loop page, switch between Automatic and Manual: the valve does not jump, also when the pressure is far from the setpoint.
+- Turn the knob by dragging it sideways, and with the arrow keys once it has the focus. Does it feel right? It moves as fast at 60× as at 1×, and springs back to HOLD.
+- 10 % power, Manual, open the bypass from 21 to 30 %: reactor power rises to about 13.5 % with no rod moved, and the coolant average falls from 294 to about 291.6 °C.
+- Hot standby, lower the setpoint to 74 bar: pressure and coolant temperature follow.
 
 Good to know:
 
-- The table text is a little smaller than on the board; otherwise the cards would cover rod control and the left column at 1280 px.
-- No golden or edge run changed.
-- CRAP: none above 6. `GaugePlate` and `reading` got no score, as the tool could not match their coverage.
+- There is one knob: it works on the setpoint in automatic and on the opening in manual, as only that one moves the valve.
+- A full turn changes the setpoint by 8 bar/s and the opening by 16 %/s (A). The speed goes with the square of the turn, so a small turn is fine.
+- A turn of the knob gives one line in the event log, with the value where it ended.
+- Lowering the setpoint by much at once cools the plant fast enough for the alarm "Pressurizer pressure low".
+- New recorded runs: `steam-by-hand` and `lower-setpoint`. No existing one changed.
+- At cold shutdown the heat to the steam generators can show "-0.0 %".
+- The worker saw SCRAM wrap at 1280 px with the "Cold shutdown" preset. In Chrome on the Mac it stays on the first row on every page.
+- CRAP above 6: `keyDown` 9, `control` 7, and unchanged `approachByDilution` 10 and `Board` 7. `Knob` and `seconds` got no score.
 
-### #71 Code review defects
+### #77 Low temperature shut-off of the bypass valve
 
-- Pause with all rods in, Latch on, SA, press Out, SCRAM, hold reset, resume: the rods stay in and the lever is released.
-- On the reactor or primary loop page, open the preset menu and press Esc: the menu closes and the page stays. A second Esc goes to the overview.
-- Start `pnpm sim:serve` twice: the second prints one line that names the port and `PORT`.
+- 10 % power, Manual, open the bypass to 60 %: after about 34 s the valve shuts by itself and stays at 0 %, also once the coolant is warm again. The first alarm on the way puts the playback speed back to 1×.
+- Cold shutdown: the status LCD names the condenser first, "CONDENSER NOT COOLED" and then "NO VACUUM". Once there is a vacuum it says "BYPASS SHUT OFF: COOLANT COLD", without an alarm, and the lamp beside the override says the same.
+- With a vacuum and a cold coolant, for example hot standby cooled down below 289.4 °C, switch "Low temperature override" on: the lamp says "Limited to 25 %", and the knob stops there in manual.
+- Hot standby, override on, lower the setpoint step by step: the plant cools down until residual heat removal can take over, after about 2 hours and 20 minutes in the scenario.
 
 Good to know:
 
-- A refusal still stays in the status as before; only the comment in the engine changed.
-- No golden or edge run changed.
-- CRAP above 6: `driveLever` 10; `driveGroup`, `advance`, `move` and `perform` 7. `speedOf` got no score, as the tool could not match its coverage.
+- Known limitation, kept by the owner and noted in ADR 0013: with the override on, in automatic, at 10 % power and a setpoint of 60 bar, the valve swings between a quarter and fully open. It does not happen shut down or at 70 bar.
+- With the bypass shut off and heat arriving, "Room left" goes below zero and the steam pressure rises to the steam relief valves.
+- `scram-restart` is recorded anew with the owner's approval: after the scram the bypass is shut off from 51 to 218 s. `cool-down` is a new recorded run. No other changed.
+- The cooldown gives one alarm, "Pressurizer pressure low", as the pressure follows its setpoint down.
+- CRAP above 6: `control` in `src/engine/bypass.ts` 7, and the unchanged `approachByDilution` 10.
+
+### #93 Knob: one step per key press
+
+- Tap an arrow key on the knob: the setpoint changes by 0.1 bar and the opening by 1 %, at once. Five taps give five steps.
+- Hold an arrow key for 4 s: the value goes on from that step and speeds up as before.
+- Override on with a cold coolant, in manual: a tap up at 25 % changes nothing.
+
+Good to know:
+
+- The travel of a held key counts from 0.2 s (A). A press stays one step up to about 0.4 s on the setpoint and 1.2 s on the opening.
+- With the bypass shut off, a tap up now shows the refusal on the status LCD at once.
+- Dragging by touch was not tried in a browser; its tests are unchanged.
+- The test "keeps running into the hot range as the pressure follows" in `src/engine/primary.test.ts` can pass its 30 s limit when measured for coverage on a slower machine. The full `pnpm test` passed on the laptop.
+- No recorded run changed. CRAP above 6: `keyDown` 9, as before.
+
+### #79 Bypass alarms
+
+- Reactor page: "Room on the bypass" is gone. "Boron" stands beside "Coolant" at 1920 px and on the left at 1280 px. The heat scale, yellow from 80 % of the bypass limit and red from the limit, is on the secondary loop page.
+- Raise power slowly past 44 %: "Bypass near its limit" comes on at about 36 %, "Bypass at its limit" at about 45 % and "Steam relief valve open" at about 47 %.
+- Overview: a lamp at the bypass valve lights yellow with either alarm.
+- The annunciator has fourteen tiles: one row at 1920 px, two rows when unfolded at 1280 px. #91 will rearrange it.
+
+Good to know:
+
+- In the scenario the reactor settles at 49.9 % and 79.1 bar, with the safety valves shut and no scram.
+- During the known swing around the shut-off temperature (ADR 0013) both alarms come on about 40 times in 20 minutes.
+- The bypass limit reads the feedwater enthalpy from a table, within 0.01 kJ/kg: without it every engine step took 25 % longer. Nothing in the plant follows from it.
+- No recorded run changed. The list of alarms of `cool-down` did.
+- CRAP above 6: the unchanged `approachByDilution` 10, and `Scale` 7.
+
+### #84 board.css split by panel
+
+- Nothing should look different: a look at the four pages, a reference card, the preset menu, the event log and a session end, at 1920 and 1280 px.
+
+Good to know:
+
+- `src/board/board.css` now holds only the list of imports; the styles are in `src/board/styles/`. A new panel needs one new file and one line in `board.css`.
+- The worker compared 94 states at each width, and the coordinator repeated it for the four pages with two presets, the preset menu, a card and the event log: no style differs. The built stylesheet has the same 176 rules.
+- Knip does not read CSS, so an `@import` of a missing file is not found by `pnpm lint:ci`.
+
+### #86 Reference card: why the bypass limit varies
+
+- Secondary loop page, "?" on "Room on the bypass": the card opens over the turbine placeholders and leaves the bypass controls, the knob and the readings free, at 1920 and 1280 px. It covers the controls of the steam relief valve, which came there with #104: #114.
+- The text of the card: is it clear and short enough?
+- The card stays open when a preset is loaded and closes when you leave the page.
+
+Good to know:
+
+- A test compares the figures on the card with the engine, so a later change of the bypass or the feedwater is noticed. The page is `docs/plant/bypass-limit.md`.
+- At 1280 px the open event log covers the bottom of the card.
+- With the annunciator unfolded at 1280 px the page scrolled to show the whole card; #91 removes the folding.
+- CRAP above 6: `Board` 7, fully covered by tests.
+
+### #91 Annunciator: a row of red alarms, and the warnings in a panel
+
+- Every page: the four red alarms in the header, "All" and "Acknowledge" on the right. "All" opens the warnings over the page, a row per system, and nothing on the page moves.
+- With a new warning, "All" flashes yellow with the panel open and closed. A red alarm does not light it.
+- The tooltip of a tile gives the full name, with the cause of a scram.
+- The place of each warning. Reactor: short period, coolant cold, power high, neutrons rising. Primary loop: pressure low, pressure high, flow low. Secondary loop: bypass near limit, bypass at limit, steam relief open.
+
+Good to know:
+
+- You chose tiles of 117 × 46 px over a row as low as the folded one, so the header is 16 px higher than it was folded. At 1920 px it is lower than it was unfolded.
+- The text on the tiles is 12.8 px instead of 13.6 px, so that it also fits in the fallback fonts.
+- The panel stays open until "All" is pressed again, also on another page. The event log lies over it.
+- The glossary now tells **Alarm** (red) and **Warning** (yellow) apart. The engine and the event log still call both alarms.
+
+### #90 Heat-up reference card and a warning for RHR left on
+
+- Primary loop page, "?" on "Pressure": the card with the four steps, step 3 "RHR off" marked in yellow. Is the text clear?
+- Cold shutdown, start the four pumps: with the fourth the horn sounds, the playback speed goes back to 1×, "All" flashes, "RHR on" lights in the warnings panel and the lamp at residual heat removal on the overview. "RHR off" ends it.
+
+Good to know:
+
+- Who follows the card gets the warning at step 2 and ends it at step 3, as the ticket asks.
+- A cooldown that takes RHR into service with four pumps running raises it too, and it stays lit. #113 changes that.
+- The event log and the tooltip say "RHR on, no heat-up", the tile "RHR on".
+- A test compares the figures on the card with the engine. The page is `docs/plant/heat-up.md`.
+- No recorded run changed by this ticket. The expected warnings of `heat-up`, `start-up` and `cool-down` did.
+- CRAP above 6: `Board` 7, fully covered by tests.
+
+### #89 Delta T reading and overpower delta T scram
+
+- Primary loop page: "Delta T" after "Cold leg", with a scale from 0 to 50 K, yellow from 33.7 K and red from 35.6 K.
+- Preset 1 %, stop all pumps and withdraw rods in short pulls: the warning "Delta T high" and then the scram "overpower delta T". Seen at 8.9 % with the power rising; held at about 5 % delta T stays near 28 K.
+- The warning lights "Delta T high" in the primary loop row of the warnings panel, and the lamp at the reactor on the overview.
+
+Good to know:
+
+- Delta T at full power and full flow is 32.7 K in the engine, not the 35 K the ticket expected. So the warning is at 33.7 K and the scram at 35.6 K, where it expected 36 and 38 K. The percentages are those of the ticket.
+- The warning clears at 102 % (33.4 K), like "Power high". The ticket did not name a clearing point.
+- After all pumps trip at full power, delta T peaks at 33.7 K after 4 s and never refuses the scram reset. Only the rods do, until they are in.
+- The closest existing scenario is `hold-power-100`, 1.0 K below the warning. No recorded run changed.
+- CRAP above 6: the unchanged `approachByDilution` 10 and `Scale` 7.
+
+### #100 Reference card "Heat-up" over the empty part of the desk
+
+- Primary loop page, "?" on "Pressure", at 1920 × 1080 and 1280 × 720: the card opens below the lamps of "Pressurizer", covers no reading, lamp or button, and is whole in the window.
+
+Good to know:
+
+- At 1280 × 720 only 6 px were left below the card; #112 made it lower. A browser with wider fonts wraps the header and then cuts it off at the bottom, over the "RHR on" button.
+- With the Tab key, the close button now comes after the controls of "Pressurizer" and no longer right after the "?" button. Closing puts the focus back on the "?" button.
+
+### #87 Reference card: scram and block limits
+
+- Reactor page, "?" on "Protections", at 1920 and 1280 px: the ten scrams with their limits, the four withdrawal blocks and the rule for the scram reset. Is it clear and complete?
+- With the card open, the Block buttons, the scram reset and rod control are free and work.
+
+Good to know:
+
+- The card is over the neutron readings and the core display. At 1280 × 720 it is whole in the window.
+- "Overpower delta T" of #89 is the tenth scram.
+- A test compares every limit and block point with the engine, and fails when a scram is added that the card does not list. The page is `docs/plant/protections.md`.
+- To what each withdrawal block applies is fixed text, checked by reading the engine and not by a test.
+
+### #101 Condenser cooled by four cooling water pumps
+
+- Page "Condenser" at 10 % power: 23 mbar, 15 °C and 51.5 m³/s, with the air of #102. Stop the pumps one by one: the pressure rises to 31 mbar with one left. With the last one the lamp reads "Bypass shut off" and the status "BYPASS SHUT OFF: CONDENSER NOT COOLED".
+- Overview: the steam line ends in the condenser, with its pressure. A click on it opens the page.
+- Primary loop page, "?" on "Pressure": the heat-up card has a new step 3, start the four cooling water pumps. RHR off is now step 4.
+
+Good to know:
+
+- The sea takes the full enthalpy of the steam less what the condensate keeps. That gives the pressures of the ticket.
+- Without cooling water nothing condenses in the model: after the last pump stops, the pressure stays where it was and does not rise. The bypass has then already shut.
+- The water in the condenser is one temperature, that of the last condensate, and does not cool without new steam. #105 takes it over.
+- Scenario `cooling-water-lost`, about 30 % power: 25, 29, 36 and 69 mbar. The relief valves cannot take all the steam, so the first step of the safety valves opens too and stays open. The reactor settles at 26.6 % without a scram.
+- The lamp of the condenser on the overview has no alarm yet; that comes with #103.
+- No recorded run and no expected value of a golden or edge run changed.
+- CRAP above 6: `approachByDilution` 10, `Board` 8, `control` and `Scale` 7. `Overview`, `lamp` and `link` got no score, as the tool could not match their coverage.
+
+### #104 Steam relief valves by hand
+
+- Secondary loop page, plate "Steam relief valve" at the top of the third column, at 1920 and 1280 px: in automatic the line "Opens by itself from 78.6 bar", in manual the knob.
+- Hot standby, switch to manual and open the valve: steam pressure and coolant temperature fall, and the lamp and the alarm "Steam relief valve open" come on.
+- Back to automatic below 78.6 bar: the valve shuts at once.
+
+Good to know:
+
+- The alarm of a valve opened by hand sets the playback speed back to 1×, as every new alarm does.
+- The valve has no travel time, by hand or in automatic.
+- No recorded run and no expected value of a golden or edge run changed.
+- CRAP above 6: `control` and `Scale` 7, both not changed in what they do.
+
+### #103 Condenser shut-off of the bypass on low vacuum
+
+- Cold shutdown: start the cooling water pumps and the vacuum pumps. The status goes from "CONDENSER NOT COOLED" to "NO VACUUM", and after about 55 minutes of plant time, below 150 mbar, to "COOLANT COLD".
+- Heat up without the vacuum pumps: the warning "Pressure high" in the row "Condenser" comes on at 290.4 °C, the lamp of the condenser on the overview lights, and the steam relief valves hold the pressure.
+- Page "Condenser": the pressure scale is yellow from 135 and red from 169 mbar.
+- Primary loop page, "?" on "Pressure", at 1280 × 720: the card has the steps for the cooling water and the vacuum pumps, and covers no button.
+
+Good to know:
+
+- #101 had made the heat-up card so wide that it covered the RHR buttons at 1280 px; shorter text corrected that here. It was then still about 41 px too tall for a window of 720 px; #112 changed that.
+- The status keeps "CONDENSER NOT COOLED" for lost cooling water; air has its own text, "NO VACUUM".
+- The tile reads "Pressure high", as the full name does not fit; the event log has "Condenser pressure high".
+- New golden run `pull-vacuum` and edge run `heat-up-no-vacuum`. No existing recorded run or expected value changed.
+- CRAP above 6: `approachByDilution` 10, `control` and `Scale` 7. `unblocked` got no score, as the tool could not match its coverage.
+
+### #105 Hotwell and condensate storage tank, with makeup and reject
+
+- Page "Condenser", 10 % power: hotwell 50 %, tank 1700 m³. Put makeup on OPEN: the hotwell rises and the tank falls; back on AUTO it passes nothing. The same the other way with reject.
+- Overview: the hotwell with its level is below the condenser, and the feedwater line starts there.
+- 10 % power, stop all cooling water pumps and open the steam relief valve fully by hand: the tank is empty after about 1 h 55 min of plant time, the hotwell some 7 minutes later, and the feedwater then stops.
+
+Good to know:
+
+- Every golden and edge run now checks at every second that the water of the steam generators, hotwell, tank and what was lost to the atmosphere adds up.
+- The water has one density, 1000 kg/m³ (A).
+- New edge run `condensate-runs-out`. No recorded run and no existing expected value changed.
+- CRAP above 6: `approachByDilution` and `runScenario` 10, `check` 9, `play`, `Scale` and `equipmentCommand` 7. `Overview`, `lamp`, `link` and `available` got no score, as the tool could not match their coverage.
+
+### #109 Cool down on the steam relief valves without a condenser
+
+- Hot standby, stop the four cooling water pumps: the bypass shuts and its status text gives the cause. Put the steam relief valve on manual at about 3 % and open it further every ten minutes, to hold about 14 kg/s of steam: the coolant cools at about 28 K/h and the storage tank falls. Below 177 °C and 30 bar residual heat removal can take over; then shut the relief valve.
+- Or look at the report: `pnpm sim relief-cool-down`, then `pnpm sim:view relief-cool-down`.
+
+Good to know:
+
+- Measured: residual heat removal takes over after 4 h 11 min. Over any half hour, after the first, the rate is 27.6 to 29.9 K/h; the first half hour is slower, about 22 K/h. 227 t of steam is lost: 177 t from the tank, 36 t from the hotwell and 14 t from the steam generators.
+- ADR 0012 marks M2.2 as done: both parts of its "done when" hold.
+- New recorded run `relief-cool-down`. No existing recorded run or expected value changed.
+- CRAP above 6: `approachByDilution` 10, not changed here.
+
+### #112 Reference card "Heat-up" on the page "Condenser" too
+
+- In Chrome at 1280 × 720 and 1920 × 1080, open the card with "?" on "Pressure" (primary loop page) and with "?" on "Vacuum pumps" (page "Condenser"): it is whole in the window and covers no reading, lamp or button.
+- The note on RHR is now small text in the title line of the card. Is it easy to read?
+- Open the card on the primary loop page and go to "Condenser" with the arrow keys: "Secondary loop" does not show it, "Condenser" does. After its close button it stays away on both pages.
+- Open the warnings panel with "All" while the card is open: nobody has looked at the two together yet.
+
+Good to know:
+
+- Measured in headless Chromium at 1280 × 720, with the header held on one row: the card ends at 705 px on the primary loop page and at 612 px on "Condenser". If the header wraps, it ends at 753 px on the primary loop page, so the last part needs scrolling.
+- A card with more than one page is kept when its page is left; a card with one page still closes.
+- Seen, not changed: in cold shutdown the decay heat can read "3.8e-11 %".
+- No recorded run and no golden or edge expectation changed.
+- CRAP above 6: `Board` 8.
 
 ## Not tested yet
 

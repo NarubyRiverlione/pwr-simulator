@@ -1,0 +1,21 @@
+/* The primary loop page: its wall and desk. */
+
+.wall,
+.desk {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Two of the desk's three columns, so the two plates of the wall leave no gap */
+.wall > [aria-label="Coolant"] {
+  grid-column: span 2;
+}
+
+.desk {
+  padding: 12px 10px;
+  border-top: 8px solid #6d7072;
+  border-radius: 4px 4px 16px 16px;
+  background: #9a9d9f;
+}

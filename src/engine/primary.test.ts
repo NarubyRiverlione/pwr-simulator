@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
 import { PRESETS } from "./presets.ts"
+import { pressureSetpoint } from "./pressureControl.ts"
 import { createPrimaryLoop } from "./primary.ts"
 import { COLD_BLOCK } from "./rods/drive.ts"
 
@@ -62,9 +63,24 @@ describe("pumps and flow", () => {
   })
 
   it("keeps running into the hot range as the pressure follows", () => {
-    const snapshot = run(heatingUp(), 11 * 3600)
-    expect(snapshot.coolantAverage).toBeGreaterThan(224)
-    expect(Number.isFinite(snapshot.hotLeg)).toBe(true)
+    // At rest at 200 °C on pump heat; the golden scenario heat-up covers the way there from cold
+    const loop = createPrimaryLoop({
+      ...PRESETS["cold-shutdown"],
+      coolantAverage: 200,
+      hotLeg: 200,
+      coldLeg: 200,
+      fuel: 200,
+      pressure: pressureSetpoint(200),
+      pumps: [true, true, true, true],
+      residualHeatRemoval: false,
+    })
+    // 2 h of plant time, with no heat from the core
+    for (let i = 0; i < 2 * 3600 * 10; i++) loop.step(0.1, 0)
+    const readout = loop.readout()
+    expect(readout.coolantAverage).toBeGreaterThan(224)
+    expect(Number.isFinite(readout.hotLeg)).toBe(true)
+    // bar; it lags a little behind a rising setpoint
+    expect(Math.abs(readout.pressure - readout.pressureSetpoint)).toBeLessThan(2)
   })
 
   it("refuses a start below 25 bar", () => {
@@ -163,10 +179,18 @@ describe("residual heat removal", () => {
 
 describe("rod withdrawal block", () => {
   it("follows the live coolant temperature and lifts once pump heat has warmed it", () => {
-    const engine = heatingUp()
+    const engine = createEngine("hot-standby")
     engine.send({ type: "selectRods", selection: "SA" })
+    // The bypass cools the coolant; without the override it would shut itself off before the block comes on
+    engine.send({ type: "switchBypassOverride", on: true })
+    engine.send({ type: "setBypassMode", mode: "manual" })
+    engine.send({ type: "setBypassOpening", percent: 25 })
+    expect(run(engine, 36).coolantAverage).toBeLessThan(288)
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: false, reason: COLD_BLOCK })
-    run(engine, 15 * 3600)
+    expect(engine.snapshot().status).toContain(COLD_BLOCK)
+    // Pump heat alone warms it again
+    engine.send({ type: "setBypassOpening", percent: 0 })
+    expect(run(engine, 200).coolantAverage).toBeGreaterThan(288)
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: true })
     expect(engine.snapshot().status).not.toContain(COLD_BLOCK)
   })

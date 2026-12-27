@@ -7,11 +7,36 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 - No control bank can be withdrawn until all shutdown banks are fully out. It is a hard rule with no alarm: a status LCD on the board says why.
 - One scram reset, possible once all rods are in and no scram condition is true, with no separate relatching.
 
-Relief and safety valves act on their own and never stick.
+**Overpower delta T.** The scram "overpower delta T" trips when the hot leg is more than 109 % of delta T at full power above the cold leg, and the warning "Delta T high" comes on at 103 %, both (A). It guards the fuel against too much power, as the trip of that name in a Westinghouse plant does, and here also against too much power for the flow: below 10 % power the "coolant flow low" scram is off. It is always watched and has no startup block. A real setpoint varies with coolant temperature; this one is fixed. Delta T at full power is what the engine gives at full power and full flow, 32.7 K at the start of the 100 % preset, so the warning is at about 33.7 K and the scram at about 35.6 K. The ticket (#89) expected 36 and 38 K, from an estimate of 35 K at full power.
+
+The relief and safety valves of the pressurizer act on their own and never stick, and so do the steam relief and safety valves ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Their alarms are "Pressurizer relief or safety valve open", "Steam relief valve open" and "Steam safety valve open".
+
+The warning "RHR on, no heat-up" is on while residual heat removal is in service and all four reactor coolant pumps are running: it takes out up to 30 MW and the pumps add 14 MW, so the coolant stays at 50 °C, and nothing else on the board says so. It waits for the fourth pump because residual heat removal belongs on in cold shutdown, and a warning that is lit from the start gets ignored. It is a prompt and not a fault: a real start-up runs both for a while. Switching residual heat removal off or a pump stopping ends it; the condition is on or off, so it has no clearing point. A cooldown that takes residual heat removal into service with four pumps running raises it too.
 
 The withdrawal block on a short period comes and goes about once a second while the lever is held against it, as the period lengthens when the rods stop. The block follows the period, but the status LCD and the alarm hold it until the lever is let go, so that it is one alarm and not a hundred. The coolant cold alarm likewise stands from the try until the lever is let go.
 
+Decided on 26 December 2026: **an alarm on a measured value has a clearing point** a little back past its setpoint, so that a value that hovers there gives one alarm. After a scram with the bypass shut, the primary pressure went 149.84, 150.09 and then 147.8 bar, and "Pressurizer pressure low" came twice within 7 s. The clearing points are all assumed (A):
+
+| Alarm | Comes on | Clears |
+| --- | --- | --- |
+| Pressurizer pressure low | below 150 bar | at 151 bar |
+| Pressurizer pressure high | above 160 bar | at 159 bar |
+| Margin to boiling low | below 15 K | at 16 K |
+| Coolant flow low | below 95 % | at 96 % |
+| Power high | above 103 % | at 102 % |
+| Delta T high | above 103 % of delta T at full power | at 102 % |
+| Neutron level rising while shut down | 2 × the lowest count rate | at 1.8 × |
+
+The warnings of the condenser, the hotwell and the storage tank have theirs in [ADR 0014](0014-condenser-vacuum-and-hotwell.md).
+
+- A valve alarm has none: it follows its valve, and comes back as new when the valve opens again, also after it was acknowledged. Its name states a fact about the valve, and a second opening is news. Holding "Steam relief valve open" until 78.1 bar was rejected: after that same scram it would have said so for over two minutes with the valve shut.
+- The scram alarm follows the scram, and the short period and coolant cold alarms already wait for the lever. Scram setpoints are not affected.
+- An alarm that is no longer watched, such as low flow at 10 % power or less, ends at once.
+- The band on a gauge stays at the setpoint, without a mark for the clearing point. The alarm can therefore still be on with the needle just back in the green.
+
 A session ends when the coolant outlet reaches boiling, the average fuel temperature reaches 1400 °C (assumed, standing for the hottest spot melting) or primary pressure reaches 190 bar (general knowledge, not in the research). Boiling ends it at once, not by way of fuel temperature: the model keeps the coolant liquid (ADR 0006) and cannot show what happens next.
+
+It also ends with **"Steam generators dry"** when the four hold less than a quarter (A) of their water at no load: less than 55 t of 220 t, the water alone and not the steam with it. The heat transfer of the model does not know that tubes are uncovered ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)). The value reads as tonnes of water left.
 
 A reset is refused while any scram condition that is armed and not blocked is true, not only the first cause, and the status LCD names it. Accepting it would scram again at once.
 

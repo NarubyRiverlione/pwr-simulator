@@ -10,11 +10,12 @@ const snapshot: Snapshot = {
   flow: 25,
   hotLeg: 61.2,
   coldLeg: 60.1,
+  // Not the difference of the legs, so that the board is seen to calculate nothing
+  deltaT: 12.3,
   coolantAverage: 60.7,
   fuel: 60.9,
   residualHeatRemoval: true,
   residualHeatRemovalBlocked: false,
-  energy: { added: 12_300, removed: 4500, stored: 7800 },
 }
 
 const send = vi.fn()
@@ -29,16 +30,22 @@ describe("primary loop panel", () => {
   })
   afterEach(cleanup)
 
-  it("shows flow, temperatures and energy totals", () => {
+  it("shows flow, temperatures", () => {
     show()
     expect(text("Coolant flow")).toBe("25 %")
     expect(text("Hot leg")).toBe("61.2 °C")
     expect(text("Cold leg")).toBe("60.1 °C")
+    expect(text("Delta T")).toBe("12.3 K")
     expect(text("Coolant average")).toBe("60.7 °C")
     expect(text("Fuel temperature")).toBe("60.9 °C")
-    expect(text("Heat added")).toBe("12.3 GJ")
-    expect(text("Heat removed")).toBe("4.5 GJ")
-    expect(text("Heat stored")).toBe("7.8 GJ")
+  })
+
+  it("shows a value just below zero without a minus sign, and keeps the sign of a real one", () => {
+    show({ marginToBoiling: -0.02 })
+    expect(text("Margin to boiling")).toBe("0.0 K")
+    cleanup()
+    show({ marginToBoiling: -1.2 })
+    expect(text("Margin to boiling")).toBe("-1.2 K")
   })
 
   it.each([true, false])("reads decay heat on the RHR plate, in service %s", (residualHeatRemoval) => {
@@ -47,6 +54,13 @@ describe("primary loop panel", () => {
     const reading = within(plate).getByRole("status", { name: "Decay heat" })
     expect(reading.textContent).toBe("1.3 %")
     expect(reading.className).toBe("lcd")
+  })
+
+  it("has no energy totals", () => {
+    show()
+    expect(screen.queryByRole("region", { name: "Energy" })).toBeNull()
+    for (const name of ["Heat added", "Heat removed", "Heat stored"])
+      expect(screen.queryByLabelText(name)).toBeNull()
   })
 
   it("lights lamps from the state of the equipment", () => {
@@ -69,8 +83,8 @@ describe("primary loop panel", () => {
       heaters: 228,
       spray: 0,
       pressureControl: true,
-      reliefValvesOpen: false,
-      safetyValvesOpen: false,
+      pressurizerReliefValvesOpen: false,
+      pressurizerSafetyValvesOpen: false,
     })
     expect(text("Primary pressure")).toBe("155.0 bar")
     expect(text("Pressure setpoint")).toBe("155.0 bar")
@@ -78,13 +92,13 @@ describe("primary loop panel", () => {
     expect(text("Heater power")).toBe("228 kW")
     expect(text("Spray")).toBe("0 %")
     expect(text("Pressure control lamp")).toBe("On")
-    expect(text("Relief valve lamp")).toBe("Relief valves shut")
-    expect(text("Safety valve lamp")).toBe("Safety valves shut")
+    expect(text("Pressurizer relief valve lamp")).toBe("Pressurizer relief valves shut")
+    expect(text("Pressurizer safety valve lamp")).toBe("Pressurizer safety valves shut")
     cleanup()
-    show({ pressureControl: false, reliefValvesOpen: true, safetyValvesOpen: true })
+    show({ pressureControl: false, pressurizerReliefValvesOpen: true, pressurizerSafetyValvesOpen: true })
     expect(text("Pressure control lamp")).toBe("Off")
-    expect(text("Relief valve lamp")).toBe("Relief valves open")
-    expect(text("Safety valve lamp")).toBe("Safety valves open")
+    expect(text("Pressurizer relief valve lamp")).toBe("Pressurizer relief valves open")
+    expect(text("Pressurizer safety valve lamp")).toBe("Pressurizer safety valves open")
     for (const name of ["Pressure control on", "Pressure control off"])
       fireEvent.click(screen.getByRole("button", { name }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([

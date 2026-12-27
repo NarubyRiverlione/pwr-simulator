@@ -3,7 +3,7 @@
  * is added as an entry in ALARMS with its condition in protection.ts.
  */
 
-import { VALVE_ALARM } from "../alarms.ts"
+export const VALVE_ALARM = "pressurizer-valve-open"
 
 export const ALARMS = [
   { id: "scram", name: "Scram" },
@@ -12,8 +12,18 @@ export const ALARMS = [
   { id: "margin-low", name: "Margin to boiling low" },
   { id: "pressure-low", name: "Pressurizer pressure low" },
   { id: "pressure-high", name: "Pressurizer pressure high" },
-  { id: VALVE_ALARM, name: "Relief or safety valve open" },
+  { id: VALVE_ALARM, name: "Pressurizer relief or safety valve open" },
+  { id: "bypass-near-limit", name: "Bypass near its limit" },
+  { id: "bypass-at-limit", name: "Bypass at its limit" },
+  { id: "steam-relief-open", name: "Steam relief valve open" },
+  { id: "steam-safety-open", name: "Steam safety valve open" },
+  { id: "condenser-pressure-high", name: "Condenser pressure high" },
+  { id: "hotwell-low", name: "Hotwell level low" },
+  { id: "hotwell-high", name: "Hotwell level high" },
+  { id: "tank-low", name: "Storage tank low" },
   { id: "flow-low", name: "Coolant flow low" },
+  { id: "delta-t-high", name: "Delta T high" },
+  { id: "rhr-on", name: "RHR on, no heat-up" },
   { id: "power-high", name: "Power high" },
   { id: "count-rate-rising", name: "Neutron level rising while shut down" },
 ] as const
@@ -72,6 +82,8 @@ export function createAlarms() {
       standing = on
       return came
     },
+    // Whether the condition of the alarm stood at the last update, acknowledged or not
+    standing: (id: AlarmId): boolean => standing.has(id),
     // Returns whether anything was waiting to be acknowledged
     acknowledge: (): boolean => {
       const waiting = [...lit.values()].filter(({ state }) => state !== "acknowledged")

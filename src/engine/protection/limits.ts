@@ -2,7 +2,13 @@
  * The setpoints of the protections that a gauge can show, each written once (ADR 0007). The alarms, the scrams and the
  * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
+ * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
+ * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
+ * table either. The warnings of the condenser pressure, the hotwell and the storage tank are not: their gauges watch no
+ * protection, and that of the condenser pressure shows its bands also while it is not watched.
  */
+import { CONDENSER_SHUT_OFF } from "../bypass.ts"
+import { TANK_VOLUME } from "../hotwell.ts"
 import type { Readings, ScramId } from "./scrams.ts"
 
 export type Gauge =
@@ -14,6 +20,7 @@ export type Gauge =
   | "flow"
   | "marginToBoiling"
   | "period"
+  | "deltaT"
 
 // The reading a gauge shows: the intermediate range reads the reactor power, on its own scale
 export const readingOf = (gauge: Gauge) => (gauge === "intermediateRange" ? "power" : gauge)
@@ -34,20 +41,32 @@ export type Limit = {
   readonly at: number
 }
 
-type Watched = Limit & {
-  readonly level: "alarm" | "scram"
+// A setpoint a value is compared with
+type Setpoint = {
+  readonly side: Limit["side"]
+  readonly at: number
   // The value on the setpoint itself counts too
   readonly inclusive?: boolean
-  // Only a value above 0 counts: a falling reactor has a negative period, which is not a short one
-  readonly positive?: boolean
-  // Watched always when left out
-  readonly armed?: (arming: Arming) => boolean
+  // Where an alarm that is on ends again; without one it ends at the setpoint
+  readonly clearsAt?: number
 }
+
+type Watched = Limit &
+  Setpoint & {
+    readonly level: "alarm" | "scram"
+    // Only a value above 0 counts: a falling reactor has a negative period, which is not a short one
+    readonly positive?: boolean
+    // Watched always when left out
+    readonly armed?: (arming: Arming) => boolean
+  }
 
 // Percent power above which the low pressure scram and the two flow protections are watched
 const AT_POWER = 10
 // bar from which the low pressure alarm is watched, a little under the 155 bar setpoint (A)
 export const WORKING_PRESSURE = 154
+
+// K, hot leg less cold leg at full power and full flow: what the engine has at the start of the 100 % preset
+const FULL_POWER_DELTA_T = 32.7
 
 const atPower = ({ power }: Arming) => power > AT_POWER
 const unblocked =
@@ -80,18 +99,26 @@ export const LIMITS = {
   }),
   powerRangeLow: scram("power", "above", 25, { inclusive: true, armed: unblocked("power-range-low") }),
   powerRangeHigh: scram("power", "above", 109, { inclusive: true }),
-  powerHigh: alarm("power", "above", 103), // (A)
+  powerHigh: alarm("power", "above", 103, { clearsAt: 102 }), // (A)
   // bar
   pressureLowScram: scram("pressure", "below", 129.6, { armed: atPower }),
   pressureHighScram: scram("pressure", "above", 165.5),
-  pressureLowAlarm: alarm("pressure", "below", 150, { armed: (arming) => arming.atWorkingPressure }), // (A)
-  pressureHighAlarm: alarm("pressure", "above", 160), // (A)
+  pressureLowAlarm: alarm("pressure", "below", 150, {
+    clearsAt: 151, // (A)
+    armed: (arming) => arming.atWorkingPressure,
+  }), // (A)
+  pressureHighAlarm: alarm("pressure", "above", 160, { clearsAt: 159 }), // (A)
   // Percent of full flow
   flowLowScram: scram("flow", "below", 90, { armed: atPower }),
-  flowLowAlarm: alarm("flow", "below", 95, { armed: atPower }), // (A)
+  flowLowAlarm: alarm("flow", "below", 95, { clearsAt: 96, armed: atPower }), // (A)
   // K
   marginLowScram: scram("marginToBoiling", "below", 8), // (A)
-  marginLowAlarm: alarm("marginToBoiling", "below", 15), // (A)
+  marginLowAlarm: alarm("marginToBoiling", "below", 15, { clearsAt: 16 }), // (A)
+  // K: 109 %, 103 % and 102 % of delta T at full power. A real setpoint varies with coolant temperature, this one is fixed
+  deltaTScram: scram("deltaT", "above", 1.09 * FULL_POWER_DELTA_T), // (A)
+  deltaTAlarm: alarm("deltaT", "above", 1.03 * FULL_POWER_DELTA_T, {
+    clearsAt: 1.02 * FULL_POWER_DELTA_T, // (A)
+  }), // (A)
   // °C average coolant temperature below which no rods can be withdrawn
   coolantCold: alarm("coolantAverage", "below", 288),
   // Reactor period in seconds; the alarm is also the withdrawal block
@@ -101,23 +128,129 @@ export const LIMITS = {
 
 export type LimitId = keyof typeof LIMITS
 
+// The count rate as a multiple of its lowest with all rods in; no gauge shows it, so it is not in LIMITS
+const COUNT_RATE_RISEN: Setpoint = { side: "above", at: 2, inclusive: true, clearsAt: 1.8 } // (A)
+
 // Whether the value is past the setpoint, watched or not; null, an infinite period, never is
-export function beyond(id: LimitId, value: number | null): boolean {
+export function beyond(id: LimitId, value: number | null, on = false): boolean {
   const limit: Watched = LIMITS[id]
   if (value === null || (limit.positive && value <= 0)) return false
-  return past(limit, value)
+  return holds(limit, value, on)
 }
 
 // Whether a real value is on the far side of the setpoint, or on it where that counts
-function past({ side, at, inclusive }: Watched, value: number): boolean {
+function past({ side, at, inclusive }: Setpoint, value: number): boolean {
   if (inclusive && value === at) return true
   return side === "above" ? value > at : value < at
 }
 
+// The rule of the clearing point: an alarm that is on stays on until the value is back at its clearing point
+function holds(setpoint: Setpoint, value: number, on: boolean): boolean {
+  const { side, clearsAt } = setpoint
+  return on && clearsAt !== undefined ? past({ side, at: clearsAt }, value) : past(setpoint, value)
+}
+
+// Whether the count rate has risen enough for its alarm; a lowest of null means that it is not watched
+export function countRateRisen(countRate: number, lowest: number | null, on: boolean): boolean {
+  return lowest !== null && holds(COUNT_RATE_RISEN, countRate / lowest, on)
+}
+
+// mbar in the condenser
+const CONDENSER_HIGH: Setpoint = { side: "above", at: 135, clearsAt: 125 } // (A)
+
+// Whether the condenser pressure is high; watched only while the low temperature shut-off leaves the bypass free
+export function condenserPressureHigh(pressure: number, watched: boolean, on: boolean): boolean {
+  return watched && holds(CONDENSER_HIGH, pressure, on)
+}
+
+export type CondenserPressureZone = {
+  readonly gauge: "condenserPressure"
+  readonly level: "alarm" | "scram"
+  readonly side: "above"
+  // mbar
+  readonly at: number
+}
+
+// The zones of the condenser pressure gauge: yellow from the warning, red from the condenser shut-off
+export const CONDENSER_PRESSURE_ZONES: readonly CondenserPressureZone[] = [
+  { gauge: "condenserPressure", level: "alarm", side: "above", at: CONDENSER_HIGH.at },
+  { gauge: "condenserPressure", level: "scram", side: "above", at: CONDENSER_SHUT_OFF },
+]
+
+// Percent of the hotwell
+const HOTWELL_LOW: Setpoint = { side: "below", at: 30, clearsAt: 32 } // (A)
+const HOTWELL_HIGH: Setpoint = { side: "above", at: 70, clearsAt: 68 } // (A)
+// m³ in the storage tank, set in percent of it: 53 % is what the Westinghouse manual reserves for auxiliary feedwater
+const ofTank = (percent: number) => (percent * TANK_VOLUME) / 100
+const TANK_LOW: Setpoint = { side: "below", at: ofTank(53), clearsAt: ofTank(55) } // (A)
+
+export const hotwellLevelLow = (level: number, on: boolean) => holds(HOTWELL_LOW, level, on)
+export const hotwellLevelHigh = (level: number, on: boolean) => holds(HOTWELL_HIGH, level, on)
+// Takes m³
+export const storageTankLow = (content: number, on: boolean) => holds(TANK_LOW, content, on)
+
+export type CondensateZone = {
+  readonly gauge: "hotwellLevel" | "storageTank"
+  readonly level: "alarm"
+  readonly side: Limit["side"]
+  // Percent of the hotwell, or m³ in the tank
+  readonly at: number
+}
+
+// The yellow zones of the hotwell level and storage tank gauges
+export const CONDENSATE_ZONES: readonly CondensateZone[] = [
+  { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_LOW.side, at: HOTWELL_LOW.at },
+  { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_HIGH.side, at: HOTWELL_HIGH.at },
+  { gauge: "storageTank", level: "alarm", side: TANK_LOW.side, at: TANK_LOW.at },
+]
+
+// The heat to the steam generators in percent of what the bypass can take now
+const BYPASS_NEAR: Setpoint = { side: "above", at: 80, inclusive: true, clearsAt: 78 } // (A)
+// The opening in percent, and what rounding may leave a fully open valve short of it
+const BYPASS_AT: Setpoint = { side: "above", at: 100 - 1e-6, inclusive: true, clearsAt: 98 } // (A)
+
+// Whether the heat is near what the bypass can take; a limit of 0 means shut off, which is not watched
+export function bypassNearLimit(heat: number, limit: number, on: boolean): boolean {
+  return limit > 0 && holds(BYPASS_NEAR, (heat / limit) * 100, on)
+}
+
+type BypassValve = {
+  // Percent, both
+  readonly bypassOpening: number
+  readonly bypassMaxOpening: number
+  // bar, both
+  readonly steamPressure: number
+  readonly bypassSetpoint: number
+}
+
+// Whether the fully open valve leaves the pressure above the setpoint. Watched only with the full range allowed: not
+// shut off, and not held by the override to a part of it, where this is how a cooldown goes
+export function bypassAtItsLimit(valve: BypassValve, on: boolean): boolean {
+  const { bypassOpening, bypassMaxOpening, steamPressure, bypassSetpoint } = valve
+  if (bypassMaxOpening < 100 || steamPressure <= bypassSetpoint) return false
+  return holds(BYPASS_AT, (bypassOpening / bypassMaxOpening) * 100, on)
+}
+
+// A band on the scale of the heat to the steam generators; its setpoint follows the bypass limit
+export type BypassHeatZone = {
+  readonly gauge: "bypassHeat"
+  readonly level: "alarm"
+  readonly side: "above"
+  // Percent of full power
+  readonly at: number
+}
+
+// The yellow zone on that scale, which is red from the bypass limit up; none while shut off
+export function bypassHeatZones(limit: number): BypassHeatZone[] {
+  if (limit <= 0) return []
+  return [{ gauge: "bypassHeat", level: "alarm", side: "above", at: (limit * BYPASS_NEAR.at) / 100 }]
+}
+
 const armed = (id: LimitId, arming: Arming) => (LIMITS[id] as Watched).armed?.(arming) ?? true
 
-export function exceeded(id: LimitId, readings: Readings, arming: Arming): boolean {
-  return armed(id, arming) && beyond(id, readings[readingOf(LIMITS[id].gauge)])
+// Whether a watched limit is exceeded; `on` is for its alarm, which holds back to the clearing point
+export function exceeded(id: LimitId, readings: Readings, arming: Arming, on = false): boolean {
+  return armed(id, arming) && beyond(id, readings[readingOf(LIMITS[id].gauge)], on)
 }
 
 // The limits watched now, for the gauges

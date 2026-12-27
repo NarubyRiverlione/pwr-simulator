@@ -1,10 +1,21 @@
 # PWR Simulator
 
-A browser simulator of a pressurised water reactor. The first version (MVP) simulates the reactor with its primary loop and a simple steam generator.
+A browser simulator of a pressurised water reactor. It simulates the reactor with its primary loop and steam generators. The rest of the plant, up to the turbine and generator, is being built step by step.
 
 **Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
 
-Status: version 0.3 is live. The engine and the board work from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel. See [ROADMAP.md](ROADMAP.md) for what is left.
+Status: version 0.3 is live. It works from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel.
+
+On the `dev` branch, not yet live, is milestone M2.1, steam and bypass:
+
+- The steam pressure is free: taking more steam cools the coolant, and reactor power follows.
+- A new page "Secondary loop" has the bypass valve, in automatic or manual, with a shut-off at low coolant temperature.
+- Steam relief and safety valves limit the steam pressure.
+- The red alarms are always in the header and the warnings in a panel, and reference cards explain the heat-up, the bypass limit and the protections.
+- A scram on overpower delta T is new.
+- The bypass takes about 44 % of full power. Full power and the 100 % power preset wait for the turbine of epic 3, and the electrical output estimate is gone.
+
+Next is M2.2, the condenser and hotwell. See [ROADMAP.md](ROADMAP.md) for what is left.
 
 Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
 
@@ -26,18 +37,18 @@ A milestone is numbered by its epic and its step.
 
 Epic 1, the reactor:
 
-- **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power.
+- **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power (100 % waits for epic 3).
 - **M1.2 Boron:** boron concentration in the coolant, borate and dilute.
 
 Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop:
 
-- **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and relief valves.
+- **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and steam relief and safety valves.
 - **M2.2 Condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject.
 - **M2.3 Condensate and feedwater pumps:** pumps and valves operated by hand, a stand-in heater, and a real steam generator level.
 - **M2.4 Control and protection:** automatic level control, level alarms, the low level scram and pump trips.
 - **M2.5 Complete run:** cold shutdown to about 30 % on the bypass and back down.
 
-Epic 3 is the turbine and generator, with the electrical side as one of its milestones. It is split up when epic 2 is nearly done.
+Epic 3 is the turbine and generator, with the electrical side as one of its milestones. Full power returns with it. It is split up when epic 2 is nearly done.
 
 After the epics: **Xenon**, the xenon and samarium poisoning of the core, and **Nice to have**, which adds realism but no real step to the plant run.
 

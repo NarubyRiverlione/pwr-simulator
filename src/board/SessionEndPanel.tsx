@@ -7,6 +7,7 @@ import { useState } from "react"
 import { formatLimitValue, PRESET_NAMES, SESSION_LIMITS } from "../engine/index.ts"
 import type { Command, PresetId, SessionEnd, Snapshot } from "../engine/index.ts"
 import { formatPlantTime } from "./format.ts"
+import { OFFERED_PRESETS } from "./offeredPresets.ts"
 
 const ENTRIES = 10
 
@@ -56,13 +57,11 @@ export function SessionEndPanel({ end, snapshot, send }: Props) {
       </div>
       {choosing && (
         <div className="controls">
-          {(Object.keys(PRESET_NAMES) as PresetId[])
-            .filter((preset) => preset !== snapshot.preset)
-            .map((preset) => (
-              <button key={preset} type="button" onClick={() => load(preset)}>
-                Load {PRESET_NAMES[preset]}
-              </button>
-            ))}
+          {OFFERED_PRESETS.filter((preset) => preset !== snapshot.preset).map((preset) => (
+            <button key={preset} type="button" onClick={() => load(preset)}>
+              Load {PRESET_NAMES[preset]}
+            </button>
+          ))}
         </div>
       )}
     </section>

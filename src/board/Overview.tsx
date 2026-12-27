@@ -1,12 +1,12 @@
 /**
  * The plant overview: a diagram of the plant with live values. A part with a panel is a link to it, and every
- * part has a lamp for its alarms. The steam generator has no panel.
+ * part has a lamp for its alarms.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
 import { partCritical, partLamp } from "./alarmParts.ts"
 import type { Part } from "./alarmParts.ts"
-import { formatReactorPower } from "./format.ts"
+import { formatFixed, formatReactorPower } from "./format.ts"
 import type { Page } from "./pages.ts"
 
 // A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
@@ -44,7 +44,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
   )
   const running = snapshot.pumps.filter(Boolean).length
   return (
-    <svg className="mimic" viewBox="0 0 1300 580">
+    <svg className="mimic" viewBox="0 0 1440 580">
       {/* The bezel and shadow of the screens, as on the LCDs of the panels */}
       <defs>
         <linearGradient id="lcd-bezel" x1="0" y1="0" x2="0" y2="1">
@@ -61,14 +61,12 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe cold" d="M880 440 H330" />
       <path className="pipe hot" d="M560 230 V180" />
       <path className="pipe branch" d="M430 230 V440" />
-      <path className="pipe steam" d="M955 140 V100 H1150" />
-      <path className="pipe cold" d="M1150 560 H955 V480" />
-      <text x={1160} y={105}>
-        steam out
-      </text>
-      <text x={1160} y={565}>
-        feedwater in
-      </text>
+      <path className="pipe steam" d="M955 140 V100 H1265" />
+      {/* The steam relief and safety valves branch off before the bypass valve, to the atmosphere */}
+      <path className="pipe steam" d="M1045 100 V320 H1130 M1045 230 H1130" />
+      {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
+      <path className="pipe cold" d="M1347 185 V390" />
+      <path className="pipe cold" d="M1290 425 H1230 V560 H955 V480" />
 
       {link(
         "reactor",
@@ -90,7 +88,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         {`${snapshot.coolantAverage.toFixed(0)} °C`}
       </Value>
       <Value x={125} y={427} name="Margin to boiling">
-        {`${snapshot.marginToBoiling.toFixed(0)} K`}
+        {`${formatFixed(snapshot.marginToBoiling, 0)} K`}
       </Value>
       {lamp("reactor", "Reactor", 305, 205)}
 
@@ -132,7 +130,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={385} y={344} width={150}>
+      <Value x={375} y={344} width={170}>
         {snapshot.residualHeatRemoval ? "In service" : "Out of service"}
       </Value>
       {lamp("residualHeatRemoval", "Residual heat removal", 535, 305)}
@@ -164,22 +162,76 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       {lamp("pumps", "Reactor coolant pumps", 795, 410)}
 
-      <rect className="body" x={880} y={140} width={150} height={340} rx={60} />
-      <text className="name" x={955} y={190}>
-        Steam
-      </text>
-      <text className="name" x={955} y={210}>
-        generator
-      </text>
+      {link(
+        "secondary",
+        "Steam generator",
+        <>
+          <rect className="body" x={880} y={140} width={150} height={340} rx={60} />
+          <text className="name" x={955} y={190}>
+            Steam
+          </text>
+          <text className="name" x={955} y={210}>
+            generator
+          </text>
+        </>,
+      )}
       {lamp("steamGenerator", "Steam generator", 1005, 160)}
-      <Value x={1060} y={200} name="Steam pressure">
+      <Value x={875} y={46} width={115} name="Steam pressure">
         {`${snapshot.steamPressure.toFixed(1)} bar`}
       </Value>
-      <Value x={1060} y={255} name="Steam flow">
+      <Value x={1005} y={46} width={115} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
       </Value>
-      <Value x={1060} y={310} name="Electrical output (estimate)">
-        {`${snapshot.electricalOutput.toFixed(0)} MWe`}
+      {link(
+        "secondary",
+        "Steam relief valve",
+        <path className="body" d="M1072 217 L1108 243 V217 L1072 243 Z" />,
+      )}
+      <Value x={1140} y={217} width={135} name="Steam relief valve">
+        {snapshot.steamReliefValveOpening > 0
+          ? `open ${Math.max(snapshot.steamReliefValveOpening, 1).toFixed(0)} %`
+          : "shut"}
+      </Value>
+      {link(
+        "secondary",
+        "Steam safety valve",
+        <path className="body" d="M1072 307 L1108 333 V307 L1072 333 Z" />,
+      )}
+      <Value x={1140} y={307} width={135} name="Steam safety valve">
+        {snapshot.steamSafetyValvesOpen > 0 ? `${snapshot.steamSafetyValvesOpen} of 5 open` : "shut"}
+      </Value>
+      {link("secondary", "Bypass valve", <path className="body" d="M1147 87 L1183 113 V87 L1147 113 Z" />)}
+      {lamp("bypass", "Bypass valve", 1190, 78)}
+      <Value x={1120} y={145} width={90} name="Bypass valve">
+        {`${snapshot.bypassOpening.toFixed(0)} %`}
+      </Value>
+      {link(
+        "condenser",
+        "Condenser",
+        <>
+          <rect className="body" x={1265} y={55} width={165} height={130} rx={8} />
+          <text className="name" x={1347} y={85}>
+            Condenser
+          </text>
+        </>,
+      )}
+      <Value x={1277} y={130} width={140} name="Condenser pressure">
+        {`${snapshot.condenserPressure.toFixed(0)} mbar`}
+      </Value>
+      {lamp("condenser", "Condenser", 1410, 75)}
+      {link(
+        "condenser",
+        "Hotwell",
+        <>
+          <rect className="body" x={1290} y={390} width={115} height={70} rx={8} />
+          <text className="name" x={1347} y={430}>
+            Hotwell
+          </text>
+        </>,
+      )}
+      {lamp("hotwell", "Hotwell", 1390, 405)}
+      <Value x={1292} y={490} width={110} name="Hotwell level">
+        {`${snapshot.hotwellLevel.toFixed(1)} %`}
       </Value>
     </svg>
   )

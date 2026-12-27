@@ -9,7 +9,7 @@ Today the secondary side runs itself: the steam generator holds a set pressure, 
 - **The operator runs the whole plant**, not only the reactor. Condenser, feedwater and turbine are things to operate, not scenery.
 - **Steam generator pressure becomes a result.** The valve position and the pressure set the steam flow; the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Taking more steam cools the coolant, and reactor power follows without a rod moving.
 - **The loop comes before the turbine.** With only a bypass valve from the steam generators to the condenser, the water loop closes early and its mass and energy balances can be checked before a turbine complicates them. It is also the order of a real start-up.
-- **The bypass carries only part of full load**, about 40 % (A, to be sourced). Above that the pressure rises until the coolant warms and reactor power falls back, with the relief valves as the backstop. Full power is therefore out of reach until epic 3.
+- **The bypass carries only part of full load**, about 40 % of the steam flow, or 44 % of full power in heat ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Above that the pressure rises until the coolant warms and reactor power falls back, with the steam relief valves as the backstop. Full power is therefore out of reach until epic 3.
 - **A stand-in heater warms the feedwater** until turbine extraction steam replaces it in epic 3. Its heat is counted openly in the energy balance.
 - **Every new system has automatic and manual**, automatic by default as pressure control is today, because one person cannot run every system by hand at once. The exception is the feedwater in M2.3, which is manual only until M2.4 adds its control.
 
@@ -17,20 +17,30 @@ Today the secondary side runs itself: the steam generator holds a set pressure, 
 
 Each milestone leaves a working simulator and includes its own part of the board. Only the next milestone gets detailed tickets, after its research.
 
-- **M2.1, steam and bypass:** free steam pressure, the bypass valve in automatic (holding a pressure setpoint) or manual, and relief valves to the atmosphere. Bypass steam leaves the model; feedwater stays automatic.
-  _Done when_ opening the bypass at power raises reactor power without touching the rods, and hot standby holds its pressure in automatic.
-- **M2.2, condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject. The bypass is blocked without vacuum. The automatic feedwater now draws from the hotwell.
-  _Done when_ the water mass balances over the loop, and losing vacuum closes the bypass and leaves the pressure to the relief valves.
-- **M2.3, condensate and feedwater pumps:** real pumps and valves, operated by hand, and the stand-in heater. Steam generator level becomes real.
+- **M2.1, steam and bypass:** free steam pressure, the bypass valve in automatic (holding a pressure setpoint) or manual, and steam relief and safety valves to the atmosphere ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Bypass steam leaves the model; feedwater stays automatic.
+  _Done when_ at 10 % power, taking about 3 % more steam by hand raises reactor power by about as much, with the rods still and the bypass not shutting off, and hot standby holds its pressure in automatic. _Done_ on 26 December 2026; the scenarios `steam-by-hand` and `hold-presets` show it.
+- **M2.2, condenser and hotwell** ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)): cooling water, vacuum, hotwell level, makeup and reject. The bypass is blocked without vacuum, and the steam relief valves get their hand control. The automatic feedwater now draws from the hotwell.
+  _Done when_ the water mass balances over the loop, and losing vacuum closes the bypass and leaves the pressure to the steam relief valves. _Done_ on 26 December 2026; the scenarios `relief-cool-down` and `cooling-water-lost` show it, and every scenario checks the water balance.
+- **M2.3, condensate and feedwater pumps:** real pumps and valves, operated by hand, the deaerator between them, and the stand-in heater. Steam generator level becomes real.
   _Done when_ the operator can hold the level by hand at steady power, and stopping the pumps makes it fall.
-- **M2.4, control and protection:** automatic level control for the steam generators and the hotwell, level alarms, the low level scram and pump trips.
+- **M2.4, control and protection:** automatic level control for the steam generators, the hotwell and the deaerator, level alarms, the low level scram and pump trips, those of the deaerator included.
   _Done when_ the loop runs unattended in automatic, and a lost feedwater pump ends in a scram.
 - **M2.5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
   _Done when_ the owner has done that run on the board.
 
+#### The page "Condenser"
+
+The water half of the loop gets one page of its own, beside "Secondary loop" ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). It comes with M2.2, when it has something to show, and grows with the milestones. It has a wall of readings and a desk of controls, laid out in [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and covers:
+
+- **Condenser:** pressure and temperature, air extraction and cooling water (M2.2).
+- **Hotwell:** level, makeup and reject (M2.2), and the condensate pumps on the desk (M2.3).
+- **Feedwater heating:** its heat (M2.2), the stand-in heater (M2.3), later the heaters on extraction steam (epic 3), and the deaerator (M2.3). Their place on the page is chosen with M2.3.
+
+The feedwater pumps stay on "Secondary loop", next to the feedwater flow.
+
 ### Epic 3: turbine and generator
 
-Run-up, synchronising, load and trips, with the bypass taking over when the turbine trips. The real electrical output replaces the estimate, extraction steam replaces the stand-in heater, and full power returns. The electrical side is a milestone of its own in this epic. The epic is split into milestones when epic 2 is nearly done.
+Run-up, synchronising, load and trips, with the bypass taking over when the turbine trips. The real electrical output replaces the estimate, extraction steam replaces the stand-in heater, and full power returns. The main steam isolation valves and the average temperature modes of the bypass come here too. The electrical side is a milestone of its own in this epic. The epic is split into milestones when epic 2 is nearly done.
 
 ### After the epics
 
@@ -50,9 +60,15 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 
 ## Open questions
 
-1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** To be sourced for the reference plant.
-2. **Shrink and swell of the steam generator level (M2.3).** Leaving it out is simpler; it is also what makes level control hard in a real plant.
-3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. To be chosen when epic 3 is split up.
+1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** Answered in [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md).
+2. **Shrink and swell of the steam generator level (M2.3).** Leaving it out is simpler; it is also what makes level control hard in a real plant. The choice decides whether the automatic control of M2.4 can work on level alone, or needs steam flow and feedwater flow as well, so it is made before M2.3 is split into tickets.
+3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. The plant's own use of power, and its switch between the grid and the generator, belongs here too. To be chosen when epic 3 is split up.
+4. **A deaerator (M2.3).** Decided by the owner on 27 December 2026: there is one, as at Sizewell B; its sister plants have none ([research](../research/condenser-and-hotwell.md)). It is a tank with a level and a pressure of its own, between the condensate and the feedwater pumps. It does not replace the feedwater heaters: it works far below the 227 °C of the feedwater. Still open, for the research of M2.3: its size and pressure, its trips, and where its heating steam comes from until the turbine.
+5. **Vacuum from cold (M2.2).** Answered in [ADR 0014](0014-condenser-vacuum-and-hotwell.md): electric vacuum pumps, which need no steam.
+6. **Auxiliary or startup feedwater (M2.3, M2.4).** After a lost feedwater pump and its scram, decay heat keeps boiling the steam generators dry, and the main pumps are large for the flow at low load. A small separate feedwater path would serve both.
+7. **Pressure on the way down (M2.5).** Without a running reactor coolant pump there is no spray, and auxiliary spray comes only with #56. The cooldown has to keep a pump running until the pressure is down, or the limit has to be documented.
+8. **What else the turbine needs (epic 3).** To be placed when the epic is split up: a moisture separator and reheater between the high and low pressure turbine; a scram on a turbine trip above about 50 % power, as the bypass takes only 40 %; and the reference temperature that follows turbine load, with automatic rod control on it. Values need a source.
+9. **A flooded hotwell (M2.3).** A full hotwell still takes condensate and reads above 100 %, without a consequence ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)). With the automatic feedwater of M2.2 the excess stays small. With feedwater by hand, up to about 165 t can boil out of the steam generators before the session limit, about 27 % of the hotwell. In a real plant the water would reach the condenser tubes and spoil the vacuum.
 
 ## Consequences
 
@@ -60,7 +76,7 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 - **Scenarios:** `hold-power-100` is parked. `raise-power`, `scram-restart` and `start-up` get a target of about 30 % until epic 3. The full power targets of the spec are untested in the meantime. Other recorded runs may change with the new steam generator; each is recorded anew only with the owner's approval.
 - **Electrical output:** without a turbine there is none, so the estimate of #53 leaves the overview in M2.1.
 - **Releases:** not tied to a milestone or epic; the owner merges to `main` when it suits. The live site may be without full power for a while.
-- **ADRs:** M2.1 rewrites the steam generator parts of ADR 0003 and ADR 0006. M2.4 rewrites ADR 0007, which leaves the level scrams out because the levels are automatic. ADR 0002 stays as the record of the MVP.
+- **ADRs:** M2.1 replaces the steam generator parts of ADR 0003 and ADR 0006 with ADR 0013. M2.4 rewrites ADR 0007, which leaves the level scrams out because the levels are automatic. ADR 0002 stays as the record of the MVP.
 - **Research:** the reference plant notes hold almost nothing on the bypass, condenser and feedwater. Each milestone starts with its own research.
 - **Engine:** epic 3 needs entropy from the water module, and an answer to the moisture of saturated steam that expands in a turbine.
 - **`CLAUDE.md`:** the scope line changes from the MVP to this plan when this ADR is accepted.

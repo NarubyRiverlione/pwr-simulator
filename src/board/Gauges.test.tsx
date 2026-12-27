@@ -36,7 +36,7 @@ describe("gauges", () => {
 
   it.each([
     ["#reactor", ["power", "intermediateRange", "countRate", "period", "coolantAverage", "pressure"]],
-    ["#primary", ["pressure", "flow", "coolantAverage", "marginToBoiling"]],
+    ["#primary", ["pressure", "flow", "deltaT", "coolantAverage", "marginToBoiling"]],
   ])("on %s have the bands of the snapshot's setpoints", (page, gauges) => {
     show(page)
     for (const gauge of gauges) {

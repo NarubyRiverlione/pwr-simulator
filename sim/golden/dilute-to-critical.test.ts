@@ -5,7 +5,8 @@ import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
 describe("golden: approach to critical by dilution", () => {
-  it("reaches a critical reactor by dilution, without an alarm or a scram", () => {
+  // Close to the default limit on a busy machine
+  it("reaches a critical reactor by dilution, without an alarm or a scram", { timeout: 120_000 }, () => {
     const { final, samples } = runScenario(SCENARIOS["dilute-to-critical"])
 
     expect(final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")).toEqual([])

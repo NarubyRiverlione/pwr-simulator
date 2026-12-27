@@ -38,9 +38,35 @@ describe("scenario runner", () => {
     ["a negative power", () => ({ power: -1 }), /Negative power/],
     ["a negative count rate", () => ({ countRate: -1 }), /Negative countRate/],
     ["lost energy", () => ({ energy: { added: 100, removed: 0, stored: 98 } }), /Energy balance/],
+    ["lost water", () => ({ steamWater: { fed: 100, steamed: 0, held: 0 } }), /Water and steam balance/],
+    [
+      "water from nowhere",
+      () => ({ condensate: { hotwell: 1e6, tank: 0, lost: 0 } }),
+      /Water balance of the plant/,
+    ],
+    [
+      "heat lost on the secondary side",
+      (s: Snapshot) => ({
+        secondaryEnergy: { ...s.secondaryEnergy, primary: s.secondaryEnergy.primary + 100 },
+      }),
+      /Energy balance of the secondary side/,
+    ],
+    [
+      "heat not taken while cooling water runs",
+      (s: Snapshot) => ({
+        coolingWaterPumps: [true, false, false, false],
+        secondaryEnergy: { ...s.secondaryEnergy, uncooled: s.plantTime / 100 },
+      }),
+      /Heat not taken with cooling water/,
+    ],
     ["a speed-dependent plant", (s: Snapshot) => ({ power: s.speed }), /Different result at 10×/],
   ])("fails on %s", (_name, bend, message) => {
     expect(() => runScenario(scenario, broken(bend))).toThrow(message)
+  })
+
+  it.each([10, 60, 300])("replays a scenario at %i× as well", (speed) => {
+    const bent = broken((s) => (s.speed === speed ? { power: s.power + 1 } : {}))
+    expect(() => runScenario(scenario, bent)).toThrow(`Different result at ${speed}×`)
   })
 
   it("compares no playback speeds when the scenario says so, and still checks the run", () => {

@@ -47,6 +47,18 @@ describe("Reactor panel", () => {
     expect(screen.getByLabelText("Status").textContent).toBe("")
   })
 
+  it.each([
+    [1280, "side-column left"],
+    [1920, "coolant-row"],
+  ])("has the boron readings, and no room on the bypass, at %i px", (width, place) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: width < 1600 }))
+    render(<Board snapshot={snapshot} send={send} />)
+    const plate = screen.getByLabelText("Boron concentration").closest("section")
+    expect(plate?.parentElement?.className).toBe(place)
+    expect(screen.queryByLabelText("Heat to steam generators")).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
   it("has a meter per rod group, a line per rod and the next group", () => {
     render(<Board snapshot={snapshot} send={send} />)
     expect(screen.getAllByRole("meter")).toHaveLength(15)

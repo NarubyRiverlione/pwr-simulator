@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { VALVE_ALARM } from "../alarms.ts"
+import { VALVE_ALARM } from "./alarms.ts"
 import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
 import type { Command, Engine, PlaybackSpeed } from "../engine.ts"
@@ -281,7 +281,15 @@ describe("scrams and alarm on power", () => {
   it("lets power pass 25 % with both blocked, and brings the blocks back when power falls", () => {
     const engine = createEngine("critical")
     raise(engine, 50, BOTH, () => engine.snapshot().power > 45)
-    expect(engine.snapshot()).toMatchObject({ scram: null, alarms: [] })
+    // More than the 44 % the bypass takes: the pressure rises and the steam relief valve opens. Raised this fast, the
+    // controller lags and the valve is not yet fully open, so only "near its limit" is on besides
+    expect(engine.snapshot()).toMatchObject({
+      scram: null,
+      alarms: [
+        { id: "bypass-near-limit", state: "new" },
+        { id: "steam-relief-open", state: "new" },
+      ],
+    })
     expect(engine.snapshot().blockedScrams).toEqual(["source-range", ...BOTH])
     engine.send({ type: "scram" })
     until(engine, () => !engine.snapshot().blockedScrams.includes("intermediate-range"))
@@ -296,8 +304,11 @@ describe("scrams and alarm on power", () => {
   })
 
   it("alarms above 103 % and scrams at 109 % as rods keep coming out at power", () => {
-    const engine = createEngine("critical")
-    raise(engine, 100, BOTH, () => engine.snapshot().power > 99)
+    // From the full power preset, as the bypass takes only 40 % and power cannot be raised there (ADR 0012)
+    // Fast rods, as the warming coolant holds back slow ones
+    const engine = createEngine("power-100")
+    engine.send({ type: "setRodSpeed", fast: true })
+    engine.send({ type: "selectRods", selection: "sequence" })
     engine.send({ type: "moveRods", direction: "out" })
     until(engine, () => alarm(engine, "power-high") === "new")
     expect(engine.snapshot().power).toBeGreaterThan(103)
@@ -387,7 +398,7 @@ describe("playback", () => {
   })
 })
 
-describe("relief or safety valve alarm", () => {
+describe("pressurizer relief or safety valve alarm", () => {
   it("comes on while a valve is open, and follows the alarm life cycle", () => {
     const came: boolean[] = []
     const protection = createProtection([], () => undefined)
@@ -398,21 +409,74 @@ describe("relief or safety valve alarm", () => {
       coolantAverage: 292,
       pressure: 155,
       flow: 100,
+      deltaT: 20,
       marginToBoiling: 50,
-      valveOpen: false,
+      pressurizerValveOpen: false,
+      steamReliefValveOpen: false,
+      steamSafetyValveOpen: false,
+      hotwellLevel: 50,
+      tankContent: 1700,
+      steamGeneratorHeat: 20,
+      bypassLimit: 40,
+      bypassOpening: 50,
+      bypassMaxOpening: 100,
+      steamPressure: 76.3,
+      bypassSetpoint: 76.3,
       rodsIn: false,
+      residualHeatRemoval: false,
+      allPumpsRunning: true,
+      condenserPressure: 20,
+      bypassWarmEnough: true,
     }
     const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
-    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
     expect(state()).toEqual([[VALVE_ALARM, "new"]])
     protection.acknowledge()
-    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
     expect(state()).toEqual([[VALVE_ALARM, "acknowledged"]])
     protection.update(calm, false)
     expect(state()).toEqual([])
-    came.push(protection.update({ ...calm, valveOpen: true }, false))
+    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
     protection.update(calm, false)
     expect(state()).toEqual([[VALVE_ALARM, "cleared"]])
     expect(came).toEqual([true, false, true])
+  })
+})
+
+describe("RHR on, no heat-up", () => {
+  const WARNING = "Alarm: RHR on, no heat-up"
+  const startPumps = (engine: Engine, pumps: readonly number[]) => {
+    for (const pump of pumps) engine.send({ type: "switchPump", pump, on: true })
+    return run(engine, 0.1)
+  }
+
+  it("is not raised by the cold shutdown preset, nor by three pumps", () => {
+    const engine = createEngine("cold-shutdown")
+    expect(run(engine, 60).alarms).toEqual([])
+    expect(startPumps(engine, [0, 1, 2]).alarms).toEqual([])
+  })
+
+  it("comes on with the fourth pump, is logged, drops the playback speed and ends with RHR off", () => {
+    const engine = createEngine("cold-shutdown")
+    startPumps(engine, [0, 1, 2])
+    engine.send({ type: "setSpeed", speed: 60 })
+    expect(startPumps(engine, [3]).speed).toBe(1)
+    expect(alarm(engine, "rhr-on")).toBe("new")
+    expect(texts(engine)).toContain(WARNING)
+    engine.send({ type: "acknowledge" })
+    expect(alarm(engine, "rhr-on")).toBe("acknowledged")
+    engine.send({ type: "switchResidualHeatRemoval", on: false })
+    run(engine, 0.1)
+    expect(alarm(engine, "rhr-on")).toBeUndefined()
+  })
+
+  it("stays as cleared when a pump stops before the acknowledge", () => {
+    const engine = createEngine("cold-shutdown")
+    startPumps(engine, [0, 1, 2, 3])
+    engine.send({ type: "switchPump", pump: 2, on: false })
+    run(engine, 0.1)
+    expect(alarm(engine, "rhr-on")).toBe("cleared")
+    engine.send({ type: "acknowledge" })
+    expect(alarm(engine, "rhr-on")).toBeUndefined()
   })
 })

@@ -36,6 +36,7 @@ describe("end of a session", () => {
     ["boiling", 342.6, "Coolant boiling at the core outlet at 01:02:05: 343 °C"],
     ["fuel", 1400.02, "Fuel temperature limit at 01:02:05: 1400 °C"],
     ["pressure", 190.04, "Primary pressure limit at 01:02:05: 190.0 bar"],
+    ["dry", 54.97, "Steam generators dry at 01:02:05: 55.0 t of water left"],
   ])("names the %s limit, the plant time and the value", (limit, value, title) => {
     show({ ...ended, end: { limit, time: 3725.4, value } })
     expect(screen.getByRole("heading", { level: 2, name: title })).toBeTruthy()
@@ -59,6 +60,7 @@ describe("end of a session", () => {
     show(ended)
     fireEvent.click(button("Choose another"))
     expect(screen.queryByRole("button", { name: "Load Hot standby" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Load 100 % power" })).toBeNull()
     fireEvent.click(button("Load Cold shutdown"))
     fireEvent.click(button("Load Critical"))
     expect(send.mock.calls.map(([command]) => command)).toEqual([

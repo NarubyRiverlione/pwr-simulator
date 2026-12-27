@@ -5,7 +5,7 @@
 import type { PlantState } from "../presets.ts"
 import { createDecayHeat, DECAY_SHARE, longRunLevel } from "./decayHeat.ts"
 import { advance, climb, critical, subcritical } from "./kinetics.ts"
-import { reactivity } from "./reactivity.ts"
+import { reactivity, rodWorth } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
 
 // Thermal power at full power, MW
@@ -35,8 +35,19 @@ export type CoreSnapshot = {
   readonly period: number | null
 }
 
+// The worth of the rods last asked about: they stand still in most steps. A set is known by its object, as the rod
+// drive never changes one it has given out: rods that move come as a new set
+function cachedRodWorth() {
+  let last: { readonly rods: Conditions["rods"]; readonly worth: number } | undefined
+  return (rods: Conditions["rods"]) => {
+    if (last?.rods !== rods) last = { rods, worth: rodWorth(rods) }
+    return last.worth
+  }
+}
+
 // A preset with a neutron level is critical; without one it rests on the source
 export function createCore(initial: PlantState) {
+  const worthOf = cachedRodWorth()
   let pcm = reactivity(initial)
   const level = initial.power / 100
   let neutrons = level > 0 ? critical(level, pcm * PCM) : subcritical(pcm * PCM)
@@ -48,7 +59,7 @@ export function createCore(initial: PlantState) {
     // MW the core produces: after a long run at a level, fission and decay together are that level of full power
     heat: () => (neutrons.level * (1 - DECAY_SHARE) + decay.heat()) * FULL_POWER_MW,
     step: (conditions: Conditions, seconds: number) => {
-      pcm = reactivity(conditions)
+      pcm = reactivity(conditions, worthOf(conditions.rods))
       const before = neutrons.level
       neutrons = advance(neutrons, pcm * PCM, seconds)
       period = seconds / Math.log(neutrons.level / before)

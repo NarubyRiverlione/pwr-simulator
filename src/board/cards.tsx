@@ -1,13 +1,14 @@
 /**
- * The reference cards of the board. Their figures are fixed text from docs/plant/startup-rate.md and
- * docs/plant/boron-dosing.md: the board calculates no physics (ADR 0001).
+ * The reference cards of the board. Their figures are fixed text from the pages of docs/plant/: the
+ * board calculates no physics (ADR 0001). Each card belongs to the pages that have its button.
  */
 import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
+import type { Page } from "./pages.ts"
 
-export type CardId = "startup-rate" | "boron-dosing"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "heat-up" | "scram-limits"
 
-type Card = { title: string; name: string; content: ReactNode }
+type Card = { pages: readonly Page[]; title: string; name: string; content: ReactNode; note?: string }
 
 const STARTUP_RATE = (
   <>
@@ -50,7 +51,117 @@ const BORON_DOSING = (
   </>
 )
 
+const BYPASS_LIMIT = (
+  <>
+    <p>
+      The most heat the bypass valve can take fully open, in % of full power. It follows the steam pressure:
+      at a lower pressure less steam passes through the same opening.
+    </p>
+    <CardTable
+      head={["Steam pressure", "Flow, fully open", "Bypass limit"]}
+      rows={[
+        ["76.3 bar", "760 kg/s", "44.3 %"],
+        ["60 bar", "598 kg/s", "36.0 %"],
+        ["40 bar", "398 kg/s", "25.0 %"],
+        ["20 bar", "199 kg/s", "13.1 %"],
+        ["10 bar", "100 kg/s", "6.8 %"],
+      ]}
+    />
+    <p>
+      Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls, even at
+      constant power.
+    </p>
+    <p>Low temperature shut-off, coolant below 289.4 °C: the limit is nothing.</p>
+    <p>
+      With the low temperature override the valve opens a quarter. That takes a little more than a quarter of
+      the heat, as the feedwater is then colder: 6.8 % at 40 bar.
+    </p>
+  </>
+)
+
+const HEAT_UP = (
+  <CardTable
+    head={["Step", "Do", "Check"]}
+    rows={[
+      ["1", "Pressure control on", "Pressure at 25 bar or more"],
+      ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
+      ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
+      ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
+      ["5", "RHR off", "Coolant average starts to rise"],
+      ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+    ]}
+    marked="5"
+  />
+)
+
+const SCRAM_LIMITS = (
+  <>
+    <CardTable
+      caption="Scrams"
+      head={["Scram", "Limit", "Active", "Can be blocked"]}
+      rows={[
+        [
+          "Source range high",
+          "100 000 counts/s or more",
+          "until blocked",
+          "above 1 × 10⁻⁴ % power (10 000 counts/s)",
+        ],
+        ["Intermediate range high", "25 % power or more", "until blocked", "above 10 % power"],
+        ["Power range high, low setting", "25 % power or more", "until blocked", "above 10 % power"],
+        ["Power range high", "109 % power or more", "always", "no"],
+        ["Short period", "below 15 s", "always", "no"],
+        ["Pressurizer pressure low", "below 129.6 bar", "above 10 % power", "no"],
+        ["Pressurizer pressure high", "above 165.5 bar", "always", "no"],
+        ["Coolant flow low", "below 90 %", "above 10 % power", "no"],
+        ["Margin to boiling low", "below 8 K", "always", "no"],
+        ["Overpower delta T", "above 35.6 K", "always", "no"],
+      ]}
+    />
+    <p>A scram block comes off by itself when power falls back to its block point.</p>
+    <CardTable
+      caption="Withdrawal blocks: rods can still be inserted"
+      head={["Block", "Applies to"]}
+      rows={[
+        ["Reactor period below 30 s", "all rods"],
+        ["Average coolant temperature below 288 °C", "all rods"],
+        ["Scram not reset", "all rods"],
+        ["Shutdown banks not fully out", "control banks"],
+      ]}
+    />
+    <p>Scram reset: only with all rods in and no active scram past its limit.</p>
+  </>
+)
+
 export const CARDS: Readonly<Record<CardId, Card>> = {
-  "startup-rate": { title: "Startup rate", name: "Reference card: startup rate", content: STARTUP_RATE },
-  "boron-dosing": { title: "Boron dosing", name: "Reference card: boron dosing", content: BORON_DOSING },
+  "heat-up": {
+    pages: ["primary", "condenser"],
+    title: "Heat-up",
+    name: "Reference card: heat-up",
+    content: HEAT_UP,
+    note: "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
+  },
+  "scram-limits": {
+    pages: ["reactor"],
+    title: "Scram and block limits",
+    name: "Reference card: scram and block limits",
+    content: SCRAM_LIMITS,
+  },
+  "startup-rate": {
+    pages: ["reactor"],
+    title: "Startup rate",
+    name: "Reference card: startup rate",
+    content: STARTUP_RATE,
+  },
+  "boron-dosing": {
+    pages: ["reactor"],
+    title: "Boron dosing",
+    name: "Reference card: boron dosing",
+    content: BORON_DOSING,
+  },
+  "bypass-limit": {
+    pages: ["secondary"],
+    title: "Bypass limit",
+    name: "Reference card: bypass limit",
+    content: BYPASS_LIMIT,
+  },
 }

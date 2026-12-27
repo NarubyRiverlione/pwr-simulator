@@ -79,8 +79,8 @@ export type PressurizerReadout = {
   // kW and percent of full spray at the last step
   readonly heaters: number
   readonly spray: number
-  readonly reliefValvesOpen: boolean
-  readonly safetyValvesOpen: boolean
+  readonly pressurizerReliefValvesOpen: boolean
+  readonly pressurizerSafetyValvesOpen: boolean
 }
 
 export function levelSetpoint(coolant: number): number {
@@ -218,8 +218,8 @@ export function createPressurizer(pressure: number, coolant: number) {
       pressurizerLevel: (waterVolume(vessel) / PRESSURIZER_VOLUME) * 100,
       heaters,
       spray: spray * 100,
-      reliefValvesOpen: valves.relief,
-      safetyValvesOpen: valves.safety,
+      pressurizerReliefValvesOpen: valves.relief,
+      pressurizerSafetyValvesOpen: valves.safety,
     }),
   }
 }

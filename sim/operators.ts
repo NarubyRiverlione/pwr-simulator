@@ -1,8 +1,10 @@
 /**
  * The scripted operators of the named scenarios. They keep nothing of their own and go by the snapshot alone, as the
- * runner replays a scenario at every playback speed.
+ * runner replays a scenario at changing playback speeds.
  */
+import { BYPASS_SETPOINT_RANGE } from "../src/engine/index.ts"
 import type { Command, CommandResult, ScramId, Snapshot } from "../src/engine/index.ts"
+import { saturationPressure, saturationTemperature } from "../src/engine/water/index.ts"
 
 export type Send = (command: Command) => CommandResult
 export type Operate = (snapshot: Snapshot, send: Send) => void
@@ -12,6 +14,8 @@ const SHUTDOWN = ["SA", "SB", "SC", "SD", "SE"] as const
 
 // Percent power at which the operator stops and holds the reactor critical, as in the critical preset
 export const HOLD_POWER = 0.001
+// Percent power the operator raises to: full power waits for the turbine (ADR 0012)
+export const RAISED_POWER = 30
 
 type Lever = "in" | "out" | null
 
@@ -52,21 +56,35 @@ export const approach: Operate = (snapshot, send) => {
   lever(snapshot, send, bank === undefined ? towardsCritical(snapshot) : "out")
 }
 
-function towardsFullPower(snapshot: Snapshot): Lever {
+function towardsRaisedPower(snapshot: Snapshot): Lever {
   // pcm the operator aims for: three per percent still to go, at most 40
-  const target = Math.min(3 * (100 - snapshot.power), 40)
-  if (snapshot.reactivity < target - 1 && snapshot.power < 99.5 && !rising(snapshot)) return "out"
-  return snapshot.reactivity > target + 5 || snapshot.power > 100.5 ? "in" : null
+  const target = Math.min(3 * (RAISED_POWER - snapshot.power), 40)
+  if (snapshot.reactivity < target - 1 && snapshot.power < RAISED_POWER - 0.5 && !rising(snapshot))
+    return "out"
+  return snapshot.reactivity > target + 5 || snapshot.power > RAISED_POWER + 0.5 ? "in" : null
 }
 
-// Raises to full power with the startup scrams blocked and holds it there, trimming as the decay heat builds up
+// Raises to about 30 % with the startup scrams blocked and holds it there, trimming as the decay heat builds up
 export const raise: Operate = (snapshot, send) => {
   block(snapshot, send, STARTUP)
   select(snapshot, send, "sequence")
-  lever(snapshot, send, towardsFullPower(snapshot))
+  lever(snapshot, send, towardsRaisedPower(snapshot))
 }
 
-// Full power until the manual scram; resets once the rods are in and, after the wait, goes back to critical
+// Percent power past what the bypass takes, about 44 %, but within what the steam relief valve takes on top of it
+export const PAST_BYPASS_POWER = 50
+// Seconds from one short pull on the lever to the next: the bypass controller is slow, and at a faster rise the
+// steam pressure reaches the relief valve before the bypass is fully open
+const PULL_EVERY = 30
+
+// Raises as in the golden path, then goes on past the bypass limit by one second of withdrawal at a time
+export const raisePastBypass: Operate = (snapshot, send) => {
+  if (snapshot.power < RAISED_POWER - 1) return raise(snapshot, send)
+  const pull = snapshot.power < PAST_BYPASS_POWER - 0.5 && Math.round(snapshot.plantTime) % PULL_EVERY === 0
+  lever(snapshot, send, pull ? "out" : null)
+}
+
+// Raised power until the manual scram; resets once the rods are in and, after the wait, goes back to critical
 export const scramAndRestart =
   (scramAt: number, restartAfter: number): Operate =>
   (snapshot, send) => {
@@ -79,17 +97,46 @@ export const scramAndRestart =
     } else if (time >= scramAt + restartAfter) approach(snapshot, send)
   }
 
-// Starts the pumps one by one, then takes residual heat removal out and lets pump heat do the rest
-export const heatUp: Operate = (snapshot, send) => {
+const startCoolingWater: Operate = (snapshot, send) => {
+  for (const [pump, running] of snapshot.coolingWaterPumps.entries())
+    if (!running) send({ type: "switchCoolingWaterPump", pump, on: true })
+}
+
+const startVacuumPumps: Operate = (snapshot, send) => {
+  for (const [pump, position] of snapshot.vacuumSwitches.entries())
+    if (position !== "on") send({ type: "switchVacuumPump", pump, position: "on" })
+}
+
+// Starts the reactor coolant pumps one by one, then takes residual heat removal out and lets pump heat do the rest
+const warmUp: Operate = (snapshot, send) => {
   const stopped = snapshot.pumps.indexOf(false)
   if (stopped >= 0) send({ type: "switchPump", pump: stopped, on: true })
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
 }
 
+// Gets the condenser ready and heats up. All of the condenser at once, so that the heat-up itself does not start later
+export const heatUp: Operate = (snapshot, send) => {
+  startCoolingWater(snapshot, send)
+  startVacuumPumps(snapshot, send)
+  warmUp(snapshot, send)
+}
+
+// The operator who forgets the vacuum
+export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
+  startCoolingWater(snapshot, send)
+  warmUp(snapshot, send)
+}
+
+// Makes the condenser ready from cold and only watches
+export const pullVacuum: Operate = (snapshot, send) => {
+  startCoolingWater(snapshot, send)
+  startVacuumPumps(snapshot, send)
+}
+
 // bar the pressure has arrived at once the heat-up is over
 const ARRIVED = 154
 
-// Cold shutdown to full power: heats up, approaches critical from hot standby, then raises and holds. The stage follows
+// Cold shutdown to about 30 %: heats up, approaches critical from hot standby, then raises and holds. The stage follows
 // from the snapshot: once a shutdown bank has left the bottom or the reactor is critical, nothing leads back
 export const startUp: Operate = (snapshot, send) => {
   if (snapshot.power >= HOLD_POWER) return raise(snapshot, send)
@@ -181,3 +228,152 @@ export const losePump =
       send({ type: "switchPump", pump: 0, on: false })
     }
   }
+
+// kg/s of steam the operator takes by hand at 10 %: the preset's 158.43 and 57 more, which is 3 % of full load
+export const STEAM_BY_HAND = 215.43
+// Plant time at which the bypass is operated, and how often the opening is trimmed after that, both in seconds
+export const BY_HAND_AT = 60
+const TRIM_EVERY = 300
+
+// Takes the bypass in manual and trims its opening until the steam flow is as wanted. The pressure falls as more is
+// taken, so one setting is not enough
+export const takeMoreSteam: Operate = (snapshot, send) => {
+  const since = Math.round(snapshot.plantTime) - BY_HAND_AT
+  if (since < 0 || since % TRIM_EVERY !== 0) return
+  if (snapshot.bypassMode !== "manual") send({ type: "setBypassMode", mode: "manual" })
+  const percent = (snapshot.bypassOpening * STEAM_BY_HAND) / snapshot.steamFlow
+  send({ type: "setBypassOpening", percent })
+}
+
+// bar the operator lowers the setpoint to: its saturation temperature stays above 289.4 °C
+export const LOWERED_SETPOINT = 74
+
+export const lowerSetpoint: Operate = (snapshot, send) => {
+  if (snapshot.plantTime === BY_HAND_AT) send({ type: "setBypassSetpoint", bar: LOWERED_SETPOINT })
+}
+
+// Percent open the operator sets at 10 %, far past what holds the coolant above the shut-off
+export const OPENED_FAR = 60
+
+// Opens the bypass far by hand and then only watches
+export const openBypassFar: Operate = (snapshot, send) => {
+  if (snapshot.plantTime !== BY_HAND_AT) return
+  send({ type: "setBypassMode", mode: "manual" })
+  send({ type: "setBypassOpening", percent: OPENED_FAR })
+}
+
+// K the saturation temperature of the setpoint is lowered by each time, and the seconds between: 48 K/h
+const COOL_STEP = 8
+const COOL_EVERY = 600
+// bar: the lowest setpoint
+const LOWEST_SETPOINT = BYPASS_SETPOINT_RANGE[0]
+
+// Cools down from hot standby: switches the override on, lowers the setpoint step by step, and takes residual heat
+// removal in service as soon as it is no longer blocked, after which the bypass is left alone
+export const coolDown: Operate = (snapshot, send) => {
+  if (snapshot.residualHeatRemoval) return
+  if (!snapshot.residualHeatRemovalBlocked) {
+    send({ type: "switchResidualHeatRemoval", on: true })
+    return
+  }
+  if (Math.round(snapshot.plantTime) % COOL_EVERY !== BY_HAND_AT) return
+  if (!snapshot.bypassOverride) send({ type: "switchBypassOverride", on: true })
+  const next = saturationPressure(saturationTemperature(snapshot.bypassSetpoint) - COOL_STEP)
+  send({ type: "setBypassSetpoint", bar: Math.max(next, LOWEST_SETPOINT) })
+}
+
+// Plant time at which the steam relief valves are taken in hand, one minute after the cooling water pumps are stopped
+export const RELIEF_FROM = 120
+// °C of the coolant in hot standby, and the K/h it is cooled at, which the valves are rated for
+export const RELIEF_COOL_FROM = 291.7
+export const RELIEF_COOL_RATE = 28
+// Seconds from one move of the knob to the next
+export const RELIEF_EVERY = 600
+// Percent open at the first move, when there is no steam flow yet to go by
+const RELIEF_FIRST_OPENING = 3
+// kg/s of steam that cools at about that rate, and the step: kg/s more or less for each K behind or ahead of it
+const RELIEF_COOL_FLOW = 14
+const RELIEF_FLOW_PER_KELVIN = 1
+
+const stopCoolingWater: Operate = (snapshot, send) => {
+  for (const pump of snapshot.coolingWaterPumps.keys())
+    send({ type: "switchCoolingWaterPump", pump, on: false })
+}
+
+// Every ten minutes, trims the opening to the steam flow wanted: a little more when the coolant is behind the line and
+// less when ahead
+const trimRelief: Operate = (snapshot, send) => {
+  const since = Math.round(snapshot.plantTime) - RELIEF_FROM
+  if (since < 0 || since % RELIEF_EVERY !== 0) return
+  if (snapshot.steamReliefValveMode !== "manual") send({ type: "setSteamReliefMode", mode: "manual" })
+  const behind = snapshot.coolantAverage - (RELIEF_COOL_FROM - (RELIEF_COOL_RATE * since) / 3600)
+  const wanted = Math.max(RELIEF_COOL_FLOW + RELIEF_FLOW_PER_KELVIN * behind, 0)
+  const opening = snapshot.steamReliefValveOpening
+  const percent = opening > 0 ? (opening * wanted) / snapshot.steamFlow : RELIEF_FIRST_OPENING
+  send({ type: "setSteamReliefOpening", percent: Math.min(Math.round(percent), 100) })
+}
+
+// Loses the condenser and cools down on the steam relief valves by hand. When residual heat removal can take over, it is
+// taken in service and the valves are shut
+export const coolDownOnRelief: Operate = (snapshot, send) => {
+  if (Math.round(snapshot.plantTime) === BY_HAND_AT) stopCoolingWater(snapshot, send)
+  if (snapshot.residualHeatRemoval) {
+    if (snapshot.steamReliefValveOpening > 0) send({ type: "setSteamReliefOpening", percent: 0 })
+  } else if (!snapshot.residualHeatRemovalBlocked) send({ type: "switchResidualHeatRemoval", on: true })
+  else trimRelief(snapshot, send)
+}
+
+// Raises power as in the golden path, then shuts the bypass by hand, with a scram at the same moment or without one
+export const shutBypass =
+  (shutAt: number, scram: boolean): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime < shutAt) raise(snapshot, send)
+    else if (snapshot.plantTime === shutAt) {
+      send({ type: "releaseRods" })
+      send({ type: "setBypassMode", mode: "manual" })
+      send({ type: "setBypassOpening", percent: 0 })
+      if (scram) send({ type: "scram" })
+    }
+  }
+
+// Seconds from one cooling water pump stopped to the next
+export const COOLING_STOP_EVERY = 120
+
+// Raises power as in the golden path, then stops the cooling water pumps one by one and only watches
+export const loseCoolingWater =
+  (from: number): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime < from) return raise(snapshot, send)
+    if (snapshot.plantTime === from) send({ type: "releaseRods" })
+    const pump = (snapshot.plantTime - from) / COOLING_STOP_EVERY
+    if (Number.isInteger(pump) && pump < snapshot.coolingWaterPumps.length)
+      send({ type: "switchCoolingWaterPump", pump, on: false })
+  }
+
+// Loses the condenser and lets all the steam the relief valves pass go, without touching the reactor
+export const drainCondensate: Operate = (snapshot, send) => {
+  if (snapshot.plantTime !== 0) return
+  stopCoolingWater(snapshot, send)
+  send({ type: "setSteamReliefMode", mode: "manual" })
+  send({ type: "setSteamReliefOpening", percent: 100 })
+}
+
+// Seconds from one short pull on the lever to the next on natural circulation
+const NATURAL_PULL_EVERY = 10
+
+// Stops all pumps, then raises power by one second of withdrawal at a time until the scram
+export const raiseOnNaturalCirculation: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  if (time === 0) {
+    for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: false })
+    select(snapshot, send, "sequence")
+  }
+  if (snapshot.scram !== null) return
+  lever(snapshot, send, time % NATURAL_PULL_EVERY === 0 && !rising(snapshot) ? "out" : null)
+}
+
+// Stops all pumps at once, leaves the scram to the protections and then tries the reset every second
+export const tripAllPumps: Operate = (snapshot, send) => {
+  if (snapshot.plantTime === 0) for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: false })
+  else if (snapshot.scram !== null) send({ type: "resetScram" })
+}

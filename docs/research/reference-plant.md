@@ -180,6 +180,15 @@ The relief arrangement is the US one. Sizewell B's own valve type and setpoints 
 
 Table 3.2-7 of [S10] (3388 tubes, 895 psig) is a different model; do not use it here.
 
+Steam safety valves, five steps, each for the four steam lines together ([condenser and hotwell research](condenser-and-hotwell.md), section 8: Callaway safety analysis report §10.4.4 and Table 10.3-2, tag SNP). Each flow is rated at 3 % above the setting, taken on the gauge pressure.
+
+| Step | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Setting (psig) | 1185 | 1197 | 1210 | 1222 | 1234 |
+| Setting (bar) | 82.7 | 83.5 | 84.4 | 85.3 | 86.1 |
+| Rated at (bar) | 85.2 | 86.0 | 86.9 | 87.8 | 88.6 |
+| Flow (kg/s) | 405 | 416 | 427 | 441 | 454 |
+
 ## 9. Scram setpoints
 
 From [S6] Table 12.2-1 (W4, read from a scan):
@@ -197,7 +206,7 @@ From [S6] Table 12.2-1 (W4, read from a scan):
 | Coolant flow low | below 90 % | one loop: above 39 % power; two or more: above 10 % |
 | Steam generator level low-low | 11.5 % | always |
 
-The temperature-difference trips (overtemperature and overpower ΔT) are left out of this table. Source range count rate at shutdown (source strength, detector efficiency): **ASM**, pick 10 to 100 counts/s.
+The temperature-difference trips (overtemperature and overpower ΔT) are left out of this table. The simulator has an overpower ΔT scram of its own (ADR 0007): at 109 % of ΔT at full power and full flow (**ASM**), with a warning at 103 % (**ASM**), always active. A real setpoint varies with coolant temperature; this one is fixed. The overtemperature ΔT trip is not modelled. Source range count rate at shutdown (source strength, detector efficiency): **ASM**, pick 10 to 100 counts/s.
 
 ## 10. Heat-up, pumps and residual heat removal
 

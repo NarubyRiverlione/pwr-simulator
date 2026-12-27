@@ -23,7 +23,7 @@ describe("PresetMenu", () => {
     expect(menu()).toBeNull()
   })
 
-  it("lists every preset with the current one marked", () => {
+  it("lists every preset but 100 % power, with the current one marked", () => {
     open()
     const items = [...(menu() as HTMLElement).querySelectorAll("button")]
     expect(items.map((item) => item.textContent)).toEqual([
@@ -32,7 +32,6 @@ describe("PresetMenu", () => {
       "Critical",
       "1 % power",
       "10 % power",
-      "100 % power",
     ])
     expect(items.filter((item) => item.getAttribute("aria-pressed") === "true")).toEqual([items[2]])
   })

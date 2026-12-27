@@ -13,7 +13,7 @@ const SECTIONS = [
 // Never shows 100 % for rods that are not fully out
 const shown = (percent: number) => (percent < 100 ? Math.min(99, Math.round(percent)) : 100)
 
-// A rod is a stack of dashes; the pitch matches .rod in board.css
+// A rod is a stack of dashes; the pitch matches .rod in styles/reactor.css
 const DASHES = 40
 const DASH_PITCH = 6
 

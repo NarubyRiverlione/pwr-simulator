@@ -1,0 +1,129 @@
+/* Styles shared by every page, imported first: the light behind buttons and tiles, the page, buttons, plates and controls. */
+
+/* The bulb behind a lit button or alarm tile, and the colour of a lit round lamp */
+:root {
+  --bulb: radial-gradient(ellipse at center, #fff6cc 0%, #ffd566 50%, #f2a33a 100%);
+  --bulb-edge: #9a6a12;
+  --bulb-glow: #ffb033aa;
+  --bulb-text: #1a1a1a;
+  --lamp: #ffc400;
+}
+
+/* An alarm as serious as a scram lights red */
+.critical {
+  --bulb: radial-gradient(ellipse at center, #ee5a45 0%, #c4201a 55%, #8c0f08 100%);
+  --bulb-edge: #5a0b0b;
+  --bulb-glow: #ff2a1aaa;
+  --bulb-text: #fff;
+  --lamp: #ff2a1a;
+}
+
+/* Room for the scroll bar on every page, so the header is as wide on a page that scrolls as on one that does not */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: #2b2e31;
+  color: #1a1a1a;
+  font-family: sans-serif;
+}
+
+button {
+  position: relative;
+  border: 2px solid #6d7072;
+  border-radius: 4px;
+  background: linear-gradient(#fbfbfb, #ccc);
+  box-shadow:
+    0 4px 0 #6d7072,
+    0 5px 6px #0006;
+  transition:
+    translate 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+/* Keeps the pointer on the button while it sinks, so a held rod lever does not let go at its top edge */
+button::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 0;
+}
+
+button:disabled {
+  color: #777;
+  box-shadow: 0 2px 0 #999;
+}
+
+/* Lit from behind by a small bulb */
+button[aria-pressed="true"] {
+  translate: 0 3px;
+  border-color: var(--bulb-edge);
+  background: var(--bulb);
+  color: var(--bulb-text);
+  box-shadow:
+    0 1px 0 var(--bulb-edge),
+    0 0 10px 2px var(--bulb-glow);
+  animation: warm-up 250ms ease-out;
+}
+
+button:active:enabled {
+  translate: 0 4px;
+  box-shadow: 0 0 0 #6d7072;
+}
+
+@keyframes warm-up {
+  from {
+    filter: brightness(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+
+  button[aria-pressed="true"] {
+    animation: none;
+  }
+}
+
+main {
+  padding: 8px 12px 12px;
+}
+
+.plate {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 2px solid #8a8a8a;
+  border-radius: 6px;
+  background: #d4d4d4;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.plate h2 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.readings + .controls,
+.controls + .controls {
+  margin-top: 8px;
+}
+
+.plate fieldset {
+  margin: 0 0 8px;
+}

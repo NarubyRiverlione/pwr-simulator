@@ -32,6 +32,7 @@
         "noAdjacentSpacesInRegex": "error",
         "noArguments": "error",
         "noBannedTypes": "error",
+        "noExcessiveCognitiveComplexity": "error",
         "noExtraBooleanCast": "error",
         "noStaticOnlyClass": "error",
         "noUnnecessaryTemplateExpression": "error",
@@ -115,6 +116,7 @@
         "noFallthroughSwitchClause": "error",
         "noForIn": "error",
         "noGlobalAssign": "error",
+        "noImportCycles": "error",
         "noIrregularWhitespace": "error",
         "noMisleadingCharacterClass": "error",
         "noMisleadingInstantiator": "error",
@@ -166,6 +168,16 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["**/*.test.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["src/engine/**/*.{ts,tsx}"],
       "linter": {

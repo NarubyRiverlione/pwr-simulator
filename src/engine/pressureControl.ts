@@ -1,6 +1,6 @@
 /**
  * What acts on the pressurizer: the pressure programme, the heaters and spray that pressure control works, and the
- * relief and safety valves, which act on their own (ADR 0006, spec: primary loop and pressurizer).
+ * pressurizer relief and safety valves, which act on their own (ADR 0006, spec: primary loop and pressurizer).
  */
 
 // bar: the cold setpoint and the one at working temperature

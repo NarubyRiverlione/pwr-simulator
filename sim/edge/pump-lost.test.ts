@@ -3,7 +3,7 @@ import type { Snapshot } from "../../src/engine/index.ts"
 import { runScenario } from "../scenario.ts"
 import { PUMP_LOST_AT as LOST, SCENARIOS } from "../scenarios.ts"
 
-// What has been seen; reset at the start, as the runner replays the scenario at every speed
+// What has been seen; reset at the start, as the runner replays the scenario
 type Seen = { before?: Snapshot; alarmed?: Snapshot; scrammed?: Snapshot; margin: number }
 
 // The scenario's operator, watched over the shoulder
@@ -29,7 +29,7 @@ describe("edge: a pump lost at power", () => {
     const { final } = runScenario({ ...SCENARIOS["pump-lost"], operate: watched(seen) })
 
     expect(seen.before).toMatchObject({ scram: null, alarms: [] })
-    expect(seen.before?.power).toBeGreaterThan(95)
+    expect(seen.before?.power).toBeGreaterThan(29)
     expect(seen.scrammed?.scram).toBe("coolant flow low")
     // Flow is below 90 % some seconds after the pump stops
     expect(seen.scrammed?.plantTime).toBeLessThanOrEqual(LOST + 15)
@@ -43,6 +43,6 @@ describe("edge: a pump lost at power", () => {
     expect(events.indexOf("SCRAM: coolant flow low")).toBeGreaterThan(
       events.indexOf("Alarm: Coolant flow low"),
     )
-    // Over an hour of plant time at every speed, under coverage too
+    // Over an hour of plant time and its replay, under coverage too
   }, 180_000)
 })

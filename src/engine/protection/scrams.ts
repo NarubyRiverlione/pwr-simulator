@@ -20,12 +20,34 @@ export type Readings = {
   readonly pressure: number
   // Coolant flow in percent of full flow
   readonly flow: number
+  // K the hot leg is above the cold leg
+  readonly deltaT: number
   // K the coolant leaving the core is below boiling
   readonly marginToBoiling: number
-  // A relief or safety valve is open
-  readonly valveOpen: boolean
+  // A pressurizer relief or safety valve is open
+  readonly pressurizerValveOpen: boolean
+  // Percent of the hotwell, and m³ in the storage tank
+  readonly hotwellLevel: number
+  readonly tankContent: number
+  readonly steamReliefValveOpen: boolean
+  readonly steamSafetyValveOpen: boolean
+  // Percent of full power: the heat to the steam generators, and the most the bypass can take of it now
+  readonly steamGeneratorHeat: number
+  readonly bypassLimit: number
+  // Percent open, and the most the valve may open now
+  readonly bypassOpening: number
+  readonly bypassMaxOpening: number
+  // bar
+  readonly steamPressure: number
+  readonly bypassSetpoint: number
   // All rods are fully in
   readonly rodsIn: boolean
+  readonly residualHeatRemoval: boolean
+  readonly allPumpsRunning: boolean
+  // mbar
+  readonly condenserPressure: number
+  // Whether the low temperature shut-off leaves the bypass free to open
+  readonly bypassWarmEnough: boolean
 }
 
 export type ScramId =
@@ -38,6 +60,7 @@ export type ScramId =
   | "pressure-high"
   | "flow-low"
   | "margin-low"
+  | "overpower-delta-t"
 
 export type Scram = {
   readonly id: ScramId
@@ -83,6 +106,7 @@ export const SCRAMS: readonly Scram[] = [
   { id: "pressure-high", name: "pressurizer pressure high", ...on("pressureHighScram") },
   { id: "flow-low", name: "coolant flow low", ...on("flowLowScram") },
   { id: "margin-low", name: "margin to boiling low", ...on("marginLowScram") },
+  { id: "overpower-delta-t", name: "overpower delta T", ...on("deltaTScram") },
 ]
 
 // The scrams the operator can block during startup

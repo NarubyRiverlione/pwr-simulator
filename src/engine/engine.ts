@@ -4,10 +4,13 @@
  * and the protections have their own modules.
  */
 import { createBoron } from "./boron.ts"
+import type { BypassMode } from "./bypass.ts"
 import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
-import { electricalOutput } from "./electricalOutput.ts"
+import type { Conditions } from "./core/reactivity.ts"
+import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
+import { PUMP_COUNT } from "./loop.ts"
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
@@ -20,6 +23,8 @@ import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
 import type { Direction } from "./rods/sequence.ts"
 import { formatLimitValue, reachedLimit, SESSION_LIMITS } from "./sessionEnd.ts"
 import type { SessionEnd } from "./sessionEnd.ts"
+import type { SteamReliefMode } from "./steamValves.ts"
+import type { VacuumSwitch } from "./vacuum.ts"
 
 // One step of plant time in seconds (spec: 0.1 s)
 export const STEP_SECONDS = 0.1
@@ -42,8 +47,22 @@ export type Command =
   | { readonly type: "stopRods" }
   // Pumps are numbered from 0
   | { readonly type: "switchPump"; readonly pump: number; readonly on: boolean }
+  | { readonly type: "switchCoolingWaterPump"; readonly pump: number; readonly on: boolean }
+  | { readonly type: "switchVacuumPump"; readonly pump: number; readonly position: VacuumSwitch }
+  | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
+  | { readonly type: "setBypassMode"; readonly mode: BypassMode }
+  // bar and percent open. Held while a knob turns: the log then waits for the release
+  | { readonly type: "setBypassSetpoint"; readonly bar: number; readonly held?: boolean }
+  | { readonly type: "setBypassOpening"; readonly percent: number; readonly held?: boolean }
+  | { readonly type: "releaseBypassKnob" }
+  // Lets the bypass open a quarter on a cold coolant, for a cooldown
+  | { readonly type: "switchBypassOverride"; readonly on: boolean }
+  | { readonly type: "setSteamReliefMode"; readonly mode: SteamReliefMode }
+  // Percent open, in manual. Held while the knob turns, as for the bypass
+  | { readonly type: "setSteamReliefOpening"; readonly percent: number; readonly held?: boolean }
+  | { readonly type: "releaseSteamReliefKnob" }
   // Litres of boric acid or of pure water
   | { readonly type: "startInjection"; readonly kind: InjectionKind; readonly litres: number }
   | { readonly type: "stopInjection" }
@@ -68,8 +87,6 @@ export type Snapshot = PlantState &
   ProtectionSnapshot & {
     // The running injection, or null
     readonly injection: Injection | null
-    // Estimate in MWe
-    readonly electricalOutput: number
     // Why something is blocked or was refused; empty when there is nothing to report
     readonly status: readonly string[]
     // Plant time in seconds since the preset was loaded
@@ -105,7 +122,7 @@ const START_SPEED: PlaybackSpeed = 1
 export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let preset = initial
   let plant = PRESETS[initial]
-  let primary = createPrimaryLoop(plant)
+  let primary = createPrimaryLoop(plant, (text) => record("action", text))
   let steps = 0
   let speed: PlaybackSpeed = START_SPEED
   let log: LogEntry[] = []
@@ -151,7 +168,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     if (!Object.keys(PRESETS).includes(next)) return refuse(`No preset ${next}`)
     preset = next
     plant = PRESETS[next]
-    primary = createPrimaryLoop(plant)
+    primary = createPrimaryLoop(plant, (text) => record("action", text))
     steps = 0
     speed = START_SPEED
     log = []
@@ -165,12 +182,13 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return OK
   }
 
-  // The preset with the values that are live by now
-  const live = (): PlantState => ({
-    ...plant,
+  // What the rod drive reads of the plant, as it is by now
+  const rodConditions = () => ({ coolantAverage: primary.coolant() })
+
+  const coreConditions = (): Conditions => ({
+    rods: rods.positions(),
     coolantAverage: primary.coolant(),
     fuel: primary.fuel(),
-    pressure: primary.pressure(),
     boron: boron.concentration(),
   })
 
@@ -181,9 +199,19 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     coolantAverage: primary.coolant(),
     pressure: primary.pressure(),
     flow: primary.flow(),
+    deltaT: primary.deltaT(),
     marginToBoiling: primary.marginToBoiling(),
-    valveOpen: primary.valveOpen(),
+    pressurizerValveOpen: primary.pressurizerValveOpen(),
+    steamReliefValveOpen: primary.steamValves().steamReliefValveOpening > 0,
+    steamSafetyValveOpen: primary.steamValves().steamSafetyValvesOpen > 0,
+    ...primary.bypass(),
+    steamPressure: primary.steamPressure(),
+    condenserPressure: primary.condenserPressure(),
+    ...primary.condensate(),
+    bypassWarmEnough: primary.bypassWarmEnough(),
     rodsIn: rods.allIn(),
+    residualHeatRemoval: primary.inService(),
+    allPumpsRunning: primary.runningPumps() === PUMP_COUNT,
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
@@ -199,6 +227,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       marginToBoiling: primary.marginToBoiling(),
       fuel: primary.fuel(),
       pressure: primary.pressure(),
+      steamGeneratorWater: primary.steamGeneratorWater(),
     })
     if (reached === null) return
     end = { ...reached, time: plantTime() }
@@ -223,6 +252,25 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     const changed = primary.running(pump) !== on
     const reason = primary.switchPump(pump, on)
     return switched(reason, changed, `${on ? "Started" : "Stopped"} reactor coolant pump ${pump + 1}`)
+  }
+
+  const switchCoolingWaterPump = (pump: number, on: boolean): CommandResult => {
+    const changed = primary.coolingWaterPumpRunning(pump) !== on
+    const reason = primary.switchCoolingWaterPump(pump, on)
+    return switched(reason, changed, `${on ? "Started" : "Stopped"} cooling water pump ${pump + 1}`)
+  }
+
+  const switchVacuumPump = (pump: number, position: VacuumSwitch): CommandResult => {
+    const changed = primary.vacuumSwitch(pump) !== position
+    const reason = primary.switchVacuumPump(pump, position)
+    return switched(reason, changed, `Vacuum pump ${pump + 1} switched to ${position.toUpperCase()}`)
+  }
+
+  const switchHotwellValve = (valve: HotwellValve, position: ValveSwitch): CommandResult => {
+    const changed = primary.hotwellValveSwitch(valve) !== position
+    primary.switchHotwellValve(valve, position)
+    const name = valve === "makeup" ? "Makeup" : "Reject"
+    return switched(null, changed, `${name} valve switched to ${position.toUpperCase()}`)
   }
 
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
@@ -252,7 +300,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   const leverCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "moveRods":
-        return watched(rods.move(command.direction, live()))
+        return watched(rods.move(command.direction, rodConditions()))
       case "releaseRods":
       case "stopRods": {
         const result = command.type === "stopRods" ? rods.stop() : rods.release()
@@ -296,6 +344,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     switch (command.type) {
       case "switchPump":
         return noted(switchPump(command.pump, command.on))
+      case "switchCoolingWaterPump":
+        return noted(switchCoolingWaterPump(command.pump, command.on))
+      case "switchVacuumPump":
+        return noted(switchVacuumPump(command.pump, command.position))
+      case "switchHotwellValve":
+        return noted(switchHotwellValve(command.valve, command.position))
       case "switchResidualHeatRemoval":
         return noted(switchResidualHeatRemoval(command.on))
       case "switchPressureControl":
@@ -319,14 +373,64 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
-  const perform = (command: Command): CommandResult =>
-    sessionCommand(command) ??
-    leverCommand(command) ??
-    rodCommand(command) ??
-    protectionCommand(command) ??
-    equipmentCommand(command) ??
-    boronCommand(command) ??
-    refuse("Unknown command")
+  const bypassCommand = (command: Command): CommandResult | undefined => {
+    const answer = (reason: string | null) => noted(reason === null ? OK : refuse(reason))
+    switch (command.type) {
+      case "setBypassMode":
+        primary.switchBypassMode(command.mode)
+        return noted(OK)
+      case "setBypassSetpoint":
+        return answer(primary.setBypassSetpoint(command.bar, command.held))
+      case "setBypassOpening":
+        return answer(primary.setBypassOpening(command.percent, command.held))
+      case "switchBypassOverride":
+        primary.switchBypassOverride(command.on)
+        return noted(OK)
+      // Like letting go of the rod lever, it leaves the status, so that a refusal can still be read
+      case "releaseBypassKnob":
+        primary.releaseBypassKnob()
+        return OK
+      default:
+        return undefined
+    }
+  }
+
+  const steamReliefCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "setSteamReliefMode":
+        primary.switchSteamReliefMode(command.mode)
+        return noted(OK)
+      case "setSteamReliefOpening": {
+        const reason = primary.setSteamReliefOpening(command.percent, command.held)
+        return noted(reason === null ? OK : refuse(reason))
+      }
+      case "releaseSteamReliefKnob":
+        primary.releaseSteamReliefKnob()
+        return OK
+      default:
+        return undefined
+    }
+  }
+
+  // Asked in this order; the first answer wins
+  const commandGroups = [
+    sessionCommand,
+    leverCommand,
+    rodCommand,
+    protectionCommand,
+    equipmentCommand,
+    boronCommand,
+    bypassCommand,
+    steamReliefCommand,
+  ]
+
+  const perform = (command: Command): CommandResult => {
+    for (const group of commandGroups) {
+      const result = group(command)
+      if (result !== undefined) return result
+    }
+    return refuse("Unknown command")
+  }
 
   return {
     send: (command) =>
@@ -334,34 +438,27 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     step: () => {
       if (end !== null) return
       steps += 1
-      rods.step(live())
+      rods.step(rodConditions())
       primary.step(STEP_SECONDS, core.heat())
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
-      core.step({ ...live(), rods: rods.positions() }, STEP_SECONDS)
+      core.step(coreConditions(), STEP_SECONDS)
       protect()
       endPastLimit()
     },
     speed: () => speed,
     snapshot: () => {
-      const status = [...new Set([...rods.blocks(live()), ...(refusal === null ? [] : [refusal])])]
+      const blocks = [...rods.blocks(rodConditions()), ...primary.bypassBlocks()]
+      const status = [...new Set([...blocks, ...(refusal === null ? [] : [refusal])])]
       const own = { status, plantTime: plantTime(), speed, preset, end }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
-      // The protections give the alarms their life cycle, so theirs come last
-      const output = electricalOutput({
-        heat: equipment.heat.steamGenerator,
-        steamFlow: equipment.steamFlow,
-        power: equipment.power,
-        scrammed: protection.scrammed(),
-      })
-      const derived = { ...own, electricalOutput: output }
       const boronNow = { boron: boron.concentration(), injection: boron.injection() }
+      // Every field has a live source: nothing comes from the preset, so the compiler reports one that has none
       const state = structuredClone({
-        ...plant,
         ...equipment,
         ...boronNow,
         ...protection.snapshot(readings()),
-        ...derived,
+        ...own,
       })
       // The log grows with the session and its entries are flat: copying them one by one is far quicker
       return { ...state, log: log.map((entry) => ({ ...entry })) }
