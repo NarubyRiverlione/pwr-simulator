@@ -12,7 +12,7 @@ import { deaeratorLevel, feedFlow, levelOf, usePlant } from "./prototype/model.t
 
 // A value on its own LCD, with its name above if it has one; clicks pass through to the part underneath
 function Value(props: { x: number; y: number; width?: number; name?: string; children: string }) {
-  const { x, y, width = 180, name, children } = props
+  const { x, y, width = 115, name, children } = props
   return (
     <g className="value" role="group" aria-label={name}>
       {name && (
@@ -95,16 +95,16 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={125} y={262} name="Power">
+      <Value x={157} y={262} name="Power">
         {formatReactorPower(snapshot.power)}
       </Value>
-      <Value x={125} y={317} name="Fuel">
+      <Value x={157} y={317} name="Fuel">
         {`${snapshot.fuel.toFixed(0)} °C`}
       </Value>
-      <Value x={125} y={372} name="Coolant average">
+      <Value x={157} y={372} name="Coolant average">
         {`${snapshot.coolantAverage.toFixed(0)} °C`}
       </Value>
-      <Value x={125} y={427} name="Margin to boiling">
+      <Value x={157} y={427} name="Margin to boiling">
         {`${formatFixed(snapshot.marginToBoiling, 0)} K`}
       </Value>
       {lamp("reactor", "Reactor", 305, 205)}
@@ -119,18 +119,18 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={620} y={55} width={115} name="Primary pressure">
+      <Value x={620} y={55} name="Primary pressure">
         {`${snapshot.pressure.toFixed(0)} bar`}
       </Value>
-      <Value x={620} y={110} width={115} name="Pressurizer level">
+      <Value x={620} y={110} name="Pressurizer level">
         {`${snapshot.pressurizerLevel.toFixed(0)} %`}
       </Value>
       {lamp("pressurizer", "Pressurizer", 590, 50)}
 
-      <Value x={345} y={262} width={160} name="Hot leg">
+      <Value x={345} y={262} name="Hot leg">
         {`${snapshot.hotLeg.toFixed(0)} °C`}
       </Value>
-      <Value x={345} y={472} width={160} name="Cold leg">
+      <Value x={345} y={472} name="Cold leg">
         {`${snapshot.coldLeg.toFixed(0)} °C`}
       </Value>
 
@@ -174,7 +174,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={345} y={528} width={160} name="Coolant flow">
+      <Value x={345} y={528} name="Coolant flow">
         {`${snapshot.flow.toFixed(0)} %`}
       </Value>
       {lamp("pumps", "Reactor coolant pumps", 592, 350)}
@@ -193,7 +193,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         </>,
       )}
       {lamp("steamGenerator", "Steam generator", 865, 160)}
-      <Value x={760} y={262} width={110} name="Level">
+      <Value x={757} y={262} name="Level">
         {`${levelOf(plant).toFixed(1)} %`}
       </Value>
       {/* The two feed pumps, and the smaller start-up feed pump */}
@@ -217,7 +217,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={910} y={440} width={125} name="Feedwater flow">
+      <Value x={912} y={440} name="Feedwater flow">
         {`${feedFlow(plant).toFixed(0)} kg/s`}
       </Value>
       {link(
@@ -230,13 +230,13 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={1075} y={437} width={110} name="Level">
+      <Value x={1072} y={437} name="Level">
         {`${deaeratorLevel(plant).toFixed(1)} %`}
       </Value>
-      <Value x={840} y={46} width={115} name="Steam pressure">
+      <Value x={840} y={46} name="Steam pressure">
         {`${snapshot.steamPressure.toFixed(1)} bar`}
       </Value>
-      <Value x={970} y={46} width={115} name="Steam flow">
+      <Value x={970} y={46} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
       </Value>
       {steamValve("Steam relief valve", 190, snapshot.steamReliefValveOpening > 0)}
@@ -250,7 +250,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         />,
       )}
       {lamp("bypass", "Bypass valve", 1190, 78)}
-      <Value x={1120} y={145} width={90} name="Bypass valve">
+      <Value x={1107} y={145} name="Bypass valve">
         {`${snapshot.bypassOpening.toFixed(0)} %`}
       </Value>
       {link(
@@ -263,7 +263,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
           </text>
         </>,
       )}
-      <Value x={1277} y={130} width={140} name="Condenser pressure">
+      <Value x={1281} y={130} name="Condenser pressure">
         {`${snapshot.condenserPressure.toFixed(0)} mbar`}
       </Value>
       {lamp("condenser", "Condenser", 1410, 75)}
@@ -278,7 +278,7 @@ export function Overview({ snapshot }: { snapshot: Snapshot }) {
         </>,
       )}
       {lamp("hotwell", "Hotwell", 1390, 405)}
-      <Value x={1292} y={490} width={110} name="Hotwell level">
+      <Value x={1290} y={490} name="Hotwell level">
         {`${snapshot.hotwellLevel.toFixed(1)} %`}
       </Value>
     </svg>
