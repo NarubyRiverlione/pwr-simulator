@@ -61,20 +61,27 @@ export const approach: Operate = (snapshot, send) => {
   lever(snapshot, send, bank === undefined ? towardsCritical(snapshot) : "out")
 }
 
-function towardsRaisedPower(snapshot: Snapshot): Lever {
+function towards(power: number, snapshot: Snapshot): Lever {
   // pcm the operator aims for: three per percent still to go, at most 40
-  const target = Math.min(3 * (RAISED_POWER - snapshot.power), 40)
-  if (snapshot.reactivity < target - 1 && snapshot.power < RAISED_POWER - 0.5 && !rising(snapshot))
-    return "out"
-  return snapshot.reactivity > target + 5 || snapshot.power > RAISED_POWER + 0.5 ? "in" : null
+  const target = Math.min(3 * (power - snapshot.power), 40)
+  if (snapshot.reactivity < target - 1 && snapshot.power < power - 0.5 && !rising(snapshot)) return "out"
+  return snapshot.reactivity > target + 5 || snapshot.power > power + 0.5 ? "in" : null
 }
 
-// Raises to about 30 % with the startup scrams blocked and holds it there, trimming as the decay heat builds up
-export const raise: Operate = (snapshot, send) => {
-  block(snapshot, send, STARTUP)
-  select(snapshot, send, "sequence")
-  lever(snapshot, send, towardsRaisedPower(snapshot))
-}
+// Raises to this percent power with the startup scrams blocked and holds it there, trimming as the decay heat builds up
+const raiseTo =
+  (power: number): Operate =>
+  (snapshot, send) => {
+    block(snapshot, send, STARTUP)
+    select(snapshot, send, "sequence")
+    lever(snapshot, send, towards(power, snapshot))
+  }
+
+export const raise = raiseTo(RAISED_POWER)
+
+// Percent power of the handover run: that of the 10 % preset
+export const HANDED_OVER_POWER = 10
+export const raiseToHandOver = raiseTo(HANDED_OVER_POWER)
 
 // Percent power past what the bypass takes, about 44 %, but within what the steam relief valve takes on top of it
 export const PAST_BYPASS_POWER = 50
@@ -160,6 +167,22 @@ export const holding =
     operate?.(snapshot, send)
     holdLevel(snapshot, send)
   }
+
+// Plant times at which the operator leaves the level, with the points the valve is then off by: first short of water,
+// later with too much. And the seconds they stay away
+export const LEVEL_LEFT = [
+  { from: 60, points: -1.5 },
+  { from: 1800, points: 1.5 },
+] as const
+export const LEFT_FOR = 300
+
+// Holds the level, but twice sets the valve wrong and does not look for a while, so that there is something to bring back
+export const holdLevelAfterLeaving: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  const left = LEVEL_LEFT.find(({ from }) => time >= from && time < from + LEFT_FOR)
+  if (left === undefined) holdLevel(snapshot, send)
+  else if (time === left.from) setValve(snapshot, send, snapshot.feedwaterValveOpening + left.points)
+}
 
 const startCoolingWater: Operate = (snapshot, send) => {
   for (const [pump, running] of snapshot.coolingWaterPumps.entries())

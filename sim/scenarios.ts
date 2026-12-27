@@ -12,6 +12,7 @@ import {
   heatUp,
   heatUpWithoutVacuum,
   holding,
+  holdLevelAfterLeaving,
   loseAndRestorePressureControl,
   drainCondensate,
   loseCoolingWater,
@@ -22,6 +23,7 @@ import {
   raise,
   raiseOnNaturalCirculation,
   raisePastBypass,
+  raiseToHandOver,
   scramAndRestart,
   shutBypass,
   startPumps,
@@ -67,6 +69,9 @@ export const RELIEF_COOL_DOWN_SECONDS = 5 * HOUR
 
 // The steam relief valve opens after about an hour and a quarter; then some twenty minutes to settle
 export const PAST_BYPASS_SECONDS = 6000
+
+// About 10 % comes after some twenty minutes, and is then held
+export const HAND_OVER_SECONDS = HOUR / 2
 
 const named = (name: string, description: string, scenario: Scenario): NamedScenario => ({
   name,
@@ -145,6 +150,16 @@ export const SCENARIOS = {
     seconds: HOUR,
     operate: holding(takeMoreSteam),
   }),
+  "level-by-hand": named("level-by-hand", "Golden: the level held by hand at 10 % for an hour", {
+    preset: "power-10",
+    seconds: HOUR,
+    operate: holdLevelAfterLeaving,
+  }),
+  "feed-hand-over": named(
+    "feed-hand-over",
+    "Golden: from 1 % to 10 %, handed over from the start-up feed pump to the feed pumps",
+    { preset: "power-1", seconds: HAND_OVER_SECONDS, operate: holding(raiseToHandOver) },
+  ),
   "lower-setpoint": named("lower-setpoint", "Golden: bypass setpoint lowered with the reactor shut down", {
     preset: "hot-standby",
     seconds: HOUR,
