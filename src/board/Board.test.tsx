@@ -39,7 +39,7 @@ describe("Board", () => {
       expect(button("10×").getAttribute("aria-pressed")).toBe("true")
       expect(button("Preset: Cold shutdown ▾").getAttribute("aria-expanded")).toBe("false")
       expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
-      expect(button("Plant overview")).toBeTruthy()
+      expect(button("Primary")).toBeTruthy()
     },
   )
 
@@ -107,13 +107,13 @@ describe("Board", () => {
   })
 
   it.each([
-    ["", "Plant overview"],
+    ["", "Primary"],
     ["#secondary-overview", "Secondary"],
     ["#secondary", null],
   ])("lights the header button of the overview shown on page '%s'", (address, lit) => {
     window.location.hash = address
     render(<Board snapshot={snapshot} send={send} />)
-    for (const name of ["Plant overview", "Secondary"])
+    for (const name of ["Primary", "Secondary"])
       expect(button(name).getAttribute("aria-pressed")).toBe(String(name === lit))
   })
 
@@ -130,7 +130,7 @@ describe("Board", () => {
     await press("Escape")
     expect(heading()).toBe("Primary overview")
     await press("ArrowRight")
-    fireEvent.click(button("Plant overview"))
+    fireEvent.click(button("Primary"))
     await settle()
     expect(heading()).toBe("Primary overview")
   })

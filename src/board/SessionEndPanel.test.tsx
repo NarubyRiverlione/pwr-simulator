@@ -86,7 +86,7 @@ describe("end of a session", () => {
     fireEvent.click(button("Event log"))
     expect(screen.getByRole("complementary").textContent).toContain("Entry 0")
     fireEvent.click(button("Fold away"))
-    fireEvent.click(button("Plant overview"))
+    fireEvent.click(button("Primary"))
     await settle()
     expect(window.location.hash).toBe("#primary-overview")
     expect(button("Session ended: Coolant boiling at the core outlet")).toBeTruthy()

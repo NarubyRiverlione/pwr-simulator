@@ -277,7 +277,7 @@ Good to know:
 
 ### #115 Two overviews: primary and secondary
 
-- At 1920 × 1080 and 1280 × 720, the header on every page: "Plant overview" and "Secondary" stand one above the other, the one shown is lit, and SCRAM stays on the first row.
+- At 1920 × 1080 and 1280 × 720, the header on every page: "Primary" and "Secondary" stand one above the other, the one shown is lit, and SCRAM stays on the first row.
 - The primary overview: the four loops with their steam generators in the corners, and each reactor coolant pump in its own loop. Stop one pump: only that one goes grey.
 - The secondary overview: the steam to the condenser, the water back, and greyed out what epic 3 brings.
 - Click a steam generator on either overview: the other one opens. Esc goes to the primary overview, and the arrow keys pass both.

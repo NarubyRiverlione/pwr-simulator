@@ -12,7 +12,7 @@ import { StatusLcd } from "./StatusLcd.tsx"
 
 // The buttons to the overviews; the one shown is lit
 const OVERVIEWS = [
-  ["primary-overview", "Plant overview"],
+  ["primary-overview", "Primary"],
   ["secondary-overview", "Secondary"],
 ] as const
 
