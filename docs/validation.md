@@ -12,6 +12,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 - **Q121.1** The reference card "Heat-up" stays at eight steps, as more do not fit on the page "Primary loop". To make room for the two feedwater steps, the cooling water and vacuum pumps became one step ("Cooling water and vacuum on"), and so did the condensate pump and the deaerator heating. The check "Cooling water flow 51.5 m³/s" went. Is that fine?
 - **Q133.1** The annunciator tile "Condenser pressure high" fits in three lines. Is that fine?
+- **Q128.1** The golden test `scram-restart` takes 40 s alone, and passes its 120 s limit when all tests run together on devbox-02. Raise the limit?
 
 ## To check per ticket
 
@@ -438,6 +439,20 @@ Good to know:
 - `docs/plant/bypass-limit.md` still says its card opens to the right of "Room on the bypass"; only the page name was changed.
 - `main.yml` runs `test:unit` and not the `ui` tests, which is how a failing overview test stayed on `dev`.
 - CRAP above 6: `Board` 9, `onKey` 7.
+
+### #128 Level control through the feedwater valve
+
+- "Steam generation": the plate "Feedwater valve" with Automatic, Manual and the line in place of the knob.
+- 10 % preset: stop and start the feed pump, and watch the valve.
+- 100 % preset (hidden): the valve follows the steam flow, which starts at 760 kg/s until the relief valve opens.
+
+Good to know:
+
+- A load step from 10 to 30 % needs the rods to hold the coolant temperature, or the bypass shuts off cold. The level stays between 35.8 and 46.6 %.
+- A preset starts with the integral at zero; a switch to automatic starts from the present flow.
+- The start-up feed pump is still by hand (#129). At 1 % and hot standby the valve is shut.
+- The controller gains from the source hold in the engine. No recorded run changed.
+- CRAP above 6: `approachByDilution` 10, `feedCommand` 10, `createPrimaryLoop` 9.
 
 ## Not tested yet
 
