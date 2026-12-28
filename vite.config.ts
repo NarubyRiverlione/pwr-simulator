@@ -12,13 +12,21 @@ export default defineConfig({
   server: { host: "localhost" },
   preview: { host: "localhost" },
   test: {
-    // Long headless scenarios exceed vitest's 5s default under coverage instrumentation
+    // Long engine tests exceed vitest's 5s default under coverage instrumentation
     testTimeout: 30_000,
-    // Count every source file, not only the ones a test happens to import
+    // Count every source file, not only the ones a test happens to import. Measured on the unit and ui tests only, as
+    // coverage doubles the time of a scenario: operators and bands serve nothing but scenarios, so they are left out
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}", "sim/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/main.tsx", "scripts/roadmap.ts", "sim/{run,serve,view}.ts"],
+      exclude: [
+        "**/*.test.{ts,tsx}",
+        "**/*.d.ts",
+        "src/main.tsx",
+        "scripts/roadmap.ts",
+        "sim/{run,serve,view,operators}.ts",
+        "sim/golden/bands.ts",
+      ],
       // Target 90 % (issue #17)
       thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
     },

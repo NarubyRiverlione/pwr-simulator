@@ -17,7 +17,7 @@ On the `dev` branch, not yet live, is milestone M2.1, steam and bypass:
 
 Next is M2.2, the condenser and hotwell. See [ROADMAP.md](ROADMAP.md) for what is left.
 
-Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
+Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test` (unit and board tests; the scenarios are `pnpm test:sim:golden` and `pnpm test:sim:edge`).
 
 ## Scenario reports
 

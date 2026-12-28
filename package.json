@@ -15,7 +15,7 @@
     "lint:ci": "biome ci && tsc -b --noEmit && knip",
     "knip": "knip",
     "preview": "vite preview",
-    "test": "vitest run --coverage",
+    "test": "vitest run --project unit --project ui --coverage",
     "test:watch": "vitest --watch",
     "test:unit": "vitest run --project unit",
     "test:ui": "vitest run --project ui",
@@ -25,7 +25,7 @@
     "sim:serve": "tsx sim/serve.ts",
     "sim:view": "tsx sim/view.ts",
     "roadmap": "node scripts/roadmap.ts",
-    "crap": "vitest run --coverage && crap-typescript"
+    "crap": "pnpm test && crap-typescript"
   },
   "dependencies": {
     "react": "^19.3.1",
