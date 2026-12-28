@@ -536,6 +536,20 @@ Good to know:
 - Node answers a missing `Host` with 400 by itself; that is switched off so that it gets 403.
 - CRAP: none above 6.
 
+### #138 UI finetuning of the board
+
+- The new pump symbol on both overviews at 1280 px, above all the grey pumps that are off. The edge and triangle of a pump went from #555 to #333.
+- Page "Steam generation": the three knobs in automatic and manual. The note for automatic under the valve modes is smaller, so that it does not wrap or move the knobs.
+- The secondary overview: the start-up feed pump below the feed pumps, "Feedwater flow" between the two lines, and a click on the steam generators.
+- Switch the start-up feed pump to OFF: neither Automatic nor Manual is lit, and both and the knob are refused.
+
+Good to know:
+
+- A knob that the engine refuses now also sends at its end stop, so that the refusal shows at 0 %.
+- The scripted operators switch the start-up feed pump on before they set its mode and flow. No recorded run or expected value changed.
+- ADR 0014 still says that the steam relief valve has its knob in manual; it was outside the ticket.
+- CRAP above 6: `feedCommand` 12, `keyDown` 9, `createPrimaryLoop` 9, `watch` 8, `protectFeedwater` 7, `step` 7.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
