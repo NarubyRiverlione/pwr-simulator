@@ -39,7 +39,7 @@ In M2.3 the operator holds the level of the steam generators by hand. In M2.4 it
 - **A tripped pump goes to OFF** and stays there until the operator starts it. The start-up feed pump, if it was on, goes to STANDBY.
 - **A start is refused while the cause stands**, with the reason on the status LCD. There is no separate reset. This changes "can always be switched on" of ADR 0015.
 - The valve in manual loses its opening, as the bypass valve does at a shut-off, so that nothing springs back.
-- **New warning "Feed pumps tripped"**, yellow, with its cause. It stands as long as the cause does, and comes only if a pump was running.
+- **New warning "Feed pumps tripped"**, yellow, with its cause. It comes only if one of the three pumps was running, the start-up feed pump included. It stands as long as the cause does, and after that until one of them runs again: else it would go out at 60 %, and at 10 % power the level would fall for about 7.5 minutes without feedwater and without a warning.
 - 10 % of the deaerator is about 1.5 minutes at 30 % power.
 
 ## Start of the start-up feed pump
@@ -53,6 +53,7 @@ And then:
 
 - **Its flow goes to automatic**, whatever it was. A knob left at 0 would make the start useless.
 - It does not start while the trip on high level stands, and that trip does not start it.
+- **On ON with its flow in manual**, the low level puts the flow in automatic too, once, as the level drops below 11.5 %. Else ON would protect less than STANDBY. The operator can take it back at once; OFF keeps the pump out.
 - **Feed pumps switched off by hand do not start it at once**, as they are off on purpose in hot standby. The low level does.
 
 ## Presets
@@ -67,10 +68,13 @@ The pumps themselves are as in ADR 0015.
 
 ## Board
 
+Whether the page "Feedwater" stays is decided first, in [#125](https://github.com/NarubyRiverlione/pwr-simulator/issues/125), with the controls below in its prototype. If the page goes, they go with their plates.
+
 - **Page "Feedwater":** the choice between Automatic and Manual on the plates "Feedwater valve" and "Start-up feed pump", and STANDBY on the pump. A lamp on the plate "Feed pumps" says that they tripped.
 - **Scales:** red below 11.5 % and above 69 % for the steam generator level, red below 10 % for the deaerator level.
 - **Secondary overview:** the start-up feed pump shows standby as the vacuum pumps do, and the feed pumps get a lamp for the trip.
-- **The reference card with the scrams** gets the new one, and the card "Heat-up" the switch of the start-up feed pump.
+- **The reference card with the scrams** gets the new one.
+- **The reference card "Heat-up" gets seven steps instead of eight:** step 6 becomes "Start-up feed pump ON", after which level control holds 33 %, and step 8, "Start-up flow = steam flow", goes.
 
 ## Names
 
@@ -88,7 +92,7 @@ They go into the glossary with the tickets that build them.
 - Edge: the condensate pumps stopped at 10 % power. The deaerator trips the feed pumps, the start-up feed pump starts but gives too little, and a scram follows. This replaces the empty deaerator in the scenario of M2.3.
 - Edge: feed pumps stopped with the start-up feed pump OFF. The session still ends with the steam generators dry. This replaces "feed pumps stopped" of M2.3.
 
-The golden scenarios of M2.3 by hand first switch to manual. Recorded runs that change are recorded anew only with the owner's approval.
+The golden scenarios of M2.3 by hand, `level-by-hand` and `feed-hand-over`, first switch to manual. In every other scenario level control takes over from the scripted operator, who only starts a feed pump where more than 30 kg/s is needed. Recorded runs that change are recorded anew only with the owner's approval.
 
 ## Considered options
 
@@ -107,4 +111,4 @@ The golden scenarios of M2.3 by hand first switch to manual. Recorded runs that 
 - The loop runs unattended at every load the bypass allows, and the operator can take over each path by hand.
 - **For epic 3:** from full power 30 kg/s is only just enough to keep the steam generators from running dry. The auxiliary pumps of a real plant give about 111 kg/s.
 - ADR 0007 gets the scram, the pump trips and the new warning when they are built. The pressurizer level scram stays out, as that level is automatic.
-- **To check in the engine:** the gains were tried in a calculation at constant steam pressure. Cooling down on the steam relief valves takes more than the start-up feed pump gives, so it needs a feed pump.
+- **To check in the engine:** the gains were tried in a calculation at constant steam pressure. Cooling down on the steam relief valves from the hot standby preset at 28 K/h draws at most 17.6 kg/s of steam (`relief-cool-down`), so the start-up feed pump is enough. A cooldown soon after a long run at high power, with more decay heat, is not tried.
