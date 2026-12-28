@@ -18,6 +18,7 @@ import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
 import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
+import type { StartUpFeedMode, StartUpFeedSwitch } from "./startUpFeedPump.ts"
 import type { ScramId, Readings } from "./protection/scrams.ts"
 import { createRodDrive } from "./rods/drive.ts"
 import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
@@ -55,10 +56,11 @@ export type Command =
   | { readonly type: "switchDeaeratorValve"; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorHeating"; readonly on: boolean }
   | { readonly type: "switchFeedPump"; readonly pump: number; readonly on: boolean }
-  | { readonly type: "switchStartUpFeedPump"; readonly on: boolean }
+  | { readonly type: "switchStartUpFeedPump"; readonly position: StartUpFeedSwitch }
   // kg/s. Held while the knob turns, as for the bypass
   | { readonly type: "setStartUpFeedFlow"; readonly flow: number; readonly held?: boolean }
   | { readonly type: "releaseStartUpFeedKnob" }
+  | { readonly type: "setStartUpFeedMode"; readonly mode: StartUpFeedMode }
   // Percent open. Held while the knob turns
   | { readonly type: "setFeedwaterValveOpening"; readonly percent: number; readonly held?: boolean }
   | { readonly type: "releaseFeedwaterKnob" }
@@ -223,6 +225,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     ...primary.condensate(),
     steamGeneratorLevel: primary.steamGeneratorLevel(),
     deaeratorLevel: primary.deaeratorLevel(),
+    feedPumpsTripped: primary.feedPumpsTripped(),
     bypassWarmEnough: primary.bypassWarmEnough(),
     rodsIn: rods.allIn(),
     residualHeatRemoval: primary.inService(),
@@ -293,10 +296,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return switched(reason, changed, `${on ? "Started" : "Stopped"} feed pump ${pump + 1}`)
   }
 
-  const switchStartUpFeedPump = (on: boolean): CommandResult => {
-    const changed = primary.startUpFeedPumpRunning() !== on
-    primary.switchStartUpFeedPump(on)
-    return switched(null, changed, `${on ? "Started" : "Stopped"} start-up feed pump`)
+  const switchStartUpFeedPump = (position: StartUpFeedSwitch): CommandResult => {
+    const changed = primary.startUpFeedSwitch() !== position
+    const reason = primary.switchStartUpFeedPump(position)
+    return switched(reason, changed, `Start-up feed pump switched to ${position.toUpperCase()}`)
   }
 
   const switchHotwellValve = (valve: HotwellValve, position: ValveSwitch): CommandResult => {
@@ -423,7 +426,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "switchFeedPump":
         return noted(switchFeedPump(command.pump, command.on))
       case "switchStartUpFeedPump":
-        return noted(switchStartUpFeedPump(command.on))
+        return noted(switchStartUpFeedPump(command.position))
       case "setStartUpFeedFlow": {
         const reason = primary.setStartUpFeedFlow(command.flow, command.held)
         return noted(reason === null ? OK : refuse(reason))
@@ -438,6 +441,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "releaseFeedwaterKnob":
         primary.releaseFeedwaterKnob()
         return OK
+      case "setStartUpFeedMode":
+        primary.switchStartUpFeedMode(command.mode)
+        return noted(OK)
       case "setFeedwaterValveMode":
         primary.switchFeedwaterValveMode(command.mode)
         return noted(OK)

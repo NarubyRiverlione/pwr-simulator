@@ -3,6 +3,7 @@ import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { WATER_HEAT } from "./hotwell.ts"
 import { createStartUpFeedPump } from "./startUpFeedPump.ts"
+import { feedwaterAdmitted } from "./steamGenerator.ts"
 
 const run = (engine: Engine, seconds: number) => {
   for (let i = 0; i < seconds * 10; i++) engine.step()
@@ -19,8 +20,9 @@ const gap = ({ secondaryEnergy: e }: Snapshot) =>
   e.stored
 
 const feed = (engine: Engine, flow: number) => {
+  engine.send({ type: "setStartUpFeedMode", mode: "manual" })
   engine.send({ type: "setStartUpFeedFlow", flow })
-  engine.send({ type: "switchStartUpFeedPump", on: true })
+  engine.send({ type: "switchStartUpFeedPump", position: "on" })
 }
 
 const valveByHand = (engine: Engine) => engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
@@ -29,28 +31,33 @@ const stopFeedPump = (engine: Engine) => engine.send({ type: "switchFeedPump", p
 
 describe("start-up feed pump", () => {
   it("asks for nothing while off, and for what is set while on", () => {
-    const pump = createStartUpFeedPump(false)
+    const pump = createStartUpFeedPump("off")
+    pump.setMode("manual")
     expect(pump.setFlow(12.5)).toBeNull()
     expect(pump.demand()).toBe(0)
-    pump.switch(true)
+    pump.switch("on")
     expect(pump.demand()).toBe(12.5)
   })
 
   it.each([-0.1, 30.1, Number.NaN])("refuses a flow of %f kg/s", (flow) => {
-    const pump = createStartUpFeedPump(true)
+    const pump = createStartUpFeedPump("on")
+    pump.setMode("manual")
     expect(pump.setFlow(flow)).toBe("Start-up feed flow refused: not from 0 to 30 kg/s")
     expect(pump.demand()).toBe(0)
   })
 
   it("logs each switching, and one flow for a turn of the knob", () => {
     const engine = createEngine("power-10")
-    for (const on of [true, true, false]) engine.send({ type: "switchStartUpFeedPump", on })
+    engine.send({ type: "setStartUpFeedMode", mode: "manual" })
+    for (const position of ["on", "on", "off"] as const)
+      engine.send({ type: "switchStartUpFeedPump", position })
     for (const flow of [0.1, 0.2, 5.3]) engine.send({ type: "setStartUpFeedFlow", flow, held: true })
     engine.send({ type: "releaseStartUpFeedKnob" })
     expect(engine.send({ type: "setStartUpFeedFlow", flow: 31 }).ok).toBe(false)
     expect(engine.snapshot().log.map(({ text }) => text)).toEqual([
-      "Started start-up feed pump",
-      "Stopped start-up feed pump",
+      "Start-up feed flow manual",
+      "Start-up feed pump switched to ON",
+      "Start-up feed pump switched to OFF",
       "Start-up feed flow set to 5.3 kg/s",
     ])
   })
@@ -84,28 +91,9 @@ describe("start-up feed pump", () => {
     expect(snapshot.feedwaterFlow).toBeCloseTo(valve + 30, 9)
   })
 
+  // The trip on high level stops both paths long before, so only the rule itself can be tried
   it("gives no water at a level of 100 %, and neither do the feed pumps", () => {
-    const engine = createEngine("hot-standby")
-    engine.send({ type: "switchFeedPump", pump: 0, on: true })
-    valveByHand(engine)
-    engine.send({ type: "setFeedwaterValveOpening", percent: 0.5 })
-    feed(engine, 30)
-    let snapshot = engine.snapshot()
-    for (let minute = 0; minute < 300 && snapshot.steamGeneratorLevel < 99.9; minute++)
-      snapshot = run(engine, 60)
-    // At the top it gives only what takes the level back there
-    let held = 0
-    for (let step = 0; step < 600; step++) {
-      engine.step()
-      snapshot = engine.snapshot()
-      // Both paths stop together
-      if (snapshot.startUpFeedFlow === 0) {
-        expect(snapshot.feedPumpFlow).toBe(0)
-        held += 1
-      } else expect(snapshot.feedPumpFlow).toBeGreaterThan(0)
-    }
-    expect(held).toBeGreaterThan(0)
-    expect(snapshot.startUpFeedPump).toBe(true)
-    expect(snapshot.steamGeneratorLevel).toBeGreaterThan(99.9)
+    expect(feedwaterAdmitted(30, 99.9)).toBe(30)
+    expect(feedwaterAdmitted(30, 100)).toBe(0)
   })
 })

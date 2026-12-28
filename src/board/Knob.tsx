@@ -61,7 +61,9 @@ export function Knob(props: Props) {
     const now = performance.now()
     let travel: number
     if (held.by === "key") {
-      const seconds = (time: number) => (time - held.since) / 1000
+      const seconds = (time: number) => {
+        return (time - held.since) / 1000
+      }
       travel = held.direction * (heldTravel(seconds(now)) - heldTravel(seconds(state.until)))
       setTurn(held.direction * keyTurn(seconds(now)))
     } else travel = held.turn * Math.abs(held.turn) * ((now - state.until) / 1000)

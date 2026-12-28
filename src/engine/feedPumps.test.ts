@@ -60,15 +60,6 @@ describe("feed pumps", () => {
     expect(snapshot.feedwaterFlow).toBe(snapshot.feedPumpFlow)
   })
 
-  it("pass nothing from an empty deaerator", () => {
-    const engine = createEngine("power-10")
-    engine.send({ type: "switchDeaeratorValve", position: "shut" })
-    const snapshot = run(engine, 1800)
-    expect(snapshot.deaeratorLevel).toBe(0)
-    expect(snapshot.feedPumpFlow).toBe(0)
-    expect(snapshot.feedPumps).toEqual([true, false])
-  })
-
   it("without one running give no water and leave the deaerator alone", () => {
     const engine = createEngine("power-10")
     stop(engine)

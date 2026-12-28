@@ -13,6 +13,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q121.1** The reference card "Heat-up" stays at eight steps, as more do not fit on the page "Primary loop". To make room for the two feedwater steps, the cooling water and vacuum pumps became one step ("Cooling water and vacuum on"), and so did the condensate pump and the deaerator heating. The check "Cooling water flow 51.5 m³/s" went. Is that fine?
 - **Q133.1** The annunciator tile "Condenser pressure high" fits in three lines. Is that fine?
 - **Q128.1** The golden test `scram-restart` takes 40 s alone, and passes its 120 s limit when all tests run together on devbox-02. Raise the limit?
+- **Q130.1** A feedwater valve in manual loses its opening on both pump trips. The table of ADR 0016 names the valve only for the trip on high level. Is both right?
+- **Q130.2** The knob of the feedwater valve is refused while the trip on high level stands. Is that right?
+- **Q130.3** The warning comes only if a trip stops a running pump it acts on: the trip on deaerator level with only the start-up feed pump running gives none. Is that right?
+- **Q130.4** A second cause while the warning stands does not change the cause shown, as for a scram. Is that right?
+- **Q131.1** A low level puts the flow of the start-up feed pump back to automatic also for a pump started from STANDBY that the operator then took to manual. ADR 0016 names this for ON only. Keep it?
+- **Q131.2** There is no hysteresis at 11.5 %: a level hovering there puts a manual flow back to automatic at each new drop. Keep it?
 
 ## To check per ticket
 
@@ -453,6 +459,58 @@ Good to know:
 - The start-up feed pump is still by hand (#129). At 1 % and hot standby the valve is shut.
 - The controller gains from the source hold in the engine. No recorded run changed.
 - CRAP above 6: `approachByDilution` 10, `feedCommand` 10, `createPrimaryLoop` 9.
+
+### #129 Start-up feed pump on level control
+
+- Page "Steam generation": the plate "Start-up feed pump" with Automatic and Manual.
+- 1 % power: start a feed pump; the flow changes over by itself.
+- The card "Heat-up", now seven steps, on "Primary loop" and "Secondary loop".
+
+Good to know:
+
+- In automatic with the pump off, "Flow set" reads 0.0 kg/s, so a switch to manual then starts at 0.
+- While the valve travels (5 s), the pump in automatic fills the gap.
+- At 1280 x 720 the open card "Heat-up" still reaches 27 px below the window on "Primary loop".
+- No recorded run changed. CRAP above 6: `feedCommand` 11, `createPrimaryLoop` 9, `step` in `primary.ts` 7.
+
+### #135 Version number in the header
+
+- Every page: the version and commit under the page title, top left, at both screen sizes.
+- The first pull request to `main`: the check "Version" runs and passes. It has only been run by hand so far.
+
+Good to know:
+
+- The version is now 0.2.3 and goes to 0.2.4 with the first `pnpm roadmap` after M2.4 is closed.
+- `pnpm dev` reads the commit when it starts, so after a commit it shows the old one until a restart.
+- The `+` for uncommitted changes looks at tracked files only.
+- To let the check block a merge, it has to be made required in the settings of `main` on GitHub.
+- CRAP: none above 6.
+
+### #130 Trips of the feed pumps
+
+- The lamp "Pumps tripped" / "No pump trip" on the plate "Feed pumps", and the lamp at the feed pumps on the secondary overview.
+- Set off each trip once by hand: a high level with the feedwater valve left open, a low deaerator level with the condensate pumps stopped. Then try to start a feed pump.
+
+Good to know:
+
+- With the owner's approval, `condensate-runs-out` expects the trip on deaerator level: the feedwater stops at 8076 s instead of 8259 s, and the scram and the dry steam generators come about 3 minutes earlier. No golden recorded run changed.
+- The deaerator can no longer be emptied through the feed pumps. The unit tests that did so were rewritten, and the rule at 100 % level is now tested on its own.
+- A unit test in `steamGenerator.test.ts` sets the valve to 188 kg/s instead of 213, as more now ends in the trip on high level.
+- The hidden preset at 100 % power now trips the feed pumps, as its deaerator drains. Its golden test is parked.
+- CRAP above 6: `feedCommand` 11, `step` in `feedTrips.ts` 9, `createPrimaryLoop` 9, `step` in `primary.ts` 7.
+
+### #131 Start-up feed pump on STANDBY
+
+- Page "Steam generation": the plate "Start-up feed pump" with OFF, STANDBY and ON, waiting and after a start by the low level. The word "Pump" left the plate, as the buttons wrapped at 1280 px.
+- The secondary overview: the pump on standby shows as the vacuum pumps do.
+
+Good to know:
+
+- The event log now says "Start-up feed pump switched to OFF", "STANDBY" or "ON".
+- The edge scenario `condensate-runs-out` now starts the pump at 8076 s and passes unchanged. `condensate-pumps-stopped` and `feed-pumps-stopped` changed as the ticket asks. No golden recorded run changed.
+- The hidden preset at 100 % power now starts the pump at 686 s and ends dry at 1298 s. No test covers it.
+- Three unit tests on the condensate pumps now switch the pump OFF first.
+- CRAP above 6: `feedCommand` 11, `createPrimaryLoop` 9, `watch` 8, `protectFeedwater` 7, `step` in `primary.ts` 7.
 
 ## Not tested yet
 

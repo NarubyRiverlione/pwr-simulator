@@ -30,11 +30,13 @@ type PlateProps = Limits & {
 }
 
 function GaugePlate({ label, title, rows, together, corner, limits }: PlateProps) {
-  const reading = ([name, text, gauge, value, off]: Row) => (
-    <Reading key={name} name={name} value={text}>
-      {gauge && <Scale gauge={gauge} value={value ?? null} limits={limits} off={off} />}
-    </Reading>
-  )
+  const reading = ([name, text, gauge, value, off]: Row) => {
+    return (
+      <Reading key={name} name={name} value={text}>
+        {gauge && <Scale gauge={gauge} value={value ?? null} limits={limits} off={off} />}
+      </Reading>
+    )
+  }
   return (
     <section aria-label={label} className="plate">
       <h2>{title}</h2>

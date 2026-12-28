@@ -2,13 +2,15 @@
  * Rewrites ROADMAP.md from the GitHub milestones, the open issues and their blocked-by links, and the closed
  * issues that still need validation, read through `gh`. Only issues by the owner of the repo: it is public, and agents
  * read the result.
+ * Also writes the version that follows from the milestones to package.json (ADR 0017).
  * Usage: node scripts/roadmap.ts [ROADMAP.md]
- * No dependencies: plain Node runs it, so it needs no package.json.
+ * No dependencies: plain Node runs it, so it needs no installed packages.
  */
 import { execFile } from "node:child_process"
-import { writeFile } from "node:fs/promises"
+import { readFile, writeFile } from "node:fs/promises"
 import process from "node:process"
 import { promisify } from "node:util"
+import { STEP_TITLE, versionOf, withVersion } from "./version.ts"
 
 type Issue = {
   number: number
@@ -34,8 +36,6 @@ const BUG_LABEL = "bug"
 // On a closed ticket: the work is on dev, but the owner still has to check it.
 const VALIDATION_LABEL = "needs-validation"
 const TRIAGE_LABELS = ["needs-triage", "needs-info", "ready-for-agent", "ready-for-human", "wontfix"]
-// `M<epic>.<step> <name>`; a milestone without a number comes after the epics (ADR 0012).
-const STEP_TITLE = /^M(\d+)\.(\d+) /
 const EPICS = new Map([
   [1, "Reactor"],
   [2, "Secondary loop"],
@@ -239,4 +239,6 @@ toValidate.sort((a, b) => a.number - b.number)
 const milestones = await gh<Milestone[]>(["api", `repos/${nameWithOwner}/milestones?state=all&per_page=100`])
 
 await writeFile(out, render(milestones, tickets, toValidate, url, new Date().toISOString().slice(0, 10)))
-console.log(`Wrote ${out} (${String(tickets.length)} open issues)`)
+const version = versionOf(milestones)
+await writeFile("package.json", withVersion(await readFile("package.json", "utf8"), version))
+console.log(`Wrote ${out} (${String(tickets.length)} open issues) and version ${version} in package.json`)

@@ -79,8 +79,9 @@ export function createHotwell(temperature: number, start: Start = {}) {
   return {
     // kg/s the condensate pumps can draw in this step, with these kg of condensate arriving and these kg/s taken out
     // of the tank beside makeup
-    available: (condensed: number, dt: number, beside = 0) =>
-      (mass + condensed + Math.max(Math.min(passes("makeup", dt), tank - beside * dt), 0)) / dt,
+    available: (condensed: number, dt: number, beside = 0) => {
+      return (mass + condensed + Math.max(Math.min(passes("makeup", dt), tank - beside * dt), 0)) / dt
+    },
     // kg/s the tank can give in this step
     stock: (dt: number) => tank / dt,
     // Takes the kg condensed and their °C, the kg/s drawn for the deaerator and the kg of steam let out, over dt seconds, and

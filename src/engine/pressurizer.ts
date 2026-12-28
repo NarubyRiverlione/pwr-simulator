@@ -182,7 +182,9 @@ export function createPressurizer(pressure: number, coolant: number) {
       const target = (levelSetpoint(input.coolant) / 100) * PRESSURIZER_VOLUME * water.waterDensity
       const wanted = input.expansion + (target - vessel.water) / LEVEL_TIME_CONSTANT - sprayFlow
       const held = vessel.water + (sprayFlow + condensed) * dt
-      const limit = (level: number) => ((level / 100) * PRESSURIZER_VOLUME * water.waterDensity - held) / dt
+      const limit = (level: number) => {
+        return ((level / 100) * PRESSURIZER_VOLUME * water.waterDensity - held) / dt
+      }
       const surge = Math.min(Math.max(wanted, limit(LEVEL_MIN)), limit(LEVEL_MAX))
 
       // Water coming in joins the cold layer; water going out is taken from it first

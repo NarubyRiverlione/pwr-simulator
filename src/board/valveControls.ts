@@ -1,5 +1,5 @@
 /**
- * What the controls of the bypass, steam relief and feedwater valves share: the modes, and for the first two how fast the
+ * What the controls of the bypass, steam relief and feedwater valves and the start-up feed pump share: the modes, and for the first two how fast the
  * opening knob turns.
  */
 import type { BypassMode } from "../engine/index.ts"

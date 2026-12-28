@@ -96,15 +96,19 @@ A pump that sends water from the deaerator to the steam generators.
 _Avoid_: Main feedwater pump
 
 **Start-up feed pump**:
-The small pump that feeds the steam generators from the condensate storage tank.
+The small pump that feeds the steam generators from the condensate storage tank. Its switch is OFF, STANDBY or ON; on standby it starts by itself when the feedwater is lost.
 _Avoid_: Auxiliary feedwater pump, which names a safety system
 
 **Feedwater valve**:
 The valve that sets how much water of the feed pumps goes into the steam generators. In automatic level control moves it; in manual it holds the opening the operator asks for.
 
 **Level control**:
-What holds the steam generator level at its programmed level, by asking for a flow of feedwater from the steam flow and from how far the level is off. It works through the feedwater valve in automatic.
+What holds the steam generator level at its programmed level, by asking for a flow of feedwater from the steam flow and from how far the level is off. It works through the feedwater valve and the start-up feed pump, each in automatic.
 _Avoid_: Feedwater control
+
+**Pump trip**:
+A pump stopped by its protection. The feed pumps trip on a high steam generator level and on a low deaerator level.
+_Avoid_: Trip for a scram
 
 **High pressure heater**:
 What warms the feedwater after the feed pumps, by itself and a little behind the steam flow.

@@ -29,6 +29,8 @@ export type Readings = {
   // Percent of the narrow range
   readonly steamGeneratorLevel: number
   readonly deaeratorLevel: number
+  // The cause while the warning of the pump trips stands, otherwise null
+  readonly feedPumpsTripped: string | null
   // Percent of the hotwell, and m³ in the storage tank
   readonly hotwellLevel: number
   readonly tankContent: number

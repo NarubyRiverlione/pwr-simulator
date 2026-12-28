@@ -50,7 +50,7 @@ const LAMPS = {
     "Residual heat removal",
     ...STEAM_GENERATORS,
   ],
-  [SECONDARY]: ["Steam generators", "Bypass valve", "Condenser", "Hotwell", "Deaerator"],
+  [SECONDARY]: ["Steam generators", "Bypass valve", "Condenser", "Hotwell", "Deaerator", "Feed pumps"],
 }
 
 const show = (page: string, overrides: Partial<Snapshot> = {}) => {
@@ -277,6 +277,7 @@ describe("both overviews", () => {
     ["tank-low", ["Hotwell"]],
     ["deaerator-low", ["Deaerator"]],
     ["deaerator-high", ["Deaerator"]],
+    ["feed-pumps-tripped", ["Feed pumps"]],
   ] as [AlarmId, string[]][])("lights the lamps of the alarm %s and no other", (id, parts) => {
     for (const state of ["new", "acknowledged", "cleared"] as const)
       for (const page of [PRIMARY, SECONDARY] as const) {

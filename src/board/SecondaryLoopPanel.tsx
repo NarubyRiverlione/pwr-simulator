@@ -209,6 +209,11 @@ export function SecondaryLoopPanel({
           />
           <div className="readings">
             <Reading name="Feed pump flow" value={`${snapshot.feedPumpFlow.toFixed(0)} kg/s`} />
+            <Lamp
+              name="Feed pump trip lamp"
+              lit={snapshot.feedPumpsTripped !== null}
+              state={["Pumps tripped", "No pump trip"]}
+            />
           </div>
         </section>
       </div>

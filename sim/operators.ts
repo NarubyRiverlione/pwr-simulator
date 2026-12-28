@@ -124,19 +124,20 @@ const onTheKnob = (value: number, most: number) => Math.min(Math.max(Math.round(
 function feedByStartUp(snapshot: Snapshot, send: Send, flow: number) {
   const set = onTheKnob(flow, START_UP_FEED_MOST)
   if (snapshot.startUpFeedSetting !== set) send({ type: "setStartUpFeedFlow", flow: set })
-  if (!snapshot.startUpFeedPump && set > 0) send({ type: "switchStartUpFeedPump", on: true })
+  if (!snapshot.startUpFeedPump && set > 0) send({ type: "switchStartUpFeedPump", position: "on" })
 }
 
-// Takes the feedwater valve from level control, at the opening it has
-export const valveByHand: Operate = (snapshot, send) => {
+// Takes the feedwater valve and the start-up flow from level control, where they are
+export const feedByHand: Operate = (snapshot, send) => {
+  if (snapshot.startUpFeedMode !== "manual") send({ type: "setStartUpFeedMode", mode: "manual" })
   if (snapshot.feedwaterValveMode !== "manual") send({ type: "setFeedwaterValveMode", mode: "manual" })
 }
 
-// An operator who does this with the feedwater valve in manual
+// An operator who does this with the feedwater valve and the start-up flow in manual
 export const byHand =
   (operate: Operate): Operate =>
   (snapshot, send) => {
-    valveByHand(snapshot, send)
+    feedByHand(snapshot, send)
     operate(snapshot, send)
   }
 
@@ -148,14 +149,14 @@ function setValve(snapshot: Snapshot, send: Send, percent: number) {
 // Holds the level on its program from what the board shows: as much feedwater as steam, and more or less for how far the
 // level is off. Small flows go by the start-up feed pump, larger ones through the feedwater valve
 export const holdLevel: Operate = (snapshot, send) => {
-  valveByHand(snapshot, send)
+  feedByHand(snapshot, send)
   if (Math.round(snapshot.plantTime) % LEVEL_EVERY !== 0) return
   const off = snapshot.programmedLevel - snapshot.steamGeneratorLevel
   const wanted = Math.max(snapshot.steamFlow + FLOW_PER_PERCENT * off, 0)
   const onValve = snapshot.feedwaterValveOpening > 0
   if (wanted > (onValve ? TO_START_UP : TO_FEED_PUMPS)) {
     if (!snapshot.feedPumps.includes(true)) send({ type: "switchFeedPump", pump: 0, on: true })
-    if (snapshot.startUpFeedPump) send({ type: "switchStartUpFeedPump", on: false })
+    if (snapshot.startUpFeedPump) send({ type: "switchStartUpFeedPump", position: "off" })
     // The valve by how far the flow is from what is wanted
     const more = ((wanted - snapshot.feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
     setValve(snapshot, send, snapshot.feedwaterValveOpening + more)
@@ -192,7 +193,7 @@ export const LEFT_FOR = 300
 
 // Holds the level, but twice sets the valve wrong and does not look for a while, so that there is something to bring back
 export const holdLevelAfterLeaving: Operate = (snapshot, send) => {
-  valveByHand(snapshot, send)
+  feedByHand(snapshot, send)
   const time = Math.round(snapshot.plantTime)
   const left = LEVEL_LEFT.find(({ from }) => time >= from && time < from + LEFT_FOR)
   if (left === undefined) holdLevel(snapshot, send)
@@ -509,7 +510,17 @@ export const tripAllPumps: Operate = (snapshot, send) => {
 // Plant time at which the feed pumps are stopped
 export const FEED_STOPPED_AT = 60
 
+// With the start-up feed pump off, so that nothing takes over
 export const stopFeedPumps: Operate = (snapshot, send) => {
   if (snapshot.plantTime !== FEED_STOPPED_AT) return
+  send({ type: "switchStartUpFeedPump", position: "off" })
   for (const pump of snapshot.feedPumps.keys()) send({ type: "switchFeedPump", pump, on: false })
+}
+
+// Plant time at which the feedwater valve is opened too far by hand, and the percent it is left at
+export const LEFT_OPEN_AT = 60
+const LEFT_OPEN = 20
+
+export const leaveValveOpen: Operate = (snapshot, send) => {
+  if (snapshot.plantTime === LEFT_OPEN_AT) setValve(snapshot, send, LEFT_OPEN)
 }

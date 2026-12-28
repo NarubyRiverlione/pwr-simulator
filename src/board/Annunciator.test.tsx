@@ -104,6 +104,7 @@ describe("Annunciator", () => {
           "Tank low",
           "Deaerator low",
           "Deaerator high",
+          "Feed pumps tripped",
         ],
       ])
       expect(lamps("Alarms")).toEqual(red())

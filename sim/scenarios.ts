@@ -2,9 +2,10 @@
  * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
  * `pnpm sim <name>` draws them (ADR 0009). Where steam is made the operator also holds the level of the steam
  * generators (ADR 0015), but for the scenarios in which the feedwater is lost. Every scripted operator takes the
- * feedwater valve from level control first; a scenario without an operator leaves it in automatic (ADR 0016).
+ * feedwater valve and the start-up flow from level control first; a scenario without an operator leaves it in automatic (ADR 0016).
  */
 import {
+  leaveValveOpen,
   approach,
   approachByDilution,
   byHand,
@@ -285,17 +286,31 @@ export const SCENARIOS = {
     "Edge: the condensate pumps stopped at 10 % power",
     {
       preset: "power-10",
-      // The deaerator is empty after about 26 minutes
+      // The deaerator trips the feed pumps after about 20 minutes, and the level scrams the reactor after that
       seconds: 1800,
       operate: byHand(stopCondensatePumps),
     },
   ),
-  "feed-pumps-stopped": named("feed-pumps-stopped", "Edge: the feed pumps stopped at 10 % power", {
-    preset: "power-10",
-    // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
-    seconds: 8100,
-    operate: byHand(stopFeedPumps),
-  }),
+  "feed-pumps-stopped": named(
+    "feed-pumps-stopped",
+    "Edge: the feed pumps stopped at 10 % power, the start-up feed pump off",
+    {
+      preset: "power-10",
+      // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
+      seconds: 8100,
+      operate: byHand(stopFeedPumps),
+    },
+  ),
+  "feedwater-left-open": named(
+    "feedwater-left-open",
+    "Edge: the feedwater valve left open by hand at 10 % power",
+    {
+      preset: "power-10",
+      // The level trips the pumps after about 3 minutes
+      seconds: 420,
+      operate: byHand(leaveValveOpen),
+    },
+  ),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,

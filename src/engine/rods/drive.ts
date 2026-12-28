@@ -181,8 +181,9 @@ export function createRodDrive(
     percent = toPercent(positions)
   }
 
-  const speedOf = ({ bank }: RodGroup) =>
-    (isControlBank(bank) ? CONTROL_SPEED : SHUTDOWN_SPEED) * (fast ? FAST_FACTOR : 1)
+  const speedOf = ({ bank }: RodGroup) => {
+    return (isControlBank(bank) ? CONTROL_SPEED : SHUTDOWN_SPEED) * (fast ? FAST_FACTOR : 1)
+  }
 
   const moveTo = ({ bank, group, name }: RodGroup, to: number) => {
     if (to !== positions[bank][group]) moving.push(name)

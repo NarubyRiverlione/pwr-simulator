@@ -38,6 +38,8 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
     },
   ]
   const deaeratorOpen = snapshot.deaeratorSwitch === "open" || snapshot.deaeratorFlow > 0
+  // As a vacuum pump: running or off, a standby that waits being off
+  const startUpFeed = snapshot.startUpFeedPump ? "running" : "off"
   const state = (open: boolean) => (open ? "open" : "shut")
   const pumpSets = [
     { name: "Cooling water pumps", pump: "Cooling water pump", y: 255, pumps: snapshot.coolingWaterPumps },
@@ -204,16 +206,14 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
 
       {/* The feed pumps, on the feedwater line, and the start-up feed pump on its own */}
       <Name x={570} y={485} lines={["Feed pumps"]} />
+      <PartLamp part="feedPumps" name="Feed pumps" x={642} y={485} alarms={alarms} />
       {snapshot.feedPumps.map((running, pump) => (
         <PartLink key={pump} page="secondary" name={`Feed pump ${pump + 1}: ${running ? "running" : "off"}`}>
           <Pump x={570 + (pump - 0.5) * 30} y={510} r={12} running={running} />
         </PartLink>
       ))}
       <Name x={850} y={540} lines={["Start-up feed pump"]} />
-      <PartLink
-        page="steam-generation"
-        name={`Start-up feed pump: ${snapshot.startUpFeedPump ? "running" : "off"}`}
-      >
+      <PartLink page="steam-generation" name={`Start-up feed pump: ${startUpFeed}`}>
         <Pump x={850} y={562} r={12} running={snapshot.startUpFeedPump} />
       </PartLink>
 

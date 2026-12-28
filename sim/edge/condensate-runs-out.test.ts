@@ -4,19 +4,19 @@ import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
 describe("edge: the hotwell and the storage tank run empty", () => {
-  it("makes up from the tank until that is empty, then drains the hotwell and the deaerator, and stops the feedwater, until the steam generators are dry", () => {
+  it("makes up from the tank until that is empty, then drains the hotwell and the deaerator until the trip stops the feedwater, until the steam generators are dry", () => {
     let tankEmpty: Snapshot | undefined
     let hotwellEmpty: Snapshot | undefined
-    let deaeratorEmpty: Snapshot | undefined
+    let tripped: Snapshot | undefined
     const seen = { madeUp: 0, feedwaterAfter: 0, levelAfter: 0 }
     // The water balance is checked by the runner at every second
     const { final } = runScenario(SCENARIOS["condensate-runs-out"], undefined, (s) => {
       seen.madeUp = Math.max(seen.madeUp, s.makeupFlow)
       if (s.tankContent === 0) tankEmpty ??= s
       if (s.hotwellLevel === 0) hotwellEmpty ??= s
-      if (s.deaeratorLevel === 0) deaeratorEmpty ??= s
+      if (s.feedPumpsTripped !== null) tripped ??= s
       if (hotwellEmpty) seen.levelAfter = Math.max(seen.levelAfter, s.hotwellLevel)
-      if (deaeratorEmpty) seen.feedwaterAfter = Math.max(seen.feedwaterAfter, s.feedwaterFlow)
+      if (tripped) seen.feedwaterAfter = Math.max(seen.feedwaterAfter, s.feedwaterFlow)
     })
 
     expect(seen.madeUp).toBeGreaterThan(250)
@@ -25,7 +25,7 @@ describe("edge: the hotwell and the storage tank run empty", () => {
     expect(tank.hotwellLevel).toBeGreaterThan(10)
     expect(hotwell.plantTime).toBeGreaterThan(tank.plantTime + 60)
     // The feedwater lives on the deaerator for a while yet
-    expect((deaeratorEmpty as Snapshot).plantTime).toBeGreaterThan(hotwell.plantTime + 600)
+    expect((tripped as Snapshot).plantTime).toBeGreaterThan(hotwell.plantTime + 600)
     // Nothing comes in any more, so nothing goes on to the steam generators
     expect(seen.feedwaterAfter).toBe(0)
     expect(seen.levelAfter).toBe(0)

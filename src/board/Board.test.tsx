@@ -40,6 +40,10 @@ describe("Board", () => {
       expect(button("Preset: Cold shutdown ▾").getAttribute("aria-expanded")).toBe("false")
       expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
       expect(button("Primary")).toBeTruthy()
+      // The commit depends on where the tests run, the version on the milestones
+      expect(screen.getByTitle("Version and commit of this build").textContent).toMatch(
+        /^\d+\.\d+\.\d+ \(.+\)$/,
+      )
     },
   )
 

@@ -1,6 +1,6 @@
 /**
  * The steam generation panel (ADR 0015) in four columns: steam and the steam generators with their level, marked with the
- * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, each with its knob; the bypass valve with the room on
+ * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, its flow automatic or manual, each with its knob in manual; the bypass valve with the room on
  * the bypass; and the steam relief valve. The turbine speed and valve are placeholders (ADR 0013).
  */
 import { START_UP_FEED_MOST } from "../engine/index.ts"
@@ -16,6 +16,8 @@ import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 import { SteamReliefControl } from "./SteamReliefControl.tsx"
 import { MODES } from "./valveControls.ts"
+
+const POSITIONS = ["off", "standby", "on"] as const
 
 // Change per second with the knob turned fully: of the start-up flow in kg/s and of the valve in percent (A)
 const FLOW_RATE = 5 // (A)
@@ -120,32 +122,48 @@ export function SteamGenerationPanel({
         <section aria-label="Start-up feed pump" className="plate">
           <h2>Start-up feed pump</h2>
           <div role="group" aria-label="Pump" className="controls pump-row">
-            <span>Pump</span>
             <Lamp name="Start-up feed pump lamp" lit={snapshot.startUpFeedPump} state={["Running", "Off"]} />
-            {[false, true].map((on) => (
+            {POSITIONS.map((position) => (
               <button
-                key={String(on)}
+                key={position}
                 type="button"
-                onClick={() => send({ type: "switchStartUpFeedPump", on })}
+                aria-pressed={snapshot.startUpFeedSwitch === position}
+                onClick={() => send({ type: "switchStartUpFeedPump", position })}
               >
-                {on ? "ON" : "OFF"}
+                {position.toUpperCase()}
               </button>
             ))}
           </div>
           <div className="readings">
             <Reading name="Flow set" value={set} />
           </div>
-          <Knob
-            label="Start-up flow knob"
-            value={snapshot.startUpFeedSetting}
-            text={set}
-            min={0}
-            max={START_UP_FEED_MOST}
-            step={0.1}
-            rate={FLOW_RATE}
-            onChange={(flow) => send({ type: "setStartUpFeedFlow", flow, held: true })}
-            onRelease={() => send({ type: "releaseStartUpFeedKnob" })}
-          />
+          <div role="group" aria-label="Flow" className="controls">
+            {MODES.map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={snapshot.startUpFeedMode === mode}
+                onClick={() => send({ type: "setStartUpFeedMode", mode })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {snapshot.startUpFeedMode === "automatic" ? (
+            <p className="note">Level control holds the programmed level</p>
+          ) : (
+            <Knob
+              label="Start-up flow knob"
+              value={snapshot.startUpFeedSetting}
+              text={set}
+              min={0}
+              max={START_UP_FEED_MOST}
+              step={0.1}
+              rate={FLOW_RATE}
+              onChange={(flow) => send({ type: "setStartUpFeedFlow", flow, held: true })}
+              onRelease={() => send({ type: "releaseStartUpFeedKnob" })}
+            />
+          )}
         </section>
       </div>
       <div className="plate-column">
