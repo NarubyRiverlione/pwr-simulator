@@ -20,9 +20,9 @@ const gap = ({ secondaryEnergy: e }: Snapshot) =>
   e.stored
 
 const feed = (engine: Engine, flow: number) => {
+  engine.send({ type: "switchStartUpFeedPump", position: "on" })
   engine.send({ type: "setStartUpFeedMode", mode: "manual" })
   engine.send({ type: "setStartUpFeedFlow", flow })
-  engine.send({ type: "switchStartUpFeedPump", position: "on" })
 }
 
 const valveByHand = (engine: Engine) => engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
@@ -31,12 +31,32 @@ const stopFeedPump = (engine: Engine) => engine.send({ type: "switchFeedPump", p
 
 describe("start-up feed pump", () => {
   it("asks for nothing while off, and for what is set while on", () => {
-    const pump = createStartUpFeedPump("off")
+    const pump = createStartUpFeedPump("on")
     pump.setMode("manual")
     expect(pump.setFlow(12.5)).toBeNull()
+    pump.switch("off")
     expect(pump.demand()).toBe(0)
     pump.switch("on")
     expect(pump.demand()).toBe(12.5)
+  })
+
+  it("refuses the mode and the flow while off, and keeps both", () => {
+    const engine = createEngine("power-10")
+    engine.send({ type: "switchStartUpFeedPump", position: "on" })
+    engine.send({ type: "setStartUpFeedMode", mode: "manual" })
+    engine.send({ type: "setStartUpFeedFlow", flow: 5 })
+    engine.send({ type: "switchStartUpFeedPump", position: "off" })
+    const before = engine.snapshot()
+    const mode = "Start-up feed flow mode refused: the pump is off"
+    for (const next of ["automatic", "manual"] as const)
+      expect(engine.send({ type: "setStartUpFeedMode", mode: next })).toEqual({ ok: false, reason: mode })
+    expect(engine.snapshot().status).toContain(mode)
+    const flow = "Start-up feed flow refused: the pump is off"
+    expect(engine.send({ type: "setStartUpFeedFlow", flow: 10 })).toEqual({ ok: false, reason: flow })
+    expect(engine.snapshot().status).toContain(flow)
+    expect(engine.snapshot().startUpFeedMode).toBe("manual")
+    expect(engine.snapshot().startUpFeedSetting).toBe(before.startUpFeedSetting)
+    expect(engine.snapshot().log).toEqual(before.log)
   })
 
   it.each([-0.1, 30.1, Number.NaN])("refuses a flow of %f kg/s", (flow) => {
@@ -48,17 +68,18 @@ describe("start-up feed pump", () => {
 
   it("logs each switching, and one flow for a turn of the knob", () => {
     const engine = createEngine("power-10")
+    // The preset has it on standby
     engine.send({ type: "setStartUpFeedMode", mode: "manual" })
-    for (const position of ["on", "on", "off"] as const)
-      engine.send({ type: "switchStartUpFeedPump", position })
+    for (const position of ["on", "on"] as const) engine.send({ type: "switchStartUpFeedPump", position })
     for (const flow of [0.1, 0.2, 5.3]) engine.send({ type: "setStartUpFeedFlow", flow, held: true })
     engine.send({ type: "releaseStartUpFeedKnob" })
+    engine.send({ type: "switchStartUpFeedPump", position: "off" })
     expect(engine.send({ type: "setStartUpFeedFlow", flow: 31 }).ok).toBe(false)
     expect(engine.snapshot().log.map(({ text }) => text)).toEqual([
       "Start-up feed flow manual",
       "Start-up feed pump switched to ON",
-      "Start-up feed pump switched to OFF",
       "Start-up feed flow set to 5.3 kg/s",
+      "Start-up feed pump switched to OFF",
     ])
   })
 

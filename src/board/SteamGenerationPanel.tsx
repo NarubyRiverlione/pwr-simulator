@@ -1,6 +1,6 @@
 /**
  * The steam generation panel (ADR 0015) in four columns: steam and the steam generators with their level, marked with the
- * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, its flow automatic or manual, each with its knob in manual; the bypass valve with the room on
+ * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, its flow automatic or manual, each with its knob, which works in manual; the bypass valve with the room on
  * the bypass; and the steam relief valve. The turbine speed and valve are placeholders (ADR 0013).
  */
 import { START_UP_FEED_MOST } from "../engine/index.ts"
@@ -35,6 +35,11 @@ export function SteamGenerationPanel({
   const percent = (value: number) => `${formatFixed(value, 1)} %`
   const set = `${formatFixed(snapshot.startUpFeedSetting, 1)} kg/s`
   const opening = percent(snapshot.feedwaterValveOpening)
+  const byValve = snapshot.feedwaterValveMode === "automatic"
+  const off = snapshot.startUpFeedSwitch === "off"
+  const byPump = snapshot.startUpFeedMode === "automatic"
+  // An empty line keeps the knob in its place
+  const held = (automatic: boolean) => (automatic ? "Level control holds the programmed level" : "\u00a0")
   return (
     <div className="plate-columns four">
       <div className="plate-column">
@@ -103,21 +108,19 @@ export function SteamGenerationPanel({
               </button>
             ))}
           </div>
-          {snapshot.feedwaterValveMode === "automatic" ? (
-            <p className="note">Level control holds the programmed level</p>
-          ) : (
-            <Knob
-              label="Feedwater valve knob"
-              value={snapshot.feedwaterValveOpening}
-              text={opening}
-              min={0}
-              max={100}
-              step={0.1}
-              rate={VALVE_RATE}
-              onChange={(value) => send({ type: "setFeedwaterValveOpening", percent: value, held: true })}
-              onRelease={() => send({ type: "releaseFeedwaterKnob" })}
-            />
-          )}
+          <p className="note">{held(byValve)}</p>
+          <Knob
+            label="Feedwater valve knob"
+            value={snapshot.feedwaterValveOpening}
+            text={opening}
+            min={0}
+            max={100}
+            step={0.1}
+            rate={VALVE_RATE}
+            refused={byValve}
+            onChange={(value) => send({ type: "setFeedwaterValveOpening", percent: value, held: true })}
+            onRelease={() => send({ type: "releaseFeedwaterKnob" })}
+          />
         </section>
         <section aria-label="Start-up feed pump" className="plate">
           <h2>Start-up feed pump</h2>
@@ -142,28 +145,26 @@ export function SteamGenerationPanel({
               <button
                 key={mode}
                 type="button"
-                aria-pressed={snapshot.startUpFeedMode === mode}
+                aria-pressed={!off && snapshot.startUpFeedMode === mode}
                 onClick={() => send({ type: "setStartUpFeedMode", mode })}
               >
                 {label}
               </button>
             ))}
           </div>
-          {snapshot.startUpFeedMode === "automatic" ? (
-            <p className="note">Level control holds the programmed level</p>
-          ) : (
-            <Knob
-              label="Start-up flow knob"
-              value={snapshot.startUpFeedSetting}
-              text={set}
-              min={0}
-              max={START_UP_FEED_MOST}
-              step={0.1}
-              rate={FLOW_RATE}
-              onChange={(flow) => send({ type: "setStartUpFeedFlow", flow, held: true })}
-              onRelease={() => send({ type: "releaseStartUpFeedKnob" })}
-            />
-          )}
+          <p className="note">{held(!off && byPump)}</p>
+          <Knob
+            label="Start-up flow knob"
+            value={snapshot.startUpFeedSetting}
+            text={set}
+            min={0}
+            max={START_UP_FEED_MOST}
+            step={0.1}
+            rate={FLOW_RATE}
+            refused={off || byPump}
+            onChange={(flow) => send({ type: "setStartUpFeedFlow", flow, held: true })}
+            onRelease={() => send({ type: "releaseStartUpFeedKnob" })}
+          />
         </section>
       </div>
       <div className="plate-column">

@@ -123,13 +123,18 @@ const onTheKnob = (value: number, most: number) => Math.min(Math.max(Math.round(
 // Sets the start-up feed pump to this many kg/s and runs it
 function feedByStartUp(snapshot: Snapshot, send: Send, flow: number) {
   const set = onTheKnob(flow, START_UP_FEED_MOST)
-  if (snapshot.startUpFeedSetting !== set) send({ type: "setStartUpFeedFlow", flow: set })
+  const off = snapshot.startUpFeedSwitch === "off"
+  // A pump that is off takes neither a mode nor a flow, so it is switched on first, and only for a flow to give
+  if (off && set === 0) return
   if (!snapshot.startUpFeedPump && set > 0) send({ type: "switchStartUpFeedPump", position: "on" })
+  if (off && snapshot.startUpFeedMode !== "manual") send({ type: "setStartUpFeedMode", mode: "manual" })
+  if (snapshot.startUpFeedSetting !== set) send({ type: "setStartUpFeedFlow", flow: set })
 }
 
 // Takes the feedwater valve and the start-up flow from level control, where they are
 const feedByHand: Operate = (snapshot, send) => {
-  if (snapshot.startUpFeedMode !== "manual") send({ type: "setStartUpFeedMode", mode: "manual" })
+  if (snapshot.startUpFeedSwitch !== "off" && snapshot.startUpFeedMode !== "manual")
+    send({ type: "setStartUpFeedMode", mode: "manual" })
   if (snapshot.feedwaterValveMode !== "manual") send({ type: "setFeedwaterValveMode", mode: "manual" })
 }
 

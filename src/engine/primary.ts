@@ -275,9 +275,12 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       levelControl.startFrom(steamGenerator.readout().feedwaterFlow)
   }
 
-  const switchStartUpFeedMode = (mode: StartUpFeedMode) => {
-    startFromPresent(startUpFeedPump.mode(), mode)
-    startUpFeedPump.setMode(mode)
+  // Answers with a refusal reason, or null when accepted
+  const switchStartUpFeedMode = (mode: StartUpFeedMode): string | null => {
+    const current = startUpFeedPump.mode()
+    const reason = startUpFeedPump.setMode(mode)
+    if (reason === null) startFromPresent(current, mode)
+    return reason
   }
 
   // Stops what a trip stops, a tripped feed pump until the operator starts it, and starts the pump that stands by

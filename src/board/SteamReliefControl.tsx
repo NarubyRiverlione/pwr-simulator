@@ -1,6 +1,6 @@
 /**
- * The steam relief valve: its opening, the switch for automatic and manual, and in manual the knob for the opening
- * (ADR 0014). In automatic a line says where the valve starts to open.
+ * The steam relief valve: its opening, the switch for automatic and manual, and the knob for the opening, which works
+ * in manual (ADR 0014). In automatic a line says where the valve starts to open.
  */
 import { STEAM_RELIEF_OPENS } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -18,6 +18,7 @@ export function SteamReliefControl({
 }) {
   const { steamReliefValveMode, steamReliefValveOpening } = snapshot
   const opening = `${steamReliefValveOpening.toFixed(0)} %`
+  const automatic = steamReliefValveMode === "automatic"
   return (
     <section aria-label="Steam relief valve" className="plate">
       <h2>Steam relief valve</h2>
@@ -38,21 +39,20 @@ export function SteamReliefControl({
           </button>
         ))}
       </div>
-      {steamReliefValveMode === "automatic" ? (
-        <p className="note">Opens by itself from {STEAM_RELIEF_OPENS} bar</p>
-      ) : (
-        <Knob
-          label="Relief opening knob"
-          value={steamReliefValveOpening}
-          text={opening}
-          min={0}
-          max={100}
-          step={1}
-          rate={OPENING_RATE}
-          onChange={(percent) => send({ type: "setSteamReliefOpening", percent, held: true })}
-          onRelease={() => send({ type: "releaseSteamReliefKnob" })}
-        />
-      )}
+      {/* An empty line keeps the knob in its place */}
+      <p className="note">{automatic ? `Opens by itself from ${STEAM_RELIEF_OPENS} bar` : "\u00a0"}</p>
+      <Knob
+        label="Relief opening knob"
+        value={steamReliefValveOpening}
+        text={opening}
+        min={0}
+        max={100}
+        step={1}
+        rate={OPENING_RATE}
+        refused={automatic}
+        onChange={(percent) => send({ type: "setSteamReliefOpening", percent, held: true })}
+        onRelease={() => send({ type: "releaseSteamReliefKnob" })}
+      />
     </section>
   )
 }

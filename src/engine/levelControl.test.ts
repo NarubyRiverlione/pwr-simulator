@@ -109,9 +109,9 @@ describe("feedwater valve in automatic", () => {
   it("gives what is asked less what the start-up feed pump gives by hand", () => {
     const engine = createEngine("power-10")
     const commands: Command[] = [
+      { type: "switchStartUpFeedPump", position: "on" },
       { type: "setStartUpFeedMode", mode: "manual" },
       { type: "setStartUpFeedFlow", flow: 30 },
-      { type: "switchStartUpFeedPump", position: "on" },
     ]
     for (const command of commands) engine.send(command)
     const later = run(engine, HOUR / 2)

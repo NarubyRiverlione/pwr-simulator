@@ -99,8 +99,19 @@ export function Name({
   )
 }
 
-export function Pump({ x, y, r, running }: { x: number; y: number; r: number; running: boolean }) {
-  return <circle className={running ? "body pump running" : "body pump"} cx={x} cy={y} r={r} />
+type PumpProps = { x: number; y: number; r: number; running: boolean; to: "left" | "right" }
+
+// The centrifugal pump of a process diagram (ISO 10628): a circle with a triangle that points the way the water flows
+export function Pump({ x, y, r, running, to }: PumpProps) {
+  const side = to === "right" ? 1 : -1
+  const back = x - (side * r) / 2
+  const half = (r * Math.sqrt(3)) / 2
+  return (
+    <g className={running ? "pump running" : "pump"}>
+      <circle className="body" cx={x} cy={y} r={r} />
+      <path className="impeller" d={`M${x + side * r} ${y} L${back} ${y - half} V${y + half} Z`} />
+    </g>
+  )
 }
 
 type ValveProps = { x: number; y: number; open: boolean; upright?: boolean }

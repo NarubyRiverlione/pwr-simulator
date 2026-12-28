@@ -104,7 +104,7 @@ export function PrimaryOverview({ snapshot }: { snapshot: Snapshot }) {
               alarms={alarms}
             />
             <PartLink page="primary" name={`Reactor coolant pump ${number}: ${running ? "running" : "off"}`}>
-              <Pump x={x(250)} y={y(150)} r={26} running={running} />
+              <Pump x={x(250)} y={y(150)} r={26} running={running} to={loop.right ? "left" : "right"} />
               <Name x={x(250)} y={y(150) + 44} lines={["Reactor coolant", `pump ${number}`]} />
             </PartLink>
           </g>

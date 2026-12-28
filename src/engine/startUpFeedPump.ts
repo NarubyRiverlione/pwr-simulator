@@ -81,12 +81,14 @@ export function createStartUpFeedPump(
     // kg/s it asks of the tank
     demand: () => (running() ? setting : 0),
     mode: () => mode,
-    // The setting stays where it is at a switch
-    setMode: (next: StartUpFeedMode) => {
-      if (next === mode) return
+    // Answers with a refusal reason, or null when accepted. The setting stays where it is at a switch
+    setMode: (next: StartUpFeedMode): string | null => {
+      if (position === "off") return "Start-up feed flow mode refused: the pump is off"
+      if (next === mode) return null
       log.release()
       mode = next
       record(`Start-up feed flow ${mode}`)
+      return null
     },
     // In automatic, takes the kg/s left for it, as far as it can give; a stopped pump is set to nothing
     step: (left: number) => {
@@ -95,6 +97,7 @@ export function createStartUpFeedPump(
     },
     // Answers with a refusal reason, or null when accepted. Held means the knob is still turning
     setFlow: (flow: number, held = false): string | null => {
+      if (position === "off") return "Start-up feed flow refused: the pump is off"
       if (mode !== "manual") return "Start-up feed flow refused: the flow is in automatic"
       if (!(flow >= 0 && flow <= START_UP_FEED_MOST))
         return `Start-up feed flow refused: not from 0 to ${START_UP_FEED_MOST} kg/s`

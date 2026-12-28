@@ -99,14 +99,26 @@
 }
 
 /* Grey when off or shut, green when running or open */
-.mimic .pump,
+.mimic .pump .body,
 .mimic .valve {
   fill: #777;
 }
 
-.mimic .pump.running,
+.mimic .pump.running .body,
 .mimic .valve.open {
   fill: #34d058;
+}
+
+/* Darker than the edges around it, to show at the size of a lamp, on grey too */
+.mimic .pump .body {
+  stroke: #333;
+}
+
+.mimic .impeller {
+  fill: none;
+  stroke: #333;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 /* Not built yet: faint and dashed */
