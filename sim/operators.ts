@@ -128,18 +128,10 @@ function feedByStartUp(snapshot: Snapshot, send: Send, flow: number) {
 }
 
 // Takes the feedwater valve and the start-up flow from level control, where they are
-export const feedByHand: Operate = (snapshot, send) => {
+const feedByHand: Operate = (snapshot, send) => {
   if (snapshot.startUpFeedMode !== "manual") send({ type: "setStartUpFeedMode", mode: "manual" })
   if (snapshot.feedwaterValveMode !== "manual") send({ type: "setFeedwaterValveMode", mode: "manual" })
 }
-
-// An operator who does this with the feedwater valve and the start-up flow in manual
-export const byHand =
-  (operate: Operate): Operate =>
-  (snapshot, send) => {
-    feedByHand(snapshot, send)
-    operate(snapshot, send)
-  }
 
 function setValve(snapshot: Snapshot, send: Send, percent: number) {
   const opening = onTheKnob(percent, 100)
@@ -219,6 +211,21 @@ const startDeaeratorHeating: Operate = (snapshot, send) => {
   if (!snapshot.deaeratorHeating) send({ type: "switchDeaeratorHeating", on: true })
 }
 
+// The start-up feed pump, which the cold shutdown preset has off: level control gives its flow from here on
+const startStartUpFeedPump: Operate = (snapshot, send) => {
+  if (snapshot.startUpFeedSwitch !== "on") send({ type: "switchStartUpFeedPump", position: "on" })
+}
+
+// An operator who does this and starts a feed pump once the steam takes about all the start-up feed pump can give. The
+// rest of the feedwater is left to level control (ADR 0016)
+export const withFeedPump =
+  (operate: Operate): Operate =>
+  (snapshot, send) => {
+    operate(snapshot, send)
+    if (snapshot.steamFlow > TO_FEED_PUMPS && !snapshot.feedPumps.includes(true))
+      send({ type: "switchFeedPump", pump: 0, on: true })
+  }
+
 // Starts the reactor coolant pumps one by one, then takes residual heat removal out and lets pump heat do the rest
 const warmUp: Operate = (snapshot, send) => {
   const stopped = snapshot.pumps.indexOf(false)
@@ -232,6 +239,7 @@ export const heatUp: Operate = (snapshot, send) => {
   startVacuumPumps(snapshot, send)
   startCondensatePump(snapshot, send)
   startDeaeratorHeating(snapshot, send)
+  startStartUpFeedPump(snapshot, send)
   warmUp(snapshot, send)
 }
 
@@ -240,6 +248,7 @@ export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
   startCoolingWater(snapshot, send)
   startCondensatePump(snapshot, send)
   startDeaeratorHeating(snapshot, send)
+  startStartUpFeedPump(snapshot, send)
   warmUp(snapshot, send)
 }
 
@@ -522,5 +531,18 @@ export const LEFT_OPEN_AT = 60
 const LEFT_OPEN = 20
 
 export const leaveValveOpen: Operate = (snapshot, send) => {
-  if (snapshot.plantTime === LEFT_OPEN_AT) setValve(snapshot, send, LEFT_OPEN)
+  if (snapshot.plantTime !== LEFT_OPEN_AT) return
+  send({ type: "setFeedwaterValveMode", mode: "manual" })
+  setValve(snapshot, send, LEFT_OPEN)
 }
+
+// Raises power as in the golden path on one feed pump, then loses that pump and only watches
+export const loseFeedPump =
+  (lostAt: number): Operate =>
+  (snapshot, send) => {
+    if (snapshot.plantTime < lostAt) raise(snapshot, send)
+    else if (snapshot.plantTime === lostAt) {
+      send({ type: "releaseRods" })
+      send({ type: "switchFeedPump", pump: 0, on: false })
+    }
+  }

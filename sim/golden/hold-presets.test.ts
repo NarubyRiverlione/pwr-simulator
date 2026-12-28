@@ -12,7 +12,12 @@ const recorded = JSON.parse(readFileSync(new URL("hold-presets.json", import.met
 
 describe("golden: hold each preset for 1 hour", () => {
   const holds = (preset: keyof typeof recorded) => {
-    const { final, samples } = runScenario(SCENARIOS[`hold-${preset}`])
+    // Percent the level is off its program at most, over every second
+    let off = 0
+    const { final, samples } = runScenario(SCENARIOS[`hold-${preset}`], undefined, (s) => {
+      off = Math.max(off, Math.abs(s.steamGeneratorLevel - s.programmedLevel))
+    })
+    if (preset !== "power-100") expect(off).toBeLessThan(1)
     expect(final.plantTime).toBeCloseTo(3600, 6)
     expect(final.alarms).toEqual([])
     expect(samples).toHaveLength(61)

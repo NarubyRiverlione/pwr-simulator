@@ -24,7 +24,7 @@ Each milestone leaves a working simulator and includes its own part of the board
 - **M2.3, condensate and feedwater pumps** ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)): real pumps and valves, operated by hand, the deaerator between them with its own level control, and the stand-in heater. Steam generator level becomes real, with warnings on it and on that of the deaerator.
   _Done when_ the operator can hold the level by hand at steady power, and stopping the pumps makes it fall.
 - **M2.4, control and protection** ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)): automatic level control for the steam generators, the low level scram and pump trips, those of the deaerator included, and the start of the start-up feed pump by itself. The hotwell and the deaerator have their level control from M2.2 and M2.3.
-  _Done when_ the loop runs unattended in automatic, and losing the only running feed pump ends in a scram.
+  _Done when_ the loop runs unattended in automatic, and losing the only running feed pump ends in a scram. _Done_ on 28 December 2026; the scenarios `hold-presets`, `raise-on-level-control` and `feed-pump-lost` show it.
 - **M2.5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
   _Done when_ the owner has done that run on the board.
 
