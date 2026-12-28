@@ -1,6 +1,6 @@
 /**
  * The report server: the chosen page, or the newest one, at /, and the other reports by their file name. Nothing
- * outside the reports directory is served.
+ * outside the reports directory is served, and nothing to a request for another host name (DNS rebinding).
  */
 import { readFile, realpath } from "node:fs/promises"
 import { createServer } from "node:http"
@@ -14,6 +14,11 @@ export type Response = {
 }
 
 const NOT_FOUND: Response = { status: 404, type: "text/plain; charset=utf-8", body: "Not found" }
+
+const FORBIDDEN: Response = { status: 403, type: "text/plain; charset=utf-8", body: "Forbidden" }
+
+// The names of this machine, with any port or none
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/i
 
 const TYPES: Readonly<Record<string, string>> = {
   html: "text/html; charset=utf-8",
@@ -48,9 +53,13 @@ export async function respond(url: string, dir: string, chosen?: string): Promis
   }
 }
 
+// Node would answer a request without a Host header with status 400 by itself, so it is told to let it through
 export const reportServer = (dir: string, chosen?: string) =>
-  createServer((request, response) => {
-    void respond(request.url ?? "/", dir, chosen).then(({ status, type, body }) =>
+  createServer({ requireHostHeader: false }, (request, response) => {
+    const answer = LOCAL_HOST.test(request.headers.host ?? "")
+      ? respond(request.url ?? "/", dir, chosen)
+      : Promise.resolve(FORBIDDEN)
+    void answer.then(({ status, type, body }) =>
       response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" }).end(body),
     )
   })
