@@ -89,7 +89,7 @@ describe("steam generation panel", () => {
   })
 
   it("turns the start-up flow from 0 to 30 kg/s in steps of 0.1", () => {
-    show({ startUpFeedSetting: 5.3 })
+    show({ startUpFeedMode: "manual", startUpFeedSetting: 5.3 })
     expect(text("Flow set")).toBe("5.3 kg/s")
     const flow = screen.getByRole("slider", { name: "Start-up flow knob" })
     expect(flow.getAttribute("aria-valuemin")).toBe("0")
@@ -99,6 +99,20 @@ describe("steam generation panel", () => {
     expect(send.mock.calls.map(([command]) => command)).toEqual([
       { type: "setStartUpFeedFlow", flow: 5.4, held: true },
       { type: "releaseStartUpFeedKnob" },
+    ])
+  })
+
+  it("has the start-up flow in automatic with a line for its knob", () => {
+    show()
+    const plate = within(screen.getByRole("region", { name: "Start-up feed pump" }))
+    expect(plate.getByRole("button", { name: "Automatic" }).getAttribute("aria-pressed")).toBe("true")
+    expect(plate.getByText("Level control holds the programmed level")).toBeTruthy()
+    expect(plate.queryByRole("slider")).toBeNull()
+    fireEvent.click(plate.getByRole("button", { name: "Manual" }))
+    fireEvent.click(plate.getByRole("button", { name: "Automatic" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "setStartUpFeedMode", mode: "manual" },
+      { type: "setStartUpFeedMode", mode: "automatic" },
     ])
   })
 

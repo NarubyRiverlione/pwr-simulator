@@ -88,9 +88,8 @@ const HEAT_UP = (
       ["3", "Cooling water and vacuum on", "Condenser below 150 mbar"],
       ["4", "Condensate pump, heating on", "Deaerator at 105 °C"],
       ["5", "RHR off", "Coolant average starts to rise"],
-      ["6", "Level: start-up feed pump", "Steam generator level 33 %"],
+      ["6", "Start-up feed pump ON", "Steam generator level 33 %"],
       ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
-      ["8", "Start-up flow = steam flow", "About 5 kg/s, level steady"],
     ]}
     marked="5"
   />

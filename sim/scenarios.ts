@@ -2,7 +2,7 @@
  * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
  * `pnpm sim <name>` draws them (ADR 0009). Where steam is made the operator also holds the level of the steam
  * generators (ADR 0015), but for the scenarios in which the feedwater is lost. Every scripted operator takes the
- * feedwater valve from level control first; a scenario without an operator leaves it in automatic (ADR 0016).
+ * feedwater valve and the start-up flow from level control first; a scenario without an operator leaves it in automatic (ADR 0016).
  */
 import {
   approach,

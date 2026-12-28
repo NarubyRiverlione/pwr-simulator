@@ -103,7 +103,7 @@ _Avoid_: Auxiliary feedwater pump, which names a safety system
 The valve that sets how much water of the feed pumps goes into the steam generators. In automatic level control moves it; in manual it holds the opening the operator asks for.
 
 **Level control**:
-What holds the steam generator level at its programmed level, by asking for a flow of feedwater from the steam flow and from how far the level is off. It works through the feedwater valve in automatic.
+What holds the steam generator level at its programmed level, by asking for a flow of feedwater from the steam flow and from how far the level is off. It works through the feedwater valve and the start-up feed pump, each in automatic.
 _Avoid_: Feedwater control
 
 **High pressure heater**:

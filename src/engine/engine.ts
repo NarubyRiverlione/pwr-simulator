@@ -18,6 +18,7 @@ import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
 import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
+import type { StartUpFeedMode } from "./startUpFeedPump.ts"
 import type { ScramId, Readings } from "./protection/scrams.ts"
 import { createRodDrive } from "./rods/drive.ts"
 import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
@@ -59,6 +60,7 @@ export type Command =
   // kg/s. Held while the knob turns, as for the bypass
   | { readonly type: "setStartUpFeedFlow"; readonly flow: number; readonly held?: boolean }
   | { readonly type: "releaseStartUpFeedKnob" }
+  | { readonly type: "setStartUpFeedMode"; readonly mode: StartUpFeedMode }
   // Percent open. Held while the knob turns
   | { readonly type: "setFeedwaterValveOpening"; readonly percent: number; readonly held?: boolean }
   | { readonly type: "releaseFeedwaterKnob" }
@@ -438,6 +440,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "releaseFeedwaterKnob":
         primary.releaseFeedwaterKnob()
         return OK
+      case "setStartUpFeedMode":
+        primary.switchStartUpFeedMode(command.mode)
+        return noted(OK)
       case "setFeedwaterValveMode":
         primary.switchFeedwaterValveMode(command.mode)
         return noted(OK)

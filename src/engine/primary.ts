@@ -45,8 +45,8 @@ import { createPressurizer } from "./pressurizer.ts"
 import type { PressurizerReadout } from "./pressurizer.ts"
 import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
-import { createStartUpFeedPump } from "./startUpFeedPump.ts"
-import type { StartUpFeedReadout } from "./startUpFeedPump.ts"
+import { createStartUpFeedPump, START_UP_FEED_MOST } from "./startUpFeedPump.ts"
+import type { StartUpFeedMode, StartUpFeedReadout } from "./startUpFeedPump.ts"
 import { createSteamGenerator, steamGeneratorConductance } from "./steamGenerator.ts"
 import type { SteamGeneratorReadout } from "./steamGenerator.ts"
 import {
@@ -261,6 +261,15 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   // The saturation table ends where the water data does, so no pressure or temperature can make this fail
   const marginToBoiling = () => atPressure(pressurizer.pressure()).temperature - loop.core
 
+  // kg/s through the feedwater valve, with these kg/s the deaerator has
+  const mainFlow = (fed: number) => Math.min(feedwaterValve.demand(), feedPumps.capacity(), fed)
+
+  // A switch to automatic starts from the present flow
+  const startFromPresent = (current: string, next: string) => {
+    if (next === "automatic" && current !== next)
+      levelControl.startFrom(steamGenerator.readout().feedwaterFlow)
+  }
+
   const demandPercent = () => {
     const demand = bypass.demand()
     return demand === null ? null : demand * 100
@@ -320,22 +329,33 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       // The condensate pumps pass what the hotwell holds, the deaerator valve first and reject with the rest. The
       // feed pumps draw on the deaerator, and the start-up feed pump on the storage tank
       const capacity = condensatePumps.capacity()
-      const beside = Math.min(startUpFeedPump.demand(), hotwell.stock(dt))
-      const source = Math.min(hotwell.available(condensed, dt, beside), capacity)
-      // Level control asks for one flow; in automatic the valve gives what the start-up feed pump leaves of it
+      // In automatic the pump's setting is that of the step before, until level control has asked
+      const held = Math.min(startUpFeedPump.demand(), hotwell.stock(dt))
+      const source = Math.min(hotwell.available(condensed, dt, held), capacity)
+      // Level control asks for one flow; each path in automatic gives what the other leaves of it
       const fed = deaerator.available(source, dt)
+      const byHandBeside = startUpFeedPump.mode() === "manual" ? held : 0
+      const least = byHandBeside + (feedwaterValve.mode() === "manual" ? mainFlow(fed) : 0)
+      const valveRoom =
+        feedwaterValve.mode() === "automatic" ? Math.min(FEEDWATER_VALVE_FLOW, feedPumps.capacity(), fed) : 0
+      const pumpRoom =
+        startUpFeedPump.mode() === "automatic" && startUpFeedPump.running()
+          ? Math.min(START_UP_FEED_MOST, hotwell.stock(dt))
+          : 0
       const asked = levelControl.step(
         {
           steam: bypassed + released,
           level: steamGenerator.level(),
           programmed: steamGenerator.programmed(),
-          least: beside,
-          most: beside + Math.min(FEEDWATER_VALVE_FLOW, feedPumps.capacity(), fed),
+          least,
+          most: least + valveRoom + pumpRoom,
         },
         dt,
       )
-      feedwaterValve.step(asked - beside, feedPumps.capacity() > 0, dt)
-      const main = Math.min(feedwaterValve.demand(), feedPumps.capacity(), fed)
+      feedwaterValve.step(asked - byHandBeside, feedPumps.capacity() > 0, dt)
+      const main = mainFlow(fed)
+      startUpFeedPump.step(asked - main)
+      const beside = Math.min(startUpFeedPump.demand(), hotwell.stock(dt))
       heater.step(bypassed + released, dt)
       feedTemperature = heater.outlet(deaerator.temperature())
       const enthalpy = tabledFeedwaterEnthalpy(feedTemperature)
@@ -426,10 +446,12 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     setFeedwaterValveOpening: feedwaterValve.setOpening,
     releaseFeedwaterKnob: feedwaterValve.release,
     switchFeedwaterValveMode: (mode: FeedwaterValveMode) => {
-      // A switch to automatic starts from the present flow
-      if (mode === "automatic" && feedwaterValve.mode() !== mode)
-        levelControl.startFrom(steamGenerator.readout().feedwaterFlow)
+      startFromPresent(feedwaterValve.mode(), mode)
       feedwaterValve.setMode(mode)
+    },
+    switchStartUpFeedMode: (mode: StartUpFeedMode) => {
+      startFromPresent(startUpFeedPump.mode(), mode)
+      startUpFeedPump.setMode(mode)
     },
     switchVacuumPump: (pump: number, position: VacuumSwitch) => condenser.switchVacuumPump(pump, position),
     vacuumSwitch: condenser.vacuumSwitch,

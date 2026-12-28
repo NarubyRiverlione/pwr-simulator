@@ -109,6 +109,7 @@ describe("feedwater valve in automatic", () => {
   it("gives what is asked less what the start-up feed pump gives by hand", () => {
     const engine = createEngine("power-10")
     const commands: Command[] = [
+      { type: "setStartUpFeedMode", mode: "manual" },
       { type: "setStartUpFeedFlow", flow: 30 },
       { type: "switchStartUpFeedPump", on: true },
     ]
@@ -165,5 +166,92 @@ describe("feedwater valve in automatic", () => {
     expect(highest).toBeLessThan(60)
     expect([...warned].filter((id) => id.startsWith("steam-generator"))).toEqual([])
     expect(Math.abs(down.steamGeneratorLevel - down.programmedLevel)).toBeLessThan(1)
+  })
+})
+
+const flowMode = (engine: Engine, next: "automatic" | "manual") =>
+  engine.send({ type: "setStartUpFeedMode", mode: next })
+
+describe("start-up flow in automatic", () => {
+  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as PresetId[])(
+    "is how %s starts",
+    (preset) => expect(createEngine(preset).snapshot().startUpFeedMode).toBe("automatic"),
+  )
+
+  it("refuses the knob", () => {
+    const engine = createEngine("hot-standby")
+    expect(engine.send({ type: "setStartUpFeedFlow", flow: 10 })).toEqual({
+      ok: false,
+      reason: "Start-up feed flow refused: the flow is in automatic",
+    })
+  })
+
+  it.each(["hot-standby", "power-1"] as PresetId[])(
+    "keeps %s untouched within 1 %% of its program for an hour",
+    (preset) => {
+      let off = 0
+      const engine = createEngine(preset)
+      const final = run(engine, HOUR, (now) => {
+        off = Math.max(off, Math.abs(now.steamGeneratorLevel - now.programmedLevel))
+      })
+      expect(off).toBeLessThan(1)
+      expect(final.startUpFeedFlow).toBeCloseTo(final.steamFlow, 0)
+      expect(final.startUpFeedSetting).toBeCloseTo(final.startUpFeedFlow, 6)
+    },
+  )
+
+  it("is taken over by a feed pump started at 1 %", () => {
+    const engine = createEngine("power-1")
+    run(engine, 60)
+    engine.send({ type: "switchFeedPump", pump: 0, on: true })
+    let off = 0
+    const later = run(engine, HOUR / 2, (now) => {
+      off = Math.max(off, Math.abs(now.steamGeneratorLevel - now.programmedLevel))
+    })
+    expect(later.startUpFeedPump).toBe(true)
+    expect(later.startUpFeedFlow).toBe(0)
+    expect(later.startUpFeedSetting).toBe(0)
+    // More than the start-up feed pump gave: the warmer water of the deaerator makes more steam
+    expect(later.feedPumpFlow).toBeCloseTo(later.steamFlow, 0)
+    expect(off).toBeLessThan(1)
+  })
+
+  it("gives what the feed pumps cannot, up to 30 kg/s", () => {
+    const engine = createEngine("power-10")
+    engine.send({ type: "switchStartUpFeedPump", on: true })
+    expect(run(engine, 60).startUpFeedFlow).toBe(0)
+    engine.send({ type: "switchFeedPump", pump: 0, on: false })
+    expect(run(engine, 1).startUpFeedFlow).toBe(30)
+  })
+
+  it("gives what is asked less what the valve gives by hand", () => {
+    const engine = createEngine("power-1")
+    engine.send({ type: "switchFeedPump", pump: 0, on: true })
+    mode(engine, "manual")
+    engine.send({ type: "setFeedwaterValveOpening", percent: 0.1 })
+    const later = run(engine, HOUR / 2)
+    expect(later.startUpFeedFlow).toBeGreaterThan(0)
+    expect(later.startUpFeedFlow + later.feedPumpFlow).toBeCloseTo(later.steamFlow, 0)
+  })
+
+  it("keeps the flow at a switch to manual, and starts from the present flow at one back", () => {
+    const engine = createEngine("hot-standby")
+    const start = run(engine, 10)
+    flowMode(engine, "manual")
+    expect(run(engine, 1).startUpFeedSetting).toBe(start.startUpFeedSetting)
+    engine.send({ type: "setStartUpFeedFlow", flow: 12 })
+    run(engine, 1)
+    flowMode(engine, "automatic")
+    engine.step()
+    expect(engine.snapshot().startUpFeedFlow).toBeCloseTo(12, 1)
+    const log = engine.snapshot().log.map(({ text }) => text)
+    expect(log).toContain("Start-up feed flow manual")
+    expect(log).toContain("Start-up feed flow automatic")
+  })
+
+  it("is set to nothing while the pump is off", () => {
+    const engine = createEngine("hot-standby")
+    engine.send({ type: "switchStartUpFeedPump", on: false })
+    expect(run(engine, 1).startUpFeedSetting).toBe(0)
   })
 })

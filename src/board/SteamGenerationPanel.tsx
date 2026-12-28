@@ -1,6 +1,6 @@
 /**
  * The steam generation panel (ADR 0015) in four columns: steam and the steam generators with their level, marked with the
- * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, each with its knob; the bypass valve with the room on
+ * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, its flow automatic or manual, each with its knob in manual; the bypass valve with the room on
  * the bypass; and the steam relief valve. The turbine speed and valve are placeholders (ADR 0013).
  */
 import { START_UP_FEED_MOST } from "../engine/index.ts"
@@ -135,17 +135,33 @@ export function SteamGenerationPanel({
           <div className="readings">
             <Reading name="Flow set" value={set} />
           </div>
-          <Knob
-            label="Start-up flow knob"
-            value={snapshot.startUpFeedSetting}
-            text={set}
-            min={0}
-            max={START_UP_FEED_MOST}
-            step={0.1}
-            rate={FLOW_RATE}
-            onChange={(flow) => send({ type: "setStartUpFeedFlow", flow, held: true })}
-            onRelease={() => send({ type: "releaseStartUpFeedKnob" })}
-          />
+          <div role="group" aria-label="Flow" className="controls">
+            {MODES.map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={snapshot.startUpFeedMode === mode}
+                onClick={() => send({ type: "setStartUpFeedMode", mode })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {snapshot.startUpFeedMode === "automatic" ? (
+            <p className="note">Level control holds the programmed level</p>
+          ) : (
+            <Knob
+              label="Start-up flow knob"
+              value={snapshot.startUpFeedSetting}
+              text={set}
+              min={0}
+              max={START_UP_FEED_MOST}
+              step={0.1}
+              rate={FLOW_RATE}
+              onChange={(flow) => send({ type: "setStartUpFeedFlow", flow, held: true })}
+              onRelease={() => send({ type: "releaseStartUpFeedKnob" })}
+            />
+          )}
         </section>
       </div>
       <div className="plate-column">
