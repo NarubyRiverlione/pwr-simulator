@@ -11,6 +11,8 @@ What the owner still has to check or decide about finished work. The tickets the
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q121.1** The reference card "Heat-up" stays at eight steps, as more do not fit on the page "Primary loop". To make room for the two feedwater steps, the cooling water and vacuum pumps became one step ("Cooling water and vacuum on"), and so did the condensate pump and the deaerator heating. The check "Cooling water flow 51.5 m³/s" went. Is that fine?
+- **Q133.1** The annunciator tile "Condenser pressure high" fits in three lines. Is that fine?
+- **Q133.2** The secondary overview reads "Feedwater flow" twice since `6da3cfe`. Are both wanted?
 
 ## To check per ticket
 
@@ -422,6 +424,21 @@ Good to know:
 - The test "warms with the loop" in `steamGenerator.test.ts` once timed out at 30 s under coverage.
 - The overview test that failed on `dev` since `6da3cfe` is fixed in its own commit, `203c7d9`.
 - CRAP above 6: `Scale` 8.
+
+### #133 Pages "Steam generation" and "Secondary loop"
+
+- Both pages at 1920 and 1280 px on the Mac.
+- "Steam generation": the bypass column is 1.2 times as wide as the others, unlike the prototype. With four equal columns the page scrolled to 770 px in headless Chromium.
+
+Good to know:
+
+- "Secondary loop" ends at 697.6 px of 720, and at 700 px with the header of cold shutdown.
+- A bookmark on `#secondary` now opens the new "Secondary loop"; `#feedwater` and `#condenser` open the primary overview.
+- With "Heat-up" open at 720 px the card lies over the title of "Feed pumps"; its buttons are free.
+- A few entries in this file were reworded, as a plain rename made no sense for the page that is gone. Older entries still describe the old layout.
+- `docs/plant/bypass-limit.md` still says its card opens to the right of "Room on the bypass"; only the page name was changed.
+- `main.yml` runs `test:unit` and not the `ui` tests, which is how a failing overview test stayed on `dev`.
+- CRAP above 6: `Board` 9, `onKey` 7.
 
 ## Not tested yet
 
