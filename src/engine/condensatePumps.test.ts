@@ -60,6 +60,8 @@ describe("condensate pumps", () => {
 
   it("leave the feed pumps to their trip while none runs, and with one the deaerator fills again", () => {
     const engine = createEngine("power-10")
+    // So that nothing feeds once the trip has stopped the feed pumps
+    engine.send({ type: "switchStartUpFeedPump", position: "off" })
     engine.send({ type: "switchCondensatePump", pump: 0, on: false })
     // The deaerator carries the feedwater for about 26 minutes
     expect(run(engine, 60)).toMatchObject({ deaeratorFlow: 0 })
@@ -78,6 +80,8 @@ describe("condensate pumps", () => {
   it("never let the deaerator valve, also while the deaerator runs low, above what they pass", () => {
     // At full load one pump cannot keep up, and the deaerator trips the feed pumps within about 4 minutes
     const engine = createEngine("power-100")
+    // So that nothing feeds once the trip has stopped the feed pumps
+    engine.send({ type: "switchStartUpFeedPump", position: "off" })
     engine.send({ type: "switchCondensatePump", pump: 1, on: false })
     for (let second = 0; second < 360; second++) {
       expect(run(engine, 1).deaeratorFlow).toBeLessThanOrEqual(HALF)
@@ -88,6 +92,8 @@ describe("condensate pumps", () => {
   it("give nothing from an empty hotwell, and the deaerator stays low", () => {
     // The steam all goes to the atmosphere, and the hotwell is not made up
     const engine = createEngine("power-10")
+    // So that nothing feeds once the trip has stopped the feed pumps
+    engine.send({ type: "switchStartUpFeedPump", position: "off" })
     engine.send({ type: "switchHotwellValve", valve: "makeup", position: "shut" })
     engine.send({ type: "setBypassMode", mode: "manual" })
     engine.send({ type: "setBypassOpening", percent: 0 })

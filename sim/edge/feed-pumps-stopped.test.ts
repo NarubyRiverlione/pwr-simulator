@@ -4,7 +4,7 @@ import { FEED_STOPPED_AT } from "../operators.ts"
 import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
-describe("edge: the feed pumps stopped at 10 % power", () => {
+describe("edge: the feed pumps stopped at 10 % power with the start-up feed pump off", () => {
   it("lets the level fall, warns, scrams, and ends with the steam generators dry", () => {
     let before: Snapshot | undefined
     let warned: Snapshot | undefined
@@ -14,7 +14,10 @@ describe("edge: the feed pumps stopped at 10 % power", () => {
       if (s.plantTime === FEED_STOPPED_AT) before = s
       if (s.alarms.some(({ id }) => id === "steam-generator-low")) warned ??= s
       if (s.scram !== null) scrammed ??= s
-      if (s.plantTime > FEED_STOPPED_AT) expect(s.feedwaterFlow).toBe(0)
+      if (s.plantTime > FEED_STOPPED_AT) {
+        expect(s.startUpFeedSwitch).toBe("off")
+        expect(s.feedwaterFlow).toBe(0)
+      }
     })
 
     const full = before as Snapshot

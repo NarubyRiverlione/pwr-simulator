@@ -124,7 +124,7 @@ const onTheKnob = (value: number, most: number) => Math.min(Math.max(Math.round(
 function feedByStartUp(snapshot: Snapshot, send: Send, flow: number) {
   const set = onTheKnob(flow, START_UP_FEED_MOST)
   if (snapshot.startUpFeedSetting !== set) send({ type: "setStartUpFeedFlow", flow: set })
-  if (!snapshot.startUpFeedPump && set > 0) send({ type: "switchStartUpFeedPump", on: true })
+  if (!snapshot.startUpFeedPump && set > 0) send({ type: "switchStartUpFeedPump", position: "on" })
 }
 
 // Takes the feedwater valve and the start-up flow from level control, where they are
@@ -156,7 +156,7 @@ export const holdLevel: Operate = (snapshot, send) => {
   const onValve = snapshot.feedwaterValveOpening > 0
   if (wanted > (onValve ? TO_START_UP : TO_FEED_PUMPS)) {
     if (!snapshot.feedPumps.includes(true)) send({ type: "switchFeedPump", pump: 0, on: true })
-    if (snapshot.startUpFeedPump) send({ type: "switchStartUpFeedPump", on: false })
+    if (snapshot.startUpFeedPump) send({ type: "switchStartUpFeedPump", position: "off" })
     // The valve by how far the flow is from what is wanted
     const more = ((wanted - snapshot.feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
     setValve(snapshot, send, snapshot.feedwaterValveOpening + more)
@@ -510,8 +510,10 @@ export const tripAllPumps: Operate = (snapshot, send) => {
 // Plant time at which the feed pumps are stopped
 export const FEED_STOPPED_AT = 60
 
+// With the start-up feed pump off, so that nothing takes over
 export const stopFeedPumps: Operate = (snapshot, send) => {
   if (snapshot.plantTime !== FEED_STOPPED_AT) return
+  send({ type: "switchStartUpFeedPump", position: "off" })
   for (const pump of snapshot.feedPumps.keys()) send({ type: "switchFeedPump", pump, on: false })
 }
 

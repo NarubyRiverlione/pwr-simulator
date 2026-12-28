@@ -1,7 +1,8 @@
 /**
  * The start-up feed pump, electric, from the condensate storage tank straight to the steam generators, past the deaerator
- * and the heater, so that its water is as cold as the tank (ADR 0015). It is on or off, and its flow is automatic or manual
- * (ADR 0016): in automatic it takes what level control asks and the other path does not give, in manual it is set with a
+ * and the heater, so that its water is as cold as the tank (ADR 0015). Its switch is off, standby or on (ADR 0016): on standby
+ * it starts when the feedwater is lost and then runs until the operator switches it, so its switch and whether it runs are
+ * two things. Its flow is automatic or manual: in automatic it takes what level control asks and the other path does not give, in manual it is set with a
  * knob. What it gives is asked of it at every step, so that the tank and the steam generators can give less.
  */
 import { createKnobLog } from "./knobLog.ts"
@@ -14,32 +15,71 @@ const NOTHING = 1e-9
 
 export type StartUpFeedMode = "automatic" | "manual"
 
+export type StartUpFeedSwitch = "off" | "standby" | "on"
+
+// What may start it, or ask for its automatic flow
+export type StartUpFeedWatch = {
+  // Steam generator level below that of the low level scram
+  readonly levelLow: boolean
+  // The trip on deaerator level has just stopped a running feed pump
+  readonly feedPumpsLost: boolean
+  // The trip on high level stands
+  readonly levelHigh: boolean
+}
+
 export type StartUpFeedReadout = {
+  // Whether it runs: on, or started from standby
   readonly startUpFeedPump: boolean
+  readonly startUpFeedSwitch: StartUpFeedSwitch
   // kg/s set: on the knob whether the pump runs or not, in automatic by level control
   readonly startUpFeedSetting: number
   readonly startUpFeedMode: StartUpFeedMode
 }
 
-// Takes whether it runs and the kg/s set at the start, which need not be on a step of the knob
+// Takes its switch and the kg/s set at the start, which need not be on a step of the knob
 export function createStartUpFeedPump(
-  on: boolean,
+  initial: StartUpFeedSwitch,
   record: (text: string) => void = () => undefined,
   start = 0,
 ) {
-  let running = on
+  let position = initial
+  // Started from standby
+  let started = false
+  let wasLow = false
+  const running = () => position === "on" || started
   let setting = start
   let mode: StartUpFeedMode = "automatic"
   const log = createKnobLog(record)
   const settingNow = () => setting
 
   return {
-    switch: (next: boolean) => {
-      running = next
+    switch: (next: StartUpFeedSwitch) => {
+      // Choosing the position it is in leaves a pump started from standby running
+      if (next === position) return
+      position = next
+      started = false
     },
-    running: () => running,
+    position: () => position,
+    running,
+    // The trip on high level: a running pump stops and stands by
+    trip: () => {
+      if (!running()) return
+      position = "standby"
+      started = false
+    },
+    // Says whether its flow has to go to automatic: at a start from standby, and as the level of a running pump drops low
+    watch: ({ levelLow, feedPumpsLost, levelHigh }: StartUpFeedWatch): boolean => {
+      const dropped = levelLow && !wasLow
+      wasLow = levelLow
+      if (levelHigh) return false
+      if (position !== "standby" || started) return dropped && running()
+      if (!(levelLow || feedPumpsLost)) return false
+      started = true
+      record("Start-up feed pump started from standby")
+      return true
+    },
     // kg/s it asks of the tank
-    demand: () => (running ? setting : 0),
+    demand: () => (running() ? setting : 0),
     mode: () => mode,
     // The setting stays where it is at a switch
     setMode: (next: StartUpFeedMode) => {
@@ -51,7 +91,7 @@ export function createStartUpFeedPump(
     // In automatic, takes the kg/s left for it, as far as it can give; a stopped pump is set to nothing
     step: (left: number) => {
       if (mode !== "automatic") return
-      setting = running && left > NOTHING ? Math.min(left, START_UP_FEED_MOST) : 0
+      setting = running() && left > NOTHING ? Math.min(left, START_UP_FEED_MOST) : 0
     },
     // Answers with a refusal reason, or null when accepted. Held means the knob is still turning
     setFlow: (flow: number, held = false): string | null => {
@@ -66,7 +106,8 @@ export function createStartUpFeedPump(
     },
     release: log.release,
     readout: (): StartUpFeedReadout => ({
-      startUpFeedPump: running,
+      startUpFeedPump: running(),
+      startUpFeedSwitch: position,
       startUpFeedSetting: setting,
       startUpFeedMode: mode,
     }),

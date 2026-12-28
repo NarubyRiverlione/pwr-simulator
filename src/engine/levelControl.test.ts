@@ -111,7 +111,7 @@ describe("feedwater valve in automatic", () => {
     const commands: Command[] = [
       { type: "setStartUpFeedMode", mode: "manual" },
       { type: "setStartUpFeedFlow", flow: 30 },
-      { type: "switchStartUpFeedPump", on: true },
+      { type: "switchStartUpFeedPump", position: "on" },
     ]
     for (const command of commands) engine.send(command)
     const later = run(engine, HOUR / 2)
@@ -218,7 +218,7 @@ describe("start-up flow in automatic", () => {
 
   it("gives what the feed pumps cannot, up to 30 kg/s", () => {
     const engine = createEngine("power-10")
-    engine.send({ type: "switchStartUpFeedPump", on: true })
+    engine.send({ type: "switchStartUpFeedPump", position: "on" })
     expect(run(engine, 60).startUpFeedFlow).toBe(0)
     engine.send({ type: "switchFeedPump", pump: 0, on: false })
     expect(run(engine, 1).startUpFeedFlow).toBe(30)
@@ -251,7 +251,7 @@ describe("start-up flow in automatic", () => {
 
   it("is set to nothing while the pump is off", () => {
     const engine = createEngine("hot-standby")
-    engine.send({ type: "switchStartUpFeedPump", on: false })
+    engine.send({ type: "switchStartUpFeedPump", position: "off" })
     expect(run(engine, 1).startUpFeedSetting).toBe(0)
   })
 })

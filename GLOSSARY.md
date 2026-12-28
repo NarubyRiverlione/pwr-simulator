@@ -96,7 +96,7 @@ A pump that sends water from the deaerator to the steam generators.
 _Avoid_: Main feedwater pump
 
 **Start-up feed pump**:
-The small pump that feeds the steam generators from the condensate storage tank.
+The small pump that feeds the steam generators from the condensate storage tank. Its switch is OFF, STANDBY or ON; on standby it starts by itself when the feedwater is lost.
 _Avoid_: Auxiliary feedwater pump, which names a safety system
 
 **Feedwater valve**:

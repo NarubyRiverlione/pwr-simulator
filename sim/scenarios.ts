@@ -291,12 +291,16 @@ export const SCENARIOS = {
       operate: byHand(stopCondensatePumps),
     },
   ),
-  "feed-pumps-stopped": named("feed-pumps-stopped", "Edge: the feed pumps stopped at 10 % power", {
-    preset: "power-10",
-    // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
-    seconds: 8100,
-    operate: byHand(stopFeedPumps),
-  }),
+  "feed-pumps-stopped": named(
+    "feed-pumps-stopped",
+    "Edge: the feed pumps stopped at 10 % power, the start-up feed pump off",
+    {
+      preset: "power-10",
+      // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
+      seconds: 8100,
+      operate: byHand(stopFeedPumps),
+    },
+  ),
   "feedwater-left-open": named(
     "feedwater-left-open",
     "Edge: the feedwater valve left open by hand at 10 % power",

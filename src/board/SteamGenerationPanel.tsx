@@ -17,6 +17,8 @@ import { Scale } from "./Scale.tsx"
 import { SteamReliefControl } from "./SteamReliefControl.tsx"
 import { MODES } from "./valveControls.ts"
 
+const POSITIONS = ["off", "standby", "on"] as const
+
 // Change per second with the knob turned fully: of the start-up flow in kg/s and of the valve in percent (A)
 const FLOW_RATE = 5 // (A)
 const VALVE_RATE = 2 // (A)
@@ -120,15 +122,15 @@ export function SteamGenerationPanel({
         <section aria-label="Start-up feed pump" className="plate">
           <h2>Start-up feed pump</h2>
           <div role="group" aria-label="Pump" className="controls pump-row">
-            <span>Pump</span>
             <Lamp name="Start-up feed pump lamp" lit={snapshot.startUpFeedPump} state={["Running", "Off"]} />
-            {[false, true].map((on) => (
+            {POSITIONS.map((position) => (
               <button
-                key={String(on)}
+                key={position}
                 type="button"
-                onClick={() => send({ type: "switchStartUpFeedPump", on })}
+                aria-pressed={snapshot.startUpFeedSwitch === position}
+                onClick={() => send({ type: "switchStartUpFeedPump", position })}
               >
-                {on ? "ON" : "OFF"}
+                {position.toUpperCase()}
               </button>
             ))}
           </div>

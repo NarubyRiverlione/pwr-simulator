@@ -83,8 +83,8 @@ describe("steam generation panel", () => {
     fireEvent.click(plate.getByRole("button", { name: "ON" }))
     fireEvent.click(plate.getByRole("button", { name: "OFF" }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
-      { type: "switchStartUpFeedPump", on: true },
-      { type: "switchStartUpFeedPump", on: false },
+      { type: "switchStartUpFeedPump", position: "on" },
+      { type: "switchStartUpFeedPump", position: "off" },
     ])
     expect(screen.queryByLabelText("Storage tank")).toBeNull()
   })

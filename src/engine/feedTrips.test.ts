@@ -27,7 +27,10 @@ const send = (engine: Engine, ...commands: Command[]) => commands.map((command) 
 const refused = (reason: string) => ({ ok: false, reason })
 
 const feedPump = (pump: number, on: boolean): Command => ({ type: "switchFeedPump", pump, on })
-const startUp = (on: boolean): Command => ({ type: "switchStartUpFeedPump", on })
+const startUp = (on: boolean): Command => ({
+  type: "switchStartUpFeedPump",
+  position: on ? "on" : "off",
+})
 const valve = (percent: number): Command => ({ type: "setFeedwaterValveOpening", percent })
 const MANUAL: Command = { type: "setFeedwaterValveMode", mode: "manual" }
 
@@ -93,6 +96,7 @@ describe("the trip on high steam generator level", () => {
     expect(now.steamGeneratorLevel).toBeGreaterThan(69)
     expect(now.feedPumps).toEqual([false, false])
     expect(now.startUpFeedPump).toBe(false)
+    expect(now.startUpFeedSwitch).toBe("standby")
     expect(now.feedwaterValveOpening).toBe(0)
     expect(alarm(now)?.cause).toBe("steam generator level high")
     expect(now.log.map(({ text }) => text)).toContain("Alarm: Feed pumps tripped: steam generator level high")
