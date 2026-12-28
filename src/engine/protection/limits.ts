@@ -5,7 +5,7 @@
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
  * table either. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
- * protection, and that of the condenser pressure shows its bands also while it is not watched.
+ * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
 import { TANK_VOLUME } from "../hotwell.ts"
@@ -21,6 +21,7 @@ export type Gauge =
   | "marginToBoiling"
   | "period"
   | "deltaT"
+  | "steamGeneratorLevel"
 
 // The reading a gauge shows: the intermediate range reads the reactor power, on its own scale
 export const readingOf = (gauge: Gauge) => (gauge === "intermediateRange" ? "power" : gauge)
@@ -114,6 +115,8 @@ export const LIMITS = {
   // K
   marginLowScram: scram("marginToBoiling", "below", 8), // (A)
   marginLowAlarm: alarm("marginToBoiling", "below", 15, { clearsAt: 16 }), // (A)
+  // Percent of the narrow range
+  levelLowScram: scram("steamGeneratorLevel", "below", 11.5),
   // K: 109 %, 103 % and 102 % of delta T at full power. A real setpoint varies with coolant temperature, this one is fixed
   deltaTScram: scram("deltaT", "above", 1.09 * FULL_POWER_DELTA_T), // (A)
   deltaTAlarm: alarm("deltaT", "above", 1.03 * FULL_POWER_DELTA_T, {
@@ -186,17 +189,18 @@ export const steamGeneratorLevelHigh = (level: number, on: boolean) => holds(STE
 
 export type SteamGeneratorZone = {
   readonly gauge: "steamGeneratorLevel"
-  readonly level: "alarm"
+  readonly level: "alarm" | "scram"
   readonly side: Limit["side"]
   // Percent of the narrow range
   readonly at: number
 }
 
-// The yellow zones of the steam generator level gauge
+// The zones of the steam generator level gauge: yellow from each warning, red from the scram
 export const STEAM_GENERATOR_ZONES: readonly SteamGeneratorZone[] = [
-  STEAM_GENERATOR_LOW,
-  STEAM_GENERATOR_HIGH,
-].map(({ side, at }) => ({ gauge: "steamGeneratorLevel", level: "alarm", side, at }))
+  { level: "alarm" as const, ...STEAM_GENERATOR_LOW },
+  { level: "alarm" as const, ...STEAM_GENERATOR_HIGH },
+  LIMITS.levelLowScram,
+].map(({ level, side, at }) => ({ gauge: "steamGeneratorLevel", level, side, at }))
 
 // Percent of the hotwell
 const HOTWELL_LOW: Setpoint = { side: "below", at: 30, clearsAt: 32 } // (A)

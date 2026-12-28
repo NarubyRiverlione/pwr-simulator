@@ -232,6 +232,7 @@ const WARNS: Readonly<
     alarm: ({ alarms }) => alarms.includes("delta-t-high"),
     scram: ({ scram }) => scram === "overpower delta T",
   },
+  steamGeneratorLevel: { scram: ({ scram }) => scram === "steam generator level low" },
   period: {
     alarm: ({ alarms }) => alarms.includes("short-period"),
     scram: ({ scram }) => scram === "short period",
@@ -361,10 +362,11 @@ describe("steam generator level", () => {
     expect(warns(cleared, true)).toBe(false)
   })
 
-  it("gives the yellow zones of its gauge", () => {
-    expect(STEAM_GENERATOR_ZONES.map(({ side, at }) => [side, at])).toEqual([
-      ["below", 25],
-      ["above", 60],
+  it("gives the yellow and red zones of its gauge", () => {
+    expect(STEAM_GENERATOR_ZONES.map(({ level, side, at }) => [level, side, at])).toEqual([
+      ["alarm", "below", 25],
+      ["alarm", "above", 60],
+      ["scram", "below", 11.5],
     ])
   })
 })

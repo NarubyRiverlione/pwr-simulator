@@ -1,6 +1,6 @@
 # Protections follow a Westinghouse plant, and a session ends where the model stops being true
 
-Scrams, their setpoints and the hand-operated startup blocks follow a Westinghouse four-loop plant (`docs/research/reference-plant.md`; the full list is in issue #8). Level scrams are left out because the pressurizer and steam generator levels are automatic. Three things are deliberately different:
+Scrams, their setpoints and the hand-operated startup blocks follow a Westinghouse four-loop plant (`docs/research/reference-plant.md`; the full list is in issue #8). The pressurizer level scram is left out, as that level is automatic. Three things are deliberately different:
 
 - A short reactor period blocks rod withdrawal at 30 s and scrams at 15 s. A real plant trips on how fast flux changes; period is what the operator reads here.
 - Rod withdrawal is blocked below 288 °C average coolant temperature, shutdown banks included, because without boron control the moderator coefficient of a cold core is positive. A scram during heat-up therefore inserts nothing.
@@ -8,6 +8,8 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 - One scram reset, possible once all rods are in and no scram condition is true, with no separate relatching.
 
 **Overpower delta T.** The scram "overpower delta T" trips when the hot leg is more than 109 % of delta T at full power above the cold leg, and the warning "Delta T high" comes on at 103 %, both (A). It guards the fuel against too much power, as the trip of that name in a Westinghouse plant does, and here also against too much power for the flow: below 10 % power the "coolant flow low" scram is off. It is always watched and has no startup block. A real setpoint varies with coolant temperature; this one is fixed. Delta T at full power is what the engine gives at full power and full flow, 32.7 K at the start of the 100 % preset, so the warning is at about 33.7 K and the scram at about 35.6 K. The ticket (#89) expected 36 and 38 K, from an estimate of 35 K at full power.
+
+**Steam generator level low.** The scram trips below 11.5 % of the narrow range, is always watched and has no startup block ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md), [research](../research/control-and-protection.md)). The scram reset is refused while the level is still below it. The level shrinks further after the scram and may read 0 % for a quarter of an hour.
 
 The relief and safety valves of the pressurizer act on their own and never stick, and so do the steam relief and safety valves ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Their alarms are "Pressurizer relief or safety valve open", "Steam relief valve open" and "Steam safety valve open".
 

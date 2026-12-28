@@ -64,6 +64,7 @@ export type ScramId =
   | "flow-low"
   | "margin-low"
   | "overpower-delta-t"
+  | "level-low"
 
 export type Scram = {
   readonly id: ScramId
@@ -110,6 +111,7 @@ export const SCRAMS: readonly Scram[] = [
   { id: "flow-low", name: "coolant flow low", ...on("flowLowScram") },
   { id: "margin-low", name: "margin to boiling low", ...on("marginLowScram") },
   { id: "overpower-delta-t", name: "overpower delta T", ...on("deltaTScram") },
+  { id: "level-low", name: "steam generator level low", ...on("levelLowScram") },
 ]
 
 // The scrams the operator can block during startup

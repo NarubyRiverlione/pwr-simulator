@@ -117,6 +117,7 @@ const SCRAM_LIMITS = (
         ["Coolant flow low", "below 90 %", "above 10 % power", "no"],
         ["Margin to boiling low", "below 8 K", "always", "no"],
         ["Overpower delta T", "above 35.6 K", "always", "no"],
+        ["Steam generator level low", "below 11.5 %", "always", "no"],
       ]}
     />
     <p>A scram block comes off by itself when power falls back to its block point.</p>

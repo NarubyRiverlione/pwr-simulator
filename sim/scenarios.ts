@@ -273,9 +273,9 @@ export const SCENARIOS = {
   ),
   "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
     preset: "power-10",
-    // Hotwell and deaerator empty after about two hours and twenty minutes; the steam generators then boil down until
-    // the session ends, dry
-    seconds: 8790,
+    // Hotwell and deaerator empty after about two hours and twenty minutes; the level then scrams the reactor, and the
+    // steam generators boil down on until the session ends, dry
+    seconds: 9300,
     operate: holding(drainCondensate),
   }),
   "condensate-pumps-stopped": named(
@@ -290,8 +290,8 @@ export const SCENARIOS = {
   ),
   "feed-pumps-stopped": named("feed-pumps-stopped", "Edge: the feed pumps stopped at 10 % power", {
     preset: "power-10",
-    // The steam generators are dry after about 20 minutes
-    seconds: 1800,
+    // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
+    seconds: 8100,
     operate: stopFeedPumps,
   }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {

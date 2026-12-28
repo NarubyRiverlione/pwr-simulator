@@ -104,6 +104,7 @@ export const PANELS: readonly Panel[] = [
   {
     title: "Steam generator level",
     unit: "%",
+    gauge: "steamGeneratorLevel",
     series: [
       series("steamGeneratorLevel", "Level", (s) => s.steamGeneratorLevel),
       series("programmedLevel", "Programmed level", (s) => s.programmedLevel),

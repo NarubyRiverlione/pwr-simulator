@@ -61,6 +61,7 @@ describe("secondary loop panel", () => {
     expect([...scale.querySelectorAll("[data-at]")].map((band) => band.getAttribute("data-at"))).toEqual([
       "25",
       "60",
+      "11.5",
     ])
   })
 

@@ -44,6 +44,7 @@ const UNITS: Record<Gauge, string> = {
   flow: "%",
   marginToBoiling: "K",
   deltaT: "K",
+  steamGeneratorLevel: "%",
   coolantAverage: "°C",
 }
 // As the card writes numbers: thousands apart by a space, one decimal at most

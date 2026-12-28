@@ -16,6 +16,7 @@ Every scram with its limit, the withdrawal blocks and the scram reset. ADR 0007 
 | Coolant flow low              | below 90 %               | above 10 % power | no                                       |
 | Margin to boiling low         | below 8 K                | always           | no                                       |
 | Overpower delta T             | above 35.6 K             | always           | no                                       |
+| Steam generator level low     | below 11.5 %             | always           | no                                       |
 
 A scram block comes off by itself when power falls back to its block point.
 

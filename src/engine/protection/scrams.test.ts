@@ -44,3 +44,27 @@ describe("short period scram", () => {
     expect(protection.snapshot(calm).scram).toBe(cause)
   })
 })
+
+describe("steam generator level low scram", () => {
+  const low = { ...calm, steamGeneratorLevel: 11.4 }
+
+  it("is always watched, below 11.5 %", () => {
+    const at = (steamGeneratorLevel: number) => {
+      const protection = createProtection([], () => undefined)
+      protection.update({ ...calm, power: 0, steamGeneratorLevel }, false)
+      return protection.snapshot(calm).scram
+    }
+    expect(at(11.5)).toBeNull()
+    expect(at(11.4)).toBe("steam generator level low")
+  })
+
+  it("refuses the reset until the level is back, naming itself", () => {
+    const protection = createProtection([], () => undefined)
+    protection.update(low, false)
+    expect(protection.reset(true, low)).toEqual({
+      ok: false,
+      reason: "Scram reset refused: steam generator level low",
+    })
+    expect(protection.reset(true, { ...calm, steamGeneratorLevel: 11.5 })).toEqual({ ok: true })
+  })
+})

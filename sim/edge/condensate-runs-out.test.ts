@@ -36,6 +36,8 @@ describe("edge: the hotwell and the storage tank run empty", () => {
     expect(final.steamWater.held).toBeGreaterThan(55_000)
     expect(final.condensate.lost).toBeGreaterThan(1_900_000)
     // Ends as dry, with less than a quarter of the 220 t of water of no load, and by no other limit
+    // The level scrams the reactor on the way down
+    expect(final.scram).toBe("steam generator level low")
     expect(final.end?.limit).toBe("dry")
     expect(final.end?.value).toBeLessThan(55)
     expect(final.end?.value).toBeGreaterThan(54.9)

@@ -24,7 +24,6 @@ type SteamGauge =
   | "bypassOpening"
   | "steamReliefOpening"
   | "condenserPressure"
-  | "steamGeneratorLevel"
   | "hotwellLevel"
   | "storageTank"
   | "deaeratorLevel"
@@ -39,8 +38,7 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   steamReliefOpening: { min: 0, max: 100 },
   // mbar, over decades up to about the atmosphere
   condenserPressure: { min: 10, max: 1000, log: true },
-  // Percent, percent, m³ and percent
-  steamGeneratorLevel: { min: 0, max: 100 },
+  // Percent, m³ and percent
   hotwellLevel: { min: 0, max: 100 },
   storageTank: { min: 0, max: TANK_VOLUME },
   deaeratorLevel: { min: 0, max: 100 },
@@ -54,6 +52,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   // K (A)
   deltaT: { min: 0, max: 50 },
   marginToBoiling: { min: 0, max: 200 },
+  // Percent of the narrow range
+  steamGeneratorLevel: { min: 0, max: 100 },
   period: { min: 5, max: 1000, log: true },
 }
 

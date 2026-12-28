@@ -4,6 +4,7 @@ import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { atPressure } from "./saturation.ts"
 import { feedwaterEnthalpy, feedwaterTemperature, steamFlowFor } from "./feedwater.ts"
+import { FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 import { createSteamGenerator, feedwaterAdmitted, levelAt, programmedLevelAt } from "./steamGenerator.ts"
 import { saturationPressure } from "./water/index.ts"
 
@@ -95,6 +96,10 @@ describe("hot presets", () => {
     const engine = createEngine("power-10")
     run(engine, 60)
     engine.send({ type: "setBypassSetpoint", bar: 74 })
+    // The valve set once to the steam flow of the lower setpoint, about 213 kg/s, or the level drains to the scram
+    const { feedwaterValveOpening, feedPumpFlow } = engine.snapshot()
+    const percent = feedwaterValveOpening + ((213 - feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
+    engine.send({ type: "setFeedwaterValveOpening", percent: Math.round(percent * 10) / 10 })
     let last = engine.snapshot().steamPressure
     let direction = -1
     let turns = 0
@@ -110,6 +115,7 @@ describe("hot presets", () => {
     }
     // Down to the setpoint, once past it and back
     expect(turns).toBeLessThanOrEqual(2)
+    expect(engine.snapshot().scram).toBeNull()
     const { steamPressure, steamFlow, feedwaterTemperature: temperature } = engine.snapshot()
     expect(steamPressure).toBeCloseTo(74, 2)
     expect(temperature).toBeCloseTo(feedwaterTemperature(steamFlow), 3)

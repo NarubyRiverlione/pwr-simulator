@@ -5,13 +5,15 @@ import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
 describe("edge: the feed pumps stopped at 10 % power", () => {
-  it("lets the level fall, warns, and ends with the steam generators dry", () => {
+  it("lets the level fall, warns, scrams, and ends with the steam generators dry", () => {
     let before: Snapshot | undefined
     let warned: Snapshot | undefined
+    let scrammed: Snapshot | undefined
     // The water and energy balances are checked by the runner at every second
     const { final } = runScenario(SCENARIOS["feed-pumps-stopped"], undefined, (s) => {
       if (s.plantTime === FEED_STOPPED_AT) before = s
       if (s.alarms.some(({ id }) => id === "steam-generator-low")) warned ??= s
+      if (s.scram !== null) scrammed ??= s
       if (s.plantTime > FEED_STOPPED_AT) expect(s.feedwaterFlow).toBe(0)
     })
 
@@ -20,8 +22,12 @@ describe("edge: the feed pumps stopped at 10 % power", () => {
     expect(low.plantTime).toBeGreaterThan(FEED_STOPPED_AT)
     expect(low.steamGeneratorLevel).toBeLessThan(25)
     expect(low.steamGeneratorLevel).toBeLessThan(full.steamGeneratorLevel)
+    const tripped = scrammed as Snapshot
+    expect(tripped.scram).toBe("steam generator level low")
+    expect(tripped.plantTime).toBeGreaterThan(low.plantTime)
+    expect(tripped.steamGeneratorLevel).toBeLessThan(11.5)
     expect(final.end).toMatchObject({ limit: "dry" })
-    expect(final.end?.time).toBeGreaterThan(low.plantTime)
+    expect(final.end?.time).toBeGreaterThan(tripped.plantTime)
     expect(final.log.map(({ text }) => text)).toContain("Alarm: Steam generator level low")
-  }, 30_000)
+  }, 120_000)
 })
