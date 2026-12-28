@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { configDefaults, defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
-import { version } from "./package.json" with { type: "json" }
+import packageJson from "./package.json" with { type: "json" }
 
 const UI_TESTS: string[] = ["src/App.test.tsx", "src/board/**/*.test.tsx"]
 
@@ -20,7 +20,7 @@ export default defineConfig({
   // The app is published to GitHub Pages under the repository name
   base: "/pwr-simulator/",
   // Shown in the header, to tell builds apart (ADR 0017)
-  define: { __BUILD__: JSON.stringify(`${version} (${commit()})`) },
+  define: { __BUILD__: JSON.stringify(`${packageJson.version} (${commit()})`) },
   plugins: [react()],
   // Never reachable from the network
   server: { host: "localhost" },
