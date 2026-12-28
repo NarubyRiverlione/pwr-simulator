@@ -47,7 +47,7 @@ Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warni
 | 1 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | Nice to have | ready-for-agent |  |  |  |
 | 2 | [#134](https://github.com/NarubyRiverlione/pwr-simulator/issues/134) Report server: refuse requests for another host name | Nice to have | ready-for-agent |  |  |  |
 | 3 | [#138](https://github.com/NarubyRiverlione/pwr-simulator/issues/138) UI finetuning of the board | M2.4 Control and protection | needs-info |  |  |  |
-| 4 | [#139](https://github.com/NarubyRiverlione/pwr-simulator/issues/139) Operating procedure on the board, with a chapter per preset | M2.5 Complete run | needs-triage |  |  |  |
+| 4 | [#139](https://github.com/NarubyRiverlione/pwr-simulator/issues/139) Operating procedure on the board, with a chapter per preset | M2.5 Complete run | ready-for-agent |  |  |  |
 | 5 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
 | 6 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
 | 7 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
