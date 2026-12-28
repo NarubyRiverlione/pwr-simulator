@@ -71,15 +71,35 @@ An unsigned download gives "Windows protected your PC". The player chooses "Run 
 
 ## 6. The PoC
 
-**Starts from** `origin/test`, on the local branch `poc/electron`. It is thrown away afterwards; only this document goes to `dev`.
+Tracked in [issue 136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136). It starts after M2.4. It is thrown away afterwards; only this document goes to `dev`.
 
-1. Write the main process and package two unsigned zips: Mac (Apple Silicon) and Windows (x64).
-2. Mac: check the board at 1280 and 1920 px, the horn, and that plant time follows the clock.
-3. Minimise and cover the window, and see whether plant time stands still.
-4. Mark the Mac zip as downloaded and note the exact warning.
-5. **Owner:** start the Windows zip on a real Windows machine, and note the warning and the same checks.
+### Setup
+
+The commands below are **untested**: the PoC has to prove them. Correct them here when they turn out different.
+
+1. Make a worktree of its own, so that the owner's checkout stays as it is: `git fetch && git worktree add -b poc/electron <path> origin/test`, then `pnpm install` in it. Never push the branch.
+2. Make `desktop/` with its own `package.json`, and `electron` and `@electron/packager` as exact dev dependencies. Install with `pnpm install --ignore-workspace` in that folder, or pnpm takes it for a part of the root project. If Electron's own download is skipped, allow its build script there.
+3. Commit first, so that the version in the header has no `+`. Then build the web app and copy it: `pnpm build:itch && cp -R dist desktop/app`.
+4. Write the main process as in section 2: `app://` serving `desktop/app`, one window, all safe defaults left on.
+
+### Steps
+
+1. **Package** both, in `desktop/`:
+   - Mac: `pnpm exec electron-packager . "PWR Simulator" --platform=darwin --arch=arm64 --out=out`
+   - Windows: the same with `--platform=win32 --arch=x64`
+   - Zip the Mac app with `ditto -c -k --keepParent <app> <zip>`, which keeps links and permissions.
+2. **Mac:** check the board at 1280 and 1920 px, the horn, that plant time follows the clock, and that the header shows the same version and commit as `git log` (ADR 0017).
+3. **Hidden window:** minimise it and cover it, and see whether plant time stands still.
+4. **Warning on a Mac:** mark the zip as downloaded, `xattr -w com.apple.quarantine "0081;00000000;Safari;" <zip>`. Unpack it by double-clicking in Finder, as `unzip` drops the mark. Start the app and note the exact warning, and whether "Open Anyway" helps.
+5. **Owner:** start the Windows zip on a real Windows machine. Note the warning, and do the checks of steps 2 and 3.
 
 **Left out:** signing, installers, automatic updates, CI, a real icon, uploading.
+
+### Finish
+
+1. Fill in section 7, correct section 8 and the "expected" remarks, and push this document to `dev`.
+2. The owner decides whether to go ahead and answers the open questions.
+3. Delete the branch and the worktree once the owner agrees.
 
 ## 7. Results
 
@@ -93,6 +113,7 @@ Not run yet.
 | Packaging time | | |
 | Warning at first start | | |
 | Board at 1280 and 1920 px | | |
+| Version and commit in the header | | |
 | Plant time when minimised or covered | | |
 | Faults found | | |
 
