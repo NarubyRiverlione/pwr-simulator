@@ -11,6 +11,7 @@ const gap = (e: SecondaryEnergy) =>
 // A power preset with its core held at this part of full power, without the reactor
 function atPower(part: number, seconds: number) {
   const loop = createPrimaryLoop(PRESETS["power-10"])
+  loop.switchFeedwaterValveMode("manual")
   for (let i = 0; i < seconds * 10; i++) {
     // Every ten seconds the valve takes what the steam asks, and more or less for the level, as an operator would
     if (i % 100 === 0) {

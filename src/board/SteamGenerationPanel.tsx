@@ -1,6 +1,6 @@
 /**
  * The steam generation panel (ADR 0015) in four columns: steam and the steam generators with their level, marked with the
- * programmed level; the feedwater valve and the start-up feed pump, each with its knob; the bypass valve with the room on
+ * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, each with its knob; the bypass valve with the room on
  * the bypass; and the steam relief valve. The turbine speed and valve are placeholders (ADR 0013).
  */
 import { START_UP_FEED_MOST } from "../engine/index.ts"
@@ -15,6 +15,7 @@ import { CardDialog, CardToggle } from "./ReferenceCard.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 import { SteamReliefControl } from "./SteamReliefControl.tsx"
+import { MODES } from "./valveControls.ts"
 
 // Change per second with the knob turned fully: of the start-up flow in kg/s and of the valve in percent (A)
 const FLOW_RATE = 5 // (A)
@@ -88,17 +89,33 @@ export function SteamGenerationPanel({
           <div className="readings">
             <Reading name="Valve opening" value={opening} />
           </div>
-          <Knob
-            label="Feedwater valve knob"
-            value={snapshot.feedwaterValveOpening}
-            text={opening}
-            min={0}
-            max={100}
-            step={0.1}
-            rate={VALVE_RATE}
-            onChange={(value) => send({ type: "setFeedwaterValveOpening", percent: value, held: true })}
-            onRelease={() => send({ type: "releaseFeedwaterKnob" })}
-          />
+          <div className="controls">
+            {MODES.map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={snapshot.feedwaterValveMode === mode}
+                onClick={() => send({ type: "setFeedwaterValveMode", mode })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {snapshot.feedwaterValveMode === "automatic" ? (
+            <p className="note">Level control holds the programmed level</p>
+          ) : (
+            <Knob
+              label="Feedwater valve knob"
+              value={snapshot.feedwaterValveOpening}
+              text={opening}
+              min={0}
+              max={100}
+              step={0.1}
+              rate={VALVE_RATE}
+              onChange={(value) => send({ type: "setFeedwaterValveOpening", percent: value, held: true })}
+              onRelease={() => send({ type: "releaseFeedwaterKnob" })}
+            />
+          )}
         </section>
         <section aria-label="Start-up feed pump" className="plate">
           <h2>Start-up feed pump</h2>

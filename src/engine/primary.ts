@@ -1,6 +1,6 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
@@ -24,9 +24,10 @@ import {
 import { createFeedPumps } from "./feedPumps.ts"
 import type { FeedPumpsReadout } from "./feedPumps.ts"
 import { createFeedwaterValve, FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
-import type { FeedwaterValveReadout } from "./feedwaterValve.ts"
+import type { FeedwaterValveMode, FeedwaterValveReadout } from "./feedwaterValve.ts"
 import { createHotwell, TANK_TEMPERATURE, WATER_HEAT } from "./hotwell.ts"
 import type { HotwellReadout, HotwellValve, ValveSwitch } from "./hotwell.ts"
+import { createLevelControl } from "./levelControl.ts"
 import {
   coolantAverage,
   flowTarget,
@@ -227,6 +228,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const startUpFeedPump = createStartUpFeedPump(start.startUpFeedPump, record, bySmallPump)
   const feedwaterValve = createFeedwaterValve((byValve / FEEDWATER_VALVE_FLOW) * 100, record)
   let startUpFeedFlow = bySmallPump
+  const { steamGeneratorLevel, programmedLevel } = steamGenerator.readout()
+  const levelControl = createLevelControl(steamGeneratorLevel, programmedLevel)
   const heater = createHighPressureHeater(leaving)
   const steamValves = createSteamValves(record)
   let loop: LoopState = loopAtRest(
@@ -319,7 +322,20 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const capacity = condensatePumps.capacity()
       const beside = Math.min(startUpFeedPump.demand(), hotwell.stock(dt))
       const source = Math.min(hotwell.available(condensed, dt, beside), capacity)
-      const main = Math.min(feedwaterValve.demand(), feedPumps.capacity(), deaerator.available(source, dt))
+      // Level control asks for one flow; in automatic the valve gives what the start-up feed pump leaves of it
+      const fed = deaerator.available(source, dt)
+      const asked = levelControl.step(
+        {
+          steam: bypassed + released,
+          level: steamGenerator.level(),
+          programmed: steamGenerator.programmed(),
+          least: beside,
+          most: beside + Math.min(FEEDWATER_VALVE_FLOW, feedPumps.capacity(), fed),
+        },
+        dt,
+      )
+      feedwaterValve.step(asked - beside, feedPumps.capacity() > 0, dt)
+      const main = Math.min(feedwaterValve.demand(), feedPumps.capacity(), fed)
       heater.step(bypassed + released, dt)
       feedTemperature = heater.outlet(deaerator.temperature())
       const enthalpy = tabledFeedwaterEnthalpy(feedTemperature)
@@ -409,6 +425,12 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     releaseStartUpFeedKnob: startUpFeedPump.release,
     setFeedwaterValveOpening: feedwaterValve.setOpening,
     releaseFeedwaterKnob: feedwaterValve.release,
+    switchFeedwaterValveMode: (mode: FeedwaterValveMode) => {
+      // A switch to automatic starts from the present flow
+      if (mode === "automatic" && feedwaterValve.mode() !== mode)
+        levelControl.startFrom(steamGenerator.readout().feedwaterFlow)
+      feedwaterValve.setMode(mode)
+    },
     switchVacuumPump: (pump: number, position: VacuumSwitch) => condenser.switchVacuumPump(pump, position),
     vacuumSwitch: condenser.vacuumSwitch,
     switchHotwellValve: (valve: HotwellValve, position: ValveSwitch) => hotwell.switchValve(valve, position),
