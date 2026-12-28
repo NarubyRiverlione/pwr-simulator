@@ -21,8 +21,8 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | --------- | ------ | ------------ | ------------ |
 | [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ✔ done | 21/21 |  |
 | [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | ✔ done | 13/13 |  |
-| [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ◐ tickets closed: close the milestone or draft more ← next | 8/8 |  |
-| [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ◐ in progress | 1/8 | [#127](https://github.com/NarubyRiverlione/pwr-simulator/issues/127) [#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128) [#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129) [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) [#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132) [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133) |
+| [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ✔ done | 8/8 |  |
+| [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ◐ in progress ← next | 1/8 | [#127](https://github.com/NarubyRiverlione/pwr-simulator/issues/127) [#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128) [#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129) [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) [#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132) [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133) |
 | [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | · not drafted | 0/0 |  |
 
 ### Epic 3: Turbine and generator
