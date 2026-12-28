@@ -19,6 +19,8 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q130.4** A second cause while the warning stands does not change the cause shown, as for a scram. Is that right?
 - **Q131.1** A low level puts the flow of the start-up feed pump back to automatic also for a pump started from STANDBY that the operator then took to manual. ADR 0016 names this for ON only. Keep it?
 - **Q131.2** There is no hysteresis at 11.5 %: a level hovering there puts a manual flow back to automatic at each new drop. Keep it?
+- **M2.5** During the complete run: is there too much sitting and waiting? If so, which controls should start in manual instead of automatic: the steam generator level, the bypass, the deaerator, the pressurizer pressure? Epic 3 is by hand from the start (ADR 0012).
+- **M2.6** ([#141](https://github.com/NarubyRiverlione/pwr-simulator/issues/141)) The six questions on the random history at the start, in section 6 of the [xenon research](research/xenon.md).
 
 ## To check per ticket
 

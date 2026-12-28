@@ -11,7 +11,7 @@ Today the secondary side runs itself: the steam generator holds a set pressure, 
 - **The loop comes before the turbine.** With only a bypass valve from the steam generators to the condenser, the water loop closes early and its mass and energy balances can be checked before a turbine complicates them. It is also the order of a real start-up.
 - **The bypass carries only part of full load**, about 40 % of the steam flow, or 44 % of full power in heat ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Above that the pressure rises until the coolant warms and reactor power falls back, with the steam relief valves as the backstop. Full power is therefore out of reach until epic 3.
 - **A stand-in heater warms the feedwater** until turbine extraction steam replaces it in epic 3. Its heat is counted openly in the energy balance.
-- **Every new system has automatic and manual**, automatic by default as pressure control is today, because one person cannot run every system by hand at once. The exception is the feedwater in M2.3, which is manual only until M2.4 adds its control; the deaerator valve is automatic from the start ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
+- **Every new system has automatic and manual**, automatic by default as pressure control is today, because one person cannot run every system by hand at once. Epic 3 turns this round, see there. The exception is the feedwater in M2.3, which is manual only until M2.4 adds its control; the deaerator valve is automatic from the start ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 
 ### Epic 2: secondary loop
 
@@ -27,6 +27,10 @@ Each milestone leaves a working simulator and includes its own part of the board
   _Done when_ the loop runs unattended in automatic, and losing the only running feed pump ends in a scram. _Done_ on 28 December 2026; the scenarios `hold-presets`, `raise-on-level-control` and `feed-pump-lost` show it.
 - **M2.5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
   _Done when_ the owner has done that run on the board.
+- **M2.6, xenon** ([research](../research/xenon.md)): iodine and xenon in the core, and a session that starts with a random history, so that every start-up is different. A hidden URL parameter gives a start without xenon, for tests that can be repeated. The 1/M plot (#58) comes along, as the critical position is no longer known beforehand.
+  _Done when_ the operator can bring the reactor critical and hold its power after a random history, and the published steady values and peaks come out of the engine within 10 %.
+
+Xenon came after the epics at first. On 28 December 2026 the owner moved it here: it gives the operator work that the plant now lacks, and needs no turbine. It is part of the reactor, but gets a number after M2.5 so that the version goes up with it ([ADR 0017](0017-version-number-follows-the-milestones.md)).
 
 #### The page "Condenser"
 
@@ -40,11 +44,27 @@ The feed pumps, the start-up feed pump and the feedwater valve get a page of the
 
 ### Epic 3: turbine and generator
 
-Run-up, synchronising, load and trips, with the bypass taking over when the turbine trips. The real electrical output replaces the estimate, extraction steam replaces the stand-in heater, and full power returns. The main steam isolation valves and the average temperature modes of the bypass come here too. The electrical side is a milestone of its own in this epic. The epic is split into milestones when epic 2 is nearly done.
+Run-up, synchronising, load and trips, with the bypass taking over when the turbine trips. The real electrical output replaces the estimate, extraction steam replaces the stand-in heater, and full power returns. Split into milestones by the owner on 28 December 2026.
+
+**By hand, unless it protects.** Running up, synchronising and loading are done by the operator. Only the speed control of the turbine and what must act within seconds are automatic. The owner found the plant of epic 2 too much sitting and waiting. For the same reason there is **no automatic rod control**: a real plant has it, but here it would take away the main work of the operator.
+
+- **M3.1, turbine run-up:** main steam isolation valves, the turbine valve, a high and a low pressure turbine on wet steam, speed control and the glands. Trips by hand, on overspeed and on low vacuum.
+  _Done when_ the turbine goes from standstill to its rated speed on steam from the reactor and holds it, and a trip hands the steam back to the bypass.
+- **M3.2, generator and load:** synchronising to a grid with a fixed frequency, load up and down, and the electrical output. The reference temperature that follows turbine load is on the board, with a warning when the coolant is too far from it; the operator follows it with rods and boron. A turbine trip above about 50 % power scrams the reactor. The stand-in heater stays.
+  _Done when_ the operator has moved the steam from the bypass to the turbine until the bypass is shut; a trip at low load keeps the reactor running, and one above 50 % scrams it.
+- **M3.3, extraction steam and full power:** the moisture separator and reheater, and feedwater heaters on extraction steam instead of the stand-in. The average temperature modes of the bypass, its limit on low steam generator level, and the scram on steam flow above feedwater flow. A check whether the start-up feed pump is enough after a scram from full power ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
+  _Done when_ 100 % power holds steady with the heat and water balances closed, `hold-power-100` runs again, and the bypass catches a large load drop without a scram.
+- **M3.4, electrical supply:** the plant's own use of power, and its switch between the grid and the generator.
+  _Done when_ the net output is right, and a generator trip moves the pumps to the grid without losing them.
+- **M3.5, complete run:** cold shutdown to 100 % and back as a golden scenario, with the presets, overview, documents and procedure brought up to date.
+  _Done when_ the owner has done that run on the board.
+
+As in epic 2, only the next milestone gets detailed tickets, after its research.
 
 ### After the epics
 
-Xenon follows, as load changes and restarts are what make it matter. Everything that adds realism but no real step or decision to the plant run is nice to have. That includes the six tickets open today: #55, #56, #57, #58, #62 and #68. Boron recovery (#62, #68) is among them because the supplies are large enough to do without it.
+- **Faults:** pumps that fail, valves that stick, loss of the grid with the emergency diesels, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.
+- **Nice to have:** everything that adds realism but no real step or decision to the plant run. That includes #55, #56, #57, #62 and #68. Boron recovery (#62, #68) is among them because the supplies are large enough to do without it. Following the load that the grid asks for is there too: most nuclear plants, Sizewell B included, run at full power all the time.
 
 ## What comes from steamboiler
 
@@ -52,6 +72,8 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 
 ## Considered options
 
+- **Automatic rod control in epic 3:** rejected by the owner, see epic 3.
+- **Load following as a milestone of epic 3:** rejected. It hardly happens in a real plant, and the parts of it that a trip needs are in M3.2 and M3.3.
 - **Turbine before condenser and feedwater:** rejected. The turbine would run on a loop that is not closed, and a real one needs vacuum before it rolls.
 - **One milestone for the whole secondary loop:** rejected. It is too big to keep an overview.
 - **A bypass for 100 % load:** rejected. It would keep full power reachable during epic 2, but take away the limit that gives the turbine its purpose.
@@ -62,12 +84,12 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 
 1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** Answered in [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md).
 2. **Shrink and swell of the steam generator level (M2.3).** Answered in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md): it is in the model, so M2.4 needs steam flow and feedwater flow as well as level.
-3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. The plant's own use of power, and its switch between the grid and the generator, belongs here too. To be chosen when epic 3 is split up.
+3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. The plant's own use of power, and its switch between the grid and the generator, belongs here too. Decided by the owner on 28 December 2026: only the plant's own use and the switch, in M3.4. The diesels, loss of the grid and a grid with its own frequency go to Faults.
 4. **A deaerator (M2.3).** Decided by the owner on 27 December 2026: there is one, as at Sizewell B; its sister plants have none ([research](../research/condenser-and-hotwell.md)). It is a tank with a level and a pressure of its own, between the condensate and the feedwater pumps. It does not replace the feedwater heaters: it works far below the 227 °C of the feedwater. Its size, pressure and heating are in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md). Its trip is in [ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md).
 5. **Vacuum from cold (M2.2).** Answered in [ADR 0014](0014-condenser-vacuum-and-hotwell.md): electric vacuum pumps, which need no steam.
 6. **Auxiliary or startup feedwater (M2.3, M2.4).** After a lost feedwater pump and its scram, decay heat keeps boiling the steam generators dry, and the main pumps are large for the flow at low load. A small separate feedwater path would serve both. Answered in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md): a start-up feed pump, by hand in M2.3. When it starts by itself is in [ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md).
 7. **Pressure on the way down (M2.5).** Without a running reactor coolant pump there is no spray, and auxiliary spray comes only with #56. The cooldown has to keep a pump running until the pressure is down, or the limit has to be documented.
-8. **What else the turbine needs (epic 3).** To be placed when the epic is split up: a moisture separator and reheater between the high and low pressure turbine; a scram on a turbine trip above about 50 % power, as the bypass takes only 40 %; and the reference temperature that follows turbine load, with automatic rod control on it. Values need a source.
+8. **What else the turbine needs (epic 3).** To be placed when the epic is split up: a moisture separator and reheater between the high and low pressure turbine; a scram on a turbine trip above about 50 % power, as the bypass takes only 40 %; and the reference temperature that follows turbine load, with automatic rod control on it. Values need a source. Placed on 28 December 2026: the separator and reheater in M3.3, the scram and the reference temperature in M3.2, and no automatic rod control.
 9. **A flooded hotwell (M2.3).** A full hotwell still takes condensate and reads above 100 %, without a consequence ([ADR 0014](0014-condenser-vacuum-and-hotwell.md)). With the automatic feedwater of M2.2 the excess stays small. With feedwater by hand, up to about 165 t can boil out of the steam generators before the session limit, about 27 % of the hotwell. In a real plant the water would reach the condenser tubes and spoil the vacuum. Answered in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md): no consequence beyond the warning, as no source was found.
 
 ## Consequences
