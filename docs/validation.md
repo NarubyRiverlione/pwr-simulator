@@ -454,6 +454,19 @@ Good to know:
 - The controller gains from the source hold in the engine. No recorded run changed.
 - CRAP above 6: `approachByDilution` 10, `feedCommand` 10, `createPrimaryLoop` 9.
 
+### #129 Start-up feed pump on level control
+
+- Page "Steam generation": the plate "Start-up feed pump" with Automatic and Manual.
+- 1 % power: start a feed pump; the flow changes over by itself.
+- The card "Heat-up", now seven steps, on "Primary loop" and "Secondary loop".
+
+Good to know:
+
+- In automatic with the pump off, "Flow set" reads 0.0 kg/s, so a switch to manual then starts at 0.
+- While the valve travels (5 s), the pump in automatic fills the gap.
+- At 1280 x 720 the open card "Heat-up" still reaches 27 px below the window on "Primary loop".
+- No recorded run changed. CRAP above 6: `feedCommand` 11, `createPrimaryLoop` 9, `step` in `primary.ts` 7.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
