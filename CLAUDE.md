@@ -1,6 +1,6 @@
 # PWR Simulator
 
-Browser only. Version 0.3 (the MVP plus boron) is live at <https://narubyriverlione.github.io/pwr-simulator/>; further work is done ticket by ticket.
+Browser only. The plant up to M2.2 is live at <https://narubyriverlione.github.io/pwr-simulator/>, `dev` is at 0.2.4 (M2.4); further work is done ticket by ticket.
 
 - **Stack** (as in `../steamboiler`, except lint and format): pnpm, Node 24+, React, TypeScript 7, Vite, Vitest, and Biome (`biome.json`) for linting and formatting.
 - **Version**: `0.<epic>.<step>` of the highest closed milestone (`docs/adr/0017`), shown with the commit at the top left of the header. `pnpm roadmap` writes it to `package.json`; never edit it by hand. A pull request to `main` fails when it does not match (`pnpm version:check`). A release gets the tag `v<version>` on its commit on `main`, when the owner asks for the release.
