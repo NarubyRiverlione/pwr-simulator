@@ -100,7 +100,7 @@ for (const address of PAGES) {
     const mark = await box(number)
     for (const part of await parts.all()) {
       const place = await part.boundingBox()
-      if (place !== null) expect(overlaps(mark, place), await part.textContent()).toBe(false)
+      if (place !== null) expect(overlaps(mark, place), (await part.textContent()) ?? "").toBe(false)
     }
   })
 }
