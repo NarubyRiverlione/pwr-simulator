@@ -96,10 +96,16 @@ Decided by the owner on 28 December 2026 in [#125](https://github.com/NarubyRive
 | Old page | New page | What it has |
 | --- | --- | --- |
 | Secondary loop | **Steam generation** | Four columns: steam and the steam generators; the feedwater valve and the start-up feed pump; the bypass; the steam relief valve and the placeholders of the turbine |
-| Condenser | **Secondary loop** | Its three columns, with the feed pumps in that of the deaerator |
+| Condenser | **Secondary loop** | Its three columns, now in rows that line up, with the feed pumps in that of the deaerator |
 | Feedwater | gone | |
 
 - **The operator holds the level from one page:** the level, the flows and both knobs are on "Steam generation". Only starting a feed pump is on the other page.
+- **"Secondary loop" has three rows**, whose plates have the same height:
+  - condenser, hotwell and deaerator;
+  - vacuum pumps, hotwell valves and feedwater;
+  - cooling water pumps, condensate pumps and feed pumps.
+- Only the deaerator is taller than its row; with the feedwater plate it fills the first two.
+- The feedwater plate shows the opening of the feedwater valve beside the feedwater heating, as a reading. Its knob is on "Steam generation".
 - The storage tank and the deaerator level are on "Secondary loop" only.
 - The digits run from 1 to 6. The start-up feed pump and the feedwater valve on the secondary overview open "Steam generation", the feed pumps "Secondary loop".
 - **"Secondary loop" changes its meaning.** In this ADR above, and in older ones, it is the page with the steam and the bypass.
