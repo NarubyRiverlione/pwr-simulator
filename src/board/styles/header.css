@@ -70,6 +70,15 @@ header h1 {
   width: 5.5rem;
 }
 
+/* The build, for the owner and not for the operator: small, and never wider than the title */
+.page-title small {
+  display: block;
+  color: #444;
+  font-size: 0.6rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 /* Takes what the rest of the first header row leaves, so a long message cannot push the row apart */
 .status-lcd {
   flex: 1 1 0;

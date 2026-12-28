@@ -467,6 +467,19 @@ Good to know:
 - At 1280 x 720 the open card "Heat-up" still reaches 27 px below the window on "Primary loop".
 - No recorded run changed. CRAP above 6: `feedCommand` 11, `createPrimaryLoop` 9, `step` in `primary.ts` 7.
 
+### #135 Version number in the header
+
+- Every page: the version and commit under the page title, top left, at both screen sizes.
+- The first pull request to `main`: the check "Version" runs and passes. It has only been run by hand so far.
+
+Good to know:
+
+- The version is now 0.2.3 and goes to 0.2.4 with the first `pnpm roadmap` after M2.4 is closed.
+- `pnpm dev` reads the commit when it starts, so after a commit it shows the old one until a restart.
+- The `+` for uncommitted changes looks at tracked files only.
+- To let the check block a merge, it has to be made required in the settings of `main` on GitHub.
+- CRAP: none above 6.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.

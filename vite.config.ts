@@ -1,12 +1,26 @@
+import { execFileSync } from "node:child_process"
 import { configDefaults, defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
+import { version } from "./package.json" with { type: "json" }
 
 const UI_TESTS: string[] = ["src/App.test.tsx", "src/board/**/*.test.tsx"]
+
+// The short commit, with a + when a tracked file has uncommitted changes. A copy without git still builds
+function commit(): string {
+  try {
+    const describe = ["describe", "--always", "--abbrev=7", "--exclude=*", "--dirty=+"]
+    return execFileSync("git", describe, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim()
+  } catch {
+    return "no commit"
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
   // The app is published to GitHub Pages under the repository name
   base: "/pwr-simulator/",
+  // Shown in the header, to tell builds apart (ADR 0017)
+  define: { __BUILD__: JSON.stringify(`${version} (${commit()})`) },
   plugins: [react()],
   // Never reachable from the network
   server: { host: "localhost" },
@@ -23,7 +37,7 @@ export default defineConfig({
         "**/*.test.{ts,tsx}",
         "**/*.d.ts",
         "src/main.tsx",
-        "scripts/roadmap.ts",
+        "scripts/{roadmap,check-version}.ts",
         "sim/{run,serve,view,operators}.ts",
         "sim/golden/bands.ts",
       ],

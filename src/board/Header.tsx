@@ -41,6 +41,7 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
       </div>
       <div className="page-title">
         <h1>{PAGE_NAMES[page]}</h1>
+        <small title="Version and commit of this build">{__BUILD__}</small>
       </div>
       <StatusLcd status={snapshot.status} />
       <output aria-label="Plant time">{formatPlantTime(snapshot.plantTime)}</output>

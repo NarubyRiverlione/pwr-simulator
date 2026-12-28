@@ -3,6 +3,7 @@
 Browser only. Version 0.3 (the MVP plus boron) is live at <https://narubyriverlione.github.io/pwr-simulator/>; further work is done ticket by ticket.
 
 - **Stack** (as in `../steamboiler`, except lint and format): pnpm, Node 24+, React, TypeScript 7, Vite, Vitest, and Biome (`biome.json`) for linting and formatting.
+- **Version**: `0.<epic>.<step>` of the highest closed milestone (`docs/adr/0017`), shown with the commit at the top left of the header. `pnpm roadmap` writes it to `package.json`; never edit it by hand. A pull request to `main` fails when it does not match (`pnpm version:check`). A release gets the tag `v<version>` on its commit on `main`, when the owner asks for the release.
 - **Layout**: app at the repo root, with `src/` (`engine/` without React, `board/` the operator board), `sim/` (headless `tsx` runner, golden and edge scenarios), `scripts/` (tooling) and `docs/{adr,agents,dev,plant,research}`. A lint rule stops `src/engine/` importing React or the board (ADR 0001).
 - **Deploy**: a push to `main` publishes to GitHub Pages (`.github/workflows/main.yml`: lint, unit tests, build). Vite `base` is `/pwr-simulator/`, so the dev and preview servers serve the app under that path.
 - **Commands**: `pnpm dev`, `build`, `build:itch` (relative paths, zipped to `pwr-itch.zip` for itch.io), `lint` (fixes) / `lint:ci`, `knip` (unused files, dependencies and exports; part of `lint:ci`), `test` (unit and ui tests, with 90 % coverage threshold; no scenarios), `test:unit`, `test:ui`, `test:sim:golden`, `test:sim:edge`, `sim <name>` (run a scenario and write its report), `sim:serve`, `sim:view [name]` (default `approach-to-critical`), `roadmap`, `crap` (runs `test` for fresh coverage, then the CRAP report on `src/`, or on the files given).
@@ -37,7 +38,7 @@ When the owner asks to start dispatching the ready tickets, that request covers 
 - **CRAP report**: before pushing a ticket to `dev`, run the `crap-score-typescript` skill on the files it changed. List them with `git diff --name-only origin/dev...HEAD -- '*.ts' '*.tsx'` and pass the source files as paths, without the tests, `sim/operators.ts` and `sim/golden/bands.ts` (not in the coverage); never use `--changed`, which sees only uncommitted work. Put the scores in a comment on the ticket and list methods above the threshold under Good to know. It never blocks a ticket. Run it as `pnpm crap <files>`, which calls the `@barney-media/crap-typescript` dev dependency, pinned to an exact version; never run it through `npx`, and change the version only when the owner asks.
 - **Validation**: `docs/validation.md` holds what the owner still has to check and decide. A ticket worker ends its report with three lists: Check, Questions, Good to know. The coordinator puts them in that file, and moves an answered question to the ADR, glossary, spec or a new ticket.
 - **`main`**: the default branch. It changes only through a pull request from `test`, when the owner asks for it.
-- **Roadmap**: regenerate and commit `ROADMAP.md` on `dev`. A ticket worker leaves it to the coordinator.
+- **Roadmap**: regenerate and commit `ROADMAP.md`, and `package.json` when the version changed, on `dev`. A ticket worker leaves it to the coordinator.
 
 ## Agent skills
 
