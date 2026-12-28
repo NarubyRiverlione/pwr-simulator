@@ -1,0 +1,29 @@
+# The version in package.json must be that of the milestones before anything goes to main (ADR 0017)
+name: Version
+
+on:
+  pull_request:
+    branches: ["main"]
+
+# Read only: this repo is public, and a pull request runs its own code here
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # The script needs no packages
+      - name: Compare with the milestones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-version.ts

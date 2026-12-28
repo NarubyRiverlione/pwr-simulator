@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { holdLevel } from "../../../sim/operators.ts"
 import { VALVE_ALARM } from "./alarms.ts"
 import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
@@ -30,6 +31,37 @@ function until(engine: Engine, condition: () => boolean) {
     expect(i).toBeLessThan(6000)
     engine.step()
   }
+}
+
+// Readings at which nothing is raised
+const calmReadings = {
+  countRate: 100,
+  period: null,
+  power: 0.00001,
+  coolantAverage: 292,
+  pressure: 155,
+  flow: 100,
+  deltaT: 20,
+  marginToBoiling: 50,
+  pressurizerValveOpen: false,
+  steamReliefValveOpen: false,
+  steamSafetyValveOpen: false,
+  steamGeneratorLevel: 40,
+  deaeratorLevel: 50,
+  feedPumpsTripped: null,
+  hotwellLevel: 50,
+  tankContent: 1700,
+  steamGeneratorHeat: 20,
+  bypassLimit: 40,
+  bypassOpening: 50,
+  bypassMaxOpening: 100,
+  steamPressure: 76.3,
+  bypassSetpoint: 76.3,
+  rodsIn: false,
+  residualHeatRemoval: false,
+  allPumpsRunning: true,
+  condenserPressure: 20,
+  bypassWarmEnough: true,
 }
 
 describe("manual scram and reset", () => {
@@ -186,6 +218,7 @@ function raise(engine: Engine, to: number, blocks: readonly ScramId[], done: () 
     if (reactivity < target - 1 && !rising) engine.send({ type: "moveRods", direction: "out" })
     else if (reactivity > target + 5) engine.send({ type: "moveRods", direction: "in" })
     else engine.send({ type: "releaseRods" })
+    holdLevel(engine.snapshot(), engine.send)
     run(engine, 1)
   }
 }
@@ -402,44 +435,37 @@ describe("pressurizer relief or safety valve alarm", () => {
   it("comes on while a valve is open, and follows the alarm life cycle", () => {
     const came: boolean[] = []
     const protection = createProtection([], () => undefined)
-    const calm = {
-      countRate: 100,
-      period: null,
-      power: 0.00001,
-      coolantAverage: 292,
-      pressure: 155,
-      flow: 100,
-      deltaT: 20,
-      marginToBoiling: 50,
-      pressurizerValveOpen: false,
-      steamReliefValveOpen: false,
-      steamSafetyValveOpen: false,
-      hotwellLevel: 50,
-      tankContent: 1700,
-      steamGeneratorHeat: 20,
-      bypassLimit: 40,
-      bypassOpening: 50,
-      bypassMaxOpening: 100,
-      steamPressure: 76.3,
-      bypassSetpoint: 76.3,
-      rodsIn: false,
-      residualHeatRemoval: false,
-      allPumpsRunning: true,
-      condenserPressure: 20,
-      bypassWarmEnough: true,
-    }
-    const state = () => protection.snapshot(calm).alarms.map((other) => [other.id, other.state])
-    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
+    const state = () => protection.snapshot(calmReadings).alarms.map((other) => [other.id, other.state])
+    came.push(protection.update({ ...calmReadings, pressurizerValveOpen: true }, false))
     expect(state()).toEqual([[VALVE_ALARM, "new"]])
     protection.acknowledge()
-    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
+    came.push(protection.update({ ...calmReadings, pressurizerValveOpen: true }, false))
     expect(state()).toEqual([[VALVE_ALARM, "acknowledged"]])
-    protection.update(calm, false)
+    protection.update(calmReadings, false)
     expect(state()).toEqual([])
-    came.push(protection.update({ ...calm, pressurizerValveOpen: true }, false))
-    protection.update(calm, false)
+    came.push(protection.update({ ...calmReadings, pressurizerValveOpen: true }, false))
+    protection.update(calmReadings, false)
     expect(state()).toEqual([[VALVE_ALARM, "cleared"]])
     expect(came).toEqual([true, false, true])
+  })
+})
+
+describe("steam generator level warnings", () => {
+  it.each([
+    ["steam-generator-low", 24.9, 26.9, 27],
+    ["steam-generator-high", 60.1, 58.1, 58],
+  ] as const)("raises %s as a new warning, held up to its clearing point", (id, past, held, cleared) => {
+    const protection = createProtection(["source-range"], () => undefined)
+    const at = (steamGeneratorLevel: number) => {
+      const came = protection.update({ ...calmReadings, steamGeneratorLevel }, false)
+      return { came, lit: protection.snapshot(calmReadings).alarms.map((alarm) => alarm.id) }
+    }
+    expect(at(40)).toEqual({ came: false, lit: [] })
+    // A new warning is what drops the playback speed to 1×
+    expect(at(past)).toEqual({ came: true, lit: [id] })
+    protection.acknowledge()
+    expect(at(held)).toEqual({ came: false, lit: [id] })
+    expect(at(cleared)).toEqual({ came: false, lit: [] })
   })
 })
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { createEngine } from "./engine.ts"
+import { FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 import { PRESETS } from "./presets.ts"
 import { createPrimaryLoop, type SecondaryEnergy } from "./primary.ts"
 
@@ -10,7 +11,16 @@ const gap = (e: SecondaryEnergy) =>
 // A power preset with its core held at this part of full power, without the reactor
 function atPower(part: number, seconds: number) {
   const loop = createPrimaryLoop(PRESETS["power-10"])
-  for (let i = 0; i < seconds * 10; i++) loop.step(0.1, part * 3411)
+  loop.switchFeedwaterValveMode("manual")
+  for (let i = 0; i < seconds * 10; i++) {
+    // Every ten seconds the valve takes what the steam asks, and more or less for the level, as an operator would
+    if (i % 100 === 0) {
+      const { steamFlow, programmedLevel, steamGeneratorLevel } = loop.readout()
+      const wanted = Math.max(steamFlow + 10 * (programmedLevel - steamGeneratorLevel), 0)
+      loop.setFeedwaterValveOpening((wanted / FEEDWATER_VALVE_FLOW) * 100)
+    }
+    loop.step(0.1, part * 3411)
+  }
   return loop
 }
 

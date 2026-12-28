@@ -85,10 +85,11 @@ const HEAT_UP = (
     rows={[
       ["1", "Pressure control on", "Pressure at 25 bar or more"],
       ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-      ["3", "Start the cooling water pumps", "Cooling water flow 51.5 m³/s"],
-      ["4", "Start the vacuum pumps", "Condenser below 150 mbar"],
+      ["3", "Cooling water and vacuum on", "Condenser below 150 mbar"],
+      ["4", "Condensate pump, heating on", "Deaerator at 105 °C"],
       ["5", "RHR off", "Coolant average starts to rise"],
-      ["6", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
+      ["6", "Start-up feed pump ON", "Steam generator level 33 %"],
+      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
     ]}
     marked="5"
   />
@@ -115,6 +116,7 @@ const SCRAM_LIMITS = (
         ["Coolant flow low", "below 90 %", "above 10 % power", "no"],
         ["Margin to boiling low", "below 8 K", "always", "no"],
         ["Overpower delta T", "above 35.6 K", "always", "no"],
+        ["Steam generator level low", "below 11.5 %", "always", "no"],
       ]}
     />
     <p>A scram block comes off by itself when power falls back to its block point.</p>
@@ -134,7 +136,7 @@ const SCRAM_LIMITS = (
 
 export const CARDS: Readonly<Record<CardId, Card>> = {
   "heat-up": {
-    pages: ["primary", "condenser"],
+    pages: ["primary", "secondary"],
     title: "Heat-up",
     name: "Reference card: heat-up",
     content: HEAT_UP,
@@ -159,7 +161,7 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
     content: BORON_DOSING,
   },
   "bypass-limit": {
-    pages: ["secondary"],
+    pages: ["steam-generation"],
     title: "Bypass limit",
     name: "Reference card: bypass limit",
     content: BYPASS_LIMIT,

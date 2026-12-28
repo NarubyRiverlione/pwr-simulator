@@ -26,6 +26,11 @@ export type Readings = {
   readonly marginToBoiling: number
   // A pressurizer relief or safety valve is open
   readonly pressurizerValveOpen: boolean
+  // Percent of the narrow range
+  readonly steamGeneratorLevel: number
+  readonly deaeratorLevel: number
+  // The cause while the warning of the pump trips stands, otherwise null
+  readonly feedPumpsTripped: string | null
   // Percent of the hotwell, and m³ in the storage tank
   readonly hotwellLevel: number
   readonly tankContent: number
@@ -61,6 +66,7 @@ export type ScramId =
   | "flow-low"
   | "margin-low"
   | "overpower-delta-t"
+  | "level-low"
 
 export type Scram = {
   readonly id: ScramId
@@ -107,6 +113,7 @@ export const SCRAMS: readonly Scram[] = [
   { id: "flow-low", name: "coolant flow low", ...on("flowLowScram") },
   { id: "margin-low", name: "margin to boiling low", ...on("marginLowScram") },
   { id: "overpower-delta-t", name: "overpower delta T", ...on("deltaTScram") },
+  { id: "level-low", name: "steam generator level low", ...on("levelLowScram") },
 ]
 
 // The scrams the operator can block during startup

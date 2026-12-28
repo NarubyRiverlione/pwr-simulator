@@ -1,0 +1,72 @@
+# Gate between dev and test: `test` is the last commit of `dev` that passed the edge scenarios
+name: Edge scenarios
+
+# Never on pull requests: this repo is public, and a job here may write to it
+on:
+  push:
+    branches: ["dev"]
+
+permissions:
+  contents: read
+
+# One run at a time, so that `test` only moves forward. Of the waiting runs only the newest is kept: it covers the others
+concurrency:
+  group: "edge"
+  cancel-in-progress: false
+
+jobs:
+  edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Documents alone need no scenarios. Against `test`, not the previous push: that one may have failed
+      - name: Look for changes other than documents
+        id: changes
+        run: |
+          if git fetch --depth=1 origin test && git diff --quiet FETCH_HEAD HEAD -- ':!*.md'; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The pnpm version comes from packageManager in package.json
+      - name: Setup pnpm
+        if: steps.changes.outputs.code == 'true'
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.changes.outputs.code == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Edge scenarios
+        if: steps.changes.outputs.code == 'true'
+        run: pnpm test:sim:edge
+
+  # Apart from the job above, so that no installed package or test sees the token that can write
+  promote:
+    needs: edge
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Without force GitHub refuses anything but a fast-forward
+      - name: Move test to this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFS: repos/${{ github.repository }}/git/refs
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/branches/test" --silent 2>/dev/null; then
+            gh api -X PATCH "$REFS/heads/test" -f sha="$GITHUB_SHA" -F force=false
+          else
+            gh api -X POST "$REFS" -f ref=refs/heads/test -f sha="$GITHUB_SHA"
+          fi

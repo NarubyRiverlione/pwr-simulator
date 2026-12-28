@@ -1,5 +1,5 @@
 /**
- * Which part of the plant diagram each alarm belongs to, and the lamp state that gives a part. A new alarm
+ * Which part of the plant diagrams each alarm belongs to, and the lamp state that gives a part. A new alarm
  * does not type check until it has a part here. Also which alarms light red; the rest light yellow-orange.
  */
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
@@ -13,6 +13,8 @@ export type Part =
   | "bypass"
   | "condenser"
   | "hotwell"
+  | "deaerator"
+  | "feedPumps"
 
 const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   scram: "reactor",
@@ -31,11 +33,16 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "bypass-at-limit": "bypass",
   "steam-relief-open": "steamGenerator",
   "steam-safety-open": "steamGenerator",
+  "steam-generator-low": "steamGenerator",
+  "steam-generator-high": "steamGenerator",
   "condenser-pressure-high": "condenser",
   "hotwell-low": "hotwell",
   "hotwell-high": "hotwell",
-  // The tank has no part on the diagram
+  // The tank has no lamp of its own (ADR 0015)
   "tank-low": "hotwell",
+  "deaerator-low": "deaerator",
+  "deaerator-high": "deaerator",
+  "feed-pumps-tripped": "feedPumps",
 }
 
 // As serious as a scram. A choice of the board: the engine has no severity

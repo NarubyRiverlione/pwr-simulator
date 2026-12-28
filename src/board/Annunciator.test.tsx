@@ -12,7 +12,12 @@ const lamps = (list: string) =>
   within(screen.getByRole("list", { name: list }))
     .getAllByRole("listitem")
     .map((tile) => [tile.textContent, tile.getAttribute("data-state")])
-const ROWS = ["Reactor warnings", "Primary loop warnings", "Secondary loop warnings", "Condenser warnings"]
+const ROWS = [
+  "Reactor warnings",
+  "Primary loop warnings",
+  "Steam generation warnings",
+  "Secondary loop warnings",
+]
 const panelOpen = () => screen.queryByRole("list", { name: "Reactor warnings" }) !== null
 const tile = (name: RegExp) => screen.getByRole("listitem", { name })
 const board = (changes: Partial<Snapshot> = {}) => <Board snapshot={{ ...base, ...changes }} send={send} />
@@ -61,7 +66,7 @@ describe("Annunciator", () => {
     vi.unstubAllGlobals()
   })
 
-  it.each(["", "#reactor", "#primary", "#secondary"])(
+  it.each(["", "#reactor", "#primary", "#steam-generation"])(
     "has a row of red alarms, All, SCRAM and acknowledge on '%s'",
     (address) => {
       window.location.hash = address
@@ -75,7 +80,7 @@ describe("Annunciator", () => {
     },
   )
 
-  it.each(["", "#reactor", "#primary", "#secondary"])(
+  it.each(["", "#reactor", "#primary", "#steam-generation"])(
     "opens the warnings with All, a row per system, on '%s'",
     (address) => {
       window.location.hash = address
@@ -85,8 +90,22 @@ describe("Annunciator", () => {
       expect(ROWS.map((row) => lamps(row).map(([text]) => text))).toEqual([
         ["Short period", "Coolant cold", "Power high", "Neutrons rising"],
         ["Pressure low", "Pressure high", "Flow low", "Delta T high", "RHR on"],
-        ["Bypass near limit", "Bypass at limit", "Steam relief open"],
-        ["Pressure high", "Hotwell low", "Hotwell high", "Tank low"],
+        [
+          "Bypass near limit",
+          "Bypass at limit",
+          "Steam relief open",
+          "Steam generator low",
+          "Steam generator high",
+        ],
+        [
+          "Condenser pressure high",
+          "Hotwell low",
+          "Hotwell high",
+          "Tank low",
+          "Deaerator low",
+          "Deaerator high",
+          "Feed pumps tripped",
+        ],
       ])
       expect(lamps("Alarms")).toEqual(red())
       fireEvent.click(button("All"))

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { createHotwell, HOTWELL_VOLUME, TANK_TEMPERATURE, TANK_VOLUME, VALVE_FLOW } from "./hotwell.ts"
@@ -23,8 +24,8 @@ const run = (engine: Engine, seconds: number) => {
   return engine.snapshot()
 }
 
-const total = ({ steamWater, condensate }: Snapshot) =>
-  steamWater.held + condensate.hotwell + condensate.tank + condensate.lost
+const total = ({ steamWater, condensate, deaeratorWater }: Snapshot) =>
+  steamWater.held + deaeratorWater + condensate.hotwell + condensate.tank + condensate.lost
 
 describe("hotwell and condensate storage tank", () => {
   it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
@@ -74,6 +75,17 @@ describe("hotwell and condensate storage tank", () => {
     hotwell.step(0, 30, 0, 0, 1)
     expect(hotwell.readout()).toMatchObject({ makeupFlow: 0, rejectFlow: VALVE_FLOW })
     expect(hotwell.position("reject")).toBe("open")
+  })
+
+  it.each([
+    [1000, 300],
+    [120, 120],
+    [0, 0],
+    [-5, 0],
+  ])("rejects no more than the %f kg/s the condensate pumps have left: %f kg/s", (spare, flow) => {
+    const hotwell = createHotwell(30, { hotwell: at(95), tank: TANK / 2 })
+    hotwell.step(0, 30, 0, 0, 1, spare)
+    expect(hotwell.readout().rejectFlow).toBeCloseTo(flow, 6)
   })
 
   it.each([
@@ -197,8 +209,12 @@ describe("hotwell and storage tank warnings", () => {
   }
   const untilWarned = (engine: Engine, id: AlarmId) => {
     let snapshot = engine.snapshot()
-    while (!snapshot.alarms.some((alarm) => alarm.id === id) && snapshot.plantTime < 7200)
-      snapshot = run(engine, 1)
+    while (
+      !snapshot.alarms.some((alarm) => alarm.id === id) &&
+      snapshot.plantTime < 7200 &&
+      snapshot.end === null
+    )
+      snapshot = runHolding(engine, 1)
     return snapshot
   }
 

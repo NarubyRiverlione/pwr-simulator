@@ -10,6 +10,7 @@ import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
 import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
+import type { StartUpFeedSwitch } from "./startUpFeedPump.ts"
 import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure } from "./saturation.ts"
 import { steamGeneratorConductance } from "./steamGenerator.ts"
@@ -48,6 +49,12 @@ export type PlantState = {
   // The pumps of the condenser
   readonly coolingWaterPumps: readonly boolean[]
   readonly vacuumSwitches: readonly VacuumSwitch[]
+  // The pumps between the hotwell and the deaerator
+  readonly condensatePumps: readonly boolean[]
+  readonly deaeratorHeating: boolean
+  // The pumps between the deaerator and the steam generators, and the switch of the one from the storage tank
+  readonly feedPumps: readonly boolean[]
+  readonly startUpFeedSwitch: StartUpFeedSwitch
   readonly residualHeatRemoval: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
@@ -96,6 +103,11 @@ const HOT = {
   pumps: [true, true, true, true],
   coolingWaterPumps: [true, true, true, true],
   vacuumSwitches: ["on", "on", "standby"] as const,
+  condensatePumps: [true, false, false],
+  deaeratorHeating: true,
+  // Up to 1 % the start-up feed pump feeds; its flow, and the opening of the valve above that, follow from the steam
+  feedPumps: [false, false],
+  startUpFeedSwitch: "on" as const,
   residualHeatRemoval: false,
 }
 
@@ -117,6 +129,8 @@ function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
   })
 }
 
+const atFullPower = atPower(100, ["source-range", "intermediate-range", "power-range-low"])
+
 export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   "cold-shutdown": {
     ...COMMON,
@@ -127,6 +141,10 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     pumps: [false, false, false, false],
     coolingWaterPumps: [false, false, false, false],
     vacuumSwitches: ["off", "off", "off"],
+    condensatePumps: [false, false, false],
+    deaeratorHeating: false,
+    feedPumps: [false, false],
+    startUpFeedSwitch: "off",
     residualHeatRemoval: true,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
@@ -139,6 +157,16 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   }),
   // The two other startup scrams can only be blocked above 10 %
   "power-1": atPower(1, ["source-range"]),
-  "power-10": atPower(10, ["source-range"]),
-  "power-100": atPower(100, ["source-range", "intermediate-range", "power-range-low"]),
+  "power-10": {
+    ...atPower(10, ["source-range"]),
+    feedPumps: [true, false],
+    startUpFeedSwitch: "standby",
+  },
+  // Full load takes two condensate pumps and both feed pumps
+  "power-100": {
+    ...atFullPower,
+    condensatePumps: [true, true, false],
+    feedPumps: [true, true],
+    startUpFeedSwitch: "standby",
+  },
 }

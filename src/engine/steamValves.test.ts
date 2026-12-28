@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { feedwaterEnthalpy } from "./feedwater.ts"
 import { createSteamGenerator } from "./steamGenerator.ts"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "./steamValves.ts"
 
@@ -58,9 +59,13 @@ describe("steam relief valves at the atmosphere", () => {
 
   // Starts just above the atmosphere, at 101 °C, without heat and with the MW of pumps and decay heat
   it.each([0, 2, 8])("cool the steam generators down to it and hold it there with %d MW arriving", (heat) => {
-    const generator = createSteamGenerator(101, heat)
+    // At rest at the load of the steam that the heat boils off
+    const generator = createSteamGenerator(101, (heat * 1000) / 2550)
     const valves = openByHand()
-    const step = () => generator.step(heat, valves.step(generator.pressure()), 0.1)
+    // Set by hand to what the heat boils off, from feedwater at its coldest
+    const boiled = (heat * 1000) / 2550
+    const feed = { flow: boiled, enthalpy: feedwaterEnthalpy(boiled) }
+    const step = () => generator.step(heat, valves.step(generator.pressure()), 0.1, feed)
     expect(generator.pressure()).toBeGreaterThan(1.04)
     for (let i = 0; i < 36_000; i++) step()
     const seen = Array.from({ length: 6000 }, () => {
@@ -70,7 +75,8 @@ describe("steam relief valves at the atmosphere", () => {
     const spread = (values: number[]) => Math.max(...values) - Math.min(...values)
     const pressures = seen.map(({ pressure }) => pressure)
     // The board shows 0.1 bar
-    expect(Math.min(...pressures)).toBeGreaterThan(1.013)
+    // Without heat nothing flows, and it settles at about the atmosphere
+    expect(Math.min(...pressures)).toBeGreaterThan(heat === 0 ? 1.012 : 1.013)
     expect(Math.max(...pressures)).toBeLessThan(1.015)
     // The board shows whole kg/s
     expect(spread(seen.map(({ steamFlow }) => steamFlow))).toBeLessThan(0.01)

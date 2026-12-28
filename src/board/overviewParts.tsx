@@ -1,0 +1,123 @@
+/**
+ * What both overviews are drawn with: the diagram with its gradients, the value on an LCD, the alarm lamp, the link
+ * to a page, and the pumps and valves, whose colour shows whether they run or are open.
+ */
+import type { ReactNode } from "react"
+import type { Snapshot } from "../engine/index.ts"
+import { partCritical, partLamp } from "./alarmParts.ts"
+import type { Part } from "./alarmParts.ts"
+import type { Page } from "./pages.ts"
+
+const LCD_WIDTH = 115
+
+export function Diagram({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <svg className="mimic" viewBox="0 0 1440 580">
+      <title>{title}</title>
+      {/* The bezel and shadow of the screens, as on the LCDs of the panels */}
+      <defs>
+        <linearGradient id="lcd-bezel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#55585a" />
+          <stop offset="1" stopColor="#f2f2f2" />
+        </linearGradient>
+        <linearGradient id="lcd-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {children}
+    </svg>
+  )
+}
+
+type ValueProps = {
+  x: number
+  y: number
+  // The name above the LCD, and what tells it apart from others of that name
+  name?: string
+  label?: string
+  width?: number
+  children: string
+}
+
+// A value on its own LCD; clicks pass through to the part underneath
+export function Value({ x, y, name, label = name, width = LCD_WIDTH, children }: ValueProps) {
+  return (
+    <g className="value" role="group" aria-label={label}>
+      {name && (
+        <text className="label" x={x} y={y - 5}>
+          {name}
+        </text>
+      )}
+      <rect className="screen" x={x} y={y} width={width} height={26} rx={3} stroke="url(#lcd-bezel)" />
+      <rect x={x + 1.5} y={y + 1.5} width={width - 3} height={7} fill="url(#lcd-shade)" />
+      <text className="readout" x={x + 8} y={y + 19}>
+        {children}
+      </text>
+    </g>
+  )
+}
+
+type PartLampProps = { part: Part; name: string; x: number; y: number; alarms: Snapshot["alarms"] }
+
+export function PartLamp({ part, name, x, y, alarms }: PartLampProps) {
+  const state = partLamp(part, alarms)
+  const className = partCritical(part, alarms) ? `part-lamp ${state} critical` : `part-lamp ${state}`
+  return (
+    <circle role="img" aria-label={`${name} alarm: ${state}`} className={className} cx={x} cy={y} r={10} />
+  )
+}
+
+export function PartLink({ page, name, children }: { page: Page; name: string; children: ReactNode }) {
+  return (
+    <a className="part" href={`#${page}`} aria-label={name}>
+      {children}
+    </a>
+  )
+}
+
+// Lines of text under each other, centred on x
+export function Name({
+  x,
+  y,
+  lines,
+  className = "name",
+}: {
+  x: number
+  y: number
+  lines: string[]
+  className?: string
+}) {
+  return (
+    <>
+      {lines.map((line, index) => (
+        <text key={line} className={className} x={x} y={y + index * 16}>
+          {line}
+        </text>
+      ))}
+    </>
+  )
+}
+
+type PumpProps = { x: number; y: number; r: number; running: boolean; to: "left" | "right" }
+
+// The centrifugal pump of a process diagram (ISO 10628): a circle with a triangle that points the way the water flows
+export function Pump({ x, y, r, running, to }: PumpProps) {
+  const side = to === "right" ? 1 : -1
+  const back = x - (side * r) / 2
+  const half = (r * Math.sqrt(3)) / 2
+  return (
+    <g className={running ? "pump running" : "pump"}>
+      <circle className="body" cx={x} cy={y} r={r} />
+      <path className="impeller" d={`M${x + side * r} ${y} L${back} ${y - half} V${y + half} Z`} />
+    </g>
+  )
+}
+
+type ValveProps = { x: number; y: number; open: boolean; upright?: boolean }
+
+// A bow tie along the pipe it is in: lying in a level pipe, upright in a vertical one
+export function Valve({ x, y, open, upright }: ValveProps) {
+  const shape = upright ? "l13 -18 h-26 l26 36 h-26 Z" : "l-18 -13 v26 l36 -26 v26 Z"
+  return <path className={open ? "body valve open" : "body valve"} d={`M${x} ${y} ${shape}`} />
+}

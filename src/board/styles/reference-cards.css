@@ -2,14 +2,14 @@
 
 /* Its own layer, so a reference card stays under the session end panel, the header and the event log */
 .reactor-columns,
-.steam-columns,
 .wall,
-.desk {
+.desk,
+.plate-columns {
   position: relative;
   z-index: 0;
 }
 
-.plate:has(> .card-toggle, > .reference-card.heat-up) {
+.plate:has(> .card-toggle, > .reference-card.heat-up, > .reference-card.bypass-limit) {
   position: relative;
 }
 
@@ -57,9 +57,34 @@
   inset: auto calc(100% + 8px) 0 auto;
 }
 
-/* Right of the room on the bypass, level with its lower edge, over the turbine placeholders */
+/* Over the turbine placeholders, so it moves with the height of the relief valve plate above them */
 .reference-card.bypass-limit {
-  inset: auto auto 0 calc(100% + 8px);
+  inset: -8px auto auto -2px;
+  box-sizing: border-box;
+  width: calc(100% + 4px);
+  max-width: 27rem;
+  padding: 3px 10px 5px;
+  font-size: 0.75rem;
+  line-height: 1.15;
+}
+
+/* Low, so that it ends inside a 720 px high window also with the knob of the relief valve above it */
+.reference-card.bypass-limit table {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.reference-card.bypass-limit :is(th, td) {
+  padding-block: 0;
+}
+
+.reference-card.bypass-limit p {
+  margin-top: 3px;
+}
+
+/* The cells wrap where the column of the page is narrow */
+.reference-card.bypass-limit table {
+  white-space: normal;
 }
 
 .reference-card tr.marked {
@@ -116,7 +141,7 @@
   margin: 8px 0 0;
 }
 
-/* Below the last lamps of the pressurizer, or below the vacuum pumps on the page "Condenser" */
+/* Below the last lamps of the pressurizer */
 .reference-card.heat-up {
   inset: auto auto auto -2px;
   margin-top: 2px;
@@ -151,4 +176,23 @@
 .reference-card.heat-up td:last-child {
   width: 16rem;
   white-space: normal;
+}
+
+/* Over the third column of the page "Secondary loop" and no wider, so that the pumps and valves of the other two stay free */
+.plate-columns .reference-card.heat-up {
+  inset: -2px -2px auto auto;
+  box-sizing: border-box;
+  width: calc(100% + 4px);
+  max-width: 34rem;
+  margin: 0;
+}
+
+/* The cells wrap to keep it in that width */
+.plate-columns .reference-card.heat-up table {
+  width: 100%;
+  white-space: normal;
+}
+
+.plate-columns .reference-card.heat-up td:last-child {
+  width: auto;
 }

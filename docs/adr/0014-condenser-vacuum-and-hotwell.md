@@ -2,7 +2,7 @@
 
 **Status: accepted, built in M2.2: the condenser and its temperature and pressure, the four cooling water pumps, the air and the three vacuum pumps, the condenser shut-off on lost cooling water and on condenser pressure, the warning on that pressure, the steam relief valves by hand, the page "Condenser" with a placeholder for the condensate pumps of M2.3, the hotwell and condensate storage tank with makeup and reject and their warnings, the session limit "Steam generators dry", and the feedwater heating with the energy balance of the secondary side.** Changes the bypass and the steam relief valves of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md), and adds a session limit to [ADR 0007](0007-protections-alarms-and-session-limits.md). Values and sources are in [the research](../research/condenser-and-hotwell.md); (A) marks an assumed value.
 
-Until now the bypass steam left the model and matching feedwater appeared. In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
+Until now the bypass steam left the model and matching feedwater appeared. That automatic feedwater stayed in M2.2, drawing on the hotwell; [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) replaced it by the feedwater valve, set by hand (M2.3). In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
 
 ## Condenser
 
@@ -30,16 +30,16 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 - The **hotwell** holds 602 m³ (100 %), with its normal level at 50 %. That the published figure is the full volume is assumed (A).
 - **Makeup** starts at 44 % and is fully open at 17 %. **Reject** starts at 58 % and is fully open at 83 %. These are the levels of the Westinghouse manual, on a scale of 48 inches (A). Each passes 300 kg/s fully open (A), as much as the steam relief valves together.
 - Each has a switch: **AUTO, OPEN, SHUT**. The level is too slow to need a knob.
-- Reject works without a condensate pump until M2.3 brings one.
+- Reject works without a condensate pump until M2.3 brings them; from then on it needs one ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 - Makeup passes nothing into a full hotwell, and reject nothing into a full tank, also with the switch on OPEN (A): the hotwell cannot hold what is in the tank.
-- A full hotwell still takes the condensate, as with reject on SHUT the water has nowhere else to go, and then reads above 100 %. The warning at 70 % comes long before. What a flooded hotwell does to the condenser is an open question for M2.3 ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)).
+- A full hotwell still takes the condensate, as with reject on SHUT the water has nowhere else to go, and then reads above 100 %. The warning at 70 % comes long before. A flooded hotwell has no further consequence ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 - The **condensate storage tank** holds 1700 m³ and starts full. Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
 - The feedwater draws from the hotwell and stops when that is empty.
 - The water has one density, 1000 kg/m³ (A). The hotwell water has one temperature, mixed from the condensate and the makeup, so that the heat balance closes; the tank is at 12 °C (A), as the sea. Real condensers reheat the condensate to saturation, which is left out.
 
 ## Feedwater heating
 
-The feedwater still arrives at the temperature of ADR 0013, but now starts as cold condensate. The heat for that, about 70 MW at 10 % power, 300 MW at 30 % and up to 510 MW with the bypass fully open, has a readout and counts in the energy balance. In M2.3 the stand-in heater takes over this value.
+The feedwater still arrives at the temperature of ADR 0013, but now starts as cold condensate. The heat for that, about 70 MW at 10 % power, 300 MW at 30 % and up to 510 MW with the bypass fully open, has a readout and counts in the energy balance. In M2.3 it becomes the heat of the deaerator and the high pressure heater together ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 
 It is the feedwater flow times the enthalpy of the feedwater, from the water tables at the rated steam pressure, less that of the hotwell water, 4.19 kJ/(kg·K) times its temperature, as the condenser and the hotwell count water. So one enthalpy is used on each side of the heater and the balance closes; the few kJ/kg by which the tables lie above 4.19 × T at 76.3 bar are in the heating.
 
@@ -77,11 +77,11 @@ All yellow, in a new row "Condenser" of the warnings panel. All values are (A):
 
 Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch `prototype/condenser-page`).
 
-- **The page "Condenser" has a wall and a desk**, like the primary loop panel. This replaces the three columns of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md).
+- **The page "Condenser" has a wall and a desk**, like the primary loop panel, until M2.3 gives it three columns ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). This replaces the three columns of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md).
   - **Wall**, five small plates in one row, each with one reading: condenser pressure, condenser temperature, hotwell level, storage tank and feedwater heating. The two levels and the pressure have a gauge scale; that of the pressure is logarithmic.
   - **Desk**, three plates: the cooling water pumps with their flow; the vacuum pumps with the lamp of the condenser shut-off; the hotwell valves, makeup and reject, with their flows. The last one has a placeholder for the condensate pumps.
 - **The page "Secondary loop" keeps its three columns.** The hand control of the steam relief valves is a plate of its own, "Steam relief valve", at the top of the third column beside the bypass valve: the opening with its scale, Automatic and Manual, and the knob in manual. The turbine placeholders move down.
-- **The overview shows the condenser and the hotwell**, not the storage tank, makeup and reject: the page "Condenser" has them. The warning "Storage tank low" lights the lamp of the hotwell.
+- **The overview shows the condenser and the hotwell**, not the storage tank, makeup and reject: the page "Condenser" has them. ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) splits the overview in two and puts them on the secondary one.) The warning "Storage tank low" lights the lamp of the hotwell.
 
 ## Names
 

@@ -4,7 +4,7 @@
  * band. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
  * negative or zero is not a short one, as to the protections, and sits at the long end. The scale of an
  * instrument that is off is grey, with no needle and no bands, and keeps its place. A scale can also be red from the most
- * the equipment can take.
+ * the equipment can take, and have a mark under it for where the value belongs.
  */
 import type {
   BypassHeatZone,
@@ -12,6 +12,7 @@ import type {
   CondenserPressureZone,
   Gauge,
   Limit,
+  SteamGeneratorZone,
   SteamPressureZone,
 } from "../engine/index.ts"
 import { TANK_VOLUME } from "../engine/index.ts"
@@ -25,6 +26,7 @@ type SteamGauge =
   | "condenserPressure"
   | "hotwellLevel"
   | "storageTank"
+  | "deaeratorLevel"
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
@@ -36,9 +38,10 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   steamReliefOpening: { min: 0, max: 100 },
   // mbar, over decades up to about the atmosphere
   condenserPressure: { min: 10, max: 1000, log: true },
-  // Percent and m³
+  // Percent, m³ and percent
   hotwellLevel: { min: 0, max: 100 },
   storageTank: { min: 0, max: TANK_VOLUME },
+  deaeratorLevel: { min: 0, max: 100 },
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A)
   intermediateRange: { min: 1e-6, max: 120, log: true },
@@ -49,6 +52,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   // K (A)
   deltaT: { min: 0, max: 50 },
   marginToBoiling: { min: 0, max: 200 },
+  // Percent of the narrow range
+  steamGeneratorLevel: { min: 0, max: 100 },
   period: { min: 5, max: 1000, log: true },
 }
 
@@ -59,13 +64,22 @@ const DRAWN: readonly Limit["level"][] = ["block", "alarm", "scram"]
 type Props = {
   gauge: Gauge | SteamGauge
   value: number | null
-  limits: readonly (Limit | SteamPressureZone | BypassHeatZone | CondenserPressureZone | CondensateZone)[]
+  limits: readonly (
+    | Limit
+    | SteamPressureZone
+    | BypassHeatZone
+    | CondenserPressureZone
+    | CondensateZone
+    | SteamGeneratorZone
+  )[]
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up
   limit?: number
+  // Where the value belongs now, such as a programmed level
+  mark?: number
 }
 
-export function Scale({ gauge, value, limits, off, limit: most }: Props) {
+export function Scale({ gauge, value, limits, off, limit: most, mark }: Props) {
   const name = `${gauge} scale`
   if (off) return <span className="scale off" role="img" aria-label={name} style={{ display: "block" }} />
   const { min, max, log } = SCALES[gauge]
@@ -100,6 +114,7 @@ export function Scale({ gauge, value, limits, off, limit: most }: Props) {
           style={{ left: `${at(most)}%`, width: `${100 - at(most)}%` }}
         />
       )}
+      {mark !== undefined && <span className="mark" data-at={mark} style={{ left: `${at(mark)}%` }} />}
       <span className="needle" style={{ left: `${at(needle)}%` }} />
     </span>
   )

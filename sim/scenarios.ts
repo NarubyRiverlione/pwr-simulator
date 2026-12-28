@@ -1,8 +1,11 @@
 /**
  * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
- * `pnpm sim <name>` draws them (ADR 0009).
+ * `pnpm sim <name>` draws them (ADR 0009). Level control holds the level of the steam generators (ADR 0016), and where
+ * the start-up feed pump cannot give enough the operator starts a feed pump. Only `level-by-hand` and `feed-hand-over`
+ * hold the level by hand (ADR 0015).
  */
 import {
+  leaveValveOpen,
   approach,
   approachByDilution,
   coolDown,
@@ -10,9 +13,12 @@ import {
   diluteShutDown,
   heatUp,
   heatUpWithoutVacuum,
+  holding,
+  holdLevelAfterLeaving,
   loseAndRestorePressureControl,
   drainCondensate,
   loseCoolingWater,
+  loseFeedPump,
   losePump,
   lowerSetpoint,
   openBypassFar,
@@ -20,15 +26,19 @@ import {
   raise,
   raiseOnNaturalCirculation,
   raisePastBypass,
+  raiseToHandOver,
   scramAndRestart,
   shutBypass,
   startPumps,
+  stopCondensatePumps,
+  stopFeedPumps,
   startUp,
   swapPreset,
   takeMoreSteam,
   tripAllPumps,
   withdrawCold,
   withdrawContinuously,
+  withFeedPump,
 } from "./operators.ts"
 import type { Scenario } from "./scenario.ts"
 
@@ -63,6 +73,13 @@ export const RELIEF_COOL_DOWN_SECONDS = 5 * HOUR
 
 // The steam relief valve opens after about an hour and a quarter; then some twenty minutes to settle
 export const PAST_BYPASS_SECONDS = 6000
+
+// Plant time at which the only feed pump is lost, at about 30 %, and how long the run then goes on
+export const FEED_PUMP_LOST_AT = HOUR
+const FEED_PUMP_LOST_FOR = 2 * HOUR
+
+// About 10 % comes after some twenty minutes, and is then held
+export const HAND_OVER_SECONDS = HOUR / 2
 
 const named = (name: string, description: string, scenario: Scenario): NamedScenario => ({
   name,
@@ -118,28 +135,48 @@ export const SCENARIOS = {
   "raise-power": named("raise-power", "Golden: raise power from critical to about 30 %", {
     preset: "critical",
     seconds: HOUR,
-    operate: raise,
+    operate: withFeedPump(raise),
   }),
   "scram-restart": named("scram-restart", "Golden: 3 hours to about 30 %, scram and restart", {
     preset: "critical",
     seconds: SCRAM_AT + END_AFTER,
-    operate: scramAndRestart(SCRAM_AT, RESTART_AFTER),
+    operate: withFeedPump(scramAndRestart(SCRAM_AT, RESTART_AFTER)),
   }),
   "start-up": named("start-up", "Golden: cold shutdown to about 30 % in one session", {
     preset: "cold-shutdown",
     seconds: START_UP_SECONDS,
-    operate: startUp,
+    operate: withFeedPump(startUp),
     compareSpeeds: false,
   }),
   "start-up-short": named("start-up-short", "Golden: hot standby to about 30 % with the start-up operator", {
     preset: "hot-standby",
     seconds: SHORT_START_UP_SECONDS,
-    operate: startUp,
+    operate: withFeedPump(startUp),
   }),
   "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
     preset: "power-10",
     seconds: HOUR,
     operate: takeMoreSteam,
+  }),
+  "level-by-hand": named("level-by-hand", "Golden: the level held by hand at 10 % for an hour", {
+    preset: "power-10",
+    seconds: HOUR,
+    operate: holdLevelAfterLeaving,
+  }),
+  "feed-hand-over": named(
+    "feed-hand-over",
+    "Golden: from 1 % to 10 %, handed over from the start-up feed pump to the feed pumps",
+    { preset: "power-1", seconds: HAND_OVER_SECONDS, operate: holding(raiseToHandOver) },
+  ),
+  "raise-on-level-control": named(
+    "raise-on-level-control",
+    "Golden: from 1 % to about 30 % with level control, one feed pump started",
+    { preset: "power-1", seconds: HOUR, operate: withFeedPump(raise) },
+  ),
+  "feed-pump-lost": named("feed-pump-lost", "Golden: the only feed pump lost at about 30 %", {
+    preset: "power-10",
+    seconds: FEED_PUMP_LOST_AT + FEED_PUMP_LOST_FOR,
+    operate: loseFeedPump(FEED_PUMP_LOST_AT),
   }),
   "lower-setpoint": named("lower-setpoint", "Golden: bypass setpoint lowered with the reactor shut down", {
     preset: "hot-standby",
@@ -152,14 +189,14 @@ export const SCENARIOS = {
     {
       preset: "hot-standby",
       seconds: COOL_DOWN_SECONDS,
-      operate: coolDown,
+      operate: withFeedPump(coolDown),
       compareSpeeds: false,
     },
   ),
   "cool-down-short": named("cool-down-short", "Golden: the first 20 minutes of the cooldown", {
     preset: "hot-standby",
     seconds: 1200,
-    operate: coolDown,
+    operate: withFeedPump(coolDown),
   }),
   "relief-cool-down": named(
     "relief-cool-down",
@@ -231,38 +268,73 @@ export const SCENARIOS = {
   "scram-bypass-shut": named("scram-bypass-shut", "Edge: scram at about 30 % with the bypass shut", {
     preset: "critical",
     seconds: BYPASS_SHUT_AT + 900,
-    operate: shutBypass(BYPASS_SHUT_AT, true),
+    operate: withFeedPump(shutBypass(BYPASS_SHUT_AT, true)),
   }),
   "bypass-shut": named("bypass-shut", "Edge: the bypass shut by hand at about 30 %", {
     preset: "critical",
     seconds: BYPASS_SHUT_AT + 900,
-    operate: shutBypass(BYPASS_SHUT_AT, false),
+    operate: withFeedPump(shutBypass(BYPASS_SHUT_AT, false)),
   }),
   "bypass-limit": named("bypass-limit", "Edge: power raised past what the bypass takes", {
     preset: "critical",
     seconds: PAST_BYPASS_SECONDS,
-    operate: raisePastBypass,
+    operate: withFeedPump(raisePastBypass),
   }),
   "cooling-water-lost": named(
     "cooling-water-lost",
     "Edge: the cooling water pumps lost one by one at about 30 %",
-    { preset: "critical", seconds: COOLING_LOST_AT + 1260, operate: loseCoolingWater(COOLING_LOST_AT) },
+    {
+      preset: "critical",
+      seconds: COOLING_LOST_AT + 1260,
+      operate: withFeedPump(loseCoolingWater(COOLING_LOST_AT)),
+    },
   ),
   "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
     preset: "power-10",
-    // Empty after about two hours; the steam generators then boil down until the session ends, dry
-    seconds: 7920,
+    // Hotwell and deaerator empty after about two hours and twenty minutes; the level then scrams the reactor, and the
+    // steam generators boil down on until the session ends, dry
+    seconds: 9300,
     operate: drainCondensate,
   }),
+  "condensate-pumps-stopped": named(
+    "condensate-pumps-stopped",
+    "Edge: the condensate pumps stopped at 10 % power",
+    {
+      preset: "power-10",
+      // The deaerator trips the feed pumps after about 20 minutes, and the level scrams the reactor after that
+      seconds: 1800,
+      operate: stopCondensatePumps,
+    },
+  ),
+  "feed-pumps-stopped": named(
+    "feed-pumps-stopped",
+    "Edge: the feed pumps stopped at 10 % power, the start-up feed pump off",
+    {
+      preset: "power-10",
+      // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
+      seconds: 8100,
+      operate: stopFeedPumps,
+    },
+  ),
+  "feedwater-left-open": named(
+    "feedwater-left-open",
+    "Edge: the feedwater valve left open by hand at 10 % power",
+    {
+      preset: "power-10",
+      // The level trips the pumps after about 3 minutes
+      seconds: 420,
+      operate: leaveValveOpen,
+    },
+  ),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",
     seconds: PUMP_LOST_AT + 900,
-    operate: losePump(PUMP_LOST_AT),
+    operate: withFeedPump(losePump(PUMP_LOST_AT)),
   }),
   "low-flow-delta-t": named("low-flow-delta-t", "Edge: power raised on natural circulation below 10 %", {
     preset: "power-1",
     seconds: 720,
-    operate: raiseOnNaturalCirculation,
+    operate: withFeedPump(raiseOnNaturalCirculation),
   }),
   "pumps-tripped": named("pumps-tripped", "Edge: all pumps tripped at full power, then the scram reset", {
     preset: "power-100",

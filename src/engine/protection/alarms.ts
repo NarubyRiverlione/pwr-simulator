@@ -17,10 +17,15 @@ export const ALARMS = [
   { id: "bypass-at-limit", name: "Bypass at its limit" },
   { id: "steam-relief-open", name: "Steam relief valve open" },
   { id: "steam-safety-open", name: "Steam safety valve open" },
+  { id: "steam-generator-low", name: "Steam generator level low" },
+  { id: "steam-generator-high", name: "Steam generator level high" },
   { id: "condenser-pressure-high", name: "Condenser pressure high" },
   { id: "hotwell-low", name: "Hotwell level low" },
   { id: "hotwell-high", name: "Hotwell level high" },
   { id: "tank-low", name: "Storage tank low" },
+  { id: "deaerator-low", name: "Deaerator level low" },
+  { id: "deaerator-high", name: "Deaerator level high" },
+  { id: "feed-pumps-tripped", name: "Feed pumps tripped" },
   { id: "flow-low", name: "Coolant flow low" },
   { id: "delta-t-high", name: "Delta T high" },
   { id: "rhr-on", name: "RHR on, no heat-up" },
@@ -35,7 +40,7 @@ export type AlarmState = "new" | "acknowledged" | "cleared"
 export type Alarm = {
   readonly id: AlarmId
   readonly state: AlarmState
-  // What set it off, where the name does not say: the first cause of a scram
+  // What set it off, where the name does not say: the first cause of a scram or of a pump trip
   readonly cause?: string
 }
 

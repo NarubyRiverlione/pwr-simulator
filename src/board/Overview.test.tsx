@@ -1,5 +1,5 @@
-import { act, cleanup, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { act, cleanup, render, screen, within } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { ALARMS, createEngine } from "../engine/index.ts"
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
@@ -9,11 +9,12 @@ const snapshot: Snapshot = {
   alarms: [],
   power: 99.6,
   fuel: 851.2,
-  coolantAverage: 309.1,
   hotLeg: 325.3,
   coldLeg: 290.2,
+  deltaT: 35.14,
   pressure: 155.1,
   pressurizerLevel: 25.2,
+  steamGeneratorLevel: 100,
   flow: 100,
   marginToBoiling: 19.6,
   pumps: [true, true, true, false],
@@ -23,152 +24,314 @@ const snapshot: Snapshot = {
   bypassOpening: 26.4,
   condenserPressure: 25.4,
   hotwellLevel: 49.96,
+  tankContent: 1234.4,
+  coolingWaterPumps: [true, false],
+  vacuumPumps: [false, true],
+  condensatePumps: [true, false, false],
+  feedPumps: [true, false],
+  makeupSwitch: "shut",
+  makeupFlow: 0,
+  rejectSwitch: "shut",
+  rejectFlow: 0,
+  deaeratorTemperature: 105.04,
 }
 
-const PARTS = [
-  "Reactor",
-  "Pressurizer",
-  "Reactor coolant pumps",
-  "Residual heat removal",
-  "Steam generator",
-  "Bypass valve",
-  "Condenser",
-  "Hotwell",
-]
+const PRIMARY = "#primary-overview"
+const SECONDARY = "#secondary-overview"
+const LOOPS = [1, 2, 3, 4]
+const STEAM_GENERATORS = LOOPS.map((loop) => `Steam generator ${loop}`)
 
-const show = (overrides: Partial<Snapshot> = {}) =>
-  render(<Board snapshot={{ ...snapshot, ...overrides }} send={vi.fn()} />)
+// The lamps of each diagram
+const LAMPS = {
+  [PRIMARY]: [
+    "Reactor",
+    "Pressurizer",
+    "Reactor coolant pumps",
+    "Residual heat removal",
+    ...STEAM_GENERATORS,
+  ],
+  [SECONDARY]: ["Steam generators", "Bypass valve", "Condenser", "Hotwell", "Deaerator", "Feed pumps"],
+}
+
+const show = (page: string, overrides: Partial<Snapshot> = {}) => {
+  window.location.hash = page
+  return render(<Board snapshot={{ ...snapshot, ...overrides }} send={vi.fn()} />)
+}
 const alarms = (...list: [AlarmId, AlarmState][]) => list.map(([id, state]) => ({ id, state }))
 const lamp = (part: string, state: string) =>
   screen.queryByRole("img", { name: `${part} alarm: ${state}` }) !== null
+// The words of the diagram, without those of the header
+const diagram = () => within(document.querySelector("svg.mimic") as HTMLElement)
+const value = (name: string) => screen.getByRole("group", { name }).textContent
 
-describe("overview diagram", () => {
-  beforeEach(() => {
-    window.location.hash = ""
-  })
-  afterEach(cleanup)
+async function follow(link: string) {
+  // jsdom does not follow SVG links, so the test goes to the address the link holds
+  window.location.hash = screen.getByRole("link", { name: link }).getAttribute("href") ?? ""
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
+  return screen.getByRole("heading", { level: 1 }).textContent
+}
 
+afterEach(cleanup)
+
+// Which way the triangle of a pump points, from its tip against the middle of its circle
+const points = (name: string) => {
+  const pump = screen.getByRole("link", { name })
+  const middle = Number(pump.querySelector("circle")?.getAttribute("cx"))
+  const tip = Number(pump.querySelector(".impeller")?.getAttribute("d")?.slice(1).split(" ")[0])
+  return tip > middle ? "right" : "left"
+}
+
+describe("primary overview", () => {
   it("shows live values of the plant", () => {
-    show()
-    for (const [name, value] of [
-      ["Power", "100 %"],
-      ["Margin to boiling", "20 K"],
-      ["Fuel", "851 °C"],
-      ["Coolant average", "309 °C"],
-      ["Hot leg", "325 °C"],
-      ["Cold leg", "290 °C"],
-      ["Primary pressure", "155 bar"],
-      ["Pressurizer level", "25 %"],
-      ["Pumps running", "3 of 4"],
-      ["Coolant flow", "100 %"],
-      ["Steam pressure", "70.0 bar"],
-      ["Steam flow", "1890 kg/s"],
-      ["Bypass valve", "26 %"],
-      ["Condenser pressure", "25 mbar"],
-      ["Hotwell level", "50.0 %"],
-    ] as const)
-      expect(screen.getByRole("group", { name }).textContent).toBe(`${name}${value}`)
-    expect(screen.getByText("Out of service")).toBeTruthy()
+    show(PRIMARY)
+    for (const [name, text] of [
+      ["Power", "Power100 %"],
+      ["Fuel", "Fuel851 °C"],
+      ["Primary pressure", "Pressure155 bar"],
+      ["Pressurizer level", "Level25 %"],
+      ["Margin to boiling", "Margin to boiling20 K"],
+      ["Hot legs", "Hot legs325 °C"],
+      ["Cold legs", "Cold legs290 °C"],
+      ["Delta T", "Delta T35.1 K"],
+      ["Coolant flow", "Coolant flow100 %"],
+      ["Residual heat removal state", "Out of service"],
+      ...LOOPS.map((loop) => [`Steam generator ${loop} steam pressure`, "Steam pressure70.0 bar"]),
+      ...LOOPS.map((loop) => [`Steam generator ${loop} level`, "Level100.0 %"]),
+    ] as [string, string][])
+      expect(value(name)).toBe(text)
     cleanup()
-    show({ residualHeatRemoval: true })
-    expect(screen.getByText("In service")).toBeTruthy()
+    show(PRIMARY, { residualHeatRemoval: true })
+    expect(value("Residual heat removal state")).toBe("In service")
+  })
+
+  it("leaves out the coolant average and what is on the secondary side", () => {
+    show(PRIMARY)
+    expect(diagram().queryByText(/coolant average|feedwater|condenser|turbine/i)).toBeNull()
   })
 
   it("shows a margin to boiling just below zero without a minus sign", () => {
-    show({ marginToBoiling: -0.2 })
-    expect(screen.getByRole("group", { name: "Margin to boiling" }).textContent).toBe("Margin to boiling0 K")
+    show(PRIMARY, { marginToBoiling: -0.2 })
+    expect(value("Margin to boiling")).toBe("Margin to boiling0 K")
+  })
+
+  it("shows of each reactor coolant pump whether it runs", () => {
+    show(PRIMARY)
+    for (const [loop, state] of [
+      [1, "running"],
+      [2, "running"],
+      [3, "running"],
+      [4, "off"],
+    ] as const) {
+      const link = screen.getByRole("link", { name: `Reactor coolant pump ${loop}: ${state}` })
+      expect(link.querySelector(".pump")?.classList.contains("running")).toBe(state === "running")
+      // Along the cold leg towards the reactor, which is in the middle
+      expect(points(`Reactor coolant pump ${loop}: ${state}`)).toBe(loop < 3 ? "right" : "left")
+    }
+  })
+})
+
+describe("secondary overview", () => {
+  it("shows live values of the plant", () => {
+    show(SECONDARY)
+    for (const [name, text] of [
+      ["Steam pressure", "Steam pressure70.0 bar"],
+      ["Steam flow", "Steam flow1890 kg/s"],
+      ["Steam generator level", "Level100.0 %"],
+      ["Reactor power", "Reactor power100 %"],
+      ["Bypass valve", "Bypass valve26 %"],
+      ["Condenser pressure", "Pressure25 mbar"],
+      ["Hotwell level", "Level50.0 %"],
+      ["Storage tank content", "Content1234 m³"],
+      ["Deaerator level", "Level50.0 %"],
+      ["Deaerator temperature", "Temperature105.0 °C"],
+    ] as const)
+      expect(value(name)).toBe(text)
   })
 
   it.each([
-    ["Reactor", "Reactor"],
-    ["Pressurizer", "Primary loop"],
-    ["Reactor coolant pumps", "Primary loop"],
-    ["Residual heat removal", "Primary loop"],
-    ["Steam generator", "Secondary loop"],
-    ["Bypass valve", "Secondary loop"],
-    ["Steam relief valve", "Secondary loop"],
-    ["Steam safety valve", "Secondary loop"],
-    ["Condenser", "Condenser"],
-    ["Hotwell", "Condenser"],
-  ])("opens a panel from the part %s", async (part, heading) => {
-    show()
-    // jsdom does not follow SVG links, so the test goes to the address the link holds
-    window.location.hash = screen.getByRole("link", { name: part }).getAttribute("href") ?? ""
-    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading)
+    "Isolation valve",
+    "Turbine valve",
+    "High pressure turbine",
+    "Separator and reheater",
+    "Low pressure turbine",
+    "Generator",
+    "Grid",
+  ])("greys out the part %s, not installed yet", (name) => {
+    show(SECONDARY)
+    const part = screen.getByRole("group", { name })
+    expect(part.classList).toContain("absent")
+    expect(within(part).getByText("Not installed yet")).toBeTruthy()
+    expect(screen.queryByRole("link", { name })).toBeNull()
   })
 
-  it("draws the condenser, and nothing that is not simulated", () => {
-    show()
-    expect(
-      screen.queryByText(/turbine|vacuum|main steam|deaerator|makeup|reject|tank|feedwater in/i),
-    ).toBeNull()
+  it("has the feed pumps, the start-up feed pump and the feedwater valve with its flow and opening", () => {
+    show(SECONDARY, {
+      feedPumps: [true, false],
+      startUpFeedPump: false,
+      feedwaterValveOpening: 6.94,
+      feedwaterFlow: 158.6,
+    })
+    const pump = (name: string) => screen.getByRole("link", { name }).querySelector(".pump")
+    const circle = (name: string) => pump(name)?.querySelector("circle")
+    const at = (name: string) => [circle(name)?.getAttribute("cx"), circle(name)?.getAttribute("cy")]
+    expect(at("Feed pump 1: running")).toEqual(["555", "494"])
+    expect(at("Feed pump 2: off")).toEqual(["585", "494"])
+    expect(at("Start-up feed pump: off")).toEqual(["570", "562"])
+    expect(pump("Feed pump 1: running")?.classList).toContain("running")
+    expect(pump("Start-up feed pump: off")?.classList).not.toContain("running")
+    expect(document.querySelector('path[d="M1360 485 V562 H60 V465"]')).not.toBeNull()
+    const valve = screen.getByRole("link", { name: "Feedwater valve: open" }).querySelector(".valve")
+    expect(valve?.getAttribute("d")?.startsWith("M270 494 ")).toBe(true)
+    // The feedwater flow is read once, between the two feedwater lines, and the opening of the valve above the main one
+    const values = (name: string) =>
+      diagram()
+        .getAllByRole("group", { name })
+        .map((value) => {
+          const screenAt = value.querySelector(".screen")
+          const readout = value.querySelector(".readout")?.textContent
+          return [screenAt?.getAttribute("x"), screenAt?.getAttribute("y"), readout]
+        })
+    expect(values("Feedwater flow")).toEqual([["212.5", "528", "159 kg/s"]])
+    expect(values("Feedwater valve")).toEqual([["212.5", "425", "6.9 %"]])
   })
 
-  it("has every lamp off without alarms", () => {
-    show()
-    for (const part of PARTS) expect(lamp(part, "off")).toBe(true)
+  it("shows by colour which valves and pumps are open or running", () => {
+    const open = (name: string) =>
+      screen.getByRole("link", { name }).querySelector(".valve, .pump")?.classList
+    show(SECONDARY, { bypassOpening: 0 })
+    for (const valve of ["Steam relief", "Steam safety", "Bypass", "Makeup", "Reject"])
+      expect(open(`${valve} valve: shut`)).not.toContain("open")
+    expect(open("Cooling water pump 1: running")).toContain("running")
+    expect(open("Cooling water pump 2: off")).not.toContain("running")
+    expect(open("Vacuum pump 2: running")).toContain("running")
+    expect(open("Condensate pump 1: running")).toContain("running")
+    for (const pump of [2, 3]) expect(open(`Condensate pump ${pump}: off`)).not.toContain("running")
+    cleanup()
+    show(SECONDARY, {
+      steamReliefValveOpening: 0.2,
+      steamSafetyValvesOpen: 2,
+      makeupSwitch: "open",
+      rejectSwitch: "auto",
+      rejectFlow: 12,
+    })
+    for (const valve of ["Steam relief", "Steam safety", "Bypass", "Makeup", "Reject"])
+      expect(open(`${valve} valve: open`)).toContain("open")
+  })
+
+  it("points each pump the way its water flows", () => {
+    show(SECONDARY)
+    for (const [name, to] of [
+      ["Condensate pump 1: running", "left"],
+      ["Feed pump 1: running", "left"],
+      ["Start-up feed pump: off", "left"],
+      ["Cooling water pump 1: running", "left"],
+      ["Vacuum pump 1: off", "right"],
+    ] as const)
+      expect(points(name), name).toBe(to)
+  })
+
+  it("opens a hotwell valve shown by its flow in automatic", () => {
+    show(SECONDARY, { makeupSwitch: "auto", makeupFlow: 3 })
+    expect(screen.getByRole("link", { name: "Makeup valve: open" })).toBeTruthy()
+  })
+})
+
+describe("both overviews", () => {
+  it.each([
+    [PRIMARY, "Reactor", "Reactor"],
+    [PRIMARY, "Pressurizer", "Primary loop"],
+    [PRIMARY, "Residual heat removal", "Primary loop"],
+    [PRIMARY, "Reactor coolant pump 1: running", "Primary loop"],
+    [PRIMARY, "Reactor coolant pump 4: off", "Primary loop"],
+    ...STEAM_GENERATORS.map((name) => [PRIMARY, name, "Primary loop"]),
+    [SECONDARY, "Steam generators", "Steam generation"],
+    [SECONDARY, "Steam relief valve: shut", "Steam generation"],
+    [SECONDARY, "Steam safety valve: shut", "Steam generation"],
+    [SECONDARY, "Bypass valve: open", "Steam generation"],
+    [SECONDARY, "Condenser", "Secondary loop"],
+    [SECONDARY, "Hotwell", "Secondary loop"],
+    [SECONDARY, "Storage tank", "Secondary loop"],
+    [SECONDARY, "Makeup valve: shut", "Secondary loop"],
+    [SECONDARY, "Reject valve: shut", "Secondary loop"],
+    [SECONDARY, "Cooling water pumps", "Secondary loop"],
+    [SECONDARY, "Vacuum pumps", "Secondary loop"],
+    [SECONDARY, "Condensate pump 1: running", "Secondary loop"],
+    [SECONDARY, "Condensate pump 3: off", "Secondary loop"],
+    [SECONDARY, "Deaerator", "Secondary loop"],
+    [SECONDARY, "Deaerator valve: shut", "Secondary loop"],
+    [SECONDARY, "High pressure heater", "Secondary loop"],
+    [SECONDARY, "Feed pump 1: running", "Secondary loop"],
+    [SECONDARY, "Feed pump 2: off", "Secondary loop"],
+    [SECONDARY, "Start-up feed pump: off", "Steam generation"],
+    [SECONDARY, "Feedwater valve: shut", "Steam generation"],
+  ] as [string, string, string][])("on %s the part %s opens %s", async (page, part, heading) => {
+    show(page)
+    expect(await follow(part)).toBe(heading)
+  })
+
+  it.each([PRIMARY, SECONDARY] as const)("has every lamp off without alarms on %s", (page) => {
+    show(page)
+    for (const part of LAMPS[page]) expect(lamp(part, "off")).toBe(true)
+    expect(screen.getAllByRole("img", { name: / alarm: / })).toHaveLength(LAMPS[page].length)
   })
 
   it.each([
-    ["scram", "Reactor"],
-    ["short-period", "Reactor"],
-    ["coolant-cold", "Reactor"],
-    ["power-high", "Reactor"],
-    ["pressurizer-valve-open", "Pressurizer"],
-    ["steam-relief-open", "Steam generator"],
-    ["steam-safety-open", "Steam generator"],
-    ["margin-low", "Reactor"],
-    ["pressure-low", "Pressurizer"],
-    ["pressure-high", "Pressurizer"],
-    ["flow-low", "Reactor coolant pumps"],
-    ["bypass-near-limit", "Bypass valve"],
-    ["bypass-at-limit", "Bypass valve"],
-    ["condenser-pressure-high", "Condenser"],
-    ["hotwell-low", "Hotwell"],
-    ["hotwell-high", "Hotwell"],
-    ["tank-low", "Hotwell"],
-  ] as const)("lights the lamp of the alarm %s on the %s only", (id, part) => {
-    for (const state of ["new", "acknowledged", "cleared"] as const) {
-      show({ alarms: alarms([id, state]) })
-      expect(lamp(part, state)).toBe(true)
-      for (const other of PARTS.filter((name) => name !== part)) expect(lamp(other, "off")).toBe(true)
-      cleanup()
+    ["scram", ["Reactor"]],
+    ["short-period", ["Reactor"]],
+    ["coolant-cold", ["Reactor"]],
+    ["power-high", ["Reactor"]],
+    ["count-rate-rising", ["Reactor"]],
+    ["delta-t-high", ["Reactor"]],
+    ["margin-low", ["Reactor"]],
+    ["pressurizer-valve-open", ["Pressurizer"]],
+    ["pressure-low", ["Pressurizer"]],
+    ["pressure-high", ["Pressurizer"]],
+    ["flow-low", ["Reactor coolant pumps"]],
+    ["rhr-on", ["Residual heat removal"]],
+    ["steam-relief-open", [...STEAM_GENERATORS, "Steam generators"]],
+    ["steam-safety-open", [...STEAM_GENERATORS, "Steam generators"]],
+    ["steam-generator-low", [...STEAM_GENERATORS, "Steam generators"]],
+    ["steam-generator-high", [...STEAM_GENERATORS, "Steam generators"]],
+    ["bypass-near-limit", ["Bypass valve"]],
+    ["bypass-at-limit", ["Bypass valve"]],
+    ["condenser-pressure-high", ["Condenser"]],
+    ["hotwell-low", ["Hotwell"]],
+    ["hotwell-high", ["Hotwell"]],
+    ["tank-low", ["Hotwell"]],
+    ["deaerator-low", ["Deaerator"]],
+    ["deaerator-high", ["Deaerator"]],
+    ["feed-pumps-tripped", ["Feed pumps"]],
+  ] as [AlarmId, string[]][])("lights the lamps of the alarm %s and no other", (id, parts) => {
+    for (const state of ["new", "acknowledged", "cleared"] as const)
+      for (const page of [PRIMARY, SECONDARY] as const) {
+        show(page, { alarms: alarms([id, state]) })
+        for (const part of LAMPS[page]) expect(lamp(part, parts.includes(part) ? state : "off")).toBe(true)
+        cleanup()
+      }
+  })
+
+  it("has a lamp for every alarm of the engine on one of the two", () => {
+    for (const { id } of ALARMS) {
+      const lit = [PRIMARY, SECONDARY].flatMap((page) => {
+        const { unmount } = show(page, { alarms: alarms([id, "new"]) })
+        const found = screen.queryAllByRole("img", { name: / alarm: new/ })
+        unmount()
+        return found
+      })
+      expect(lit.length, id).toBeGreaterThan(0)
     }
   })
 
-  it("covers every alarm of the engine", () => {
-    show({ alarms: alarms(...ALARMS.map(({ id }): [AlarmId, AlarmState] => [id, "new"])) })
-    expect(lamp("Reactor", "new")).toBe(true)
-    expect(lamp("Pressurizer", "new")).toBe(true)
-    expect(lamp("Reactor coolant pumps", "new")).toBe(true)
-    expect(lamp("Steam generator", "new")).toBe(true)
-    expect(lamp("Bypass valve", "new")).toBe(true)
-    expect(lamp("Hotwell", "new")).toBe(true)
-    // Both alarms of the bypass are yellow
+  it("lights the lamps of the bypass yellow", () => {
+    show(SECONDARY, { alarms: alarms(["bypass-at-limit", "new"]) })
     expect(screen.getByRole("img", { name: "Bypass valve alarm: new" }).classList).not.toContain("critical")
   })
 
-  it("shows the state of the steam relief and safety valves", () => {
-    const state = (name: string) => screen.getByRole("group", { name }).textContent
-    show()
-    expect(state("Steam relief valve")).toBe("Steam relief valveshut")
-    expect(state("Steam safety valve")).toBe("Steam safety valveshut")
-    cleanup()
-    show({ steamReliefValveOpening: 43.2, steamSafetyValvesOpen: 2 })
-    expect(state("Steam relief valve")).toBe("Steam relief valveopen 43 %")
-    expect(state("Steam safety valve")).toBe("Steam safety valve2 of 5 open")
-    cleanup()
-    // Barely open is not shown as 0 %
-    show({ steamReliefValveOpening: 0.2 })
-    expect(state("Steam relief valve")).toBe("Steam relief valveopen 1 %")
-  })
-
   it("shows the most urgent of a part's alarms", () => {
-    show({ alarms: alarms(["scram", "acknowledged"], ["short-period", "cleared"]) })
+    show(PRIMARY, { alarms: alarms(["scram", "acknowledged"], ["short-period", "cleared"]) })
     expect(lamp("Reactor", "cleared")).toBe(true)
     cleanup()
-    show({ alarms: alarms(["scram", "cleared"], ["short-period", "new"]) })
+    show(PRIMARY, { alarms: alarms(["scram", "cleared"], ["short-period", "new"]) })
     expect(lamp("Reactor", "new")).toBe(true)
   })
 })

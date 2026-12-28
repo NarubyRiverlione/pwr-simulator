@@ -6,10 +6,10 @@
 import type { AlarmId } from "../engine/index.ts"
 import type { Page } from "./pages.ts"
 
-export type System = Exclude<Page, "overview">
+export type System = Exclude<Page, "primary-overview" | "secondary-overview">
 
 // The rows of the warnings panel, top to bottom
-export const SYSTEMS: readonly System[] = ["reactor", "primary", "secondary", "condenser"]
+export const SYSTEMS: readonly System[] = ["reactor", "primary", "steam-generation", "secondary"]
 
 type Tile = { readonly text: string; readonly system: System }
 
@@ -21,14 +21,19 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "pressure-low": { text: "Pressure low", system: "primary" },
   "pressure-high": { text: "Pressure high", system: "primary" },
   "pressurizer-valve-open": { text: "Pressurizer valve open", system: "primary" },
-  "bypass-near-limit": { text: "Bypass near limit", system: "secondary" },
-  "bypass-at-limit": { text: "Bypass at limit", system: "secondary" },
-  "steam-relief-open": { text: "Steam relief open", system: "secondary" },
-  "steam-safety-open": { text: "Steam safety open", system: "secondary" },
-  "condenser-pressure-high": { text: "Pressure high", system: "condenser" },
-  "hotwell-low": { text: "Hotwell low", system: "condenser" },
-  "hotwell-high": { text: "Hotwell high", system: "condenser" },
-  "tank-low": { text: "Tank low", system: "condenser" },
+  "bypass-near-limit": { text: "Bypass near limit", system: "steam-generation" },
+  "bypass-at-limit": { text: "Bypass at limit", system: "steam-generation" },
+  "steam-relief-open": { text: "Steam relief open", system: "steam-generation" },
+  "steam-safety-open": { text: "Steam safety open", system: "steam-generation" },
+  "steam-generator-low": { text: "Steam generator low", system: "steam-generation" },
+  "steam-generator-high": { text: "Steam generator high", system: "steam-generation" },
+  "condenser-pressure-high": { text: "Condenser pressure high", system: "secondary" },
+  "hotwell-low": { text: "Hotwell low", system: "secondary" },
+  "hotwell-high": { text: "Hotwell high", system: "secondary" },
+  "tank-low": { text: "Tank low", system: "secondary" },
+  "deaerator-low": { text: "Deaerator low", system: "secondary" },
+  "deaerator-high": { text: "Deaerator high", system: "secondary" },
+  "feed-pumps-tripped": { text: "Feed pumps tripped", system: "secondary" },
   "flow-low": { text: "Flow low", system: "primary" },
   "delta-t-high": { text: "Delta T high", system: "primary" },
   "rhr-on": { text: "RHR on", system: "primary" },

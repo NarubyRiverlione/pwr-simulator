@@ -11,6 +11,8 @@ GitHub is the source of truth; `ROADMAP.md` is generated from it. To change the 
 
 `node scripts/roadmap.ts`
 
+It also writes the version that follows from the milestones to `package.json` (`docs/adr/0017`).
+
 ## 2. Check drift
 
 Report each of these, or that there is none. Fix one only when the user asks.
@@ -25,8 +27,8 @@ Report each of these, or that there is none. Fix one only when the user asks.
 
 ## 3. Commit
 
-If `git diff ROADMAP.md` shows more than the `_Updated` date, or the file is new, commit that file alone:
+If `git diff ROADMAP.md package.json` shows more than the `_Updated` date, or the roadmap is new, commit those two files alone:
 
-`git add ROADMAP.md && git commit -m "roadmap: regenerate" -- ROADMAP.md`
+`git add ROADMAP.md package.json && git commit -m "roadmap: regenerate" -- ROADMAP.md package.json`
 
-Otherwise run `git restore ROADMAP.md`. Then report the drift and the `Next:` line.
+Otherwise run `git restore ROADMAP.md`. When the version changed, report the old and the new one. Then report the drift and the `Next:` line.

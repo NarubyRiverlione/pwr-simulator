@@ -4,18 +4,19 @@ import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
 describe("edge: the hotwell and the storage tank run empty", () => {
-  it("makes up from the tank until that is empty, then drains the hotwell, and stops the feedwater, until the steam generators are dry", () => {
+  it("makes up from the tank until that is empty, then drains the hotwell and the deaerator until the trip stops the feedwater, until the steam generators are dry", () => {
     let tankEmpty: Snapshot | undefined
     let hotwellEmpty: Snapshot | undefined
+    let tripped: Snapshot | undefined
     const seen = { madeUp: 0, feedwaterAfter: 0, levelAfter: 0 }
     // The water balance is checked by the runner at every second
     const { final } = runScenario(SCENARIOS["condensate-runs-out"], undefined, (s) => {
       seen.madeUp = Math.max(seen.madeUp, s.makeupFlow)
       if (s.tankContent === 0) tankEmpty ??= s
       if (s.hotwellLevel === 0) hotwellEmpty ??= s
-      if (!hotwellEmpty) return
-      seen.feedwaterAfter = Math.max(seen.feedwaterAfter, s.feedwaterFlow)
-      seen.levelAfter = Math.max(seen.levelAfter, s.hotwellLevel)
+      if (s.feedPumpsTripped !== null) tripped ??= s
+      if (hotwellEmpty) seen.levelAfter = Math.max(seen.levelAfter, s.hotwellLevel)
+      if (tripped) seen.feedwaterAfter = Math.max(seen.feedwaterAfter, s.feedwaterFlow)
     })
 
     expect(seen.madeUp).toBeGreaterThan(250)
@@ -23,6 +24,8 @@ describe("edge: the hotwell and the storage tank run empty", () => {
     const hotwell = hotwellEmpty as Snapshot
     expect(tank.hotwellLevel).toBeGreaterThan(10)
     expect(hotwell.plantTime).toBeGreaterThan(tank.plantTime + 60)
+    // The feedwater lives on the deaerator for a while yet
+    expect((tripped as Snapshot).plantTime).toBeGreaterThan(hotwell.plantTime + 600)
     // Nothing comes in any more, so nothing goes on to the steam generators
     expect(seen.feedwaterAfter).toBe(0)
     expect(seen.levelAfter).toBe(0)
@@ -33,6 +36,8 @@ describe("edge: the hotwell and the storage tank run empty", () => {
     expect(final.steamWater.held).toBeGreaterThan(55_000)
     expect(final.condensate.lost).toBeGreaterThan(1_900_000)
     // Ends as dry, with less than a quarter of the 220 t of water of no load, and by no other limit
+    // The level scrams the reactor on the way down
+    expect(final.scram).toBe("steam generator level low")
     expect(final.end?.limit).toBe("dry")
     expect(final.end?.value).toBeLessThan(55)
     expect(final.end?.value).toBeGreaterThan(54.9)

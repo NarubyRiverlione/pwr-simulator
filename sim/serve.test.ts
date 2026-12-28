@@ -97,6 +97,53 @@ describe("report server", () => {
     expect(await get(path)).toMatchObject({ status: 404, body: "Not found" })
   })
 
+  // A host of undefined sends no Host header
+  function getAs(host: string | undefined, path = "/"): Promise<{ status?: number; body: string }> {
+    const { port } = server.address() as AddressInfo
+    const headers: Record<string, string> = host === undefined ? {} : { host }
+    return new Promise((done, fail) => {
+      request({ host: "127.0.0.1", port, path, headers, setHost: false }, (response) => {
+        let body = ""
+        response.on("data", (part) => {
+          body += part
+        })
+        response.on("end", () => done({ status: response.statusCode, body }))
+      })
+        .on("error", fail)
+        .end()
+    })
+  }
+
+  it.each(["localhost", "localhost:4174", "localhost:80", "LocalHost:5000", "127.0.0.1", "127.0.0.1:65535"])(
+    "serves a request for %s",
+    async (host) => {
+      expect(await getAs(host)).toEqual({ status: 200, body: "new page" })
+    },
+  )
+
+  it.each([
+    undefined,
+    "",
+    "example.com",
+    "example.com:4174",
+    "localhost.example.com",
+    "localhost.example.com:4174",
+    "evil-localhost",
+    "127.0.0.1.example.com",
+    "1127.0.0.1",
+    "127x0x0x1",
+    "localhost.",
+    "localhost:abc",
+    "localhost:4174.example.com",
+    "example.com@localhost",
+    "localhost@example.com",
+    "[::1]",
+  ])("forbids a request for %s", async (host) => {
+    for (const path of ["/", `/${OLD}`, "/missing.html"]) {
+      expect(await getAs(host, path)).toEqual({ status: 403, body: "Forbidden" })
+    }
+  })
+
   it("says not found while there is no report", async () => {
     const empty = await listening(serve(undefined, 0, join(root, "none")))
     expect(await get("/", empty)).toMatchObject({ status: 404 })

@@ -9,7 +9,7 @@ Status: version 0.3 is live. It works from cold shutdown to full power. New sinc
 On the `dev` branch, not yet live, is milestone M2.1, steam and bypass:
 
 - The steam pressure is free: taking more steam cools the coolant, and reactor power follows.
-- A new page "Secondary loop" has the bypass valve, in automatic or manual, with a shut-off at low coolant temperature.
+- A new page "Steam generation" has the bypass valve, in automatic or manual, with a shut-off at low coolant temperature.
 - Steam relief and safety valves limit the steam pressure.
 - The red alarms are always in the header and the warnings in a panel, and reference cards explain the heat-up, the bypass limit and the protections.
 - A scram on overpower delta T is new.
@@ -17,7 +17,7 @@ On the `dev` branch, not yet live, is milestone M2.1, steam and bypass:
 
 Next is M2.2, the condenser and hotwell. See [ROADMAP.md](ROADMAP.md) for what is left.
 
-Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`.
+Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test` (unit and board tests; the scenarios are `pnpm test:sim:golden` and `pnpm test:sim:edge`).
 
 ## Scenario reports
 

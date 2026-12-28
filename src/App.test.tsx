@@ -31,7 +31,7 @@ describe("App", () => {
     pass(5000)
     expect(clock()).toBe("00:00:05")
     expect(screen.getByRole("button", { name: "1×" }).getAttribute("aria-pressed")).toBe("true")
-    expect(screen.getByRole("group", { name: "Coolant average" }).textContent).toBe("Coolant average50 °C")
+    expect(screen.getByRole("group", { name: "Hot legs" }).textContent).toBe("Hot legs50 °C")
   })
 
   it("runs plant time at the playback speed", () => {

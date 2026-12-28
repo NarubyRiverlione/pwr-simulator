@@ -101,7 +101,23 @@ export const PANELS: readonly Panel[] = [
     unit: "bar",
     series: [series("steamPressure", "Steam", (s) => s.steamPressure)],
   },
-  { title: "Steam flow", unit: "kg/s", series: [series("steamFlow", "Steam", (s) => s.steamFlow)] },
+  {
+    title: "Steam generator level",
+    unit: "%",
+    gauge: "steamGeneratorLevel",
+    series: [
+      series("steamGeneratorLevel", "Level", (s) => s.steamGeneratorLevel),
+      series("programmedLevel", "Programmed level", (s) => s.programmedLevel),
+    ],
+  },
+  {
+    title: "Steam and feedwater flow",
+    unit: "kg/s",
+    series: [
+      series("steamFlow", "Steam", (s) => s.steamFlow),
+      series("feedwaterFlow", "Feedwater", (s) => s.feedwaterFlow),
+    ],
+  },
 ]
 
 const COLUMNS: readonly Series[] = PANELS.flatMap((panel) => panel.series)

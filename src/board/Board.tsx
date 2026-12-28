@@ -1,17 +1,18 @@
 /**
  * The operator board. It only reads snapshots and sends commands; it calculates no physics (ADR 0001).
- * The overview is the start page.
+ * The primary overview is the start page.
  */
 import { useCallback, useState } from "react"
 import type { Command, Snapshot } from "../engine/index.ts"
-import { CondenserPanel } from "./CondenserPanel.tsx"
 import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
-import { Overview } from "./Overview.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
-import { PAGE_NAMES, usePage } from "./pages.ts"
+import { shortcutOf, usePage } from "./pages.ts"
 import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
+import { PrimaryOverview } from "./PrimaryOverview.tsx"
 import { SecondaryLoopPanel } from "./SecondaryLoopPanel.tsx"
+import { SecondaryOverview } from "./SecondaryOverview.tsx"
+import { SteamGenerationPanel } from "./SteamGenerationPanel.tsx"
 import { SessionEndPanel } from "./SessionEndPanel.tsx"
 import { useOpenCard } from "./useOpenCard.ts"
 import "./board.css"
@@ -39,20 +40,27 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         toggleLog={() => setLogOpen(!logOpen)}
       />
       <main>
+        <kbd className="page-key" title="Keyboard shortcut of this page">
+          {shortcutOf(page)}
+        </kbd>
         {snapshot.end && <SessionEndPanel end={snapshot.end} snapshot={snapshot} send={dispatch} />}
         {page === "primary" && (
           <PrimaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
+        {page === "steam-generation" && (
+          <SteamGenerationPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+        )}
         {page === "secondary" && (
           <SecondaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
-        {page === "condenser" && (
-          <CondenserPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
-        )}
-        {page === "overview" && (
+        {page === "primary-overview" && (
           <div className="plate overview">
-            <h1>{PAGE_NAMES[page]}</h1>
-            <Overview snapshot={snapshot} />
+            <PrimaryOverview snapshot={snapshot} />
+          </div>
+        )}
+        {page === "secondary-overview" && (
+          <div className="plate overview">
+            <SecondaryOverview snapshot={snapshot} />
           </div>
         )}
         {page === "reactor" && (

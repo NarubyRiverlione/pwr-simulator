@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { runHolding } from "../../../sim/operators.ts"
 import { createEngine, STEP_SECONDS } from "../engine.ts"
 import type { Engine } from "../engine.ts"
 import { PRESETS } from "../presets.ts"
@@ -106,10 +107,10 @@ describe("core with moving rods", () => {
 })
 
 describe("core power", () => {
-  // Pulls the sequence for a while and lets the plant settle
+  // Pulls the sequence for a while and lets the plant settle, with the level of the steam generators held
   function settle(engine: Engine, seconds: number) {
     pull(engine, "sequence", seconds)
-    return run(engine, 3000)
+    return runHolding(engine, 3000)
   }
 
   it("heats the fuel, is counted in the energy balance, and settles where the rods put it", () => {

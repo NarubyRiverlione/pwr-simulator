@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
 import { PRESETS } from "./presets.ts"
@@ -164,6 +165,7 @@ describe("pressurizer in the plant", () => {
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on: true })
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchCoolingWaterPump", pump, on: true })
     for (const pump of [0, 1, 2]) engine.send({ type: "switchVacuumPump", pump, position: "on" })
+    engine.send({ type: "switchCondensatePump", pump: 0, on: true })
     engine.send({ type: "switchResidualHeatRemoval", on: false })
   }
 
@@ -178,7 +180,7 @@ describe("pressurizer in the plant", () => {
     const engine = createEngine()
     heatUp(engine)
     for (let half = 0; half < 30; half++) {
-      const snapshot = run(engine, 1800)
+      const snapshot = runHolding(engine, 1800)
       expect(Math.abs(snapshot.pressure - snapshot.pressureSetpoint)).toBeLessThan(3)
       expect(snapshot.alarms).toEqual([])
     }

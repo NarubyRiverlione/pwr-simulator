@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { BYPASS_SETPOINT_RANGE, bypassFlow } from "./bypass.ts"
 import {
+  createHighPressureHeater,
   feedwaterEnthalpy,
   feedwaterTemperature,
   steamFlowFor,
@@ -13,8 +14,33 @@ const FULL_LOAD = 3425
 
 describe("the tabled enthalpy of the bypass limit", () => {
   it("is that of the water equation within 0.01 kJ/kg over the whole curve", () => {
-    for (let flow = 0; flow <= 2100; flow += 7.3)
-      expect(Math.abs(tabledFeedwaterEnthalpy(flow) - feedwaterEnthalpy(flow))).toBeLessThan(0.01)
+    for (let flow = 0; flow <= 2100; flow += 7.3) {
+      const tabled = tabledFeedwaterEnthalpy(feedwaterTemperature(flow))
+      expect(Math.abs(tabled - feedwaterEnthalpy(flow))).toBeLessThan(0.01)
+    }
+  })
+})
+
+describe("high pressure heater", () => {
+  const curve = feedwaterTemperature(500)
+
+  it("starts on the curve of its steam flow", () => {
+    expect(createHighPressureHeater(500).outlet(12)).toBe(curve)
+  })
+
+  it("brings the water to the curve with a lag of 1 minute, also from a cold deaerator", () => {
+    const heater = createHighPressureHeater(0)
+    for (let i = 0; i < 600; i++) heater.step(500, 0.1)
+    expect((heater.outlet(12) - 30) / (curve - 30)).toBeCloseTo(0.632, 2)
+  })
+
+  it("never cools: water from a warmer deaerator stays as warm", () => {
+    const heater = createHighPressureHeater(14)
+    expect(feedwaterTemperature(14)).toBeLessThan(105)
+    expect(heater.outlet(105)).toBe(105)
+    // At 1 % load the flow that carries the heat away goes with the warmer water
+    const steam = steamFlowFor(34.25, atPressure(76.3).steamEnthalpy, 105)
+    expect(steam).toBeCloseTo(14.8, 1)
   })
 })
 

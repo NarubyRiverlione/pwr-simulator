@@ -3,8 +3,9 @@ import { bypassFlow } from "./bypass.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { atPressure } from "./saturation.ts"
-import { feedwaterTemperature, steamFlowFor } from "./feedwater.ts"
-import { createSteamGenerator } from "./steamGenerator.ts"
+import { feedwaterEnthalpy, feedwaterTemperature, steamFlowFor } from "./feedwater.ts"
+import { FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
+import { createSteamGenerator, feedwaterAdmitted, levelAt, programmedLevelAt } from "./steamGenerator.ts"
 import { saturationPressure } from "./water/index.ts"
 
 function run(engine: Engine, seconds: number) {
@@ -24,6 +25,9 @@ function heatingUp() {
   return engine
 }
 
+// Feedwater by the main path that replaces this steam flow, as warm as the curve gives
+const replacing = (flow: number) => ({ flow, enthalpy: feedwaterEnthalpy(flow) })
+
 const balance = ({ energy }: Snapshot) => energy.added - energy.removed - energy.stored
 
 // The water and steam balance: what was fed less what steamed off is what is held more
@@ -36,12 +40,13 @@ describe("steam pressure", () => {
     ["heat without steam", 34.25, 0, 1],
     ["steam without heat", 0, 1, -1],
   ])("moves by about 0.026 bar/s at 76 bar for %s", (_, heat, part, sign) => {
-    const generator = createSteamGenerator(atPressure(76).temperature, 0)
     const { steamEnthalpy } = atPressure(76)
     // The steam that carries the 34.25 MW away, from the feedwater of its own flow
     const steam = part * steamFlowFor(34.25, steamEnthalpy)
+    // At rest at the load of that steam
+    const generator = createSteamGenerator(atPressure(76).temperature, steam)
     const start = generator.pressure()
-    for (let i = 0; i < 100; i++) generator.step(heat, steam, 0.1)
+    for (let i = 0; i < 100; i++) generator.step(heat, steam, 0.1, replacing(steam))
     expect((sign * (generator.pressure() - start)) / 10).toBeCloseTo(0.026, 3)
   })
 
@@ -49,7 +54,8 @@ describe("steam pressure", () => {
     const generator = createSteamGenerator(atPressure(76.3).temperature, 0)
     for (let i = 0; i < 6000; i++) {
       const pressure = generator.pressure()
-      generator.step(2000, bypassFlow(1, pressure), 0.1)
+      const steam = bypassFlow(1, pressure)
+      generator.step(2000, steam, 0.1, replacing(steam))
     }
     const { steamPressure, steamFlow, steamWater } = generator.readout()
     for (const value of [steamPressure, steamFlow, steamWater.held]) expect(Number.isFinite(value)).toBe(true)
@@ -64,12 +70,18 @@ describe("hot presets", () => {
       const engine = createEngine(preset)
       const start = engine.snapshot()
       let most = 0
+      let level = 0
       for (let i = 0; i < 36_000; i++) {
         engine.step()
-        if (i % 600 === 0) most = Math.max(most, Math.abs(engine.snapshot().steamPressure - 76.3))
+        if (i % 600 !== 0) continue
+        const now = engine.snapshot()
+        most = Math.max(most, Math.abs(now.steamPressure - 76.3))
+        level = Math.max(level, Math.abs(now.steamGeneratorLevel - start.steamGeneratorLevel))
       }
       const later = engine.snapshot()
       expect(most).toBeLessThan(0.01)
+      // Untouched: the flows of the preset are in balance
+      expect(level).toBeLessThan(2)
       expect(later.steamPressure).toBeCloseTo(76.3, 2)
       expect(later.bypassOpening).toBeCloseTo(start.bypassOpening, 1)
       expect(water(later, start)).toBeCloseTo(0, 3)
@@ -80,17 +92,21 @@ describe("hot presets", () => {
   )
 
   // More flow gives warmer feedwater, which takes less heat: a loop through the pressure that must not swing
-  it("settles on a lower setpoint without hunting, the feedwater following the flow at once", () => {
+  it("settles on a lower setpoint without hunting, the feedwater following the flow", () => {
     const engine = createEngine("power-10")
     run(engine, 60)
     engine.send({ type: "setBypassSetpoint", bar: 74 })
+    // The valve set once to the steam flow of the lower setpoint, about 188 kg/s: more fills the steam generators to the trip, less drains them to the scram
+    engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
+    const { feedwaterValveOpening, feedPumpFlow } = engine.snapshot()
+    const percent = feedwaterValveOpening + ((188 - feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
+    engine.send({ type: "setFeedwaterValveOpening", percent: Math.round(percent * 10) / 10 })
     let last = engine.snapshot().steamPressure
     let direction = -1
     let turns = 0
     for (let i = 0; i < 36_000; i++) {
       engine.step()
-      const { steamPressure, steamFlow, feedwaterTemperature: temperature } = engine.snapshot()
-      expect(temperature).toBe(feedwaterTemperature(steamFlow))
+      const { steamPressure } = engine.snapshot()
       // Turns of the pressure, leaving out what is below a mbar
       if ((steamPressure - last) * direction < -0.001) {
         direction = -direction
@@ -100,7 +116,10 @@ describe("hot presets", () => {
     }
     // Down to the setpoint, once past it and back
     expect(turns).toBeLessThanOrEqual(2)
-    expect(engine.snapshot().steamPressure).toBeCloseTo(74, 2)
+    expect(engine.snapshot().scram).toBeNull()
+    const { steamPressure, steamFlow, feedwaterTemperature: temperature } = engine.snapshot()
+    expect(steamPressure).toBeCloseTo(74, 2)
+    expect(temperature).toBeCloseTo(feedwaterTemperature(steamFlow), 3)
   })
 
   it("gives the heat, the limit of the bypass and the room between them in % of full power", () => {
@@ -137,7 +156,12 @@ describe("steam generator", () => {
   it.each(["hot-standby", "critical"] as const)("holds %s by steaming off the pump heat", (preset) => {
     const engine = createEngine(preset)
     const start = engine.snapshot()
-    const snapshot = run(engine, 3600)
+    // The start-up flow follows the steam, as the core's trace of heat at critical asks a little more than at the start
+    let snapshot = start
+    for (let second = 0; second < 3600; second++) {
+      engine.send({ type: "setStartUpFeedFlow", flow: snapshot.steamFlow })
+      snapshot = run(engine, 1)
+    }
     // The core's trace of heat at critical warms the plant by less than a thousandth of a degree
     expect(snapshot.coolantAverage).toBeCloseTo(start.coolantAverage, preset === "critical" ? 3 : 6)
     // 291.7 °C of the water at 76.3 bar, and 14 MW over 150 MW/K
@@ -148,9 +172,9 @@ describe("steam generator", () => {
     // With it what the core gives: nothing to speak of in hot standby, some tens of kW at critical
     const { core } = snapshot.heat
     expect(snapshot.heat.steamGenerator).toBeCloseTo(14 + core, 2)
-    // 14 MW over the 2.59 MJ/kg from feedwater at 41 °C to steam
-    expect(snapshot.steamFlow).toBeCloseTo(5.41, 1)
-    expect(snapshot.feedwaterTemperature).toBeCloseTo(feedwaterTemperature(snapshot.steamFlow), 9)
+    // 14 MW over the 2.72 MJ/kg from the 12 °C water of the start-up feed pump to steam
+    expect(snapshot.steamFlow).toBeCloseTo(5.16, 1)
+    expect(snapshot.feedwaterTemperature).toBeCloseTo(105, 3)
     // The pump heat leaves with the steam, the heaters' with the pressurizer heat loss
     // The core's share grew to its value now, so it lies between none and that for the whole hour
     expect(snapshot.energy.removed).toBeGreaterThan((14 + 0.2277) * 3600 - 0.5)
@@ -176,5 +200,65 @@ describe("steam generator", () => {
     expect(snapshot.heat.steamGenerator).toBeLessThan(0)
     expect(snapshot.steamFlow).toBe(0)
     expect(balance(snapshot)).toBeCloseTo(0, 2)
+  })
+})
+
+describe("steam generator level", () => {
+  it("has a programmed level from 33 % without load to 44 % at 20 % load and more", () => {
+    expect([0, 0.1, 0.2, 1, 1.2, -0.1].map(programmedLevelAt)).toEqual([33, 38.5, 44, 44, 44, 33])
+  })
+
+  it("is the programmed level with a percent for each 0.5 t above the mass at the load, from 0 to 100 %", () => {
+    expect(levelAt(55, 0)).toBe(33)
+    expect(levelAt(45, 1)).toBe(44)
+    expect(levelAt(55.5, 0)).toBe(34)
+    expect(levelAt(38, 0)).toBe(0)
+    expect(levelAt(100, 0)).toBe(100)
+  })
+
+  it("swells by about 7.5 % from 0 to 10 % load, before any water is added", () => {
+    expect(levelAt(55, 0.1) - levelAt(55, 0)).toBeCloseTo(7.5, 9)
+  })
+
+  it("shrinks from 44 to about 27 % on a scram from 30 % load", () => {
+    const mass = 55 - 0.3 * 10
+    expect(levelAt(mass, 0.3)).toBe(44)
+    expect(levelAt(mass, 0)).toBe(27)
+  })
+
+  it("swells with the steam taken, lagged by 10 s, though the water only falls", () => {
+    const generator = createSteamGenerator(atPressure(76.3).temperature)
+    const water = generator.water()
+    expect(generator.level()).toBeCloseTo(33, 6)
+    for (let i = 0; i < 100; i++) generator.step(0, 190.8, 0.1)
+    const { steamGeneratorLevel, programmedLevel } = generator.readout()
+    // 63 % of the way to 10 % load after one time constant
+    expect(programmedLevel).toBeCloseTo(33 + 0.632 * 5.5, 1)
+    expect(generator.water()).toBeLessThan(water)
+    expect(steamGeneratorLevel).toBeGreaterThan(36)
+  })
+
+  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
+    "starts %s with the level on its program and no warning",
+    (preset) => {
+      const { steamGeneratorLevel, programmedLevel, alarms } = createEngine(preset).snapshot()
+      expect(steamGeneratorLevel).toBeCloseTo(programmedLevel, 6)
+      expect(alarms).toEqual([])
+    },
+  )
+
+  // Not 100 %: the bypass cannot take that much, and the water runs out
+  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10"] as const)(
+    "keeps %s on its program",
+    (preset) => {
+      const { steamGeneratorLevel, programmedLevel } = run(createEngine(preset), 600)
+      expect(steamGeneratorLevel).toBeCloseTo(programmedLevel, 1)
+    },
+  )
+
+  it("takes no feedwater at 100 %", () => {
+    expect(feedwaterAdmitted(50, 99.9)).toBe(50)
+    expect(feedwaterAdmitted(50, 100)).toBe(0)
+    expect(feedwaterAdmitted(-5, 50)).toBe(0)
   })
 })

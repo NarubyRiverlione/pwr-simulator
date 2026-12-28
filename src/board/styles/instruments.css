@@ -101,6 +101,16 @@
   background: #c0291c;
 }
 
+/* A caret under the scale, so that the needle on it does not hide it */
+.scale .mark {
+  top: 100%;
+  bottom: auto;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom: 9px solid #1d4e89;
+}
+
 .scale .needle {
   top: -3px;
   bottom: -3px;

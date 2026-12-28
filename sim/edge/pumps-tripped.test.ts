@@ -29,10 +29,10 @@ describe("edge: all pumps tripped at full power", () => {
     const scrams = final.log.filter((entry) => entry.kind === "scram").map(({ text }) => text)
     expect(scrams).toEqual(["SCRAM: coolant flow low"])
 
-    // Measured: 33.70 K after 4 s, 1.9 K short of the scram
+    // Measured: 33.80 K after 4 s, 1.8 K short of the scram
     const deltaT = seconds.map((snapshot) => snapshot.deltaT)
     const peak = Math.max(...deltaT)
-    expect(peak).toBeCloseTo(33.7, 1)
+    expect(peak).toBeCloseTo(33.8, 1)
     expect(deltaT.indexOf(peak)).toBe(4)
     expect(peak).toBeLessThan(LIMITS.deltaTScram.at)
     expect(seconds.filter((snapshot) => standing(snapshot).includes("overpower-delta-t"))).toEqual([])

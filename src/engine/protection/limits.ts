@@ -4,8 +4,9 @@
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
- * table either. The warnings of the condenser pressure, the hotwell and the storage tank are not: their gauges watch no
- * protection, and that of the condenser pressure shows its bands also while it is not watched.
+ * table either. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
+ * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
+ * The trips of the feed pumps are here too, with where they end, for feedTrips.ts and the red bands on the level gauges.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
 import { TANK_VOLUME } from "../hotwell.ts"
@@ -21,6 +22,7 @@ export type Gauge =
   | "marginToBoiling"
   | "period"
   | "deltaT"
+  | "steamGeneratorLevel"
 
 // The reading a gauge shows: the intermediate range reads the reactor power, on its own scale
 export const readingOf = (gauge: Gauge) => (gauge === "intermediateRange" ? "power" : gauge)
@@ -69,10 +71,11 @@ export const WORKING_PRESSURE = 154
 const FULL_POWER_DELTA_T = 32.7
 
 const atPower = ({ power }: Arming) => power > AT_POWER
-const unblocked =
-  (id: ScramId) =>
-  ({ blockedScrams }: Arming) =>
-    !blockedScrams.has(id)
+const unblocked = (id: ScramId) => {
+  return ({ blockedScrams }: Arming) => {
+    return !blockedScrams.has(id)
+  }
+}
 
 const scram = (gauge: Gauge, side: Limit["side"], at: number, rest: Partial<Watched> = {}): Watched => ({
   gauge,
@@ -114,6 +117,8 @@ export const LIMITS = {
   // K
   marginLowScram: scram("marginToBoiling", "below", 8), // (A)
   marginLowAlarm: alarm("marginToBoiling", "below", 15, { clearsAt: 16 }), // (A)
+  // Percent of the narrow range
+  levelLowScram: scram("steamGeneratorLevel", "below", 11.5),
   // K: 109 %, 103 % and 102 % of delta T at full power. A real setpoint varies with coolant temperature, this one is fixed
   deltaTScram: scram("deltaT", "above", 1.09 * FULL_POWER_DELTA_T), // (A)
   deltaTAlarm: alarm("deltaT", "above", 1.03 * FULL_POWER_DELTA_T, {
@@ -177,6 +182,36 @@ export const CONDENSER_PRESSURE_ZONES: readonly CondenserPressureZone[] = [
   { gauge: "condenserPressure", level: "scram", side: "above", at: CONDENSER_SHUT_OFF },
 ]
 
+// Percent of the narrow range
+const STEAM_GENERATOR_LOW: Setpoint = { side: "below", at: 25, clearsAt: 27 } // (A)
+const STEAM_GENERATOR_HIGH: Setpoint = { side: "above", at: 60, clearsAt: 58 } // (A)
+
+// The trips of the feed pumps (ADR 0016): on high steam generator level and on low deaerator level, in percent
+const LEVEL_HIGH_TRIP: Setpoint = { side: "above", at: 69, clearsAt: 60 } // (A) clears
+const DEAERATOR_TRIP: Setpoint = { side: "below", at: 10, clearsAt: 12 } // (A)
+
+export const levelHighTrips = (level: number, on: boolean) => holds(LEVEL_HIGH_TRIP, level, on)
+export const deaeratorLowTrips = (level: number, on: boolean) => holds(DEAERATOR_TRIP, level, on)
+
+export const steamGeneratorLevelLow = (level: number, on: boolean) => holds(STEAM_GENERATOR_LOW, level, on)
+export const steamGeneratorLevelHigh = (level: number, on: boolean) => holds(STEAM_GENERATOR_HIGH, level, on)
+
+export type SteamGeneratorZone = {
+  readonly gauge: "steamGeneratorLevel"
+  readonly level: "alarm" | "scram"
+  readonly side: Limit["side"]
+  // Percent of the narrow range
+  readonly at: number
+}
+
+// The zones of the steam generator level gauge: yellow from each warning, red from the scram and from the trip on high level
+export const STEAM_GENERATOR_ZONES: readonly SteamGeneratorZone[] = [
+  { level: "alarm" as const, ...STEAM_GENERATOR_LOW },
+  { level: "alarm" as const, ...STEAM_GENERATOR_HIGH },
+  LIMITS.levelLowScram,
+  { level: "scram" as const, ...LEVEL_HIGH_TRIP },
+].map(({ level, side, at }) => ({ gauge: "steamGeneratorLevel", level, side, at }))
+
 // Percent of the hotwell
 const HOTWELL_LOW: Setpoint = { side: "below", at: 30, clearsAt: 32 } // (A)
 const HOTWELL_HIGH: Setpoint = { side: "above", at: 70, clearsAt: 68 } // (A)
@@ -186,22 +221,32 @@ const TANK_LOW: Setpoint = { side: "below", at: ofTank(53), clearsAt: ofTank(55)
 
 export const hotwellLevelLow = (level: number, on: boolean) => holds(HOTWELL_LOW, level, on)
 export const hotwellLevelHigh = (level: number, on: boolean) => holds(HOTWELL_HIGH, level, on)
+// Percent of the deaerator
+const DEAERATOR_LOW: Setpoint = { side: "below", at: 30, clearsAt: 32 } // (A)
+const DEAERATOR_HIGH: Setpoint = { side: "above", at: 70, clearsAt: 68 } // (A)
+
+export const deaeratorLevelLow = (level: number, on: boolean) => holds(DEAERATOR_LOW, level, on)
+export const deaeratorLevelHigh = (level: number, on: boolean) => holds(DEAERATOR_HIGH, level, on)
 // Takes m³
 export const storageTankLow = (content: number, on: boolean) => holds(TANK_LOW, content, on)
 
 export type CondensateZone = {
-  readonly gauge: "hotwellLevel" | "storageTank"
-  readonly level: "alarm"
+  readonly gauge: "hotwellLevel" | "storageTank" | "deaeratorLevel"
+  // "scram" is drawn red: here the trip on deaerator level
+  readonly level: "alarm" | "scram"
   readonly side: Limit["side"]
   // Percent of the hotwell, or m³ in the tank
   readonly at: number
 }
 
-// The yellow zones of the hotwell level and storage tank gauges
+// The zones of the hotwell level, storage tank and deaerator level gauges: yellow from each warning, red from the trip
 export const CONDENSATE_ZONES: readonly CondensateZone[] = [
   { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_LOW.side, at: HOTWELL_LOW.at },
   { gauge: "hotwellLevel", level: "alarm", side: HOTWELL_HIGH.side, at: HOTWELL_HIGH.at },
   { gauge: "storageTank", level: "alarm", side: TANK_LOW.side, at: TANK_LOW.at },
+  { gauge: "deaeratorLevel", level: "alarm", side: DEAERATOR_LOW.side, at: DEAERATOR_LOW.at },
+  { gauge: "deaeratorLevel", level: "alarm", side: DEAERATOR_HIGH.side, at: DEAERATOR_HIGH.at },
+  { gauge: "deaeratorLevel", level: "scram", side: DEAERATOR_TRIP.side, at: DEAERATOR_TRIP.at },
 ]
 
 // The heat to the steam generators in percent of what the bypass can take now

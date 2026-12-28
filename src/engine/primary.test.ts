@@ -1,4 +1,6 @@
+import { feedwaterEnthalpy } from "./feedwater.ts"
 import { describe, expect, it } from "vitest"
+import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
 import { PRESETS } from "./presets.ts"
@@ -43,12 +45,14 @@ describe("pumps and flow", () => {
   })
 
   it("counts pump heat, heaters and heat loss in the energy totals", () => {
-    const { energy, heaters } = run(heatingUp(), 3600)
+    const { energy, heaters, steamWater } = run(heatingUp(), 3600)
     // 14 MW of pump heat and a few hundred kW of heaters, against the heat loss
     expect(energy.added).toBeGreaterThan(14 * 3600 + 700)
     expect(energy.added).toBeLessThan(14 * 3600 + 1500)
     expect(heaters).toBeGreaterThan(0)
-    expect(energy.removed).toBeCloseTo(0.2277 * 3600, 0)
+    // Less what the feedwater brings in as it makes up for the water that turns to steam
+    const brought = (steamWater.fed * feedwaterEnthalpy(0)) / 1000
+    expect(energy.removed + brought).toBeCloseTo(0.2277 * 3600, 0)
     expect(energy.added - energy.removed).toBeCloseTo(energy.stored, 3)
   })
 
@@ -185,12 +189,12 @@ describe("rod withdrawal block", () => {
     engine.send({ type: "switchBypassOverride", on: true })
     engine.send({ type: "setBypassMode", mode: "manual" })
     engine.send({ type: "setBypassOpening", percent: 25 })
-    expect(run(engine, 36).coolantAverage).toBeLessThan(288)
+    expect(runHolding(engine, 36).coolantAverage).toBeLessThan(288)
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: false, reason: COLD_BLOCK })
     expect(engine.snapshot().status).toContain(COLD_BLOCK)
     // Pump heat alone warms it again
     engine.send({ type: "setBypassOpening", percent: 0 })
-    expect(run(engine, 200).coolantAverage).toBeGreaterThan(288)
+    expect(runHolding(engine, 200).coolantAverage).toBeGreaterThan(288)
     expect(engine.send({ type: "moveRods", direction: "out" })).toEqual({ ok: true })
     expect(engine.snapshot().status).not.toContain(COLD_BLOCK)
   })

@@ -10,9 +10,13 @@ import {
   bypassNearLimit,
   condenserPressureHigh,
   countRateRisen,
+  deaeratorLevelHigh,
+  deaeratorLevelLow,
   exceeded,
   hotwellLevelHigh,
   hotwellLevelLow,
+  steamGeneratorLevelHigh,
+  steamGeneratorLevelLow,
   storageTankLow,
   watchedLimits,
   WORKING_PRESSURE,
@@ -122,6 +126,14 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "bypass-at-limit": bypassAtItsLimit(readings, alarms.standing("bypass-at-limit")),
       "steam-relief-open": readings.steamReliefValveOpen,
       "steam-safety-open": readings.steamSafetyValveOpen,
+      "steam-generator-low": steamGeneratorLevelLow(
+        readings.steamGeneratorLevel,
+        alarms.standing("steam-generator-low"),
+      ),
+      "steam-generator-high": steamGeneratorLevelHigh(
+        readings.steamGeneratorLevel,
+        alarms.standing("steam-generator-high"),
+      ),
       "condenser-pressure-high": condenserPressureHigh(
         readings.condenserPressure,
         readings.bypassWarmEnough,
@@ -130,6 +142,9 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "hotwell-low": hotwellLevelLow(readings.hotwellLevel, alarms.standing("hotwell-low")),
       "hotwell-high": hotwellLevelHigh(readings.hotwellLevel, alarms.standing("hotwell-high")),
       "tank-low": storageTankLow(readings.tankContent, alarms.standing("tank-low")),
+      "deaerator-low": deaeratorLevelLow(readings.deaeratorLevel, alarms.standing("deaerator-low")),
+      "deaerator-high": deaeratorLevelHigh(readings.deaeratorLevel, alarms.standing("deaerator-high")),
+      "feed-pumps-tripped": readings.feedPumpsTripped === null ? false : { cause: readings.feedPumpsTripped },
       "flow-low": measured("flow-low", "flowLowAlarm"),
       "delta-t-high": measured("delta-t-high", "deltaTAlarm"),
       // Only with all four pumps: RHR belongs on in cold shutdown, and a warning lit from the start gets ignored
@@ -145,8 +160,10 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
 
   // The scram has its own entry
   const recordAlarms = (came: readonly Alarm[]) => {
-    for (const { id } of came)
-      if (id !== "scram") record("alarm", `Alarm: ${ALARMS.find((alarm) => alarm.id === id)?.name}`)
+    for (const { id, cause } of came) {
+      const name = ALARMS.find((alarm) => alarm.id === id)?.name
+      if (id !== "scram") record("alarm", `Alarm: ${name}${cause === undefined ? "" : `: ${cause}`}`)
+    }
   }
 
   // Returns whether there is a new alarm; a scram is one

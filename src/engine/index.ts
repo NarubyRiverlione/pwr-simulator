@@ -4,10 +4,13 @@ export type { BypassMode } from "./bypass.ts"
 export { createClock } from "./clock.ts"
 export { createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "./engine.ts"
 export type { Command, CommandResult, Engine, LogEntry, PlaybackSpeed, Snapshot } from "./engine.ts"
+export { FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 export { TANK_VOLUME } from "./hotwell.ts"
+export type { ValveSwitch } from "./hotwell.ts"
 export { PRESET_NAMES } from "./presets.ts"
 export type { Bank, PresetId } from "./presets.ts"
 export { formatLimitValue, SESSION_LIMITS } from "./sessionEnd.ts"
+export { START_UP_FEED_MOST } from "./startUpFeedPump.ts"
 export { STEAM_RELIEF_OPENS } from "./steamValves.ts"
 export type { SteamPressureZone } from "./steamValves.ts"
 export type { SessionEnd, SessionLimit } from "./sessionEnd.ts"
@@ -17,6 +20,7 @@ export type {
   BypassHeatZone,
   CondensateZone,
   CondenserPressureZone,
+  SteamGeneratorZone,
   Gauge,
   Limit,
 } from "./protection/limits.ts"

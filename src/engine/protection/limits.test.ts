@@ -9,6 +9,9 @@ import {
   CONDENSATE_ZONES,
   hotwellLevelHigh,
   hotwellLevelLow,
+  steamGeneratorLevelHigh,
+  steamGeneratorLevelLow,
+  STEAM_GENERATOR_ZONES,
   storageTankLow,
 } from "./limits.ts"
 import type { Gauge, Limit } from "./limits.ts"
@@ -28,6 +31,9 @@ const calm: Readings = {
   pressurizerValveOpen: false,
   steamReliefValveOpen: false,
   steamSafetyValveOpen: false,
+  steamGeneratorLevel: 40,
+  deaeratorLevel: 50,
+  feedPumpsTripped: null,
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
@@ -227,6 +233,7 @@ const WARNS: Readonly<
     alarm: ({ alarms }) => alarms.includes("delta-t-high"),
     scram: ({ scram }) => scram === "overpower delta T",
   },
+  steamGeneratorLevel: { scram: ({ scram }) => scram === "steam generator level low" },
   period: {
     alarm: ({ alarms }) => alarms.includes("short-period"),
     scram: ({ scram }) => scram === "short period",
@@ -333,11 +340,36 @@ describe("hotwell and storage tank", () => {
     expect(warns(clears, true)).toBe(false)
   })
 
-  it("have yellow zones on their gauges", () => {
+  it("have yellow zones on their gauges, and a red one for the trip on deaerator level", () => {
     expect(CONDENSATE_ZONES.map(({ gauge, level, side, at }) => [gauge, level, side, at])).toEqual([
       ["hotwellLevel", "alarm", "below", 30],
       ["hotwellLevel", "alarm", "above", 70],
       ["storageTank", "alarm", "below", 901],
+      ["deaeratorLevel", "alarm", "below", 30],
+      ["deaeratorLevel", "alarm", "above", 70],
+      ["deaeratorLevel", "scram", "below", 10],
+    ])
+  })
+})
+
+describe("steam generator level", () => {
+  it.each([
+    ["low below 25 %, clearing at 27 %", steamGeneratorLevelLow, 25, 24.9, 26.9, 27],
+    ["high above 60 %, clearing at 58 %", steamGeneratorLevelHigh, 60, 60.1, 58.1, 58],
+  ])("warns of a level %s", (_, warns, at, past, held, cleared) => {
+    expect(warns(at, false)).toBe(false)
+    expect(warns(past, false)).toBe(true)
+    expect(warns(held, false)).toBe(false)
+    expect(warns(held, true)).toBe(true)
+    expect(warns(cleared, true)).toBe(false)
+  })
+
+  it("gives the yellow and red zones of its gauge", () => {
+    expect(STEAM_GENERATOR_ZONES.map(({ level, side, at }) => [level, side, at])).toEqual([
+      ["alarm", "below", 25],
+      ["alarm", "above", 60],
+      ["scram", "below", 11.5],
+      ["scram", "above", 69],
     ])
   })
 })

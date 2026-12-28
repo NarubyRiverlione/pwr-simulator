@@ -47,13 +47,22 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: feedwater from the hotwell into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+
+**Steam generator level**:
+How full the steam generators are, in percent of the narrow range.
+
+**Programmed level**:
+The level that belongs to the load: the steam flow against that of full load, a little behind it.
+
+**Swell** and **shrink**:
+The rise of the level when more steam is taken, and its fall when less is, before the water in the steam generators has changed.
 
 **Feedwater temperature**:
-How warm the water is that goes into the steam generators. It follows the steam flow: the more steam leaves, the warmer.
+How warm the water is that the feed pumps send into the steam generators: the more steam leaves, the warmer, and never colder than the water in the deaerator. The water of the start-up feed pump is as cold as the condensate storage tank.
 
 **Feedwater heating**:
-The heat that brings the feedwater from the hotwell to its temperature, in MW.
+The heat of the deaerator heating and the high pressure heater together, in MW.
 
 **Bypass valve**:
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
@@ -74,7 +83,38 @@ An electric pump that takes air out of the condenser.
 _Avoid_: CAR, air extraction pump
 
 **Hotwell**:
-The bottom of the condenser, where the water collects and the feedwater draws from.
+The bottom of the condenser, where the water collects and the condensate pumps draw from.
+
+**Condensate pump**:
+A pump that sends water from the hotwell to the deaerator. Reject gets what the deaerator leaves.
+
+**Deaerator**:
+The heated tank between the condensate pumps and the feed pumps. Its heating is switched on or off; the pressure above its water follows from its temperature.
+
+**Feed pump**:
+A pump that sends water from the deaerator to the steam generators.
+_Avoid_: Main feedwater pump
+
+**Start-up feed pump**:
+The small pump that feeds the steam generators from the condensate storage tank. Its switch is OFF, STANDBY or ON; on standby it starts by itself when the feedwater is lost.
+_Avoid_: Auxiliary feedwater pump, which names a safety system
+
+**Feedwater valve**:
+The valve that sets how much water of the feed pumps goes into the steam generators. In automatic level control moves it; in manual it holds the opening the operator asks for.
+
+**Level control**:
+What holds the steam generator level at its programmed level, by asking for a flow of feedwater from the steam flow and from how far the level is off. It works through the feedwater valve and the start-up feed pump, each in automatic.
+_Avoid_: Feedwater control
+
+**Pump trip**:
+A pump stopped by its protection. The feed pumps trip on a high steam generator level and on a low deaerator level.
+_Avoid_: Trip for a scram
+
+**High pressure heater**:
+What warms the feedwater after the feed pumps, by itself and a little behind the steam flow.
+
+**Deaerator valve**:
+The valve that lets condensate into the deaerator.
 
 **Condensate storage tank**:
 The store of clean water for the secondary side. The board reads it as "Storage tank".
@@ -257,8 +297,12 @@ A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as
 **Panel**:
 One page of the operator board, with the instruments and controls of one part of the plant.
 
-**Overview**:
-The page with the plant diagram, from which each panel opens.
+**Primary overview**:
+The page with the diagram of the primary side, from which its panels open. It is the start page.
+_Avoid_: Overview (without saying which)
+
+**Secondary overview**:
+The page with the diagram of the secondary side, from which its panels open.
 
 **Core display**:
 The part of the reactor panel that shows how far each rod group is withdrawn.
