@@ -12,6 +12,7 @@ import {
   coolDownOnRelief,
   diluteShutDown,
   heatUp,
+  heatUpWithoutFeed,
   heatUpWithoutVacuum,
   holding,
   holdLevelAfterLeaving,
@@ -222,6 +223,12 @@ export const SCENARIOS = {
     preset: "cold-shutdown",
     seconds: 15 * HOUR,
     operate: heatUpWithoutVacuum,
+    compareSpeeds: false,
+  }),
+  "heat-up-no-feed": named("heat-up-no-feed", "Edge: heat up without the start-up feed pump", {
+    preset: "cold-shutdown",
+    seconds: 15 * HOUR,
+    operate: heatUpWithoutFeed,
     compareSpeeds: false,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {

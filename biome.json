@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**/*.{ts,tsx}", "sim/**/*.ts", "scripts/**/*.ts"]
+    "includes": ["src/**/*.{ts,tsx}", "sim/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "playwright.config.ts"]
   },
   "formatter": {
     "enabled": true,

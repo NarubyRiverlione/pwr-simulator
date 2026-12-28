@@ -1,0 +1,124 @@
+/**
+ * The header and the pages hold their places: nothing runs off the window or wraps.
+ */
+import { expect, test } from "@playwright/test"
+import { box, open, overlaps } from "./board.ts"
+
+const PAGES = [
+  "primary-overview",
+  "secondary-overview",
+  "reactor",
+  "primary",
+  "steam-generation",
+  "secondary",
+]
+
+for (const address of PAGES) {
+  test(`the header of ${address}`, async ({ page }) => {
+    await open(page, address)
+    const [primary, secondary, title, version, scram] = await Promise.all(
+      [
+        page.getByRole("button", { name: "Primary", exact: true }),
+        page.getByRole("button", { name: "Secondary", exact: true }),
+        page.getByRole("heading", { level: 1 }),
+        page.getByTitle("Version and commit of this build"),
+        page.getByRole("button", { name: "SCRAM", exact: true }),
+      ].map(box),
+    )
+    // The overview buttons one above the other, the version under the title, SCRAM on the first row
+    expect(secondary.y).toBeGreaterThanOrEqual(primary.y + primary.height - 1)
+    expect(version.y).toBeGreaterThanOrEqual(title.y + title.height - 1)
+    expect(scram.y).toBeLessThan(secondary.y + secondary.height)
+    expect(scram.x + scram.width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
+    const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(across).toBeLessThanOrEqual(0)
+  })
+}
+
+for (const [address, columns] of [
+  ["steam-generation", 4],
+  ["secondary", 3],
+] as const) {
+  test(`the ${columns} columns of ${address} stand side by side`, async ({ page }) => {
+    await open(page, address)
+    const all = page.locator("main .plate-column")
+    await expect(all).toHaveCount(columns)
+    const boxes = await Promise.all((await all.all()).map(box))
+    for (const [i, next] of boxes.slice(1).entries()) {
+      expect(next.y).toBeCloseTo(boxes[i]?.y ?? 0, 0)
+      expect(next.x).toBeGreaterThanOrEqual((boxes[i]?.x ?? 0) + (boxes[i]?.width ?? 0) - 1)
+    }
+  })
+}
+
+test("the steam relief valve plate is at the top of the fourth column, with its knob in manual", async ({
+  page,
+}) => {
+  await open(page, "steam-generation", "Hot standby")
+  const column = page.locator("main .plate-column").nth(3)
+  const plate = column.locator(".plate").first()
+  await expect(plate.getByRole("heading")).toHaveText("Steam relief valve")
+  await plate.getByRole("button", { name: /manual/i }).click()
+  await expect(plate.getByRole("slider")).toBeInViewport()
+})
+
+test("the hotwell is below the condenser on the secondary overview", async ({ page }) => {
+  await open(page, "secondary-overview")
+  const condenser = await box(page.getByRole("link", { name: "Condenser", exact: true }))
+  const hotwell = await box(page.getByRole("link", { name: "Hotwell", exact: true }))
+  expect(hotwell.y).toBeGreaterThanOrEqual(condenser.y + condenser.height - 1)
+})
+
+test("opening the warnings moves nothing on the page", async ({ page }) => {
+  await open(page, "primary")
+  const plates = page.locator("main .plate")
+  const places = async () => Promise.all((await plates.all()).map(box))
+  const before = await places()
+  await page.getByRole("button", { name: "All", exact: true }).click()
+  expect(await places()).toEqual(before)
+})
+
+test("the boron readings stand beside the coolant, or on the left in a narrow window", async ({ page }) => {
+  await open(page, "reactor")
+  const boron = await box(
+    page.locator("section").filter({ has: page.getByRole("heading", { name: "Boron", exact: true }) }),
+  )
+  const coolant = await box(
+    page.locator("section").filter({ has: page.getByRole("heading", { name: "Coolant", exact: true }) }),
+  )
+  expect(overlaps(boron, coolant)).toBe(false)
+  if ((page.viewportSize()?.width ?? 0) >= 1920) expect(boron.y).toBeCloseTo(coolant.y, -1)
+  else expect(boron.x).toBeLessThan((page.viewportSize()?.width ?? 0) / 3)
+})
+
+for (const address of PAGES) {
+  test(`the page number of ${address} hides nothing`, async ({ page }) => {
+    await open(page, address)
+    const number = page.getByTitle("Keyboard shortcut of this page")
+    await expect(number).toBeInViewport()
+    const parts = page.locator("main :is(button, .lcd, .lamp, h2)")
+    const mark = await box(number)
+    for (const part of await parts.all()) {
+      const place = await part.boundingBox()
+      if (place !== null) expect(overlaps(mark, place), await part.textContent()).toBe(false)
+    }
+  })
+}
+
+test("the primary overview has a steam generator in each corner, each pump at its own", async ({ page }) => {
+  await open(page, "primary-overview")
+  const centre = async (name: RegExp) => {
+    const { x, y, width, height } = await box(page.getByRole("link", { name }))
+    return { x: x + width / 2, y: y + height / 2 }
+  }
+  const reactor = await centre(/^Reactor$/)
+  const loops = [1, 2, 3, 4]
+  const generators = await Promise.all(loops.map((n) => centre(new RegExp(`^Steam generator ${n}$`))))
+  const corners = generators.map(({ x, y }) => `${x < reactor.x} ${y < reactor.y}`)
+  expect(new Set(corners).size).toBe(4)
+  for (const n of loops) {
+    const pump = await centre(new RegExp(`^Reactor coolant pump ${n}:`))
+    const away = generators.map((vessel) => Math.hypot(vessel.x - pump.x, vessel.y - pump.y))
+    expect(away.indexOf(Math.min(...away))).toBe(n - 1)
+  }
+})

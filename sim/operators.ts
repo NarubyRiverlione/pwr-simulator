@@ -257,6 +257,15 @@ export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
   warmUp(snapshot, send)
 }
 
+// The operator who forgets the start-up feed pump
+export const heatUpWithoutFeed: Operate = (snapshot, send) => {
+  startCoolingWater(snapshot, send)
+  startVacuumPumps(snapshot, send)
+  startCondensatePump(snapshot, send)
+  startDeaeratorHeating(snapshot, send)
+  warmUp(snapshot, send)
+}
+
 // Makes the condenser ready from cold and only watches
 export const pullVacuum: Operate = (snapshot, send) => {
   startCoolingWater(snapshot, send)

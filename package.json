@@ -21,6 +21,7 @@
     "test:ui": "vitest run --project ui",
     "test:sim:golden": "vitest run --project golden",
     "test:sim:edge": "vitest run --project edge",
+    "test:e2e": "playwright test",
     "sim": "tsx sim/run.ts",
     "sim:serve": "tsx sim/serve.ts",
     "sim:view": "tsx sim/view.ts",
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@barney-media/crap-typescript": "2.1.0",
     "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",

@@ -23,6 +23,9 @@ describe("edge: the hotwell and the storage tank run empty", () => {
     const tank = tankEmpty as Snapshot
     const hotwell = hotwellEmpty as Snapshot
     expect(tank.hotwellLevel).toBeGreaterThan(10)
+    // Measured: the tank after 1 h 55 min, the hotwell 7 minutes later
+    expect(tank.plantTime / 60).toBeCloseTo(115, -1)
+    expect((hotwell.plantTime - tank.plantTime) / 60).toBeCloseTo(7, 0)
     expect(hotwell.plantTime).toBeGreaterThan(tank.plantTime + 60)
     // The feedwater lives on the deaerator for a while yet
     expect((tripped as Snapshot).plantTime).toBeGreaterThan(hotwell.plantTime + 600)
