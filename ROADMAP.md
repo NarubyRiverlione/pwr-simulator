@@ -92,13 +92,5 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#120](https://github.com/NarubyRiverlione/pwr-simulator/issues/120) Page "Feedwater" with the feed pumps and the start-up feed pump | M2.3 Condensate and feedwater pumps |
 | [#121](https://github.com/NarubyRiverlione/pwr-simulator/issues/121) Feedwater valve by hand | M2.3 Condensate and feedwater pumps |
 | [#122](https://github.com/NarubyRiverlione/pwr-simulator/issues/122) Golden scenarios for the feedwater by hand | M2.3 Condensate and feedwater pumps |
-| [#127](https://github.com/NarubyRiverlione/pwr-simulator/issues/127) Scram on low steam generator level | M2.4 Control and protection |
-| [#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128) Level control through the feedwater valve, automatic or manual | M2.4 Control and protection |
-| [#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129) Start-up feed pump: flow automatic or manual, on the same level control | M2.4 Control and protection |
-| [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) Feed pump trips on high steam generator level and low deaerator level | M2.4 Control and protection |
-| [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) Start-up feed pump on STANDBY, and its start by itself | M2.4 Control and protection |
-| [#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132) Golden scenarios for level control and the lost feed pump | M2.4 Control and protection |
-| [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133) Pages "Steam generation" and "Secondary loop" instead of "Feedwater" and "Condenser" | M2.4 Control and protection |
 | [#134](https://github.com/NarubyRiverlione/pwr-simulator/issues/134) Report server: refuse requests for another host name | Nice to have |
 | [#135](https://github.com/NarubyRiverlione/pwr-simulator/issues/135) Version number follows the milestones, shown in the header | M2.5 Complete run |
-| [#138](https://github.com/NarubyRiverlione/pwr-simulator/issues/138) UI finetuning of the board | M2.4 Control and protection |
