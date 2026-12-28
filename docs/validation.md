@@ -17,6 +17,8 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q130.2** The knob of the feedwater valve is refused while the trip on high level stands. Is that right?
 - **Q130.3** The warning comes only if a trip stops a running pump it acts on: the trip on deaerator level with only the start-up feed pump running gives none. Is that right?
 - **Q130.4** A second cause while the warning stands does not change the cause shown, as for a scram. Is that right?
+- **Q131.1** A low level puts the flow of the start-up feed pump back to automatic also for a pump started from STANDBY that the operator then took to manual. ADR 0016 names this for ON only. Keep it?
+- **Q131.2** There is no hysteresis at 11.5 %: a level hovering there puts a manual flow back to automatic at each new drop. Keep it?
 
 ## To check per ticket
 
@@ -496,6 +498,19 @@ Good to know:
 - A unit test in `steamGenerator.test.ts` sets the valve to 188 kg/s instead of 213, as more now ends in the trip on high level.
 - The hidden preset at 100 % power now trips the feed pumps, as its deaerator drains. Its golden test is parked.
 - CRAP above 6: `feedCommand` 11, `step` in `feedTrips.ts` 9, `createPrimaryLoop` 9, `step` in `primary.ts` 7.
+
+### #131 Start-up feed pump on STANDBY
+
+- Page "Steam generation": the plate "Start-up feed pump" with OFF, STANDBY and ON, waiting and after a start by the low level. The word "Pump" left the plate, as the buttons wrapped at 1280 px.
+- The secondary overview: the pump on standby shows as the vacuum pumps do.
+
+Good to know:
+
+- The event log now says "Start-up feed pump switched to OFF", "STANDBY" or "ON".
+- The edge scenario `condensate-runs-out` now starts the pump at 8076 s and passes unchanged. `condensate-pumps-stopped` and `feed-pumps-stopped` changed as the ticket asks. No golden recorded run changed.
+- The hidden preset at 100 % power now starts the pump at 686 s and ends dry at 1298 s. No test covers it.
+- Three unit tests on the condensate pumps now switch the pump OFF first.
+- CRAP above 6: `feedCommand` 11, `createPrimaryLoop` 9, `watch` 8, `protectFeedwater` 7, `step` in `primary.ts` 7.
 
 ## Not tested yet
 
