@@ -11,6 +11,15 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 
 **Steam generator level low.** The scram trips below 11.5 % of the narrow range, is always watched and has no startup block ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md), [research](../research/control-and-protection.md)). The scram reset is refused while the level is still below it. The level shrinks further after the scram and may read 0 % for a quarter of an hour.
 
+**Trips of the feed pumps** ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)). A trip stops pumps and does not scram.
+
+| Trip | At | What it does | Start again |
+| --- | --- | --- | --- |
+| Steam generator level high | above 69 % | stops both feed pumps and the start-up feed pump, and shuts the feedwater valve | below 60 % (A) |
+| Deaerator level low | below 10 % (A) | stops both feed pumps | from 12 % (A) |
+
+A tripped pump goes to OFF, and a start is refused while the cause stands, with the reason on the status LCD; there is no separate reset. At either trip the feedwater valve in manual loses its opening, and while the trip on high level stands the knob is refused. The yellow warning "Feed pumps tripped" names its cause, the first one if a second follows. It comes when a trip stops a running pump, and stands as long as a cause does, and after that until one of the three pumps runs again.
+
 The relief and safety valves of the pressurizer act on their own and never stick, and so do the steam relief and safety valves ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)). Their alarms are "Pressurizer relief or safety valve open", "Steam relief valve open" and "Steam safety valve open".
 
 The warning "RHR on, no heat-up" is on while residual heat removal is in service and all four reactor coolant pumps are running: it takes out up to 30 MW and the pumps add 14 MW, so the coolant stays at 50 °C, and nothing else on the board says so. It waits for the fourth pump because residual heat removal belongs on in cold shutdown, and a warning that is lit from the start gets ignored. It is a prompt and not a fault: a real start-up runs both for a while. Switching residual heat removal off or a pump stopping ends it; the condition is on or off, so it has no clearing point. A cooldown that takes residual heat removal into service with four pumps running raises it too.

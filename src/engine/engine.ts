@@ -225,6 +225,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     ...primary.condensate(),
     steamGeneratorLevel: primary.steamGeneratorLevel(),
     deaeratorLevel: primary.deaeratorLevel(),
+    feedPumpsTripped: primary.feedPumpsTripped(),
     bypassWarmEnough: primary.bypassWarmEnough(),
     rodsIn: rods.allIn(),
     residualHeatRemoval: primary.inService(),
@@ -297,8 +298,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
 
   const switchStartUpFeedPump = (on: boolean): CommandResult => {
     const changed = primary.startUpFeedPumpRunning() !== on
-    primary.switchStartUpFeedPump(on)
-    return switched(null, changed, `${on ? "Started" : "Stopped"} start-up feed pump`)
+    const reason = primary.switchStartUpFeedPump(on)
+    return switched(reason, changed, `${on ? "Started" : "Stopped"} start-up feed pump`)
   }
 
   const switchHotwellValve = (valve: HotwellValve, position: ValveSwitch): CommandResult => {

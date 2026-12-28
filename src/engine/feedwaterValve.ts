@@ -56,6 +56,11 @@ export function createFeedwaterValve(start: number, record: (text: string) => vo
       return null
     },
     release: log.release,
+    // At a trip: shut at once, and what was set by hand is lost, so that nothing springs back
+    shut: () => {
+      log.release()
+      opening = 0
+    },
     readout: (): FeedwaterValveReadout => ({
       feedwaterValveOpening: opening,
       feedwaterValveMode: mode,

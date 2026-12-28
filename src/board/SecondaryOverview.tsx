@@ -204,6 +204,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
 
       {/* The feed pumps, on the feedwater line, and the start-up feed pump on its own */}
       <Name x={570} y={485} lines={["Feed pumps"]} />
+      <PartLamp part="feedPumps" name="Feed pumps" x={642} y={485} alarms={alarms} />
       {snapshot.feedPumps.map((running, pump) => (
         <PartLink key={pump} page="secondary" name={`Feed pump ${pump + 1}: ${running ? "running" : "off"}`}>
           <Pump x={570 + (pump - 0.5) * 30} y={510} r={12} running={running} />

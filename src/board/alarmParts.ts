@@ -14,6 +14,7 @@ export type Part =
   | "condenser"
   | "hotwell"
   | "deaerator"
+  | "feedPumps"
 
 const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   scram: "reactor",
@@ -41,6 +42,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "tank-low": "hotwell",
   "deaerator-low": "deaerator",
   "deaerator-high": "deaerator",
+  "feed-pumps-tripped": "feedPumps",
 }
 
 // As serious as a scram. A choice of the board: the engine has no severity

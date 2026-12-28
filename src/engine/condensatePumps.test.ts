@@ -58,33 +58,34 @@ describe("condensate pumps", () => {
     })
   })
 
-  it("give the feedwater nothing once the deaerator is empty while none runs, and it comes back with one", () => {
+  it("leave the feed pumps to their trip while none runs, and with one the deaerator fills again", () => {
     const engine = createEngine("power-10")
     engine.send({ type: "switchCondensatePump", pump: 0, on: false })
     // The deaerator carries the feedwater for about 26 minutes
     expect(run(engine, 60)).toMatchObject({ deaeratorFlow: 0 })
     expect(engine.snapshot().feedwaterFlow).toBeGreaterThan(0)
     const stopped = run(engine, 1740)
-    expect(stopped.deaeratorLevel).toBe(0)
+    expect(stopped.deaeratorLevel).toBeCloseTo(10, 0)
+    expect(stopped.feedPumps).toEqual([false, false])
     expect(stopped.feedwaterFlow).toBe(0)
     expect(stopped.steamFlow).toBeGreaterThan(0)
     engine.send({ type: "switchCondensatePump", pump: 1, on: true })
-    expect(run(engine, 1).feedwaterFlow).toBeGreaterThan(0)
+    expect(run(engine, 120).deaeratorLevel).toBeGreaterThan(12)
+    engine.send({ type: "switchFeedPump", pump: 0, on: true })
+    expect(run(engine, 10).feedwaterFlow).toBeGreaterThan(0)
   })
 
-  it("never let the deaerator valve, nor the feedwater once the deaerator is empty, above what they pass", () => {
-    // At full load one pump cannot keep up, and the deaerator lasts about 4 minutes
+  it("never let the deaerator valve, also while the deaerator runs low, above what they pass", () => {
+    // At full load one pump cannot keep up, and the deaerator trips the feed pumps within about 4 minutes
     const engine = createEngine("power-100")
     engine.send({ type: "switchCondensatePump", pump: 1, on: false })
     for (let second = 0; second < 360; second++) {
-      const { deaeratorFlow, deaeratorLevel, feedwaterFlow } = run(engine, 1)
-      expect(deaeratorFlow).toBeLessThanOrEqual(HALF)
-      if (deaeratorLevel === 0) expect(feedwaterFlow).toBeLessThanOrEqual(HALF)
+      expect(run(engine, 1).deaeratorFlow).toBeLessThanOrEqual(HALF)
     }
-    expect(engine.snapshot()).toMatchObject({ deaeratorLevel: 0, feedwaterFlow: HALF })
+    expect(engine.snapshot()).toMatchObject({ feedPumps: [false, false], feedwaterFlow: 0 })
   })
 
-  it("give nothing from an empty hotwell, once the deaerator is empty too", () => {
+  it("give nothing from an empty hotwell, and the deaerator stays low", () => {
     // The steam all goes to the atmosphere, and the hotwell is not made up
     const engine = createEngine("power-10")
     engine.send({ type: "switchHotwellValve", valve: "makeup", position: "shut" })
@@ -93,8 +94,8 @@ describe("condensate pumps", () => {
     const { hotwellLevel, deaeratorLevel, feedwaterFlow, condensatePumps } = run(engine, 6000)
     expect(condensatePumps).toContain(true)
     expect(hotwellLevel).toBeCloseTo(0, 6)
-    expect(deaeratorLevel).toBeCloseTo(0, 6)
-    expect(feedwaterFlow).toBeCloseTo(0, 6)
+    expect(deaeratorLevel).toBeLessThan(10)
+    expect(feedwaterFlow).toBe(0)
   }, 30_000)
 
   it("are needed to reject, also with the switch on OPEN", () => {

@@ -70,6 +70,7 @@ describe("steam generation panel", () => {
       "25",
       "60",
       "11.5",
+      "69",
       "38.5",
     ])
     expect(scale.querySelector(".mark")?.getAttribute("data-at")).toBe("38.5")

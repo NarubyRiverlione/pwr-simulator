@@ -33,6 +33,7 @@ const calm: Readings = {
   steamSafetyValveOpen: false,
   steamGeneratorLevel: 40,
   deaeratorLevel: 50,
+  feedPumpsTripped: null,
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
@@ -339,13 +340,14 @@ describe("hotwell and storage tank", () => {
     expect(warns(clears, true)).toBe(false)
   })
 
-  it("have yellow zones on their gauges", () => {
+  it("have yellow zones on their gauges, and a red one for the trip on deaerator level", () => {
     expect(CONDENSATE_ZONES.map(({ gauge, level, side, at }) => [gauge, level, side, at])).toEqual([
       ["hotwellLevel", "alarm", "below", 30],
       ["hotwellLevel", "alarm", "above", 70],
       ["storageTank", "alarm", "below", 901],
       ["deaeratorLevel", "alarm", "below", 30],
       ["deaeratorLevel", "alarm", "above", 70],
+      ["deaeratorLevel", "scram", "below", 10],
     ])
   })
 })
@@ -367,6 +369,7 @@ describe("steam generator level", () => {
       ["alarm", "below", 25],
       ["alarm", "above", 60],
       ["scram", "below", 11.5],
+      ["scram", "above", 69],
     ])
   })
 })

@@ -1,6 +1,6 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the trips of the feed pumps, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
@@ -22,6 +22,7 @@ import {
   tabledFeedwaterEnthalpy,
 } from "./feedwater.ts"
 import { createFeedPumps } from "./feedPumps.ts"
+import { createFeedTrips } from "./feedTrips.ts"
 import type { FeedPumpsReadout } from "./feedPumps.ts"
 import { createFeedwaterValve, FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 import type { FeedwaterValveMode, FeedwaterValveReadout } from "./feedwaterValve.ts"
@@ -90,6 +91,8 @@ export type PrimaryReadout = Pick<
     readonly feedwaterHeating: number
     // kg/s the start-up feed pump gave at the last step
     readonly startUpFeedFlow: number
+    // The cause while the warning of the pump trips stands, otherwise null
+    readonly feedPumpsTripped: string | null
     // °C of the water that leaves the high pressure heater
     readonly feedwaterTemperature: number
     readonly secondaryEnergy: SecondaryEnergy
@@ -232,6 +235,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const levelControl = createLevelControl(steamGeneratorLevel, programmedLevel)
   const heater = createHighPressureHeater(leaving)
   const steamValves = createSteamValves(record)
+  const feedTrips = createFeedTrips()
   let loop: LoopState = loopAtRest(
     start.coolantAverage,
     start.fuel,
@@ -268,6 +272,18 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const startFromPresent = (current: string, next: string) => {
     if (next === "automatic" && current !== next)
       levelControl.startFrom(steamGenerator.readout().feedwaterFlow)
+  }
+
+  // Stops what a trip stops; a tripped pump stays off until the operator starts it
+  const tripFeedPumps = () => {
+    const came = feedTrips.step(
+      { steamGenerator: steamGenerator.level(), deaerator: deaerator.level() },
+      { feed: feedPumps.capacity() > 0, startUp: startUpFeedPump.running() },
+    )
+    if (!(came.high || came.low)) return
+    for (const pump of feedPumps.readout().feedPumps.keys()) feedPumps.switchPump(pump, false)
+    if (came.high) startUpFeedPump.switch(false)
+    feedwaterValve.shut()
   }
 
   const demandPercent = () => {
@@ -384,6 +400,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         dt,
         steamGenerator.load(),
       )
+      tripFeedPumps()
       // After the deaerator, as the feedwater is drawn at the temperature it has mixed and been heated to
       heating = warmed + feedwaterHeating(steamed.feedPumps, enthalpy, deaerator.temperature())
       const condensing = condenser.condensingHeat()
@@ -437,13 +454,28 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     coolingWaterPumpRunning: condenser.running,
     switchCondensatePump: condensatePumps.switchPump,
     condensatePumpRunning: condensatePumps.running,
-    switchFeedPump: feedPumps.switchPump,
+    switchFeedPump: (pump: number, on: boolean): string | null => {
+      const cause = feedTrips.feedBlock()
+      if (on && cause !== null) return `Feed pump ${pump + 1} start refused: ${cause}`
+      return feedPumps.switchPump(pump, on)
+    },
     feedPumpRunning: feedPumps.running,
-    switchStartUpFeedPump: startUpFeedPump.switch,
+    switchStartUpFeedPump: (on: boolean): string | null => {
+      const cause = feedTrips.highBlock()
+      if (on && cause !== null) return `Start-up feed pump start refused: ${cause}`
+      startUpFeedPump.switch(on)
+      return null
+    },
     startUpFeedPumpRunning: startUpFeedPump.running,
     setStartUpFeedFlow: startUpFeedPump.setFlow,
     releaseStartUpFeedKnob: startUpFeedPump.release,
-    setFeedwaterValveOpening: feedwaterValve.setOpening,
+    // The trip on high level holds the valve shut
+    setFeedwaterValveOpening: (percent: number, held?: boolean): string | null => {
+      const cause = feedTrips.highBlock()
+      if (cause !== null) return `Feedwater valve refused: ${cause}`
+      return feedwaterValve.setOpening(percent, held)
+    },
+    feedPumpsTripped: feedTrips.warning,
     releaseFeedwaterKnob: feedwaterValve.release,
     switchFeedwaterValveMode: (mode: FeedwaterValveMode) => {
       startFromPresent(feedwaterValve.mode(), mode)
@@ -525,6 +557,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         ...feedPumps.readout(),
         ...startUpFeedPump.readout(),
         startUpFeedFlow,
+        feedPumpsTripped: feedTrips.warning(),
         ...feedwaterValve.readout(),
         ...steamValves.readout(),
         feedwaterHeating: heating,

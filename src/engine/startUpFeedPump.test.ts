@@ -3,6 +3,7 @@ import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { WATER_HEAT } from "./hotwell.ts"
 import { createStartUpFeedPump } from "./startUpFeedPump.ts"
+import { feedwaterAdmitted } from "./steamGenerator.ts"
 
 const run = (engine: Engine, seconds: number) => {
   for (let i = 0; i < seconds * 10; i++) engine.step()
@@ -89,28 +90,9 @@ describe("start-up feed pump", () => {
     expect(snapshot.feedwaterFlow).toBeCloseTo(valve + 30, 9)
   })
 
+  // The trip on high level stops both paths long before, so only the rule itself can be tried
   it("gives no water at a level of 100 %, and neither do the feed pumps", () => {
-    const engine = createEngine("hot-standby")
-    engine.send({ type: "switchFeedPump", pump: 0, on: true })
-    valveByHand(engine)
-    engine.send({ type: "setFeedwaterValveOpening", percent: 0.5 })
-    feed(engine, 30)
-    let snapshot = engine.snapshot()
-    for (let minute = 0; minute < 300 && snapshot.steamGeneratorLevel < 99.9; minute++)
-      snapshot = run(engine, 60)
-    // At the top it gives only what takes the level back there
-    let held = 0
-    for (let step = 0; step < 600; step++) {
-      engine.step()
-      snapshot = engine.snapshot()
-      // Both paths stop together
-      if (snapshot.startUpFeedFlow === 0) {
-        expect(snapshot.feedPumpFlow).toBe(0)
-        held += 1
-      } else expect(snapshot.feedPumpFlow).toBeGreaterThan(0)
-    }
-    expect(held).toBeGreaterThan(0)
-    expect(snapshot.startUpFeedPump).toBe(true)
-    expect(snapshot.steamGeneratorLevel).toBeGreaterThan(99.9)
+    expect(feedwaterAdmitted(30, 99.9)).toBe(30)
+    expect(feedwaterAdmitted(30, 100)).toBe(0)
   })
 })

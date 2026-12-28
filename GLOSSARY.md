@@ -106,6 +106,10 @@ The valve that sets how much water of the feed pumps goes into the steam generat
 What holds the steam generator level at its programmed level, by asking for a flow of feedwater from the steam flow and from how far the level is off. It works through the feedwater valve and the start-up feed pump, each in automatic.
 _Avoid_: Feedwater control
 
+**Pump trip**:
+A pump stopped by its protection. The feed pumps trip on a high steam generator level and on a low deaerator level.
+_Avoid_: Trip for a scram
+
 **High pressure heater**:
 What warms the feedwater after the feed pumps, by itself and a little behind the steam flow.
 

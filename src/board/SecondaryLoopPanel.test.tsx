@@ -38,11 +38,17 @@ describe("secondary loop panel", () => {
     ])
   })
 
+  it("says on the plate of the feed pumps that they tripped", () => {
+    show({ feedPumpsTripped: "deaerator level low" })
+    expect(text("Feed pump trip lamp")).toBe("Pumps tripped")
+  })
+
   it("starts and stops each feed pump, and reads their flow", () => {
     show({ feedPumps: [true, false], feedPumpFlow: 171.4 })
     expect(text("Feed pump 1 lamp")).toBe("Running")
     expect(text("Feed pump 2 lamp")).toBe("Off")
     expect(text("Feed pump flow")).toBe("171 kg/s")
+    expect(text("Feed pump trip lamp")).toBe("No pump trip")
     const plate = within(screen.getByRole("region", { name: "Feed pumps" }))
     const second = within(plate.getByRole("group", { name: "Pump 2" }))
     fireEvent.click(second.getByRole("button", { name: "ON" }))

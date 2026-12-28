@@ -514,3 +514,11 @@ export const stopFeedPumps: Operate = (snapshot, send) => {
   if (snapshot.plantTime !== FEED_STOPPED_AT) return
   for (const pump of snapshot.feedPumps.keys()) send({ type: "switchFeedPump", pump, on: false })
 }
+
+// Plant time at which the feedwater valve is opened too far by hand, and the percent it is left at
+export const LEFT_OPEN_AT = 60
+const LEFT_OPEN = 20
+
+export const leaveValveOpen: Operate = (snapshot, send) => {
+  if (snapshot.plantTime === LEFT_OPEN_AT) setValve(snapshot, send, LEFT_OPEN)
+}

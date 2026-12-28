@@ -96,10 +96,10 @@ describe("hot presets", () => {
     const engine = createEngine("power-10")
     run(engine, 60)
     engine.send({ type: "setBypassSetpoint", bar: 74 })
-    // The valve set once to the steam flow of the lower setpoint, about 213 kg/s, or the level drains to the scram
+    // The valve set once to the steam flow of the lower setpoint, about 188 kg/s: more fills the steam generators to the trip, less drains them to the scram
     engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
     const { feedwaterValveOpening, feedPumpFlow } = engine.snapshot()
-    const percent = feedwaterValveOpening + ((213 - feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
+    const percent = feedwaterValveOpening + ((188 - feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
     engine.send({ type: "setFeedwaterValveOpening", percent: Math.round(percent * 10) / 10 })
     let last = engine.snapshot().steamPressure
     let direction = -1
