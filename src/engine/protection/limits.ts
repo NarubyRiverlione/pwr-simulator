@@ -71,10 +71,11 @@ export const WORKING_PRESSURE = 154
 const FULL_POWER_DELTA_T = 32.7
 
 const atPower = ({ power }: Arming) => power > AT_POWER
-const unblocked =
-  (id: ScramId) =>
-  ({ blockedScrams }: Arming) =>
-    !blockedScrams.has(id)
+const unblocked = (id: ScramId) => {
+  return ({ blockedScrams }: Arming) => {
+    return !blockedScrams.has(id)
+  }
+}
 
 const scram = (gauge: Gauge, side: Limit["side"], at: number, rest: Partial<Watched> = {}): Watched => ({
   gauge,

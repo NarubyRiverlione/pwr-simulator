@@ -57,7 +57,9 @@ export function createCore(initial: PlantState) {
 
   return {
     // MW the core produces: after a long run at a level, fission and decay together are that level of full power
-    heat: () => (neutrons.level * (1 - DECAY_SHARE) + decay.heat()) * FULL_POWER_MW,
+    heat: () => {
+      return (neutrons.level * (1 - DECAY_SHARE) + decay.heat()) * FULL_POWER_MW
+    },
     step: (conditions: Conditions, seconds: number) => {
       pcm = reactivity(conditions, worthOf(conditions.rods))
       const before = neutrons.level

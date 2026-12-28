@@ -33,11 +33,13 @@ export function RodControl({ snapshot, send }: { snapshot: Snapshot; send: (comm
     else setPending(next === chosen?.bank ? null : next)
   }
 
-  const button = (label: string, pressed: boolean, onClick: () => void, disabled = false) => (
-    <button key={label} type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
-      {label}
-    </button>
-  )
+  const button = (label: string, pressed: boolean, onClick: () => void, disabled = false) => {
+    return (
+      <button key={label} type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+        {label}
+      </button>
+    )
+  }
 
   return (
     <section className="plate rod-control">
