@@ -22,8 +22,8 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ✔ done | 21/21 |  |
 | [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | ✔ done | 13/13 |  |
 | [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ✔ done | 8/8 |  |
-| [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ◐ tickets closed: close the milestone or draft more ← next | 9/9 |  |
-| [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | ◐ in progress | 1/2 | [#139](https://github.com/NarubyRiverlione/pwr-simulator/issues/139) |
+| [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ✔ done | 9/9 |  |
+| [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | ◐ in progress ← next | 1/2 | [#139](https://github.com/NarubyRiverlione/pwr-simulator/issues/139) |
 
 ### Epic 3: Turbine and generator
 
