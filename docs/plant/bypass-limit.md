@@ -28,4 +28,4 @@ The limit is not one fixed figure per bar, as the feedwater is colder at a lower
 - Below a coolant average of 289.4 °C the low temperature shut-off shuts the bypass: the limit is nothing. Room left is then below zero while heat arrives. In automatic the valve opens again from 290.4 °C.
 - With the low temperature override the valve opens a quarter below 289.4 °C. That takes a little more than a quarter of the heat, as the feedwater is colder: 6.8 % at 40 bar instead of 25.0 %, and 12.3 % at 76.3 bar instead of 44.3 %.
 
-On the board this is a reference card: the "?" button on the Room on the bypass subpanel of the steam generation page opens it to the right of that subpanel.
+On the board this is a reference card: the "?" button on the Room on the bypass subpanel of the steam generation page opens it over the turbine placeholders in the last column, below the steam relief valve, so that its controls stay free.

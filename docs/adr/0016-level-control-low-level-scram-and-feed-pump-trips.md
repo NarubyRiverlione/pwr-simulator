@@ -1,6 +1,6 @@
 # Level control, a low level scram and feed pump trips
 
-**Status: accepted. Built: level control through the feedwater valve ([#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128)) the start-up feed pump ([#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129)) the trips of the feed pumps ([#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130)) the start of the start-up feed pump from standby ([#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131)) and the golden scenarios ([#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132)).** Milestone M2.4. Adds automatic control to the feedwater of [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), and a scram to [ADR 0007](0007-protections-alarms-and-session-limits.md), which left the level scrams out. Answers what was left of open questions 4 and 6 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Values and sources are in [the research](../research/control-and-protection.md); (A) marks an assumed value.
+**Status: accepted, built in M2.4 and validated by the owner on 28 December 2026: the low level scram ([#127](https://github.com/NarubyRiverlione/pwr-simulator/issues/127)), level control through the feedwater valve ([#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128)), the start-up feed pump on level control ([#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129)), the trips of the feed pumps ([#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130)), the start of the start-up feed pump from standby ([#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131)) and the golden scenarios ([#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132)).** Adds automatic control to the feedwater of [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), and a scram to [ADR 0007](0007-protections-alarms-and-session-limits.md), which left the level scrams out. Answers what was left of open questions 4 and 6 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Values and sources are in [the research](../research/control-and-protection.md); (A) marks an assumed value.
 
 In M2.3 the operator holds the level of the steam generators by hand. In M2.4 it can hold itself, the plant protects itself when the level goes wrong, and a small pump takes over when the feed pumps are lost.
 
@@ -69,7 +69,7 @@ The pumps themselves are as in ADR 0015.
 
 ## Board
 
-The page "Feedwater" goes before these controls are built ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133)). The page names below are the new ones.
+The page "Feedwater" went before these controls were built ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133)). The page names below are the new ones.
 
 - **Page "Steam generation":** the choice between Automatic and Manual on the plates "Feedwater valve" and "Start-up feed pump", and STANDBY on the pump. In automatic a line above the knob says that level control holds the level, as the steam relief valve says where it opens; in manual the line stays empty, so that the knob does not move.
 - **Page "Secondary loop":** a lamp on the plate "Feed pumps" says that they tripped.
@@ -113,4 +113,5 @@ The golden scenarios of M2.3 by hand, `level-by-hand` and `feed-hand-over`, firs
 - The loop runs unattended at every load the bypass allows, and the operator can take over each path by hand.
 - **For epic 3:** from full power 30 kg/s is only just enough to keep the steam generators from running dry. The auxiliary pumps of a real plant give about 111 kg/s.
 - ADR 0007 gets the scram, the pump trips and the new warning when they are built. The pressurizer level scram stays out, as that level is automatic.
-- **To check in the engine:** the gains were tried in a calculation at constant steam pressure. Cooling down on the steam relief valves from the hot standby preset at 28 K/h draws at most 17.6 kg/s of steam (`relief-cool-down`), so the start-up feed pump is enough. A cooldown soon after a long run at high power, with more decay heat, is not tried.
+- **The gains hold in the engine** ([#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128)); they were first tried in a calculation at constant steam pressure.
+- **Still to try:** a cooldown soon after a long run at high power, with more decay heat. Cooling down on the steam relief valves from the hot standby preset at 28 K/h draws at most 17.6 kg/s of steam (`relief-cool-down`), so there the start-up feed pump is enough.
