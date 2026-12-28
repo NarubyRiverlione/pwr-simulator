@@ -127,6 +127,19 @@ function feedByStartUp(snapshot: Snapshot, send: Send, flow: number) {
   if (!snapshot.startUpFeedPump && set > 0) send({ type: "switchStartUpFeedPump", on: true })
 }
 
+// Takes the feedwater valve from level control, at the opening it has
+export const valveByHand: Operate = (snapshot, send) => {
+  if (snapshot.feedwaterValveMode !== "manual") send({ type: "setFeedwaterValveMode", mode: "manual" })
+}
+
+// An operator who does this with the feedwater valve in manual
+export const byHand =
+  (operate: Operate): Operate =>
+  (snapshot, send) => {
+    valveByHand(snapshot, send)
+    operate(snapshot, send)
+  }
+
 function setValve(snapshot: Snapshot, send: Send, percent: number) {
   const opening = onTheKnob(percent, 100)
   if (snapshot.feedwaterValveOpening !== opening) send({ type: "setFeedwaterValveOpening", percent: opening })
@@ -135,6 +148,7 @@ function setValve(snapshot: Snapshot, send: Send, percent: number) {
 // Holds the level on its program from what the board shows: as much feedwater as steam, and more or less for how far the
 // level is off. Small flows go by the start-up feed pump, larger ones through the feedwater valve
 export const holdLevel: Operate = (snapshot, send) => {
+  valveByHand(snapshot, send)
   if (Math.round(snapshot.plantTime) % LEVEL_EVERY !== 0) return
   const off = snapshot.programmedLevel - snapshot.steamGeneratorLevel
   const wanted = Math.max(snapshot.steamFlow + FLOW_PER_PERCENT * off, 0)
@@ -178,6 +192,7 @@ export const LEFT_FOR = 300
 
 // Holds the level, but twice sets the valve wrong and does not look for a while, so that there is something to bring back
 export const holdLevelAfterLeaving: Operate = (snapshot, send) => {
+  valveByHand(snapshot, send)
   const time = Math.round(snapshot.plantTime)
   const left = LEVEL_LEFT.find(({ from }) => time >= from && time < from + LEFT_FOR)
   if (left === undefined) holdLevel(snapshot, send)

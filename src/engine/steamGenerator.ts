@@ -4,7 +4,7 @@
  * mass of water and steam together and the internal energy; the temperature at which both fit the volume and hold the
  * energy is solved at every step. The load is the steam flow with a lag, and sets the water mass and the programmed
  * level. The level is how far the water is from that mass, so it swells and shrinks with the load (ADR 0015).
- * Feedwater comes on two paths, both set by hand (ADR 0015): the main one through the feedwater valve, with the enthalpy
+ * Feedwater comes on two paths (ADR 0015): the main one through the feedwater valve, with the enthalpy
  * the high pressure heater gives it, and beside it that of the start-up feed pump, with its own enthalpy.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
@@ -136,6 +136,7 @@ export function createSteamGenerator(start: number, leaving = 0, beside = false)
     // kg of the water alone, without the steam with it
     water: () => vessel.water,
     level,
+    programmed: () => programmedLevelAt(load),
     // The steam flow as a part of full load, with its lag
     load: () => load,
     // MJ held in water and steam

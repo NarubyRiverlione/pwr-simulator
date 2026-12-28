@@ -1,11 +1,13 @@
 /**
  * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
  * `pnpm sim <name>` draws them (ADR 0009). Where steam is made the operator also holds the level of the steam
- * generators (ADR 0015), but for the scenarios in which the feedwater is lost.
+ * generators (ADR 0015), but for the scenarios in which the feedwater is lost. Every scripted operator takes the
+ * feedwater valve from level control first; a scenario without an operator leaves it in automatic (ADR 0016).
  */
 import {
   approach,
   approachByDilution,
+  byHand,
   coolDown,
   coolDownOnRelief,
   diluteShutDown,
@@ -209,7 +211,7 @@ export const SCENARIOS = {
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",
     seconds: 60,
-    operate: withdrawCold,
+    operate: byHand(withdrawCold),
   }),
   "continuous-withdrawal": named("continuous-withdrawal", "Edge: rods withdrawn until block and scram", {
     preset: "hot-standby",
@@ -224,7 +226,7 @@ export const SCENARIOS = {
   "pressure-control-off": named("pressure-control-off", "Edge: pressure control switched off and on", {
     preset: "cold-shutdown",
     seconds: 2 * HOUR,
-    operate: loseAndRestorePressureControl(RESTORE_AT),
+    operate: byHand(loseAndRestorePressureControl(RESTORE_AT)),
     compareSpeeds: false,
   }),
   "pressure-control-off-short": named(
@@ -233,13 +235,13 @@ export const SCENARIOS = {
     {
       preset: "cold-shutdown",
       seconds: SHORT_RESTORE_AT + 1800,
-      operate: loseAndRestorePressureControl(SHORT_RESTORE_AT),
+      operate: byHand(loseAndRestorePressureControl(SHORT_RESTORE_AT)),
     },
   ),
   "pump-start": named("pump-start", "Edge: all pumps started from cold shutdown", {
     preset: "cold-shutdown",
     seconds: HOUR,
-    operate: startPumps,
+    operate: byHand(startPumps),
   }),
   "dilution-rods-in": named("dilution-rods-in", "Edge: dilution with all rods in until the alarm", {
     preset: "hot-standby",
@@ -285,14 +287,14 @@ export const SCENARIOS = {
       preset: "power-10",
       // The deaerator is empty after about 26 minutes
       seconds: 1800,
-      operate: stopCondensatePumps,
+      operate: byHand(stopCondensatePumps),
     },
   ),
   "feed-pumps-stopped": named("feed-pumps-stopped", "Edge: the feed pumps stopped at 10 % power", {
     preset: "power-10",
     // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
     seconds: 8100,
-    operate: stopFeedPumps,
+    operate: byHand(stopFeedPumps),
   }),
   "pump-lost": named("pump-lost", "Edge: a pump lost at power", {
     preset: "critical",

@@ -9,6 +9,7 @@ import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
 import type { Conditions } from "./core/reactivity.ts"
+import type { FeedwaterValveMode } from "./feedwaterValve.ts"
 import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
 import { PUMP_COUNT } from "./loop.ts"
 import { PRESET_NAMES, PRESETS } from "./presets.ts"
@@ -61,6 +62,7 @@ export type Command =
   // Percent open. Held while the knob turns
   | { readonly type: "setFeedwaterValveOpening"; readonly percent: number; readonly held?: boolean }
   | { readonly type: "releaseFeedwaterKnob" }
+  | { readonly type: "setFeedwaterValveMode"; readonly mode: FeedwaterValveMode }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -436,6 +438,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "releaseFeedwaterKnob":
         primary.releaseFeedwaterKnob()
         return OK
+      case "setFeedwaterValveMode":
+        primary.switchFeedwaterValveMode(command.mode)
+        return noted(OK)
       default:
         return undefined
     }

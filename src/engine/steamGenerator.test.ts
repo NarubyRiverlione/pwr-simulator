@@ -97,6 +97,7 @@ describe("hot presets", () => {
     run(engine, 60)
     engine.send({ type: "setBypassSetpoint", bar: 74 })
     // The valve set once to the steam flow of the lower setpoint, about 213 kg/s, or the level drains to the scram
+    engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
     const { feedwaterValveOpening, feedPumpFlow } = engine.snapshot()
     const percent = feedwaterValveOpening + ((213 - feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
     engine.send({ type: "setFeedwaterValveOpening", percent: Math.round(percent * 10) / 10 })

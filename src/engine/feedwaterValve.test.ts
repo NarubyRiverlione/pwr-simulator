@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
+import type { PresetId } from "./presets.ts"
 import { FULL_LOAD_STEAM } from "./feedwater.ts"
 import { createFeedwaterValve, FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 
@@ -11,10 +12,17 @@ const run = (engine: Engine, seconds: number) => {
 
 const open = (engine: Engine, percent: number) => engine.send({ type: "setFeedwaterValveOpening", percent })
 
+const byHand = (preset: PresetId) => {
+  const engine = createEngine(preset)
+  engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
+  return engine
+}
+
 describe("feedwater valve", () => {
   it("asks for 120 % of full-load flow fully open, and in proportion to its opening", () => {
     expect(FEEDWATER_VALVE_FLOW).toBeCloseTo(1.2 * FULL_LOAD_STEAM, 9)
     const valve = createFeedwaterValve(0)
+    valve.setMode("manual")
     expect(valve.demand()).toBe(0)
     expect(valve.setOpening(100)).toBeNull()
     expect(valve.demand()).toBe(FEEDWATER_VALVE_FLOW)
@@ -23,7 +31,7 @@ describe("feedwater valve", () => {
   })
 
   it.each([-0.1, 100.1, Number.NaN])("refuses an opening of %f %%", (percent) => {
-    const engine = createEngine("power-10")
+    const engine = byHand("power-10")
     const start = engine.snapshot().feedwaterValveOpening
     expect(open(engine, percent)).toEqual({
       ok: false,
@@ -33,15 +41,18 @@ describe("feedwater valve", () => {
   })
 
   it("logs one opening for a turn of the knob", () => {
-    const engine = createEngine("cold-shutdown")
+    const engine = byHand("cold-shutdown")
     for (const percent of [0.1, 0.2, 5.3])
       engine.send({ type: "setFeedwaterValveOpening", percent, held: true })
     engine.send({ type: "releaseFeedwaterKnob" })
-    expect(engine.snapshot().log.map(({ text }) => text)).toEqual(["Feedwater valve set to 5.3 %"])
+    expect(engine.snapshot().log.map(({ text }) => text)).toEqual([
+      "Feedwater valve manual",
+      "Feedwater valve set to 5.3 %",
+    ])
   })
 
   it("keeps its flow whatever the steam flow and the steam pressure do", () => {
-    const engine = createEngine("power-10")
+    const engine = byHand("power-10")
     const start = engine.snapshot()
     engine.send({ type: "setBypassMode", mode: "manual" })
     engine.send({ type: "setBypassOpening", percent: 30 })
@@ -53,7 +64,7 @@ describe("feedwater valve", () => {
   })
 
   it("gives no more than the running feed pumps", () => {
-    const engine = createEngine("power-10")
+    const engine = byHand("power-10")
     open(engine, 100)
     expect(run(engine, 1).feedPumpFlow).toBeCloseTo(0.67 * FULL_LOAD_STEAM, 6)
     engine.send({ type: "switchFeedPump", pump: 0, on: false })

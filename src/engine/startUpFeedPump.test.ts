@@ -23,6 +23,8 @@ const feed = (engine: Engine, flow: number) => {
   engine.send({ type: "switchStartUpFeedPump", on: true })
 }
 
+const valveByHand = (engine: Engine) => engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
+
 const stopFeedPump = (engine: Engine) => engine.send({ type: "switchFeedPump", pump: 0, on: false })
 
 describe("start-up feed pump", () => {
@@ -73,6 +75,7 @@ describe("start-up feed pump", () => {
 
   it("adds to what the feedwater valve passes", () => {
     const engine = createEngine("power-10")
+    valveByHand(engine)
     const valve = engine.snapshot().feedPumpFlow
     feed(engine, 30)
     const snapshot = run(engine, 60)
@@ -84,6 +87,7 @@ describe("start-up feed pump", () => {
   it("gives no water at a level of 100 %, and neither do the feed pumps", () => {
     const engine = createEngine("hot-standby")
     engine.send({ type: "switchFeedPump", pump: 0, on: true })
+    valveByHand(engine)
     engine.send({ type: "setFeedwaterValveOpening", percent: 0.5 })
     feed(engine, 30)
     let snapshot = engine.snapshot()

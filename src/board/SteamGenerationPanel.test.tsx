@@ -102,14 +102,28 @@ describe("steam generation panel", () => {
     ])
   })
 
-  it("turns the feedwater valve from 0 to 100 % in steps of 0.1", () => {
-    show({ feedwaterValveOpening: 7.7 })
+  it("has the feedwater valve in automatic with a line for its knob", () => {
+    show()
+    const valve = within(screen.getByRole("region", { name: "Feedwater valve" }))
+    expect(valve.getByRole("button", { name: "Automatic" }).getAttribute("aria-pressed")).toBe("true")
+    expect(valve.getByText("Level control holds the programmed level")).toBeTruthy()
+    expect(valve.queryByRole("slider")).toBeNull()
+    fireEvent.click(valve.getByRole("button", { name: "Manual" }))
+    fireEvent.click(valve.getByRole("button", { name: "Automatic" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "setFeedwaterValveMode", mode: "manual" },
+      { type: "setFeedwaterValveMode", mode: "automatic" },
+    ])
+  })
+
+  it("turns the feedwater valve from 0 to 100 % in steps of 0.1 in manual", () => {
+    show({ feedwaterValveMode: "manual", feedwaterValveOpening: 7.7 })
     const valve = within(screen.getByRole("region", { name: "Feedwater valve" }))
     expect(valve.getByLabelText("Valve opening").textContent).toBe("7.7 %")
     const opening = valve.getByRole("slider", { name: "Feedwater valve knob" })
     expect(opening.getAttribute("aria-valuemin")).toBe("0")
     expect(opening.getAttribute("aria-valuemax")).toBe("100")
-    expect(valve.queryByRole("button")).toBeNull()
+    expect(valve.queryByText(/Level control/)).toBeNull()
     fireEvent.keyDown(opening, { key: "ArrowRight" })
     fireEvent.keyUp(opening, { key: "ArrowRight" })
     expect(send.mock.calls.map(([command]) => command)).toEqual([
