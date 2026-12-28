@@ -408,6 +408,21 @@ Good to know:
 - Two new recorded runs; no existing one changed. ADR 0015 is marked as built.
 - CRAP above 6: `approachByDilution` 10, not touched by this ticket.
 
+### #127 Scram on low steam generator level
+
+- The scram "steam generator level low" below 11.5 % and the refused reset, on the board.
+- The red band on the scale of the steam generator level, on the page "Steam generation" once #133 has landed.
+
+Good to know:
+
+- The level shrinks further after the scram and may read 0 % for a quarter of an hour (ADR 0015).
+- No recorded run changed. `feed-pumps-stopped` now runs 8100 s and `condensate-runs-out` 9300 s. The first got a time limit of 120 s instead of 30 s.
+- Two unit tests now feed the steam generators, or their level would reach the scram.
+- The page "Reactor" scrolls to 818 px at 1280 × 720. The worker says the ticket did not change its layout.
+- The test "warms with the loop" in `steamGenerator.test.ts` once timed out at 30 s under coverage.
+- The overview test that failed on `dev` since `6da3cfe` is fixed in its own commit, `203c7d9`.
+- CRAP above 6: `Scale` 8.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
