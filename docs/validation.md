@@ -525,6 +525,17 @@ Good to know:
 - `low-flow-delta-t` now starts a feed pump too.
 - CRAP: none above 6.
 
+### #134 Report server refuses another host name
+
+- `pnpm sim:serve`: http://localhost:4174/ works, and `curl -H "Host: example.com" http://127.0.0.1:4174/` gives 403.
+- Code scanning alert 2 closes only after the fix is merged into `main`.
+
+Good to know:
+
+- `[::1]` and `localhost.` with a dot are refused too. The case of the name does not matter.
+- Node answers a missing `Host` with 400 by itself; that is switched off so that it gets 403.
+- CRAP: none above 6.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
