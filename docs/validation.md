@@ -16,7 +16,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ### #75 Free steam pressure, held by the bypass valve
 
-- The new page "Secondary loop" at 1920 and 1280 px: steam pressure and flow, with feedwater flow and a placeholder for the feedwater pumps below, in the first column; the bypass valve with its opening, and the room on the bypass below it, in the second, with red on the heat scale from the bypass limit; the third has placeholders for the turbine speed and the turbine valve.
+- The new page "Steam generation" at 1920 and 1280 px: steam pressure and flow, with feedwater flow and a placeholder for the feedwater pumps below, in the first column; the bypass valve with its opening, and the room on the bypass below it, in the second, with red on the heat scale from the bypass limit; the third has placeholders for the turbine speed and the turbine valve.
 - The overview: steam pressure and steam flow above the steam generator, and the bypass valve with its opening. The valve opens the new page.
 - 10 % power: 76.3 bar, steam flow about 158 kg/s and the bypass 21 % open, all steady.
 - Raise power from critical to about 30 %: the pressure rises to about 77.7 bar on the way, then returns to 76.3 bar, with the coolant average at about 298.5 °C.
@@ -33,7 +33,7 @@ Good to know:
 
 ### #76 Operate the bypass valve
 
-- On the Secondary loop page, switch between Automatic and Manual: the valve does not jump, also when the pressure is far from the setpoint.
+- On the Steam generation page, switch between Automatic and Manual: the valve does not jump, also when the pressure is far from the setpoint.
 - Turn the knob by dragging it sideways, and with the arrow keys once it has the focus. Does it feel right? It moves as fast at 60× as at 1×, and springs back to HOLD.
 - 10 % power, Manual, open the bypass from 21 to 30 %: reactor power rises to about 13.5 % with no rod moved, and the coolant average falls from 294 to about 291.6 °C.
 - Hot standby, lower the setpoint to 74 bar: pressure and coolant temperature follow.
@@ -80,7 +80,7 @@ Good to know:
 
 ### #79 Bypass alarms
 
-- Reactor page: "Room on the bypass" is gone. "Boron" stands beside "Coolant" at 1920 px and on the left at 1280 px. The heat scale, yellow from 80 % of the bypass limit and red from the limit, is on the secondary loop page.
+- Reactor page: "Room on the bypass" is gone. "Boron" stands beside "Coolant" at 1920 px and on the left at 1280 px. The heat scale, yellow from 80 % of the bypass limit and red from the limit, is on the steam generation page.
 - Raise power slowly past 44 %: "Bypass near its limit" comes on at about 36 %, "Bypass at its limit" at about 45 % and "Steam relief valve open" at about 47 %.
 - Overview: a lamp at the bypass valve lights yellow with either alarm.
 - The annunciator has fourteen tiles: one row at 1920 px, two rows when unfolded at 1280 px. #91 will rearrange it.
@@ -105,7 +105,7 @@ Good to know:
 
 ### #86 Reference card: why the bypass limit varies
 
-- Secondary loop page, "?" on "Room on the bypass": the card opens over the turbine placeholders and leaves the bypass controls, the knob and the readings free, at 1920 and 1280 px. #114 moved it off the controls of the steam relief valve.
+- Steam generation page, "?" on "Room on the bypass": the card opens over the turbine placeholders and leaves the bypass controls, the knob and the readings free, at 1920 and 1280 px. #114 moved it off the controls of the steam relief valve.
 - The text of the card: is it clear and short enough?
 - The card stays open when a preset is loaded and closes when you leave the page.
 
@@ -121,7 +121,7 @@ Good to know:
 - Every page: the four red alarms in the header, "All" and "Acknowledge" on the right. "All" opens the warnings over the page, a row per system, and nothing on the page moves.
 - With a new warning, "All" flashes yellow with the panel open and closed. A red alarm does not light it.
 - The tooltip of a tile gives the full name, with the cause of a scram.
-- The place of each warning. Reactor: short period, coolant cold, power high, neutrons rising. Primary loop: pressure low, pressure high, flow low. Secondary loop: bypass near limit, bypass at limit, steam relief open.
+- The place of each warning. Reactor: short period, coolant cold, power high, neutrons rising. Primary loop: pressure low, pressure high, flow low. Steam generation: bypass near limit, bypass at limit, steam relief open.
 
 Good to know:
 
@@ -181,7 +181,7 @@ Good to know:
 
 ### #101 Condenser cooled by four cooling water pumps
 
-- Page "Condenser" at 10 % power: 23 mbar, 15 °C and 51.5 m³/s, with the air of #102. Stop the pumps one by one: the pressure rises to 31 mbar with one left. With the last one the lamp reads "Bypass shut off" and the status "BYPASS SHUT OFF: CONDENSER NOT COOLED".
+- Page "Secondary loop" at 10 % power: 23 mbar, 15 °C and 51.5 m³/s, with the air of #102. Stop the pumps one by one: the pressure rises to 31 mbar with one left. With the last one the lamp reads "Bypass shut off" and the status "BYPASS SHUT OFF: CONDENSER NOT COOLED".
 - Overview: the steam line ends in the condenser, with its pressure. A click on it opens the page.
 - Primary loop page, "?" on "Pressure": the heat-up card has a new step 3, start the four cooling water pumps. RHR off is now step 4.
 
@@ -197,7 +197,7 @@ Good to know:
 
 ### #104 Steam relief valves by hand
 
-- Secondary loop page, plate "Steam relief valve" at the top of the third column, at 1920 and 1280 px: in automatic the line "Opens by itself from 78.6 bar", in manual the knob.
+- Steam generation page, plate "Steam relief valve" at the top of the third column, at 1920 and 1280 px: in automatic the line "Opens by itself from 78.6 bar", in manual the knob.
 - Hot standby, switch to manual and open the valve: steam pressure and coolant temperature fall, and the lamp and the alarm "Steam relief valve open" come on.
 - Back to automatic below 78.6 bar: the valve shuts at once.
 
@@ -211,8 +211,8 @@ Good to know:
 ### #103 Condenser shut-off of the bypass on low vacuum
 
 - Cold shutdown: start the cooling water pumps and the vacuum pumps. The status goes from "CONDENSER NOT COOLED" to "NO VACUUM", and after about 55 minutes of plant time, below 150 mbar, to "COOLANT COLD".
-- Heat up without the vacuum pumps: the warning "Pressure high" in the row "Condenser" comes on at 290.4 °C, the lamp of the condenser on the overview lights, and the steam relief valves hold the pressure.
-- Page "Condenser": the pressure scale is yellow from 135 and red from 169 mbar.
+- Heat up without the vacuum pumps: the warning "Pressure high" in the row "Secondary loop" comes on at 290.4 °C, the lamp of the condenser on the overview lights, and the steam relief valves hold the pressure.
+- Page "Secondary loop": the pressure scale is yellow from 135 and red from 169 mbar.
 - Primary loop page, "?" on "Pressure", at 1280 × 720: the card has the steps for the cooling water and the vacuum pumps, and covers no button.
 
 Good to know:
@@ -225,7 +225,7 @@ Good to know:
 
 ### #105 Hotwell and condensate storage tank, with makeup and reject
 
-- Page "Condenser", 10 % power: hotwell 50 %, tank 1700 m³. Put makeup on OPEN: the hotwell rises and the tank falls; back on AUTO it passes nothing. The same the other way with reject.
+- Page "Secondary loop", 10 % power: hotwell 50 %, tank 1700 m³. Put makeup on OPEN: the hotwell rises and the tank falls; back on AUTO it passes nothing. The same the other way with reject.
 - Overview: the hotwell with its level is below the condenser, and the feedwater line starts there.
 - 10 % power, stop all cooling water pumps and open the steam relief valve fully by hand: the tank is empty after about 1 h 55 min of plant time, the hotwell some 7 minutes later, and the feedwater then stops.
 
@@ -250,14 +250,14 @@ Good to know:
 
 ### #112 Reference card "Heat-up" on the page "Condenser" too
 
-- In Chrome at 1280 × 720 and 1920 × 1080, open the card with "?" on "Pressure" (primary loop page) and with "?" on "Vacuum pumps" (page "Condenser"): it is whole in the window and covers no reading, lamp or button.
+- In Chrome at 1280 × 720 and 1920 × 1080, open the card with "?" on "Pressure" (primary loop page) and with "?" on "Vacuum pumps" (page "Secondary loop"): it is whole in the window and covers no reading, lamp or button.
 - The note on RHR is now small text in the title line of the card. Is it easy to read?
-- Open the card on the primary loop page and go to "Condenser" with the arrow keys: "Secondary loop" does not show it, "Condenser" does. After its close button it stays away on both pages.
+- Open the card on the primary loop page and go to "Secondary loop" with the arrow keys: "Steam generation" does not show it, "Secondary loop" does. After its close button it stays away on both pages.
 - Open the warnings panel with "All" while the card is open: nobody has looked at the two together yet.
 
 Good to know:
 
-- Measured in headless Chromium at 1280 × 720, with the header held on one row: the card ends at 705 px on the primary loop page and at 612 px on "Condenser". If the header wraps, it ends at 753 px on the primary loop page, so the last part needs scrolling.
+- Measured in headless Chromium at 1280 × 720, with the header held on one row: the card ends at 705 px on the primary loop page and at 612 px on "Secondary loop". If the header wraps, it ends at 753 px on the primary loop page, so the last part needs scrolling.
 - A card with more than one page is kept when its page is left; a card with one page still closes.
 - Seen, not changed: in cold shutdown the decay heat can read "3.8e-11 %".
 - No recorded run and no golden or edge expectation changed.
@@ -265,7 +265,7 @@ Good to know:
 
 ### #114 Reference card "Bypass limit" off the steam relief valve
 
-- In Chrome at 1920 × 1080 and 1280 × 720, page "Secondary loop", "?" on "Room on the bypass": the card opens below the plate "Steam relief valve", over the turbine placeholders, and is whole in the window. With the relief valve in automatic and in manual, its buttons and knob are free and work.
+- In Chrome at 1920 × 1080 and 1280 × 720, page "Steam generation", "?" on "Room on the bypass": the card opens below the plate "Steam relief valve", over the turbine placeholders, and is whole in the window. With the relief valve in automatic and in manual, its buttons and knob are free and work.
 - The rows are tighter and the text is a little smaller. Is it easy to read?
 
 Good to know:
@@ -281,7 +281,7 @@ Good to know:
 - The secondary overview: the steam to the condenser, the water back, and greyed out what epic 3 brings.
 - Click a steam generator on either overview: the page "Primary loop" opens. Esc goes to the primary overview, and the arrow keys pass both.
 - The keys 1 to 7 open the pages in the order of the arrow keys, also without Shift on an AZERTY keyboard. Each page shows its number in the top right corner without hiding anything, at 1920 and 1280 px.
-- Page "Secondary loop" with steam safety valves open: the lamp says how many, for example "2 of 5 steam safety valves open".
+- Page "Steam generation" with steam safety valves open: the lamp says how many, for example "2 of 5 steam safety valves open".
 
 Good to know:
 
@@ -294,7 +294,7 @@ Good to know:
 
 ### #116 Steam generator level, with swell and shrink
 
-- The level in the four steam generators of the primary overview, in the one of the secondary overview, and with its scale on the plate "Feedwater" of the page "Secondary loop".
+- The level in the four steam generators of the primary overview, in the one of the secondary overview, and with its scale on the plate "Feedwater" of the page "Steam generation".
 - Raise the load in a step: the level swells first. Scram from power: it dips and then recovers.
 - Let the level go below 25 % or above 60 %: the yellow warning comes on, the playback goes back to 1×, and the lamps of the steam generators light on both overviews.
 
@@ -310,9 +310,9 @@ Good to know:
 
 ### #117 Condensate pumps, and the page "Condenser" in three columns
 
-- The page "Condenser" at 1920 × 1080 and 1280 × 720: a column each for the condenser, the hotwell and the deaerator, which is still a placeholder.
+- The page "Secondary loop" at 1920 × 1080 and 1280 × 720: a column each for the condenser, the hotwell and the deaerator, which is still a placeholder.
 - Open the reference card "Heat-up" there: it lies over the third column, and the pumps and valves of the other two stay free. Step 5 is new: start a condensate pump.
-- The secondary overview: three pumps on the feedwater line, green when running. A click opens the page "Condenser".
+- The secondary overview: three pumps on the feedwater line, green when running. A click opens the page "Secondary loop".
 - Heat up from cold shutdown without a condensate pump: the level of the steam generators falls once steam is drawn. With one running it holds.
 
 Good to know:
@@ -326,7 +326,7 @@ Good to know:
 
 ### #118 Deaerator with its valve, level and warnings
 
-- The third column of the page "Condenser": the deaerator level with its scale, and the valve with its flow and its switch AUTO, OPEN, SHUT.
+- The third column of the page "Secondary loop": the deaerator level with its scale, and the valve with its flow and its switch AUTO, OPEN, SHUT.
 - The secondary overview: the deaerator with its level and lamp, and its valve on the line from the condensate pumps.
 - At 10 % power, stop the condensate pump: the warning for a low level comes on after about 10 minutes, and the feedwater stops after about 26 minutes.
 - Put the valve on SHUT or OPEN: the warning for a low or a high level comes on, the playback goes back to 1×, and the lamp of the deaerator lights.
@@ -343,14 +343,14 @@ Good to know:
 
 ### #119 Deaerator heating and the high pressure heater
 
-- The third column of the page "Condenser": the temperature and pressure of the deaerator, and its heating switch. From cold shutdown with the heating on it reaches 105 °C after about 16 minutes.
-- The secondary overview: the temperature in the deaerator, and the high pressure heater on the line to the steam generators. A click on it opens the page "Condenser".
+- The third column of the page "Secondary loop": the temperature and pressure of the deaerator, and its heating switch. From cold shutdown with the heating on it reaches 105 °C after about 16 minutes.
+- The secondary overview: the temperature in the deaerator, and the high pressure heater on the line to the steam generators. A click on it opens the page "Secondary loop".
 - The reference card "Heat-up" has a new step 6: switch the deaerator heating on.
 
 Good to know:
 
 - Accepted by the owner:
-  - On the page "Condenser" the card "Heat-up" lies over the heating switch of its own step 6. Close the card to use it.
+  - On the page "Secondary loop" the card "Heat-up" lies over the heating switch of its own step 6. Close the card to use it.
   - The temperature of the deaerator follows the load of the steam generator level: the steam flow with its lag of 10 s.
   - Above about 17 % load the heating gives what the condensate coming in takes, and at most 100 MW on top for the tank (A).
   - The hidden preset at 100 % power does not start at rest: the deaerator falls from 165 to about 152 °C in the first half minute and comes back to about 163 °C.
@@ -362,10 +362,10 @@ Good to know:
 
 ### #120 Page "Feedwater" with the feed pumps and the start-up feed pump
 
-- The new page "Feedwater", between "Secondary loop" and "Condenser": a column each for the feed pumps, the start-up feed pump and the steam generators. The feedwater valve is still a placeholder.
+- The pages "Steam generation" and "Secondary loop": the feed pumps on "Secondary loop", the start-up feed pump and the steam generators on "Steam generation". The feedwater valve is still a placeholder.
 - The mark under the scale of the steam generator level: it shows the programmed level.
 - The knob of the start-up feed pump: turned fully it changes the flow by 5 kg/s each second (A). Does it feel right?
-- The secondary overview: the two feed pumps, and the start-up feed pump on its own line from the storage tank. A click opens the page "Feedwater".
+- The secondary overview: the two feed pumps, and the start-up feed pump on its own line from the storage tank. A click on a feed pump opens the page "Secondary loop", on the start-up feed pump "Steam generation".
 - At 10 % power, stop the feed pump: the level falls, the warning for a low level comes on, and the session ends with the steam generators dry.
 
 Good to know:
@@ -373,18 +373,18 @@ Good to know:
 - Decided by the owner: "Feedwater temperature" stays that of the water from the feed pumps, after the high pressure heater, also while the start-up feed pump adds water of 12 °C.
 - No recorded run changed. Until #121 the feedwater is automatic: the feed pumps fill in what the start-up feed pump does not give.
 - "Feedwater flow" is the sum of both paths, "Feed pump flow" that of the feed pumps alone. "Flow set" is what the knob asks, also while the pump is off.
-- The mark for the programmed level is on the page "Feedwater" only, as ADR 0015 leaves the page "Secondary loop" as it is.
-- The high pressure heater on the secondary overview opens the page "Condenser", where the feedwater heating is.
+- The mark for the programmed level is on the page "Steam generation" only.
+- The high pressure heater on the secondary overview opens the page "Secondary loop", where the feedwater heating is.
 - CRAP above 6: `approachByDilution` 10, `runScenario` 10, `Board` 10, `check` 9, `play` 9 and `Scale` 8.
 
 ### #121 Feedwater valve by hand
 
-- The page "Feedwater", third column: the feedwater valve with its opening and its knob. Turned fully the knob moves it by 2 % each second (A); one step is 0.1 %, about 2.3 kg/s. Does it feel right?
+- The page "Steam generation": the feedwater valve with its opening and its knob. Turned fully the knob moves it by 2 % each second (A); one step is 0.1 %, about 2.3 kg/s. Does it feel right?
 - 10 % power: the valve stands at 6.9 % and the level stays within 2 % for an hour untouched. Open the valve a little: the feedwater flow goes above the steam flow and the level slowly rises.
 - 1 % power: the start-up feed pump feeds. Raise power and hand over to a feed pump and the valve at about 2 %.
 - Heat up from cold: nothing feeds the steam generators by itself. Without the start-up feed pump the level falls to the warning.
 - The secondary overview: the valve on the feedwater line, with the feedwater flow and the opening above it.
-- The card "Heat-up" with the feedwater steps, on "Primary loop" and "Condenser".
+- The card "Heat-up" with the feedwater steps, on "Primary loop" and "Secondary loop".
 
 Good to know:
 

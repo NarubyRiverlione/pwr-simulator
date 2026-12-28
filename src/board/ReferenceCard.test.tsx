@@ -122,11 +122,11 @@ describe("Reference cards", () => {
 
   it("has a button on the protections, neutrons, boron control, pressure and room on the bypass and vacuum pumps only", () => {
     expect(subpanels()).toEqual(["Protections", "Neutrons", "Boron control"])
-    goTo("#secondary")
+    goTo("#steam-generation")
     expect(subpanels()).toEqual(["Room on the bypass"])
     goTo("#primary")
     expect(subpanels()).toEqual(["Pressure"])
-    goTo("#condenser")
+    goTo("#secondary")
     expect(subpanels()).toEqual(["Vacuum pumps"])
     goTo("#primary-overview")
     expect(subpanels()).toEqual([])
@@ -190,7 +190,7 @@ describe("Reference cards", () => {
   })
 
   it("shows the bypass limit text", () => {
-    goTo("#secondary")
+    goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
     const text = card(BYPASS)?.textContent
     for (const figure of [
@@ -205,7 +205,7 @@ describe("Reference cards", () => {
   })
 
   it("has the figures of the engine in the bypass limit table", () => {
-    goTo("#secondary")
+    goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
     const rows = [...(card(BYPASS)?.querySelectorAll("tbody tr") ?? [])]
     expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual(
@@ -299,8 +299,8 @@ describe("Reference cards", () => {
   })
 
   it.each([
-    ["#primary", "#condenser", "Vacuum pumps"],
-    ["#condenser", "#primary", "Pressure"],
+    ["#primary", "#secondary", "Vacuum pumps"],
+    ["#secondary", "#primary", "Pressure"],
   ])(
     "keeps the heat-up card open from %s to %s, and closes it there with the focus on %s",
     (from, to, plate) => {
@@ -317,7 +317,7 @@ describe("Reference cards", () => {
   )
 
   it("opens the heat-up card from the vacuum pumps, and keeps it over a preset load", () => {
-    goTo("#condenser")
+    goTo("#secondary")
     fireEvent.click(button(HEAT_UP))
     // Over the third column, away from the pumps of the steps
     expect(screen.getByRole("region", { name: "Deaerator" }).lastElementChild).toBe(card(HEAT_UP))
@@ -327,7 +327,7 @@ describe("Reference cards", () => {
     expect(card(HEAT_UP)).not.toBeNull()
   })
 
-  it.each(["#primary-overview", "#secondary-overview", "#secondary", "#reactor"])(
+  it.each(["#primary-overview", "#secondary-overview", "#steam-generation", "#reactor"])(
     "hides the heat-up card on %s, and not for good",
     (page) => {
       goTo("#primary")
@@ -349,8 +349,8 @@ describe("Reference cards", () => {
     goTo("#primary")
     fireEvent.click(button(HEAT_UP))
     for (const [key, between, page] of [
-      ["ArrowRight", ["#secondary", "#feedwater"], "#condenser"],
-      ["ArrowLeft", ["#feedwater", "#secondary"], "#primary"],
+      ["ArrowRight", ["#steam-generation"], "#secondary"],
+      ["ArrowLeft", ["#steam-generation"], "#primary"],
     ] as const) {
       for (const other of between) {
         press(key)
@@ -363,7 +363,7 @@ describe("Reference cards", () => {
     }
   })
 
-  it.each(["#primary", "#condenser"])(
+  it.each(["#primary", "#secondary"])(
     "brings the heat-up card back after Esc to the overview, on %s",
     (page) => {
       goTo("#primary")
@@ -382,7 +382,7 @@ describe("Reference cards", () => {
     goTo("#primary")
     fireEvent.click(button(HEAT_UP))
     fireEvent.click(button("Close reference card"))
-    goTo("#condenser")
+    goTo("#secondary")
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
@@ -440,7 +440,7 @@ describe("Reference cards", () => {
   )
 
   it("draws the bypass card over the turbine placeholders, with its button on the room on the bypass", () => {
-    goTo("#secondary")
+    goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
     expect(screen.getByRole("region", { name: "Turbine speed" }).lastElementChild).toBe(card(BYPASS))
     expect(button(BYPASS).closest("section")?.getAttribute("aria-label")).toBe("Room on the bypass")
@@ -452,25 +452,25 @@ describe("Reference cards", () => {
   it.each(["#primary-overview", "#primary", "#reactor"])(
     "closes the bypass card on leaving for %s",
     (page) => {
-      goTo("#secondary")
+      goTo("#steam-generation")
       fireEvent.click(button(BYPASS))
       goTo(page)
       expect(screen.queryByRole("dialog")).toBeNull()
-      goTo("#secondary")
+      goTo("#steam-generation")
       expect(screen.queryByRole("dialog")).toBeNull()
     },
   )
 
-  it("closes a reactor card on going straight to the secondary loop page", () => {
+  it("closes a reactor card on going straight to the steam generation page", () => {
     fireEvent.click(button(BORON))
-    goTo("#secondary")
+    goTo("#steam-generation")
     expect(screen.queryByRole("dialog")).toBeNull()
     goTo("#reactor")
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("keeps the bypass card open when a preset is loaded", () => {
-    goTo("#secondary")
+    goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
     fireEvent.click(button("Preset: Cold shutdown ▾"))
     fireEvent.click(screen.getByRole("button", { name: "10 % power" }))

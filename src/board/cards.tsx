@@ -137,7 +137,7 @@ const SCRAM_LIMITS = (
 
 export const CARDS: Readonly<Record<CardId, Card>> = {
   "heat-up": {
-    pages: ["primary", "condenser"],
+    pages: ["primary", "secondary"],
     title: "Heat-up",
     name: "Reference card: heat-up",
     content: HEAT_UP,
@@ -162,7 +162,7 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
     content: BORON_DOSING,
   },
   "bypass-limit": {
-    pages: ["secondary"],
+    pages: ["steam-generation"],
     title: "Bypass limit",
     name: "Reference card: bypass limit",
     content: BYPASS_LIMIT,

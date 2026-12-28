@@ -30,7 +30,7 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#secondary-overview", "#reactor", "#primary", "#secondary", "#feedwater", "#condenser"])(
+  it.each(["", "#secondary-overview", "#reactor", "#primary", "#steam-generation", "#secondary"])(
     "has the header on page '%s'",
     (address) => {
       window.location.hash = address
@@ -80,8 +80,8 @@ describe("Board", () => {
   it.each([
     ["ArrowRight", "#secondary-overview"],
     ["PageDown", "#secondary-overview"],
-    ["ArrowLeft", "#condenser"],
-    ["PageUp", "#condenser"],
+    ["ArrowLeft", "#secondary"],
+    ["PageUp", "#secondary"],
   ])("moves with %s from the primary overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)
@@ -91,7 +91,7 @@ describe("Board", () => {
   it("passes every page in order with the arrow keys", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     const titles = []
-    for (let page = 0; page < 7; page++) {
+    for (let page = 0; page < 6; page++) {
       titles.push(heading())
       await press("ArrowRight")
     }
@@ -100,9 +100,8 @@ describe("Board", () => {
       "Secondary overview",
       "Reactor",
       "Primary loop",
+      "Steam generation",
       "Secondary loop",
-      "Feedwater",
-      "Condenser",
     ])
     expect(heading()).toBe("Primary overview")
   })
@@ -110,7 +109,7 @@ describe("Board", () => {
   it.each([
     ["", "Primary"],
     ["#secondary-overview", "Secondary"],
-    ["#secondary", null],
+    ["#steam-generation", null],
   ])("lights the header button of the overview shown on page '%s'", (address, lit) => {
     window.location.hash = address
     render(<Board snapshot={snapshot} send={send} />)
@@ -158,9 +157,8 @@ describe("Board", () => {
     ["é", "Digit2", "Secondary overview", "2"],
     ["3", "Numpad3", "Reactor", "3"],
     ["4", "Digit4", "Primary loop", "4"],
-    ["5", "Digit5", "Secondary loop", "5"],
-    ["6", "Digit6", "Feedwater", "6"],
-    ["7", "Digit7", "Condenser", "7"],
+    ["5", "Digit5", "Steam generation", "5"],
+    ["6", "Digit6", "Secondary loop", "6"],
   ])("opens with the key %s (%s) the page %s, marked %s", async (key, code, title, mark) => {
     window.location.hash = "#nowhere"
     render(<Board snapshot={snapshot} send={send} />)

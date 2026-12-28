@@ -4,8 +4,6 @@
  */
 import { useCallback, useState } from "react"
 import type { Command, Snapshot } from "../engine/index.ts"
-import { CondenserPanel } from "./CondenserPanel.tsx"
-import { FeedwaterPanel } from "./FeedwaterPanel.tsx"
 import { formatPlantTime } from "./format.ts"
 import { Header } from "./Header.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
@@ -14,6 +12,7 @@ import { PrimaryLoopPanel } from "./PrimaryLoopPanel.tsx"
 import { PrimaryOverview } from "./PrimaryOverview.tsx"
 import { SecondaryLoopPanel } from "./SecondaryLoopPanel.tsx"
 import { SecondaryOverview } from "./SecondaryOverview.tsx"
+import { SteamGenerationPanel } from "./SteamGenerationPanel.tsx"
 import { SessionEndPanel } from "./SessionEndPanel.tsx"
 import { useOpenCard } from "./useOpenCard.ts"
 import "./board.css"
@@ -48,12 +47,11 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         {page === "primary" && (
           <PrimaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
+        {page === "steam-generation" && (
+          <SteamGenerationPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+        )}
         {page === "secondary" && (
           <SecondaryLoopPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
-        )}
-        {page === "feedwater" && <FeedwaterPanel snapshot={snapshot} send={send} />}
-        {page === "condenser" && (
-          <CondenserPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
         )}
         {page === "primary-overview" && (
           <div className="plate overview">

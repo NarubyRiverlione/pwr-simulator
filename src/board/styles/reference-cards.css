@@ -2,7 +2,6 @@
 
 /* Its own layer, so a reference card stays under the session end panel, the header and the event log */
 .reactor-columns,
-.steam-columns,
 .wall,
 .desk,
 .plate-columns {
@@ -81,6 +80,11 @@
 
 .reference-card.bypass-limit p {
   margin-top: 3px;
+}
+
+/* The cells wrap where the column of the page is narrow */
+.reference-card.bypass-limit table {
+  white-space: normal;
 }
 
 .reference-card tr.marked {
@@ -174,7 +178,7 @@
   white-space: normal;
 }
 
-/* Over the third column of the page "Condenser" and no wider, so that the pumps and valves of the other two stay free */
+/* Over the third column of the page "Secondary loop" and no wider, so that the pumps and valves of the other two stay free */
 .plate-columns .reference-card.heat-up {
   inset: -2px -2px auto auto;
   box-sizing: border-box;

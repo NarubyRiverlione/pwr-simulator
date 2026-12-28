@@ -1,6 +1,6 @@
 # Condensate, a deaerator and feedwater by hand
 
-**Status: accepted. Built: the two overviews, the steam generator level with swell and shrink and its two warnings, the condensate pumps with the page "Condenser" in three columns, the deaerator with its valve, level, warnings and heating, the high pressure heater, the page "Feedwater" with the feed pumps, the start-up feed pump and the feedwater valve, which replaces the automatic feedwater, and the two golden scenarios of the milestone.** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
+**Status: accepted. Built: the two overviews, the steam generator level with swell and shrink and its two warnings, the condensate pumps with the page "Condenser" in three columns, the deaerator with its valve, level, warnings and heating, the high pressure heater, the page "Feedwater" with the feed pumps, the start-up feed pump and the feedwater valve, which replaces the automatic feedwater, and the two golden scenarios of the milestone. Since then the page "Feedwater" has gone ([#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133), see "The page Feedwater goes").** Milestone M2.3. Replaces the automatic feedwater of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) and [ADR 0014](0014-condenser-vacuum-and-hotwell.md), and moves a part of M2.4 forward ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)). Values and sources are in [the research](../research/condensate-and-feedwater.md); (A) marks an assumed value.
 
 Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes through pumps, a deaerator and a valve, and the operator holds the level of the steam generators by hand.
 
@@ -76,7 +76,7 @@ All start with the level on its program and the flows in balance.
 
 ## Board
 
-Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch `prototype/feedwater-board`, layout D).
+Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch `prototype/feedwater-board`, layout D). This is the board as built in M2.3; the pages have changed since, see "The page Feedwater goes" below.
 
 - **A new page "Feedwater"**, between "Secondary loop" and "Condenser", in three columns:
   - **Feed pumps:** the deaerator level, the two pumps and their flow.
@@ -91,7 +91,7 @@ Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch
 
 ### The page "Feedwater" goes
 
-Decided by the owner on 28 December 2026 in [#125](https://github.com/NarubyRiverlione/pwr-simulator/issues/125), from a throwaway prototype with the controls of M2.4 (local branch `prototype/feedwater-page`, layout B). **Not built yet:** [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133) does it, and until then the pages are as above. The page was half empty and repeated readings of the two beside it.
+Decided by the owner on 28 December 2026 in [#125](https://github.com/NarubyRiverlione/pwr-simulator/issues/125), from a throwaway prototype with the controls of M2.4 (local branch `prototype/feedwater-page`, layout B). **Built** in [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133). The page was half empty and repeated readings of the two beside it.
 
 | Old page | New page | What it has |
 | --- | --- | --- |
@@ -107,6 +107,7 @@ Decided by the owner on 28 December 2026 in [#125](https://github.com/NarubyRive
 - Only the deaerator is taller than its row; with the feedwater plate it fills the first two.
 - The feedwater plate shows the opening of the feedwater valve beside the feedwater heating, as a reading. Its knob is on "Steam generation".
 - The storage tank and the deaerator level are on "Secondary loop" only.
+- The bypass column of "Steam generation" is a little wider than the other three, so that its readings stand side by side and the page does not scroll at 720 px.
 - The digits run from 1 to 6. The start-up feed pump and the feedwater valve on the secondary overview open "Steam generation", the feed pumps "Secondary loop".
 - **"Secondary loop" changes its meaning.** In this ADR above, and in older ones, it is the page with the steam and the bypass.
 
@@ -114,7 +115,7 @@ Decided by the owner on 28 December 2026 in [#125](https://github.com/NarubyRive
 
 The single overview becomes two diagrams: it had no room for the whole path of the water, and the turbine of epic 3 has to fit as well.
 
-- **The primary overview is the start page**, the secondary overview the second page. The header has a button for each, "Primary" and "Secondary", and the one shown is lit. Its page title is in the header, as on the other pages. Esc goes to the primary overview. Each page has a digit as shortcut, in the order of the arrow keys, from 1 (primary overview) to 7 (condenser); the page shows it in its top right corner.
+- **The primary overview is the start page**, the secondary overview the second page. The header has a button for each, "Primary" and "Secondary", and the one shown is lit. Its page title is in the header, as on the other pages. Esc goes to the primary overview. Each page has a digit as shortcut, in the order of the arrow keys, from 1 (primary overview) to 6 (secondary loop); the page shows it in its top right corner.
 - **A steam generator opens the page "Primary loop"**, from either overview. Every other part with a panel opens that panel.
 
 **Primary overview**

@@ -1,0 +1,17 @@
+/* The steam generation page: its notes, placeholders and valve plates. */
+
+.placeholder,
+.note {
+  margin: 8px 0;
+  color: #555;
+  text-align: center;
+}
+
+/* Clear of the mode switch above it */
+[aria-label="Bypass valve"] .readings {
+  margin-top: 10px;
+}
+
+[aria-label="Steam relief valve"] .controls {
+  margin-top: 10px;
+}

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
@@ -6,27 +6,16 @@ import { Board } from "./Board.tsx"
 
 const snapshot: Snapshot = {
   ...createEngine("hot-standby").snapshot(),
-  steamGeneratorHeat: 30.4,
-  bypassLimit: 39.8,
-  bypassRoom: 9.4,
-  bypassHeatZones: [{ gauge: "bypassHeat", level: "alarm", side: "above", at: 31.8 }],
-  steamPressure: 76.31,
-  bypassOpening: 76.4,
-  bypassSetpoint: 76.3,
-  steamFlow: 580.2,
-  feedwaterFlow: 579.6,
-  feedwaterTemperature: 169.6,
-  steamGeneratorLevel: 41.26,
+  condenserPressure: 25.4,
+  condenserTemperature: 21.23,
+  coolingWaterPumps: [true, true, true, false],
+  coolingWaterFlow: 38.625,
+  condensatePumps: [true, false, false],
 }
 
 const send = vi.fn()
 const show = (changes: Partial<Snapshot> = {}) =>
   render(<Board snapshot={{ ...snapshot, ...changes }} send={send} />)
-const button = (name: string) => screen.getByRole("button", { name })
-// The steam relief valve has buttons of the same names
-const bypassButton = (name: string) =>
-  within(screen.getByRole("region", { name: "Bypass valve" })).getByRole("button", { name })
-const knob = () => screen.getByRole("slider")
 const text = (name: string) => screen.getByLabelText(name).textContent
 
 describe("secondary loop panel", () => {
@@ -36,236 +25,227 @@ describe("secondary loop panel", () => {
   })
   afterEach(cleanup)
 
-  it("has steam and feedwater in the first column, the bypass valve and its room in the second", () => {
+  it("has a column per vessel", () => {
     show()
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Secondary loop")
-    const plates = screen.getAllByRole("region").map((plate) => plate.getAttribute("aria-label"))
-    expect(plates.slice(0, 4)).toEqual(["Steam", "Feedwater", "Bypass valve", "Room on the bypass"])
-    expect(text("Heat to steam generators")).toBe("30.4 %")
-    expect(text("Bypass limit")).toBe("39.8 %")
-    expect(text("Room left")).toBe("9.4 %")
-    expect(text("Steam pressure")).toBe("76.3 bar")
-    expect(text("Steam flow")).toBe("580 kg/s")
-    expect(text("Feedwater flow")).toBe("580 kg/s")
-    expect(text("Feedwater temperature")).toBe("170 °C")
-    const valve = within(screen.getByRole("region", { name: "Bypass valve" }))
-    expect(valve.getByLabelText("Bypass opening").textContent).toBe("76 %")
-    expect(valve.getByRole("img", { name: "bypassOpening scale" })).toBeTruthy()
-  })
-
-  it("has the steam generator level with its scale and warning zones on the plate Feedwater", () => {
-    show()
-    const plate = within(screen.getByRole("region", { name: "Feedwater" }))
-    expect(plate.getByLabelText("Steam generator level").textContent).toBe("41.3 %")
-    const scale = plate.getByRole("img", { name: "steamGeneratorLevel scale" })
-    expect([...scale.querySelectorAll("[data-at]")].map((band) => band.getAttribute("data-at"))).toEqual([
-      "25",
-      "60",
-      "11.5",
+    const columns = [...document.querySelectorAll(".plate-column")].map((column) =>
+      [...column.querySelectorAll("section")].map((plate) => plate.getAttribute("aria-label")),
+    )
+    expect(columns).toEqual([
+      ["Condenser", "Vacuum pumps", "Cooling water pumps"],
+      ["Hotwell", "Hotwell valves", "Condensate pumps"],
+      ["Deaerator", "Feedwater", "Feed pumps"],
     ])
   })
 
-  it("has no feedwater pumps, which are on the page Feedwater", () => {
-    show()
-    expect(screen.queryByText(/feedwater pumps/i)).toBeNull()
-  })
-
-  it.each([
-    ["region", "Turbine speed"],
-    ["region", "Turbine valve"],
-  ])("has a placeholder without controls: %s %s", (role, name) => {
-    show()
-    const placeholder = screen.getByRole(role, { name })
-    expect(placeholder.textContent).toContain("Not installed yet")
-    expect(within(placeholder).queryByRole("button")).toBeNull()
-  })
-
-  it("has a lamp for the steam relief valve and one for the safety valves", () => {
-    show()
-    expect(text("Steam relief valve lamp")).toBe("Steam relief valve shut")
-    expect(text("Steam safety valve lamp")).toBe("Steam safety valve shut")
-    cleanup()
-    show({ steamReliefValveOpening: 12, steamSafetyValvesOpen: 1 })
-    expect(text("Steam relief valve lamp")).toBe("Steam relief valve open")
-    expect(text("Steam safety valve lamp")).toBe("1 of 5 steam safety valves open")
-    cleanup()
-    show({ steamSafetyValvesOpen: 3 })
-    expect(text("Steam safety valve lamp")).toBe("3 of 5 steam safety valves open")
-  })
-
-  it("shows the heat to the steam generators against the bypass limit", () => {
-    show()
-    const scale = screen.getByRole("img", { name: "bypassHeat scale" })
-    const bands = [...scale.querySelectorAll("[data-at]")]
-    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
-      ["band-alarm", "31.8"],
-      ["band-scram", "39.8"],
-    ])
-  })
-
-  it("shows the opening pressures on the steam pressure scale", () => {
-    show()
-    const scale = screen.getByRole("img", { name: "steamPressure scale" })
-    const bands = [...scale.querySelectorAll("[data-at]")]
-    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
-      ["band-alarm", "78.6"],
-      ["band-scram", "82.7"],
-    ])
-  })
-
-  it("marks the bypass limit at this pressure on the scale of the heat", () => {
-    show()
-    const scale = screen.getByRole("img", { name: "bypassHeat scale" })
-    const bands = [...scale.querySelectorAll("[data-at]")]
-    expect(bands.map((band) => [band.className, band.getAttribute("data-at")])).toEqual([
-      ["band-alarm", "31.8"],
-      ["band-scram", "39.8"],
-    ])
-  })
-
-  it("has the switch with the mode lit and the setpoint on its knob", () => {
-    show()
-    expect(bypassButton("Automatic").getAttribute("aria-pressed")).toBe("true")
-    expect(bypassButton("Manual").getAttribute("aria-pressed")).toBe("false")
-    expect(text("Pressure setpoint")).toBe("76.3 bar")
-    expect(text("Opening by hand")).toBe("—")
-    expect(screen.getByRole("slider", { name: "Pressure setpoint knob" })).toBe(knob())
-    expect(knob().getAttribute("aria-valuemin")).toBe("5")
-    expect(knob().getAttribute("aria-valuemax")).toBe("76.3")
-    expect(knob().getAttribute("aria-valuenow")).toBe("76.3")
-    expect(knob().getAttribute("aria-valuetext")).toBe("76.3 bar")
-  })
-
-  it("has the opening on the knob in manual, apart from the opening the valve has", () => {
-    show({ bypassMode: "manual", bypassDemand: 40 })
-    expect(bypassButton("Manual").getAttribute("aria-pressed")).toBe("true")
-    expect(text("Opening by hand")).toBe("40 %")
-    expect(text("Bypass opening")).toBe("76 %")
-    expect(screen.getByRole("slider", { name: "Opening knob" })).toBe(knob())
-    expect(knob().getAttribute("aria-valuemax")).toBe("100")
-    expect(knob().getAttribute("aria-valuetext")).toBe("40 %")
-  })
-
-  it("sends the mode from the switch", () => {
-    show()
-    fireEvent.click(bypassButton("Manual"))
-    fireEvent.click(bypassButton("Automatic"))
+  it("starts and stops each feed pump, and reads their flow", () => {
+    show({ feedPumps: [true, false], feedPumpFlow: 171.4 })
+    expect(text("Feed pump 1 lamp")).toBe("Running")
+    expect(text("Feed pump 2 lamp")).toBe("Off")
+    expect(text("Feed pump flow")).toBe("171 kg/s")
+    const plate = within(screen.getByRole("region", { name: "Feed pumps" }))
+    const second = within(plate.getByRole("group", { name: "Pump 2" }))
+    fireEvent.click(second.getByRole("button", { name: "ON" }))
+    fireEvent.click(second.getByRole("button", { name: "OFF" }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
-      { type: "setBypassMode", mode: "manual" },
-      { type: "setBypassMode", mode: "automatic" },
+      { type: "switchFeedPump", pump: 1, on: true },
+      { type: "switchFeedPump", pump: 1, on: false },
     ])
   })
 
-  it.each([
-    [{}, "ArrowLeft", { type: "setBypassSetpoint", held: true }],
-    [
-      { bypassMode: "manual", bypassDemand: 40 } as const,
-      "ArrowRight",
-      { type: "setBypassOpening", held: true },
-    ],
-  ])("sends what the knob turns and its release, without leaving the page", (changes, key, sent) => {
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] })
-    show(changes)
-    fireEvent.keyDown(knob(), { key })
-    act(() => vi.advanceTimersByTime(2000))
-    fireEvent.keyUp(knob(), { key })
-    vi.useRealTimers()
-    expect(window.location.hash).toBe("#secondary")
-    expect(send.mock.calls[0]?.[0]).toMatchObject(sent)
-    expect(send.mock.lastCall?.[0]).toEqual({ type: "releaseBypassKnob" })
+  it("reads the opening of the feedwater valve, without a knob", () => {
+    show({ feedwaterValveOpening: 7.7 })
+    expect(text("Feedwater valve")).toBe("7.7 %")
+    expect(screen.queryByRole("slider")).toBeNull()
   })
-})
 
-describe("bypass shut-off and override on the panel", () => {
-  beforeEach(() => {
-    window.location.hash = "#secondary"
-    send.mockClear()
+  it("reads the deaerator level on a scale with its bands, and the flow through its valve", () => {
+    show({ deaeratorLevel: 25, deaeratorFlow: 158.4 })
+    expect(text("Deaerator level")).toBe("25.0 %")
+    const scale = screen.getByRole("img", { name: "deaeratorLevel scale" })
+    expect((scale.querySelector(".needle") as HTMLElement).style.left).toBe("25%")
+    expect([...scale.querySelectorAll(".band-alarm")].map((band) => band.getAttribute("data-at"))).toEqual([
+      "30",
+      "70",
+    ])
+    expect(text("Deaerator valve flow")).toBe("158 kg/s")
   })
-  afterEach(cleanup)
 
-  it("has the override in the bypass valve plate, lit while on", () => {
+  it("has a switch of three positions for the deaerator valve", () => {
+    show({ deaeratorSwitch: "shut" })
+    const valve = within(screen.getByRole("group", { name: "Deaerator valve" }))
+    expect(valve.getByRole("button", { name: "SHUT" }).getAttribute("aria-pressed")).toBe("true")
+    for (const name of ["AUTO", "OPEN", "SHUT"]) fireEvent.click(valve.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      ["auto", "open", "shut"].map((position) => ({ type: "switchDeaeratorValve", position })),
+    )
+  })
+
+  it("reads the temperature and pressure of the deaerator", () => {
+    show({ deaeratorTemperature: 104.96, deaeratorPressure: 1.208 })
+    expect(text("Deaerator temperature")).toBe("105.0 °C")
+    expect(text("Deaerator pressure")).toBe("1.2 bar")
+  })
+
+  it("switches the deaerator heating on and off, with a lamp", () => {
+    show({ deaeratorHeating: false })
+    expect(text("Deaerator heating lamp")).toBe("Off")
+    const heating = within(screen.getByRole("group", { name: "Deaerator heating" }))
+    expect(heating.getByRole("button", { name: "OFF" }).getAttribute("aria-pressed")).toBe("true")
+    for (const name of ["ON", "OFF"]) fireEvent.click(heating.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      [true, false].map((on) => ({ type: "switchDeaeratorHeating", on })),
+    )
+  })
+
+  it("reads the condenser pressure on a scale, its temperature and the cooling water flow", () => {
     show()
-    expect(button("Low temperature override").getAttribute("aria-pressed")).toBe("false")
-    fireEvent.click(button("Low temperature override"))
-    expect(send).toHaveBeenLastCalledWith({ type: "switchBypassOverride", on: true })
+    expect(text("Condenser pressure")).toBe("25 mbar")
+    expect(text("Condenser temperature")).toBe("21.2 °C")
+    expect(text("Cooling water flow")).toBe("38.6 m³/s")
+    const needle = screen.getByRole("img", { name: "condenserPressure scale" }).querySelector(".needle")
+    // Logarithmic from 10 to 1000 mbar
+    expect(Number.parseFloat((needle as HTMLElement).style.left)).toBeCloseTo(20.2, 0)
+  })
+
+  it("has a lamp and two buttons for each cooling water pump", () => {
+    show()
+    expect(text("Cooling water pump 1 lamp")).toBe("Running")
+    expect(text("Cooling water pump 4 lamp")).toBe("Off")
+    const plate = within(screen.getByRole("region", { name: "Cooling water pumps" }))
+    const pump = within(plate.getByRole("group", { name: "Pump 4" }))
+    fireEvent.click(pump.getByRole("button", { name: "ON" }))
+    fireEvent.click(pump.getByRole("button", { name: "OFF" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchCoolingWaterPump", pump: 3, on: true },
+      { type: "switchCoolingWaterPump", pump: 3, on: false },
+    ])
+  })
+
+  it("has a lamp and a switch of three positions for each vacuum pump", () => {
+    show({ vacuumPumps: [true, false, true], vacuumSwitches: ["on", "off", "standby"] })
+    const plate = within(screen.getByRole("region", { name: "Vacuum pumps" }))
+    expect(text("Vacuum pump 1 lamp")).toBe("Running")
+    expect(text("Vacuum pump 2 lamp")).toBe("Off")
+    // Started from standby: it runs, and the switch stays where the operator put it
+    expect(text("Vacuum pump 3 lamp")).toBe("Running")
+    const pressed = [1, 2, 3].map((pump) =>
+      within(plate.getByRole("group", { name: `Pump ${pump}` }))
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.textContent),
+    )
+    expect(pressed).toEqual([["ON"], ["OFF"], ["STANDBY"]])
+    const pump = within(plate.getByRole("group", { name: "Pump 2" }))
+    for (const name of ["OFF", "STANDBY", "ON"]) fireEvent.click(pump.getByRole("button", { name }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      ["off", "standby", "on"].map((position) => ({ type: "switchVacuumPump", pump: 1, position })),
+    )
+  })
+
+  it("reads whole mbar, with the needle at the end of the gauge at the atmosphere", () => {
+    show({ condenserPressure: 1013.25 })
+    expect(text("Condenser pressure")).toBe("1013 mbar")
+    const needle = screen.getByRole("img", { name: "condenserPressure scale" }).querySelector(".needle")
+    expect((needle as HTMLElement).style.left).toBe("100%")
+  })
+
+  it("has a scale that is yellow from 135 mbar and red from 169 mbar", () => {
+    show()
+    const scale = screen.getByRole("img", { name: "condenserPressure scale" })
+    expect(
+      [...scale.querySelectorAll("[data-level]")].map((band) => [
+        band.getAttribute("data-level"),
+        band.getAttribute("data-at"),
+      ]),
+    ).toEqual([
+      ["alarm", "135"],
+      ["scram", "169"],
+    ])
+  })
+
+  it("lights the lamp of the condenser shut-off", () => {
+    show()
+    expect(text("Condenser shut-off lamp")).toBe("Bypass available")
     cleanup()
-    show({ bypassOverride: true })
-    expect(button("Low temperature override").getAttribute("aria-pressed")).toBe("true")
-    fireEvent.click(button("Low temperature override"))
-    expect(send).toHaveBeenLastCalledWith({ type: "switchBypassOverride", on: false })
+    show({ condenserShutOff: true })
+    expect(text("Condenser shut-off lamp")).toBe("Bypass shut off")
   })
 
-  it.each([
-    [100, "Not shut off"],
-    [25, "Limited to 25 %"],
-    [0, "Shut off, coolant cold"],
-  ])("says at the valve what the most of %i %% means", (bypassMaxOpening, said) => {
-    show({ bypassMaxOpening })
-    expect(text("Bypass shut-off lamp")).toBe(said)
+  it("reads the hotwell level and the storage tank, each on a scale", () => {
+    show({ hotwellLevel: 43.27, tankContent: 850.4 })
+    expect(text("Hotwell level")).toBe("43.3 %")
+    expect(text("Storage tank")).toBe("850 m³")
+    const needle = (name: string) =>
+      (screen.getByRole("img", { name }).querySelector(".needle") as HTMLElement).style.left
+    expect(Number.parseFloat(needle("hotwellLevel scale"))).toBeCloseTo(43.27, 2)
+    expect(Number.parseFloat(needle("storageTank scale"))).toBeCloseTo(50, 0)
   })
 
-  it.each([
-    [25, "25"],
-    [0, "100"],
-  ])("turns the opening knob up to the limit, and as ever when shut off: %i %%", (bypassMaxOpening, max) => {
-    show({ bypassMode: "manual", bypassDemand: 0, bypassMaxOpening })
-    expect(knob().getAttribute("aria-valuemax")).toBe(max)
-  })
-
-  it.each([
-    [-0.02, "0.0 %"],
-    [-7.44, "-7.4 %"],
-  ])("writes a room of %f %% as %s", (bypassRoom, written) => {
-    show({ bypassRoom })
-    expect(text("Room left")).toBe(written)
-  })
-
-  it.each([
-    [-0.02, "0.0 %"],
-    [-0.61, "-0.6 %"],
-  ])("writes a heat to the steam generators of %f %% as %s", (steamGeneratorHeat, written) => {
-    show({ steamGeneratorHeat })
-    expect(text("Heat to steam generators")).toBe(written)
-  })
-})
-
-describe("steam relief valve plate", () => {
-  beforeEach(() => {
-    window.location.hash = "#secondary"
-    send.mockClear()
-  })
-  afterEach(cleanup)
-
-  const plate = () => within(screen.getByRole("region", { name: "Steam relief valve" }))
-
-  it("is at the top of the third column, with the opening and its scale", () => {
-    show({ steamReliefValveOpening: 12.4 })
-    const plates = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"))
-    expect(plates.slice(4, 7)).toEqual(["Steam relief valve", "Turbine speed", "Turbine valve"])
-    expect(plate().getByLabelText("Steam relief opening").textContent).toBe("12 %")
-    expect(plate().getByRole("img", { name: "steamReliefOpening scale" })).toBeTruthy()
-  })
-
-  it("says in automatic where it opens, without a knob", () => {
+  it("has a hotwell scale that is yellow below 30 % and above 70 %, and a tank scale yellow below 53 %", () => {
     show()
-    expect(plate().getByRole("button", { name: "Automatic" }).getAttribute("aria-pressed")).toBe("true")
-    expect(plate().getByText("Opens by itself from 78.6 bar")).toBeTruthy()
-    expect(plate().queryByRole("slider")).toBeNull()
-    fireEvent.click(plate().getByRole("button", { name: "Manual" }))
-    expect(send).toHaveBeenCalledWith({ type: "setSteamReliefMode", mode: "manual" })
+    const zones = (name: string) =>
+      [...screen.getByRole("img", { name }).querySelectorAll("[data-level]")].map((band) =>
+        ["data-level", "data-side", "data-at"].map((key) => band.getAttribute(key)),
+      )
+    expect(zones("hotwellLevel scale")).toEqual([
+      ["alarm", "below", "30"],
+      ["alarm", "above", "70"],
+    ])
+    expect(zones("storageTank scale")).toEqual([["alarm", "below", "901"]])
   })
 
-  it("has a knob for the opening in manual, which a key press turns one step", () => {
-    show({ steamReliefValveMode: "manual", steamReliefValveOpening: 40 })
-    expect(plate().getByRole("button", { name: "Manual" }).getAttribute("aria-pressed")).toBe("true")
-    expect(plate().queryByText(/Opens by itself/)).toBeNull()
-    const slider = plate().getByRole("slider", { name: "Relief opening knob" })
-    expect(slider.getAttribute("aria-valuemax")).toBe("100")
-    fireEvent.keyDown(slider, { key: "ArrowUp" })
-    fireEvent.keyUp(slider, { key: "ArrowUp" })
-    expect(send.mock.calls).toEqual([
-      [{ type: "setSteamReliefOpening", percent: 41, held: true }],
-      [{ type: "releaseSteamReliefKnob" }],
+  it("has a lamp and two buttons for each condensate pump", () => {
+    show()
+    expect(text("Condensate pump 1 lamp")).toBe("Running")
+    expect(text("Condensate pump 2 lamp")).toBe("Off")
+    const plate = within(screen.getByRole("region", { name: "Condensate pumps" }))
+    expect(plate.getAllByRole("group")).toHaveLength(3)
+    const pump = within(plate.getByRole("group", { name: "Pump 2" }))
+    fireEvent.click(pump.getByRole("button", { name: "ON" }))
+    fireEvent.click(pump.getByRole("button", { name: "OFF" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchCondensatePump", pump: 1, on: true },
+      { type: "switchCondensatePump", pump: 1, on: false },
     ])
+  })
+
+  it("has a flow and a switch of three positions for makeup and reject", () => {
+    show({ makeupFlow: 123.4, rejectFlow: 0, makeupSwitch: "open", rejectSwitch: "auto" })
+    expect(text("Makeup flow")).toBe("123 kg/s")
+    expect(text("Reject flow")).toBe("0 kg/s")
+    const plate = screen.getByRole("region", { name: "Hotwell valves" })
+    for (const [name, chosen] of [
+      ["Makeup", "OPEN"],
+      ["Reject", "AUTO"],
+    ] as const) {
+      const row = within(within(plate).getByRole("group", { name }))
+      expect(row.getAllByRole("button", { pressed: true }).map((button) => button.textContent)).toEqual([
+        chosen,
+      ])
+      for (const position of ["AUTO", "OPEN", "SHUT"])
+        fireEvent.click(row.getByRole("button", { name: position }))
+    }
+    expect(send.mock.calls.map(([command]) => command)).toEqual(
+      ["makeup", "reject"].flatMap((valve) =>
+        ["auto", "open", "shut"].map((position) => ({ type: "switchHotwellValve", valve, position })),
+      ),
+    )
+  })
+
+  it("reads the feedwater heating in whole MW, without a minus before 0", () => {
+    show({ feedwaterHeating: 70.6 })
+    expect(text("Feedwater heating")).toBe("71 MW")
+    cleanup()
+    show({ feedwaterHeating: -0.04 })
+    expect(text("Feedwater heating")).toBe("0 MW")
+  })
+
+  it.each([
+    ["cooling water", "Shut off, condenser not cooled"],
+    ["vacuum", "Shut off, no vacuum"],
+  ] as const)("names the condenser on the bypass lamp, before the cold coolant: %s", (cause, lamp) => {
+    window.location.hash = "#steam-generation"
+    show({ bypassMaxOpening: 0, condenserShutOff: true, condenserShutOffCause: cause })
+    expect(text("Bypass shut-off lamp")).toBe(lamp)
   })
 })

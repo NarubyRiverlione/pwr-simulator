@@ -1,30 +1,82 @@
-/* The secondary loop page: its columns and the valve plates. */
+/* The steam generation and secondary loop pages: columns of plates, the rows of their switches, and the three rows. */
 
-.steam-columns {
+.plate-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   align-items: start;
 }
 
-.steam-column {
+/* The bypass column is wider, so that its readings stand side by side and the page does not scroll at 720 px */
+.plate-columns.four {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+/* Narrower LCDs and closer buttons, so that two stand side by side in a column at 1280 px */
+.four .readings .lcd {
+  min-width: 8.2rem;
+}
+
+.four .pump-row {
+  gap: 5px;
+}
+
+.plate-column {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.placeholder,
-.note {
-  margin: 8px 0;
-  color: #555;
-  text-align: center;
+.pump-row {
+  margin-bottom: 8px;
 }
 
-/* Clear of the mode switch above it */
-[aria-label="Bypass valve"] .readings {
-  margin-top: 10px;
+/* So the switches of a row stay put, whatever the lamp reads */
+.pump-row .lamp {
+  min-width: 5.4em;
+  margin: 0 2px;
+  text-align: left;
 }
 
-[aria-label="Steam relief valve"] .controls {
-  margin-top: 10px;
+/* So the flows of the two valves line up, whatever they read */
+.pump-row .lcd {
+  display: inline-block;
+  min-width: 7em;
+  text-align: right;
+}
+
+.pump-row > span:first-child {
+  min-width: 3.8em;
+}
+
+/* Each column takes the three rows of the page, so the plates of a row have the same height */
+.plate-columns.rows {
+  grid-template-rows: repeat(3, auto);
+}
+
+.rows > .plate-column {
+  display: grid;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
+}
+
+/* The deaerator and the feedwater plate fill the first two rows */
+.upper-rows {
+  display: flex;
+  flex-direction: column;
+  grid-row: span 2;
+  gap: 8px;
+}
+
+.upper-rows > :last-child {
+  flex: 1;
+}
+
+/* Closer rows of pumps and valves, so that the page does not scroll at 720 px */
+.rows .pump-row {
+  margin-bottom: 6px;
+}
+
+.rows .controls + .controls {
+  margin-top: 6px;
 }

@@ -80,13 +80,13 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         {formatReactorPower(snapshot.power)}
       </Value>
 
-      <PartLink page="secondary" name={`Steam safety valve: ${state(safetyOpen)}`}>
+      <PartLink page="steam-generation" name={`Steam safety valve: ${state(safetyOpen)}`}>
         <Valve x={270} y={20} open={safetyOpen} />
         <text className="name start" x={320} y={25}>
           Steam safety valve
         </text>
       </PartLink>
-      <PartLink page="secondary" name={`Steam relief valve: ${state(reliefOpen)}`}>
+      <PartLink page="steam-generation" name={`Steam relief valve: ${state(reliefOpen)}`}>
         <Valve x={270} y={60} open={reliefOpen} />
         <text className="name start" x={320} y={65}>
           Steam relief valve
@@ -115,7 +115,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         <path className="body" d="M1360 80 L1385 100 L1360 120 Z" />
       </Absent>
 
-      <PartLink page="secondary" name={`Bypass valve: ${state(bypassOpen)}`}>
+      <PartLink page="steam-generation" name={`Bypass valve: ${state(bypassOpen)}`}>
         <Valve x={600} y={195} open={bypassOpen} upright />
       </PartLink>
       <PartLamp part="bypass" name="Bypass valve" x={570} y={195} alarms={alarms} />
@@ -123,7 +123,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         {`${snapshot.bypassOpening.toFixed(0)} %`}
       </Value>
 
-      <PartLink page="condenser" name="Condenser">
+      <PartLink page="secondary" name="Condenser">
         <rect className="body" x={1010} y={245} width={180} height={100} rx={8} />
         <Name x={1100} y={268} lines={["Condenser"]} />
       </PartLink>
@@ -134,14 +134,14 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
 
       {pumpSets.map(({ name, pump, y, pumps }) => (
         <g key={name}>
-          <PartLink page="condenser" name={name}>
+          <PartLink page="secondary" name={name}>
             <rect className="body" x={1278} y={y} width={160} height={52} rx={8} />
             <Name x={1358} y={y + 17} lines={[name]} className="name small" />
           </PartLink>
           {pumps.map((running, index) => (
             <PartLink
               key={index}
-              page="condenser"
+              page="secondary"
               name={`${pump} ${index + 1}: ${running ? "running" : "off"}`}
             >
               <Pump x={1358 + (index - (pumps.length - 1) / 2) * 40} y={y + 35} r={12} running={running} />
@@ -150,7 +150,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         </g>
       ))}
 
-      <PartLink page="condenser" name="Hotwell">
+      <PartLink page="secondary" name="Hotwell">
         <rect className="body" x={1030} y={385} width={140} height={90} rx={8} />
         <Name x={1100} y={405} lines={["Hotwell"]} />
       </PartLink>
@@ -159,7 +159,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       <PartLamp part="hotwell" name="Hotwell" x={1155} y={400} alarms={alarms} />
 
-      <PartLink page="condenser" name="Deaerator">
+      <PartLink page="secondary" name="Deaerator">
         <rect className="body" x={645} y={335} width={140} height={140} rx={50} />
         <Name x={702} y={361} lines={["Deaerator"]} />
       </PartLink>
@@ -170,17 +170,20 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         {`${snapshot.deaeratorLevel.toFixed(1)} %`}
       </Value>
       <PartLamp part="deaerator" name="Deaerator" x={757} y={355} alarms={alarms} />
-      <PartLink page="condenser" name={`Deaerator valve: ${state(deaeratorOpen)}`}>
+      <PartLink page="secondary" name={`Deaerator valve: ${state(deaeratorOpen)}`}>
         <Valve x={828} y={430} open={deaeratorOpen} />
         <Name x={828} y={462} lines={["Deaerator", "valve"]} />
       </PartLink>
 
-      <PartLink page="condenser" name="High pressure heater">
+      <PartLink page="secondary" name="High pressure heater">
         <rect className="body" x={375} y={485} width={110} height={50} rx={8} />
         <Name x={430} y={506} lines={["High pressure", "heater"]} className="name small" />
       </PartLink>
 
-      <PartLink page="feedwater" name={`Feedwater valve: ${state(snapshot.feedwaterValveOpening > 0)}`}>
+      <PartLink
+        page="steam-generation"
+        name={`Feedwater valve: ${state(snapshot.feedwaterValveOpening > 0)}`}
+      >
         <Valve x={270} y={510} open={snapshot.feedwaterValveOpening > 0} />
       </PartLink>
       <Value x={190} y={430} name="Feedwater flow">
@@ -195,7 +198,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       {snapshot.condensatePumps.map((running, pump) => (
         <PartLink
           key={pump}
-          page="condenser"
+          page="secondary"
           name={`Condensate pump ${pump + 1}: ${running ? "running" : "off"}`}
         >
           <Pump x={930 + (pump - 1) * 30} y={430} r={12} running={running} />
@@ -205,16 +208,19 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       {/* The feed pumps, on the feedwater line, and the start-up feed pump on its own */}
       <Name x={570} y={485} lines={["Feed pumps"]} />
       {snapshot.feedPumps.map((running, pump) => (
-        <PartLink key={pump} page="feedwater" name={`Feed pump ${pump + 1}: ${running ? "running" : "off"}`}>
+        <PartLink key={pump} page="secondary" name={`Feed pump ${pump + 1}: ${running ? "running" : "off"}`}>
           <Pump x={570 + (pump - 0.5) * 30} y={510} r={12} running={running} />
         </PartLink>
       ))}
       <Name x={850} y={540} lines={["Start-up feed pump"]} />
-      <PartLink page="feedwater" name={`Start-up feed pump: ${snapshot.startUpFeedPump ? "running" : "off"}`}>
+      <PartLink
+        page="steam-generation"
+        name={`Start-up feed pump: ${snapshot.startUpFeedPump ? "running" : "off"}`}
+      >
         <Pump x={850} y={562} r={12} running={snapshot.startUpFeedPump} />
       </PartLink>
 
-      <PartLink page="condenser" name="Storage tank">
+      <PartLink page="secondary" name="Storage tank">
         <rect className="body" x={1290} y={395} width={140} height={90} rx={8} />
         <Name x={1360} y={415} lines={["Storage tank"]} />
       </PartLink>
@@ -223,7 +229,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
 
       {hotwellValves.map(({ name, y, nameY, open }) => (
-        <PartLink key={name} page="condenser" name={`${name} valve: ${state(open)}`}>
+        <PartLink key={name} page="secondary" name={`${name} valve: ${state(open)}`}>
           <Valve x={1230} y={y} open={open} />
           <Name x={1230} y={nameY} lines={[name]} />
         </PartLink>
