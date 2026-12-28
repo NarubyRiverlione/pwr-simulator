@@ -89,6 +89,21 @@ Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch
 - **The page "Secondary loop" stays as it is**, with the steam generator level added to the plate "Feedwater". The placeholder for the feedwater pumps goes. The lamp of the steam safety valves says how many are open, as the overviews do not.
 - The deaerator level and the storage tank are on two pages, as they are what the pumps draw from.
 
+### The page "Feedwater" goes
+
+Decided by the owner on 28 December 2026 in [#125](https://github.com/NarubyRiverlione/pwr-simulator/issues/125), from a throwaway prototype with the controls of M2.4 (local branch `prototype/feedwater-page`, layout B). **Not built yet:** [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133) does it, and until then the pages are as above. The page was half empty and repeated readings of the two beside it.
+
+| Old page | New page | What it has |
+| --- | --- | --- |
+| Secondary loop | **Steam generation** | Four columns: steam and the steam generators; the feedwater valve and the start-up feed pump; the bypass; the steam relief valve and the placeholders of the turbine |
+| Condenser | **Secondary loop** | Its three columns, with the feed pumps in that of the deaerator |
+| Feedwater | gone | |
+
+- **The operator holds the level from one page:** the level, the flows and both knobs are on "Steam generation". Only starting a feed pump is on the other page.
+- The storage tank and the deaerator level are on "Secondary loop" only.
+- The digits run from 1 to 6. The start-up feed pump and the feedwater valve on the secondary overview open "Steam generation", the feed pumps "Secondary loop".
+- **"Secondary loop" changes its meaning.** In this ADR above, and in older ones, it is the page with the steam and the bypass.
+
 ### Two overviews
 
 The single overview becomes two diagrams: it had no room for the whole path of the water, and the turbine of epic 3 has to fit as well.
@@ -155,6 +170,7 @@ The scenarios that exist need a scripted operator for the level. Many recorded r
 - **A deaerator that follows the feedwater curve down to cold:** rejected. It would have no pressure and no purpose at low load.
 - **The deaerator level by hand until M2.4:** rejected. Two levels by hand is too much for one operator.
 - **Other layouts of the board**, tried in the prototype. Everything on "Secondary loop" and "Condenser", as ADR 0012 had it: rejected, as the feedwater controls crowd the first page. "Secondary loop" as a wall and desk around the level: rejected, as it has to scroll at 1280 × 720 and leaves no place for the turbine.
+- **Other ways to do without the page "Feedwater"**, tried in the prototype of #125. All feedwater on the page with the steam: rejected, as it leaves no room for the turbine and the card "Bypass limit" runs off a 720 px high screen. A page "Steam generators" instead, with the steam relief valve: not chosen, as it saves no page and takes the relief valve away from the bypass.
 - **One overview for the whole plant**, first accepted here: replaced. It had to leave out the condensate pumps, the heater, the storage tank and the pumps of the condenser.
 - **The single overview as start page, with the two diagrams as detail:** rejected. It would draw everything twice.
 - **The primary overview with diagonal loops, or with all readings outside the vessels:** tried in the prototype and rejected.

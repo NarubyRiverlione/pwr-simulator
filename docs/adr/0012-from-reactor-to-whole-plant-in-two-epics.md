@@ -36,7 +36,7 @@ The water half of the loop gets one page of its own, beside "Secondary loop" ([A
 - **Hotwell:** level, makeup and reject (M2.2), and the condensate pumps (M2.3).
 - **Feedwater heating:** its heat (M2.2), the stand-in heater (M2.3), later the heaters on extraction steam (epic 3), and the deaerator (M2.3). The deaerator has a column of its own.
 
-The feed pumps, the start-up feed pump and the feedwater valve get a page of their own, "Feedwater", with M2.3 ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
+The feed pumps, the start-up feed pump and the feedwater valve get a page of their own, "Feedwater", with M2.3 ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). It goes again with M2.4: the page "Condenser" then takes the feed pumps and the name "Secondary loop", and the page of that name becomes "Steam generation" (ADR 0015).
 
 ### Epic 3: turbine and generator
 

@@ -68,9 +68,10 @@ The pumps themselves are as in ADR 0015.
 
 ## Board
 
-Whether the page "Feedwater" stays is decided first, in [#125](https://github.com/NarubyRiverlione/pwr-simulator/issues/125), with the controls below in its prototype. If the page goes, they go with their plates.
+The page "Feedwater" goes before these controls are built ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133)). The page names below are the new ones.
 
-- **Page "Feedwater":** the choice between Automatic and Manual on the plates "Feedwater valve" and "Start-up feed pump", and STANDBY on the pump. A lamp on the plate "Feed pumps" says that they tripped.
+- **Page "Steam generation":** the choice between Automatic and Manual on the plates "Feedwater valve" and "Start-up feed pump", and STANDBY on the pump. In automatic a line takes the place of the knob, as on the steam relief valve.
+- **Page "Secondary loop":** a lamp on the plate "Feed pumps" says that they tripped.
 - **Scales:** red below 11.5 % and above 69 % for the steam generator level, red below 10 % for the deaerator level.
 - **Secondary overview:** the start-up feed pump shows standby as the vacuum pumps do, and the feed pumps get a lamp for the trip.
 - **The reference card with the scrams** gets the new one.
