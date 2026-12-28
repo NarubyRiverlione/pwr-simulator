@@ -13,6 +13,10 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q121.1** The reference card "Heat-up" stays at eight steps, as more do not fit on the page "Primary loop". To make room for the two feedwater steps, the cooling water and vacuum pumps became one step ("Cooling water and vacuum on"), and so did the condensate pump and the deaerator heating. The check "Cooling water flow 51.5 m³/s" went. Is that fine?
 - **Q133.1** The annunciator tile "Condenser pressure high" fits in three lines. Is that fine?
 - **Q128.1** The golden test `scram-restart` takes 40 s alone, and passes its 120 s limit when all tests run together on devbox-02. Raise the limit?
+- **Q130.1** A feedwater valve in manual loses its opening on both pump trips. The table of ADR 0016 names the valve only for the trip on high level. Is both right?
+- **Q130.2** The knob of the feedwater valve is refused while the trip on high level stands. Is that right?
+- **Q130.3** The warning comes only if a trip stops a running pump it acts on: the trip on deaerator level with only the start-up feed pump running gives none. Is that right?
+- **Q130.4** A second cause while the warning stands does not change the cause shown, as for a scram. Is that right?
 
 ## To check per ticket
 
@@ -479,6 +483,19 @@ Good to know:
 - The `+` for uncommitted changes looks at tracked files only.
 - To let the check block a merge, it has to be made required in the settings of `main` on GitHub.
 - CRAP: none above 6.
+
+### #130 Trips of the feed pumps
+
+- The lamp "Pumps tripped" / "No pump trip" on the plate "Feed pumps", and the lamp at the feed pumps on the secondary overview.
+- Set off each trip once by hand: a high level with the feedwater valve left open, a low deaerator level with the condensate pumps stopped. Then try to start a feed pump.
+
+Good to know:
+
+- With the owner's approval, `condensate-runs-out` expects the trip on deaerator level: the feedwater stops at 8076 s instead of 8259 s, and the scram and the dry steam generators come about 3 minutes earlier. No golden recorded run changed.
+- The deaerator can no longer be emptied through the feed pumps. The unit tests that did so were rewritten, and the rule at 100 % level is now tested on its own.
+- A unit test in `steamGenerator.test.ts` sets the valve to 188 kg/s instead of 213, as more now ends in the trip on high level.
+- The hidden preset at 100 % power now trips the feed pumps, as its deaerator drains. Its golden test is parked.
+- CRAP above 6: `feedCommand` 11, `step` in `feedTrips.ts` 9, `createPrimaryLoop` 9, `step` in `primary.ts` 7.
 
 ## Not tested yet
 
