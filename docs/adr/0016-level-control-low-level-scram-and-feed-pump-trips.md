@@ -17,9 +17,10 @@ In M2.3 the operator holds the level of the steam generators by hand. In M2.4 it
 
 ## Controls
 
-- **Feedwater valve:** Automatic or Manual, as the bypass valve. The knob works in manual.
+- **Feedwater valve:** Automatic or Manual, as the bypass valve. The knob is always there and works in manual; in automatic the engine refuses it ([#138](https://github.com/NarubyRiverlione/pwr-simulator/issues/138)).
 - **Start-up feed pump, the pump:** OFF, STANDBY or ON, as the vacuum pumps. On standby it starts by itself and then runs until the operator switches it.
 - **Start-up feed pump, the flow:** Automatic or Manual. The knob works in manual.
+- **With the pump OFF the two buttons and the knob of its flow do nothing.** The engine refuses the mode and the flow and says that the pump is off, and neither button is lit. It keeps the mode, which lights again on STANDBY or ON. So the operator first chooses STANDBY or ON, then the mode.
 - **Starting a feed pump stays a step of the operator.** With both paths in automatic the flow then changes over by itself.
 
 ## Low level scram
@@ -70,7 +71,7 @@ The pumps themselves are as in ADR 0015.
 
 The page "Feedwater" goes before these controls are built ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133)). The page names below are the new ones.
 
-- **Page "Steam generation":** the choice between Automatic and Manual on the plates "Feedwater valve" and "Start-up feed pump", and STANDBY on the pump. In automatic a line takes the place of the knob, as on the steam relief valve.
+- **Page "Steam generation":** the choice between Automatic and Manual on the plates "Feedwater valve" and "Start-up feed pump", and STANDBY on the pump. In automatic a line above the knob says that level control holds the level, as the steam relief valve says where it opens; in manual the line stays empty, so that the knob does not move.
 - **Page "Secondary loop":** a lamp on the plate "Feed pumps" says that they tripped.
 - **Scales:** red below 11.5 % and above 69 % for the steam generator level, red below 10 % for the deaerator level.
 - **Secondary overview:** the start-up feed pump shows standby as the vacuum pumps do, and the feed pumps get a lamp for the trip.

@@ -42,8 +42,14 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
   const startUpFeed = snapshot.startUpFeedPump ? "running" : "off"
   const state = (open: boolean) => (open ? "open" : "shut")
   const pumpSets = [
-    { name: "Cooling water pumps", pump: "Cooling water pump", y: 255, pumps: snapshot.coolingWaterPumps },
-    { name: "Vacuum pumps", pump: "Vacuum pump", y: 322, pumps: snapshot.vacuumPumps },
+    {
+      name: "Cooling water pumps",
+      pump: "Cooling water pump",
+      y: 255,
+      pumps: snapshot.coolingWaterPumps,
+      to: "left" as const,
+    },
+    { name: "Vacuum pumps", pump: "Vacuum pump", y: 322, pumps: snapshot.vacuumPumps, to: "right" as const },
   ]
   return (
     <Diagram title="Secondary side of the plant">
@@ -55,12 +61,12 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe absent shaft" d="M850 100 H1000 M1130 100 H1170 M1310 100 H1360" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1100 340 V390" />
-      <path className="pipe cold" d="M1035 430 H715 V510 H130 V465" />
+      <path className="pipe cold" d="M1035 430 H715 V494 H130 V465" />
       <path className="pipe branch" d="M1360 485 V562 H60 V465" />
       <path className="pipe branch" d="M1165 415 H1295 M1165 460 H1295" />
       <path className="pipe branch" d="M1185 290 H1295 M1185 335 H1250 V347 H1295" />
 
-      <PartLink page="primary" name="Steam generators">
+      <PartLink page="steam-generation" name="Steam generators">
         <rect className="body" x={20} y={140} width={150} height={330} rx={60} />
         <Name x={95} y={180} lines={["Steam", "generators"]} />
       </PartLink>
@@ -71,11 +77,11 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         {`${snapshot.steamGeneratorLevel.toFixed(1)} %`}
       </Value>
       <PartLamp part="steamGenerator" name="Steam generators" x={142} y={165} alarms={alarms} />
-      {/* Below the steam line out of the steam generators and above the feedwater line into them, to compare */}
+      {/* Below the steam line out of the steam generators and between the two feedwater lines, as it sums them */}
       <Value x={212.5} y={135} name="Steam flow">
         {`${snapshot.steamFlow.toFixed(0)} kg/s`}
       </Value>
-      <Value x={212.5} y={470} name="Feedwater flow">
+      <Value x={212.5} y={528} name="Feedwater flow">
         {`${snapshot.feedwaterFlow.toFixed(0)} kg/s`}
       </Value>
       <Value x={200} y={245} name="Reactor power">
@@ -134,7 +140,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       <PartLamp part="condenser" name="Condenser" x={1170} y={263} alarms={alarms} />
 
-      {pumpSets.map(({ name, pump, y, pumps }) => (
+      {pumpSets.map(({ name, pump, y, pumps, to }) => (
         <g key={name}>
           <PartLink page="secondary" name={name}>
             <rect className="body" x={1278} y={y} width={160} height={52} rx={8} />
@@ -146,7 +152,13 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
               page="secondary"
               name={`${pump} ${index + 1}: ${running ? "running" : "off"}`}
             >
-              <Pump x={1358 + (index - (pumps.length - 1) / 2) * 40} y={y + 35} r={12} running={running} />
+              <Pump
+                x={1358 + (index - (pumps.length - 1) / 2) * 40}
+                y={y + 35}
+                r={12}
+                running={running}
+                to={to}
+              />
             </PartLink>
           ))}
         </g>
@@ -178,15 +190,15 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </PartLink>
 
       <PartLink page="secondary" name="High pressure heater">
-        <rect className="body" x={375} y={485} width={110} height={50} rx={8} />
-        <Name x={430} y={506} lines={["High pressure", "heater"]} className="name small" />
+        <rect className="body" x={375} y={469} width={110} height={50} rx={8} />
+        <Name x={430} y={490} lines={["High pressure", "heater"]} className="name small" />
       </PartLink>
 
       <PartLink
         page="steam-generation"
         name={`Feedwater valve: ${state(snapshot.feedwaterValveOpening > 0)}`}
       >
-        <Valve x={270} y={510} open={snapshot.feedwaterValveOpening > 0} />
+        <Valve x={270} y={494} open={snapshot.feedwaterValveOpening > 0} />
       </PartLink>
       <Value x={212.5} y={425} name="Feedwater valve">
         {`${snapshot.feedwaterValveOpening.toFixed(1)} %`}
@@ -200,21 +212,21 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
           page="secondary"
           name={`Condensate pump ${pump + 1}: ${running ? "running" : "off"}`}
         >
-          <Pump x={930 + (pump - 1) * 30} y={430} r={12} running={running} />
+          <Pump x={930 + (pump - 1) * 30} y={430} r={12} running={running} to="left" />
         </PartLink>
       ))}
 
       {/* The feed pumps, on the feedwater line, and the start-up feed pump on its own */}
-      <Name x={570} y={485} lines={["Feed pumps"]} />
-      <PartLamp part="feedPumps" name="Feed pumps" x={642} y={485} alarms={alarms} />
+      <Name x={570} y={469} lines={["Feed pumps"]} />
+      <PartLamp part="feedPumps" name="Feed pumps" x={642} y={464} alarms={alarms} />
       {snapshot.feedPumps.map((running, pump) => (
         <PartLink key={pump} page="secondary" name={`Feed pump ${pump + 1}: ${running ? "running" : "off"}`}>
-          <Pump x={570 + (pump - 0.5) * 30} y={510} r={12} running={running} />
+          <Pump x={570 + (pump - 0.5) * 30} y={494} r={12} running={running} to="left" />
         </PartLink>
       ))}
-      <Name x={850} y={540} lines={["Start-up feed pump"]} />
+      <Name x={570} y={540} lines={["Start-up feed pump"]} />
       <PartLink page="steam-generation" name={`Start-up feed pump: ${startUpFeed}`}>
-        <Pump x={850} y={562} r={12} running={snapshot.startUpFeedPump} />
+        <Pump x={570} y={562} r={12} running={snapshot.startUpFeedPump} to="left" />
       </PartLink>
 
       <PartLink page="secondary" name="Storage tank">

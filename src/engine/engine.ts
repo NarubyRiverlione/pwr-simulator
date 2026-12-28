@@ -441,9 +441,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "releaseFeedwaterKnob":
         primary.releaseFeedwaterKnob()
         return OK
-      case "setStartUpFeedMode":
-        primary.switchStartUpFeedMode(command.mode)
-        return noted(OK)
+      case "setStartUpFeedMode": {
+        const reason = primary.switchStartUpFeedMode(command.mode)
+        return noted(reason === null ? OK : refuse(reason))
+      }
       case "setFeedwaterValveMode":
         primary.switchFeedwaterValveMode(command.mode)
         return noted(OK)

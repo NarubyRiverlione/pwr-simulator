@@ -103,12 +103,12 @@ describe("steam generation panel", () => {
     ])
   })
 
-  it("has the start-up flow in automatic with a line for its knob", () => {
-    show()
+  it("has the start-up flow in automatic with a line above its knob", () => {
+    show({ startUpFeedSwitch: "on" })
     const plate = within(screen.getByRole("region", { name: "Start-up feed pump" }))
     expect(plate.getByRole("button", { name: "Automatic" }).getAttribute("aria-pressed")).toBe("true")
     expect(plate.getByText("Level control holds the programmed level")).toBeTruthy()
-    expect(plate.queryByRole("slider")).toBeNull()
+    expect(plate.getByRole("slider", { name: "Start-up flow knob" })).toBeTruthy()
     fireEvent.click(plate.getByRole("button", { name: "Manual" }))
     fireEvent.click(plate.getByRole("button", { name: "Automatic" }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
@@ -117,12 +117,49 @@ describe("steam generation panel", () => {
     ])
   })
 
-  it("has the feedwater valve in automatic with a line for its knob", () => {
+  it.each([
+    ["standby", "automatic", "Automatic"],
+    ["standby", "manual", "Manual"],
+    ["on", "automatic", "Automatic"],
+    ["on", "manual", "Manual"],
+  ] as const)("lights the button of the mode with the pump on %s in %s", (position, mode, label) => {
+    show({ startUpFeedSwitch: position, startUpFeedMode: mode, startUpFeedPump: position === "on" })
+    const flow = within(screen.getByRole("group", { name: "Flow" }))
+    const lit = flow.getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true")
+    expect(lit.map((b) => b.textContent)).toEqual([label])
+  })
+
+  it.each(["automatic", "manual"] as const)("lights neither button with the pump OFF, in %s", (mode) => {
+    show({ startUpFeedSwitch: "off", startUpFeedMode: mode, startUpFeedPump: false })
+    const plate = within(screen.getByRole("region", { name: "Start-up feed pump" }))
+    for (const name of ["Automatic", "Manual"])
+      expect(plate.getByRole("button", { name }).getAttribute("aria-pressed")).toBe("false")
+    expect(plate.queryByText(/Level control/)).toBeNull()
+    expect(plate.getByRole("slider", { name: "Start-up flow knob" })).toBeTruthy()
+  })
+
+  it.each([
+    ["Start-up flow knob", { type: "setStartUpFeedFlow", flow: 0, held: true }],
+    ["Feedwater valve knob", { type: "setFeedwaterValveOpening", percent: 0, held: true }],
+    ["Relief opening knob", { type: "setSteamReliefOpening", percent: 0, held: true }],
+  ])("sends from the %s in automatic also at its stop, so that the refusal shows", (name, command) => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] })
+    show({ startUpFeedSetting: 0, feedwaterValveOpening: 0, steamReliefValveOpening: 0 })
+    const slider = screen.getByRole("slider", { name })
+    fireEvent.keyDown(slider, { key: "ArrowLeft" })
+    act(() => vi.advanceTimersByTime(300))
+    fireEvent.keyUp(slider, { key: "ArrowLeft" })
+    vi.useRealTimers()
+    expect(send.mock.calls[0]?.[0]).toEqual(command)
+    expect(send.mock.calls.length).toBeGreaterThan(2)
+  })
+
+  it("has the feedwater valve in automatic with a line above its knob", () => {
     show()
     const valve = within(screen.getByRole("region", { name: "Feedwater valve" }))
     expect(valve.getByRole("button", { name: "Automatic" }).getAttribute("aria-pressed")).toBe("true")
     expect(valve.getByText("Level control holds the programmed level")).toBeTruthy()
-    expect(valve.queryByRole("slider")).toBeNull()
+    expect(valve.getByRole("slider", { name: "Feedwater valve knob" })).toBeTruthy()
     fireEvent.click(valve.getByRole("button", { name: "Manual" }))
     fireEvent.click(valve.getByRole("button", { name: "Automatic" }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
@@ -323,11 +360,11 @@ describe("steam relief valve plate", () => {
     expect(plate().getByRole("img", { name: "steamReliefOpening scale" })).toBeTruthy()
   })
 
-  it("says in automatic where it opens, without a knob", () => {
+  it("says in automatic where it opens, above its knob", () => {
     show()
     expect(plate().getByRole("button", { name: "Automatic" }).getAttribute("aria-pressed")).toBe("true")
     expect(plate().getByText("Opens by itself from 78.6 bar")).toBeTruthy()
-    expect(plate().queryByRole("slider")).toBeNull()
+    expect(plate().getByRole("slider", { name: "Relief opening knob" })).toBeTruthy()
     fireEvent.click(plate().getByRole("button", { name: "Manual" }))
     expect(send).toHaveBeenCalledWith({ type: "setSteamReliefMode", mode: "manual" })
   })

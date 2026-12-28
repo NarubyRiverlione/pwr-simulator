@@ -35,6 +35,8 @@ type Props = {
   step: number
   // Change per second with the knob turned fully (A)
   rate: number
+  // The engine refuses what it sends: it sends also at a stop, so that the refusal shows
+  refused?: boolean
   onChange: (value: number) => void
   // The knob sprang back after it changed the value
   onRelease: () => void
@@ -56,7 +58,7 @@ export function Knob(props: Props) {
   const advance = useCallback(() => {
     const held = grip.current
     if (held === null) return
-    const { min, max, step, rate, onChange } = latest.current
+    const { min, max, step, rate, refused, onChange } = latest.current
     const state = turned.current
     const now = performance.now()
     let travel: number
@@ -69,7 +71,8 @@ export function Knob(props: Props) {
     } else travel = held.turn * Math.abs(held.turn) * ((now - state.until) / 1000)
     state.until = now
     state.exact = Math.min(Math.max(state.exact + rate * travel, min), max)
-    const value = nextValue(state.exact, state.sent, travel, { min, max, step })
+    const stop = refused && travel !== 0 ? state.sent : null
+    const value = nextValue(state.exact, state.sent, travel, { min, max, step }) ?? stop
     if (value === null) return
     state.sent = value
     onChange(value)
@@ -112,9 +115,9 @@ export function Knob(props: Props) {
 
   // The step a key press gives at once; a held key turns on from there
   const press = (direction: number) => {
-    const { min, max, step, onChange } = latest.current
+    const { min, max, step, refused, onChange } = latest.current
     const state = turned.current
-    const value = pressedValue(state.sent, direction, { min, max, step })
+    const value = pressedValue(state.sent, direction, { min, max, step }) ?? (refused ? state.sent : null)
     if (value === null) return
     state.exact = value
     state.sent = value

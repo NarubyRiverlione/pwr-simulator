@@ -73,6 +73,14 @@ async function follow(link: string) {
 
 afterEach(cleanup)
 
+// Which way the triangle of a pump points, from its tip against the middle of its circle
+const points = (name: string) => {
+  const pump = screen.getByRole("link", { name })
+  const middle = Number(pump.querySelector("circle")?.getAttribute("cx"))
+  const tip = Number(pump.querySelector(".impeller")?.getAttribute("d")?.slice(1).split(" ")[0])
+  return tip > middle ? "right" : "left"
+}
+
 describe("primary overview", () => {
   it("shows live values of the plant", () => {
     show(PRIMARY)
@@ -116,6 +124,8 @@ describe("primary overview", () => {
     ] as const) {
       const link = screen.getByRole("link", { name: `Reactor coolant pump ${loop}: ${state}` })
       expect(link.querySelector(".pump")?.classList.contains("running")).toBe(state === "running")
+      // Along the cold leg towards the reactor, which is in the middle
+      expect(points(`Reactor coolant pump ${loop}: ${state}`)).toBe(loop < 3 ? "right" : "left")
     }
   })
 })
@@ -162,16 +172,17 @@ describe("secondary overview", () => {
       feedwaterFlow: 158.6,
     })
     const pump = (name: string) => screen.getByRole("link", { name }).querySelector(".pump")
-    const at = (name: string) => [pump(name)?.getAttribute("cx"), pump(name)?.getAttribute("cy")]
-    expect(at("Feed pump 1: running")).toEqual(["555", "510"])
-    expect(at("Feed pump 2: off")).toEqual(["585", "510"])
-    expect(at("Start-up feed pump: off")).toEqual(["850", "562"])
+    const circle = (name: string) => pump(name)?.querySelector("circle")
+    const at = (name: string) => [circle(name)?.getAttribute("cx"), circle(name)?.getAttribute("cy")]
+    expect(at("Feed pump 1: running")).toEqual(["555", "494"])
+    expect(at("Feed pump 2: off")).toEqual(["585", "494"])
+    expect(at("Start-up feed pump: off")).toEqual(["570", "562"])
     expect(pump("Feed pump 1: running")?.classList).toContain("running")
     expect(pump("Start-up feed pump: off")?.classList).not.toContain("running")
     expect(document.querySelector('path[d="M1360 485 V562 H60 V465"]')).not.toBeNull()
     const valve = screen.getByRole("link", { name: "Feedwater valve: open" }).querySelector(".valve")
-    expect(valve?.getAttribute("d")?.startsWith("M270 510 ")).toBe(true)
-    // The feedwater flow is read once, in line with the steam flow, with the opening of the valve above it
+    expect(valve?.getAttribute("d")?.startsWith("M270 494 ")).toBe(true)
+    // The feedwater flow is read once, between the two feedwater lines, and the opening of the valve above the main one
     const values = (name: string) =>
       diagram()
         .getAllByRole("group", { name })
@@ -180,7 +191,7 @@ describe("secondary overview", () => {
           const readout = value.querySelector(".readout")?.textContent
           return [screenAt?.getAttribute("x"), screenAt?.getAttribute("y"), readout]
         })
-    expect(values("Feedwater flow")).toEqual([["212.5", "470", "159 kg/s"]])
+    expect(values("Feedwater flow")).toEqual([["212.5", "528", "159 kg/s"]])
     expect(values("Feedwater valve")).toEqual([["212.5", "425", "6.9 %"]])
   })
 
@@ -207,6 +218,18 @@ describe("secondary overview", () => {
       expect(open(`${valve} valve: open`)).toContain("open")
   })
 
+  it("points each pump the way its water flows", () => {
+    show(SECONDARY)
+    for (const [name, to] of [
+      ["Condensate pump 1: running", "left"],
+      ["Feed pump 1: running", "left"],
+      ["Start-up feed pump: off", "left"],
+      ["Cooling water pump 1: running", "left"],
+      ["Vacuum pump 1: off", "right"],
+    ] as const)
+      expect(points(name), name).toBe(to)
+  })
+
   it("opens a hotwell valve shown by its flow in automatic", () => {
     show(SECONDARY, { makeupSwitch: "auto", makeupFlow: 3 })
     expect(screen.getByRole("link", { name: "Makeup valve: open" })).toBeTruthy()
@@ -221,7 +244,7 @@ describe("both overviews", () => {
     [PRIMARY, "Reactor coolant pump 1: running", "Primary loop"],
     [PRIMARY, "Reactor coolant pump 4: off", "Primary loop"],
     ...STEAM_GENERATORS.map((name) => [PRIMARY, name, "Primary loop"]),
-    [SECONDARY, "Steam generators", "Primary loop"],
+    [SECONDARY, "Steam generators", "Steam generation"],
     [SECONDARY, "Steam relief valve: shut", "Steam generation"],
     [SECONDARY, "Steam safety valve: shut", "Steam generation"],
     [SECONDARY, "Bypass valve: open", "Steam generation"],
