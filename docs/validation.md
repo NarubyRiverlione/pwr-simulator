@@ -512,6 +512,19 @@ Good to know:
 - Three unit tests on the condensate pumps now switch the pump OFF first.
 - CRAP above 6: `feedCommand` 11, `createPrimaryLoop` 9, `watch` 8, `protectFeedwater` 7, `step` in `primary.ts` 7.
 
+### #132 Golden scenarios for level control and the lost feed pump
+
+- `pnpm sim feed-pump-lost`: the only feed pump lost at about 30 %, the scram, the start-up feed pump taking over, and the level back on its program.
+- `pnpm sim raise-on-level-control`: 1 to about 30 % with one feed pump started by the operator.
+
+Good to know:
+
+- With the owner's approval, `cool-down`, `heat-up`, `lower-setpoint`, `raise-power`, `relief-cool-down`, `scram-restart`, `start-up` and `steam-by-hand` are recorded anew, and `pumps-tripped` and `steam-valves` expect new values. No tolerance changed.
+- The scripted operator starts a feed pump above 28 kg/s of steam, a little under the 30 kg/s of the ticket.
+- In `lower-setpoint` the steam flow peaks at about 223 kg/s for a short while; no feed pump is started and the level stays within 0.5 %.
+- `low-flow-delta-t` now starts a feed pump too.
+- CRAP: none above 6.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
