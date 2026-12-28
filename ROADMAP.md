@@ -22,7 +22,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M2.1 Steam and bypass](https://github.com/NarubyRiverlione/pwr-simulator/milestone/4) | ✔ done | 21/21 |  |
 | [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | ✔ done | 13/13 |  |
 | [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ✔ done | 8/8 |  |
-| [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ◐ in progress ← next | 4/8 | [#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129) [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) [#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132) |
+| [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ◐ in progress ← next | 5/8 | [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) [#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132) |
 | [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | · not drafted | 0/0 |  |
 
 ### Epic 3: Turbine and generator
@@ -34,7 +34,7 @@ Not split into milestones yet.
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | · not drafted | 0/0 |  |
-| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 8/20 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) |
+| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 8/20 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#58](https://github.com/NarubyRiverlione/pwr-simulator/issues/58) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) [#134](https://github.com/NarubyRiverlione/pwr-simulator/issues/134) |
 
 ## Tickets
 
@@ -45,8 +45,8 @@ Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warni
 | # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | --------- | ------ | -------- | ---------- | -------- |
 | 1 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | Nice to have | ready-for-agent |  |  |  |
-| 2 | [#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129) Start-up feed pump: flow automatic or manual, on the same level control | M2.4 Control and protection | ready-for-agent | NarubyRiverlione |  | [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) |
-| 3 | [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) Feed pump trips on high steam generator level and low deaerator level | M2.4 Control and protection | ready-for-agent |  | [#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129) | [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) |
+| 2 | [#134](https://github.com/NarubyRiverlione/pwr-simulator/issues/134) Report server: refuse requests for another host name | Nice to have | ready-for-agent |  |  |  |
+| 3 | [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) Feed pump trips on high steam generator level and low deaerator level | M2.4 Control and protection | ready-for-agent |  |  | [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) |
 | 4 | [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) Start-up feed pump on STANDBY, and its start by itself | M2.4 Control and protection | ready-for-agent |  | [#130](https://github.com/NarubyRiverlione/pwr-simulator/issues/130) | [#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132) |
 | 5 | [#132](https://github.com/NarubyRiverlione/pwr-simulator/issues/132) Golden scenarios for level control and the lost feed pump | M2.4 Control and protection | ready-for-agent |  | [#131](https://github.com/NarubyRiverlione/pwr-simulator/issues/131) |  |
 | 6 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
@@ -95,4 +95,5 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#122](https://github.com/NarubyRiverlione/pwr-simulator/issues/122) Golden scenarios for the feedwater by hand | M2.3 Condensate and feedwater pumps |
 | [#127](https://github.com/NarubyRiverlione/pwr-simulator/issues/127) Scram on low steam generator level | M2.4 Control and protection |
 | [#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128) Level control through the feedwater valve, automatic or manual | M2.4 Control and protection |
+| [#129](https://github.com/NarubyRiverlione/pwr-simulator/issues/129) Start-up feed pump: flow automatic or manual, on the same level control | M2.4 Control and protection |
 | [#133](https://github.com/NarubyRiverlione/pwr-simulator/issues/133) Pages "Steam generation" and "Secondary loop" instead of "Feedwater" and "Condenser" | M2.4 Control and protection |
