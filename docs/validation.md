@@ -12,7 +12,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 - **Q121.1** The reference card "Heat-up" stays at eight steps, as more do not fit on the page "Primary loop". To make room for the two feedwater steps, the cooling water and vacuum pumps became one step ("Cooling water and vacuum on"), and so did the condensate pump and the deaerator heating. The check "Cooling water flow 51.5 m³/s" went. Is that fine?
 - **Q133.1** The annunciator tile "Condenser pressure high" fits in three lines. Is that fine?
-- **Q133.2** The secondary overview reads "Feedwater flow" twice since `6da3cfe`. Are both wanted?
 
 ## To check per ticket
 
@@ -385,7 +384,7 @@ Good to know:
 - 10 % power: the valve stands at 6.9 % and the level stays within 2 % for an hour untouched. Open the valve a little: the feedwater flow goes above the steam flow and the level slowly rises.
 - 1 % power: the start-up feed pump feeds. Raise power and hand over to a feed pump and the valve at about 2 %.
 - Heat up from cold: nothing feeds the steam generators by itself. Without the start-up feed pump the level falls to the warning.
-- The secondary overview: the valve on the feedwater line, with the feedwater flow and the opening above it.
+- The secondary overview: the valve on the feedwater line, with its opening above it, and the feedwater flow in line with the steam flow.
 - The card "Heat-up" with the feedwater steps, on "Primary loop" and "Secondary loop".
 
 Good to know:

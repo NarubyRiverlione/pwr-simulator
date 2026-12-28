@@ -171,7 +171,7 @@ describe("secondary overview", () => {
     expect(document.querySelector('path[d="M1360 485 V562 H60 V465"]')).not.toBeNull()
     const valve = screen.getByRole("link", { name: "Feedwater valve: open" }).querySelector(".valve")
     expect(valve?.getAttribute("d")?.startsWith("M270 510 ")).toBe(true)
-    // The feedwater flow is read twice: by the steam flow, and on the line of the valve
+    // The feedwater flow is read once, in line with the steam flow, with the opening of the valve above it
     const values = (name: string) =>
       diagram()
         .getAllByRole("group", { name })
@@ -180,11 +180,8 @@ describe("secondary overview", () => {
           const readout = value.querySelector(".readout")?.textContent
           return [screenAt?.getAttribute("x"), screenAt?.getAttribute("y"), readout]
         })
-    expect(values("Feedwater flow")).toEqual([
-      ["212.5", "470", "159 kg/s"],
-      ["190", "430", "159 kg/s"],
-    ])
-    expect(values("Feedwater valve")).toEqual([["320", "430", "6.9 %"]])
+    expect(values("Feedwater flow")).toEqual([["212.5", "470", "159 kg/s"]])
+    expect(values("Feedwater valve")).toEqual([["212.5", "425", "6.9 %"]])
   })
 
   it("shows by colour which valves and pumps are open or running", () => {

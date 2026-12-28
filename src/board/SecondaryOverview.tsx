@@ -186,10 +186,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       >
         <Valve x={270} y={510} open={snapshot.feedwaterValveOpening > 0} />
       </PartLink>
-      <Value x={190} y={430} name="Feedwater flow">
-        {`${snapshot.feedwaterFlow.toFixed(0)} kg/s`}
-      </Value>
-      <Value x={320} y={430} name="Feedwater valve">
+      <Value x={212.5} y={425} name="Feedwater valve">
         {`${snapshot.feedwaterValveOpening.toFixed(1)} %`}
       </Value>
 
