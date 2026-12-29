@@ -18,6 +18,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q130.4** A second cause while the warning stands does not change the cause shown, as for a scram. Is that right?
 - **Q131.1** A low level puts the flow of the start-up feed pump back to automatic also for a pump started from STANDBY that the operator then took to manual. ADR 0016 names this for ON only. Keep it?
 - **Q131.2** There is no hysteresis at 11.5 %: a level hovering there puts a manual flow back to automatic at each new drop. Keep it?
+- **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **M2.5** During the complete run: is there too much sitting and waiting? If so, which controls should start in manual instead of automatic: the steam generator level, the bypass, the deaerator, the pressurizer pressure? Epic 3 is by hand from the start (ADR 0012).
 
 ## To check per ticket
@@ -463,6 +464,18 @@ Good to know:
 - The chapters pick the shutdown banks by group, as the board does.
 - A tick box in focus no longer swallows the page keys.
 - CRAP above 6: `Board` 11, `onKey` 7.
+
+### #58 1/M plot
+
+- The look of the plot view on the page "Reactor", and the button "Show plot" / "Show core" in the top left corner of the plate.
+- "New plot" shows two buttons, "Against rod steps" and "Against boron". The old points go only when one is pressed.
+
+Good to know:
+
+- The prediction shows a dash when 1/M does not fall towards more rod steps or less boron, or when the last two points are at one position.
+- The rod axis is fixed at 0 to 912 steps. The boron axis follows the points, and a prediction within 200 ppm of them.
+- The test waits 10 minutes per point and gets 499.2 predicted for critical at 499.4 steps. Points taken quickly predict later than the real position.
+- CRAP above 6: `Board` 11, `ReactorPanel` 9.
 
 ## Not tested yet
 
