@@ -13,6 +13,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **Q157.1** The ticket calls 1e-10 A the block point of the source range (P-6). In the engine it is 1 × 10⁻⁴ % power (A), which is 1.0e-9 A, and the board gives that. Keep it, or a ticket to move the block point?
 - **Q157.2** The gauge of the intermediate range has no numbers on its scale, so it looks the same as before. Good enough, or marks in amps?
+- **Q149.1** "Restart this preset" after a session that started with "No xenon" starts again without xenon. The ticket did not say so; otherwise it would draw a random history. Keep it?
 
 ## To check per ticket
 
@@ -290,6 +291,18 @@ Good to know:
 - The figures were compared with the engine by hand. The test that guards them comes with #151.
 - The guide says that the heat of the high pressure heater is "simply added", as the engine takes no steam for it. The same is true of the deaerator, which the guide does not say.
 - The trip on high steam generator level also stops the start-up feed pump. The guide names only the feed pumps.
+
+### #149 Landing page
+
+- The look of the landing page, at 1920 and 1280 px.
+- "Choose" opens at 100 % and 24 hours, picked by the worker. Good defaults?
+- During a session: "New session…" in the preset menu, then "Back". The event log, the procedure and the 1/M plot are as you left them.
+
+Good to know:
+
+- Under the landing page the board does nothing: no keys and no horn. A rod lever that was latched stops, as when you leave the reactor page.
+- "Start" gives a fresh board: the event log is closed, and the ticks of the procedure and the points of the 1/M plot are gone.
+- The power presets still follow `?xenon=off`, as before.
 
 ## Not tested yet
 
