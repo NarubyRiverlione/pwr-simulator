@@ -29,6 +29,14 @@ export function steadyIodineXenon(level: number): IodineXenon {
   }
 }
 
+// What is left this long after a scram: without fission the equations solve in one go, iodine turning into xenon
+export function afterScram({ iodine, xenon }: IodineXenon, seconds: number): IodineXenon {
+  const iodineLeft = Math.exp(-IODINE_DECAY * seconds)
+  const xenonLeft = Math.exp(-XENON_DECAY * seconds)
+  const fed = (IODINE_DECAY * iodine * (iodineLeft - xenonLeft)) / (XENON_DECAY - IODINE_DECAY)
+  return { iodine: iodine * iodineLeft, xenon: xenon * xenonLeft + fed }
+}
+
 export function createIodineXenon(initial: IodineXenon) {
   let { iodine, xenon } = initial
 

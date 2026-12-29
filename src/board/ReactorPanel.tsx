@@ -2,13 +2,14 @@
  * The reactor panel in three columns: the protections on the left, the neutron readings over the core display, or the
  * 1/M plot in its place, in the middle, and rod and boron control on the right. The coolant and the boron readings are side by side under the core
  * display in a wide window and on the left in a narrow one. The room on the left in a wide window is kept for the
- * reactor mode switch.
+ * reactor mode switch. The power history is beside the boron, or under the core display in a narrow window.
  * Temperature gauges follow later.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { BoronControl } from "./BoronControl.tsx"
 import { BoronReadings } from "./BoronReadings.tsx"
 import { CoreDisplay } from "./CoreDisplay.tsx"
+import { HistoryReadings } from "./HistoryReadings.tsx"
 import { CoolantReadings, NeutronReadings } from "./NeutronReadings.tsx"
 import { PlotView } from "./PlotView.tsx"
 import { Protections } from "./Protections.tsx"
@@ -26,6 +27,7 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
   const wide = useWideScreen()
   const coolant = <CoolantReadings {...snapshot} />
   const boron = <BoronReadings {...snapshot} />
+  const history = <HistoryReadings {...snapshot} />
   return (
     <div className={wide ? "reactor-columns wide" : "reactor-columns"}>
       <div className="side-column left">
@@ -47,11 +49,13 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
             {plot.shown && <PlotView {...snapshot} plot={plot} />}
           </div>
         </div>
+        {!wide && history}
       </div>
       {wide && (
         <div className="coolant-row">
           {coolant}
           {boron}
+          {history}
         </div>
       )}
       <div className="side-column right">

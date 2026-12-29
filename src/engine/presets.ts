@@ -6,10 +6,12 @@ import { FULL_POWER_MW } from "./core/core.ts"
 import { BYPASS_SETPOINT } from "./bypass.ts"
 import { solveCritical, solveCriticalInSequence } from "./core/critical.ts"
 import { DECAY_SHARE } from "./core/decayHeat.ts"
+import { leftBy } from "./core/powerHistory.ts"
+import type { PowerHistory } from "./core/powerHistory.ts"
 import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
 import { steadyIodineXenon } from "./core/xenon.ts"
 import type { IodineXenon } from "./core/xenon.ts"
-import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
+import { flowTarget, fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
 import type { StartUpFeedSwitch } from "./startUpFeedPump.ts"
@@ -45,6 +47,8 @@ export type PlantState = {
   // Iodine and xenon in the core, in pcm of the xenon they are or will become
   readonly iodine: number
   readonly xenon: number
+  // What the reactor did before the preset was loaded; null is nothing
+  readonly history: PowerHistory | null
   // Primary pressure in bar
   readonly pressure: number
   // Reactor power and decay heat in percent of full power
@@ -92,6 +96,7 @@ const COMMON = {
   decayHeat: 0,
   iodine: 0,
   xenon: 0,
+  history: null,
   pressureControl: true,
   energy: { added: 0, removed: 0, stored: 0 },
   alarms: [],
@@ -180,10 +185,35 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   },
 }
 
-// A preset with other iodine and xenon than its own. A power preset is balanced anew with its boron, so it stays
-// critical and steady; the others keep theirs
-export function presetState(id: PresetId, iodineXenon?: IodineXenon): PlantState {
-  if (iodineXenon === undefined) return PRESETS[id]
-  const state = { ...PRESETS[id], ...iodineXenon }
+const HISTORY_PRESETS: readonly PresetId[] = ["cold-shutdown", "hot-standby", "critical"]
+
+// The power presets are as after a long run at their own power, so they take no other history
+export const takesHistory = (id: PresetId) => HISTORY_PRESETS.includes(id)
+
+// At rest with the decay heat of its history: the fuel as much warmer than the coolant as passes the heat on, and a hot
+// coolant as much above the steam generator. A cold one is held by residual heat removal. Critical keeps its rods and
+// gets the boron for its xenon, as if it had been diluted against it
+function afterHistory(id: PresetId, history: PowerHistory): PlantState {
+  const preset = PRESETS[id]
+  const left = leftBy(history)
+  const decayMw = (left.decayHeat / 100) * FULL_POWER_MW
+  const coolant = preset.residualHeatRemoval ? preset.coolantAverage : coolantPassing(PUMP_HEAT + decayMw)
+  const fuel = coolant + decayMw / fuelConductance(flowTarget(preset.pumps.filter(Boolean).length))
+  const state = { ...preset, ...atRest(coolant), fuel, ...left, history }
+  return id === "critical" ? balanced(state) : state
+}
+
+export type Start = {
+  readonly history?: PowerHistory
+  // In place of those that belong to the preset or its history
+  readonly iodineXenon?: IodineXenon
+}
+
+// A preset with another past than its own. With other iodine and xenon a power preset is balanced anew with its boron,
+// so it stays critical and steady; the others keep theirs
+export function presetState(id: PresetId, { history, iodineXenon }: Start = {}): PlantState {
+  const preset = history && takesHistory(id) ? afterHistory(id, history) : PRESETS[id]
+  if (iodineXenon === undefined) return preset
+  const state = { ...preset, ...iodineXenon }
   return id.startsWith("power-") ? balanced(state) : state
 }

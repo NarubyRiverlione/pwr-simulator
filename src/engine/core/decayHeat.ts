@@ -17,9 +17,9 @@ export const DECAY_SHARE = GROUPS.reduce((sum, { share }) => sum + share, 0)
 // The level of a long run that leaves this much decay heat, both as fractions of full power
 export const longRunLevel = (heat: number) => heat / DECAY_SHARE
 
-// Starts as after a long run at a level; 0 is a core that has not been at power
-export function createDecayHeat(longRun = 0) {
-  let groups = GROUPS.map(({ share }) => share * longRun)
+// Starts as after a long run at a level, ended this long ago; 0 is a core that has not been at power
+export function createDecayHeat(longRun = 0, secondsSince = 0) {
+  let groups = GROUPS.map(({ share, decay }) => share * longRun * Math.exp(-decay * secondsSince))
 
   return {
     heat: () => groups.reduce((sum, group) => sum + group, 0),

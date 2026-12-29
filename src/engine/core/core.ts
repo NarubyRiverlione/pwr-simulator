@@ -7,6 +7,7 @@ import { createDecayHeat, DECAY_SHARE, longRunLevel } from "./decayHeat.ts"
 import { advance, climb, critical, subcritical } from "./kinetics.ts"
 import { reactivity, rodWorth } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
+import { decayHeatAfter } from "./powerHistory.ts"
 import { createIodineXenon } from "./xenon.ts"
 
 // Thermal power at full power, MW
@@ -60,7 +61,10 @@ export function createCore(initial: PlantState) {
   let neutrons = level > 0 ? critical(level, pcm * PCM) : subcritical(pcm * PCM)
   // Seconds for the level to change by a factor of e
   let period = level > 0 ? level / climb(level, pcm * PCM) : Number.POSITIVE_INFINITY
-  const decay = createDecayHeat(longRunLevel(initial.decayHeat / 100))
+  // Decay heat some hours after a scram is shared over the groups unlike that of a long run
+  const decay = initial.history
+    ? decayHeatAfter(initial.history)
+    : createDecayHeat(longRunLevel(initial.decayHeat / 100))
   const poison = createIodineXenon(initial)
 
   return {

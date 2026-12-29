@@ -1,8 +1,11 @@
 /**
  * Runs the engine in the browser and gives the board snapshots and a way to send commands (ADR 0001, 0008).
  * Plant time stands still while the tab is hidden. The same shape would fit an engine in a worker or on a server.
+ * A preset that is loaded without a past of its own gets one drawn, also the one the page opens with.
  */
 import { useCallback, useEffect, useState } from "react"
+import { createDraw } from "./drawStart.ts"
+import type { Draw } from "./drawStart.ts"
 import { createClock, createEngine } from "./engine/index.ts"
 import type { Command, Snapshot } from "./engine/index.ts"
 
@@ -12,8 +15,19 @@ const SNAPSHOT_MILLISECONDS = 100
 // A sleeping computer or a stalled page must not be caught up in one go
 const MAX_ELAPSED_MILLISECONDS = 1000
 
-export function useSimulation(): { snapshot: Snapshot; send: (command: Command) => void } {
-  const [engine] = useState(() => createEngine())
+// A command that carries a past keeps it, as "Restart this preset" does
+function withStart(command: Command, draw: Draw): Command {
+  if (command.type !== "loadPreset" || command.history || command.iodineXenon) return command
+  return { ...command, ...draw(command.preset) }
+}
+
+export function useSimulation(given?: Draw): { snapshot: Snapshot; send: (command: Command) => void } {
+  const [draw] = useState(() => given ?? createDraw(window.location.search))
+  const [engine] = useState(() => {
+    const created = createEngine()
+    created.send(withStart({ type: "loadPreset", preset: "cold-shutdown" }, draw))
+    return created
+  })
   const [snapshot, setSnapshot] = useState(engine.snapshot)
 
   useEffect(() => {
@@ -41,10 +55,10 @@ export function useSimulation(): { snapshot: Snapshot; send: (command: Command) 
 
   const send = useCallback(
     (command: Command) => {
-      engine.send(command)
+      engine.send(withStart(command, draw))
       setSnapshot(engine.snapshot())
     },
-    [engine],
+    [engine, draw],
   )
 
   return { snapshot, send }

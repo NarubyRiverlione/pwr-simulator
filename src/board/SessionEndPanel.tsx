@@ -18,6 +18,11 @@ export function SessionEndPanel({ end, snapshot, send }: Props) {
   const [choosing, setChoosing] = useState(false)
   const { name } = SESSION_LIMITS[end.limit]
   const load = (preset: PresetId) => send({ type: "loadPreset", preset })
+  // The same start again, so the history is kept
+  const restart = () => {
+    const { preset, history } = snapshot
+    send({ type: "loadPreset", preset, ...(history && { history }) })
+  }
 
   if (folded)
     return (
@@ -48,7 +53,7 @@ export function SessionEndPanel({ end, snapshot, send }: Props) {
         ))}
       </ol>
       <div className="controls">
-        <button type="button" onClick={() => load(snapshot.preset)}>
+        <button type="button" onClick={restart}>
           Restart this preset
         </button>
         <button type="button" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>

@@ -2,7 +2,7 @@
 
 Splitting uranium leaves xenon-135 behind, an extremely strong absorber of neutrons. The operator cannot add or remove it. It follows from the power of the last days, and it has to be made up for with rods and boron.
 
-The figures below are those of the simulator, with the model of the [research](../research/xenon.md), fitted to curves for a Westinghouse plant. They are rounded. A power preset starts with the xenon of its power; cold shutdown, hot standby and critical start without.
+The figures below are those of the simulator, with the model of the [research](../research/xenon.md), fitted to curves for a Westinghouse plant. They are rounded. A power preset starts with the xenon of its power. Cold shutdown, hot standby and critical start on the board with a random [power history](../../GLOSSARY.md): a run at 30 to 100 % power and a scram 2 to 72 hours ago (12 to 72 for cold shutdown). The reactor page shows both figures, never the xenon.
 
 ## Where it comes from and where it goes
 

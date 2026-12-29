@@ -188,7 +188,9 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   let residualHeatRemoval = start.residualHeatRemoval
   const smallPumpFeeds = start.startUpFeedSwitch === "on"
   // At rest the steam generator is as warm as the coolant, or held at the bypass setpoint with the heat arriving
-  const fromCore = longRunLevel(start.decayHeat / 100) * FULL_POWER_MW
+  // After a scram the decay heat is all the core gives; else the preset has been at the level that left its decay heat
+  const fromCore =
+    (start.history ? start.decayHeat / 100 : longRunLevel(start.decayHeat / 100)) * FULL_POWER_MW
   const held = atPressure(BYPASS_SETPOINT)
   const boiling = Math.min(start.coolantAverage, held.temperature)
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)

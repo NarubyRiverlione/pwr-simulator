@@ -12,9 +12,8 @@ import type { Conditions } from "./core/reactivity.ts"
 import type { FeedwaterValveMode } from "./feedwaterValve.ts"
 import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
 import { PUMP_COUNT } from "./loop.ts"
-import type { IodineXenon } from "./core/xenon.ts"
 import { PRESET_NAMES, PRESETS, presetState } from "./presets.ts"
-import type { PlantState, PresetId } from "./presets.ts"
+import type { PlantState, PresetId, Start } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
 import { createProtection } from "./protection/protection.ts"
@@ -39,8 +38,8 @@ export type PlaybackSpeed = (typeof PLAYBACK_SPEEDS)[number]
 
 export type Command =
   | { readonly type: "setSpeed"; readonly speed: PlaybackSpeed }
-  // Without iodine and xenon of its own a preset starts with those that belong to it
-  | { readonly type: "loadPreset"; readonly preset: PresetId; readonly iodineXenon?: IodineXenon }
+  // Without a history, or iodine and xenon of its own, a preset starts with what belongs to it
+  | ({ readonly type: "loadPreset"; readonly preset: PresetId } & Start)
   | { readonly type: "selectRods"; readonly selection: RodSelection }
   // The lever is held until it is released, or until it is pressed again when it latches
   | { readonly type: "moveRods"; readonly direction: Direction }
@@ -181,10 +180,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return OK
   }
 
-  const loadPreset = (next: PresetId, iodineXenon?: IodineXenon): CommandResult => {
+  const loadPreset = (next: PresetId, start: Start): CommandResult => {
     if (!Object.keys(PRESETS).includes(next)) return refuse(`No preset ${next}`)
     preset = next
-    plant = presetState(next, iodineXenon)
+    plant = presetState(next, start)
     primary = createPrimaryLoop(plant, (text) => record("action", text))
     steps = 0
     speed = START_SPEED
@@ -196,6 +195,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     core = createCore(plant)
     boron = createCoolantBoron()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
+    if (plant.history) {
+      const { power, hours } = plant.history
+      record("action", `Power history: ${power} % power, scram ${hours} h ago`)
+    }
     return OK
   }
 
@@ -341,7 +344,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "setSpeed":
         return setSpeed(command.speed)
       case "loadPreset":
-        return loadPreset(command.preset, command.iodineXenon)
+        return loadPreset(command.preset, command)
       default:
         return undefined
     }
@@ -548,7 +551,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     snapshot: () => {
       const blocks = [...rods.blocks(rodConditions()), ...primary.bypassBlocks()]
       const status = [...new Set([...blocks, ...(refusal === null ? [] : [refusal])])]
-      const own = { status, plantTime: plantTime(), speed, preset, end }
+      const own = { status, plantTime: plantTime(), speed, preset, history: plant.history, end }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       const boronNow = { boron: boron.concentration(), injection: boron.injection() }
       // Every field has a live source: nothing comes from the preset, so the compiler reports one that has none
