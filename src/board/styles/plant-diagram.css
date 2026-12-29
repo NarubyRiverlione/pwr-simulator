@@ -1,0 +1,154 @@
+/* The plant diagram: on the landing page and in chapter 3 of the plant guide. Drawn on the classes of the overviews. */
+
+.mimic.plant {
+  display: block;
+}
+
+.mimic.plant .name {
+  font-size: 18px;
+}
+
+.mimic.plant .name.end {
+  text-anchor: end;
+}
+
+.mimic.plant .name.start {
+  text-anchor: start;
+}
+
+.mimic.plant .name.loop {
+  fill: #444;
+  font-size: 17px;
+  font-style: italic;
+}
+
+.plant .note,
+.plant .legend text {
+  font-size: 17px;
+}
+
+.plant .note {
+  text-anchor: middle;
+}
+
+.plant .key {
+  fill: #e4e4e4;
+  stroke: #8a8a8a;
+}
+
+.plant .flow,
+.plant .tube {
+  fill: none;
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+
+.plant .tube {
+  stroke-width: 8;
+}
+
+.plant .flow.hot,
+.plant .tube.hot {
+  stroke: #cc4125;
+}
+
+.plant .flow.cold,
+.plant .tube.cold {
+  stroke: #2f62b5;
+}
+
+.plant .flow.steam {
+  stroke: #9b59b6;
+}
+
+.plant .flow.feed {
+  stroke: #12a19a;
+}
+
+.plant .flow.sea,
+.plant .tube.sea {
+  stroke: #6f8f1f;
+}
+
+.plant .air {
+  fill: none;
+  stroke: #555;
+  stroke-width: 3;
+  stroke-dasharray: 8 4;
+}
+
+.plant .arrow {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
+.plant .airhead {
+  fill: none;
+  stroke: #555;
+  stroke-width: 3;
+}
+
+/* Neutral: no colour for running or open */
+.mimic.plant .pump .body,
+.mimic.plant .valve {
+  fill: #e8e8e8;
+  stroke: #333;
+}
+
+.plant .detail {
+  fill: none;
+  stroke: #666;
+  stroke-width: 3;
+}
+
+.plant .water {
+  fill: #9fb4c8;
+}
+
+.plant .ghost * {
+  fill: #cdcdcd;
+  stroke: #8d8d8d;
+  stroke-width: 2;
+}
+
+.plant .absent .frame {
+  fill: none;
+  stroke: #999;
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.mimic.plant .absent .name {
+  fill: #555;
+  font-size: 17px;
+}
+
+.plant .absent .notyet {
+  fill: #444;
+  font-size: 20px;
+  font-style: italic;
+  text-anchor: end;
+}
+
+.plant .part {
+  cursor: pointer;
+  outline: none;
+}
+
+/* The one that was chosen is lit; the one under the pointer or with the focus has a thick edge */
+.mimic.plant .part.marked .body {
+  fill: #ffd566;
+}
+
+.mimic.plant .part:hover .body,
+.mimic.plant .part:focus-visible .body {
+  stroke: #b35c00;
+  stroke-width: 7;
+}
+
+.mimic.plant .part:hover .name,
+.mimic.plant .part:focus-visible .name,
+.mimic.plant .part.marked .name {
+  text-decoration: underline;
+}

@@ -148,10 +148,31 @@ test("the landing page is one column, the exercises below the choices", async ({
   const exercises = await box(page.getByRole("region", { name: "Exercises" }))
   expect(title.y + title.height).toBeLessThanOrEqual(presets.y)
   expect(exercises.y).toBeGreaterThanOrEqual(choices.y + choices.height)
-  expect(exercises.x).toBeCloseTo(choices.x, 0)
-  expect(exercises.width).toBeCloseTo(choices.width, 0)
-  // A comfortable line, also on the big screen
-  expect(choices.width).toBeLessThanOrEqual(680)
+  // The exercises centred under the wider choices (#123), in a comfortable line, also on the big screen
+  expect(exercises.x + exercises.width / 2).toBeCloseTo(choices.x + choices.width / 2, 0)
+  expect(exercises.width).toBeLessThanOrEqual(680)
+  expect((await box(page.locator(".landing .welcome"))).width).toBeLessThanOrEqual(1160)
+  const insideItsPlate = async () => {
+    const plate = await box(page.locator(".landing .choices"))
+    for (const part of [
+      page.getByRole("group", { name: "Preset" }),
+      page.getByRole("group", { name: "Power history" }),
+      page.getByRole("button", { name: "Start", exact: true }),
+    ]) {
+      const inner = await box(part)
+      expect(inner.x).toBeGreaterThanOrEqual(plate.x)
+      expect(inner.y).toBeGreaterThanOrEqual(plate.y)
+      expect(inner.x + inner.width).toBeLessThanOrEqual(plate.x + plate.width)
+      expect(inner.y + inner.height).toBeLessThanOrEqual(plate.y + plate.height)
+    }
+  }
+  await insideItsPlate()
+  // Also with "Choose" open and "Back" shown
+  await page.getByRole("button", { name: "Start", exact: true }).click()
+  await page.getByRole("button", { name: "Back to main", exact: true }).click()
+  await page.getByRole("button", { name: "Choose", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Back", exact: true })).toBeVisible()
+  await insideItsPlate()
 })
 
 for (const exercise of [
@@ -166,12 +187,11 @@ for (const exercise of [
     await expect(page.getByRole("button", { name: "Start", exact: true })).toBeInViewport({ ratio: 1 })
     const texts = page.getByRole("region", { name: "Exercises" }).getByRole("listitem")
     await expect(texts).toHaveCount(4)
-    // In one column (#167) a low window has them below the choices, to be scrolled to
-    const low = (page.viewportSize()?.height ?? 0) < 1080
+    // In one column (#167), and under the plant diagram (#123), they are below the choices, to be scrolled to
     const choices = await box(page.locator(".landing .session"))
     for (const text of await texts.all()) {
       expect((await box(text)).y).toBeGreaterThanOrEqual(choices.y + choices.height)
-      if (low) await text.scrollIntoViewIfNeeded()
+      await text.scrollIntoViewIfNeeded()
       await expect(text).toBeInViewport({ ratio: 1 })
     }
     const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

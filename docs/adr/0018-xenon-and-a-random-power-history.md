@@ -30,6 +30,7 @@ Added with [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149),
 - Without a session, the address of a page shows the landing page, and "Start" opens that page. The board's keys do nothing there.
 - "Back to main" in the header ([#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167)) opens the landing page and pauses the plant. "Back" returns to the session as it was; only "Start" replaces it.
 - "Plant guide" opens the text for new players ([#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151)) as a full page, with a list of its chapters and "Back". As with the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)), the text is written in one place, `docs/plant/guide.md`, and shown as it stands. The header gets no button.
+- The plant diagram ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123)) stands between the welcome text and the choices; a component of it opens the guide at its text. The welcome text, the diagram and the choices fit the window together, and the exercises come below them.
 
 ## Board
 

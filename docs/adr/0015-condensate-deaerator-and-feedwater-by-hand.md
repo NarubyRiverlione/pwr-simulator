@@ -113,6 +113,9 @@ Decided by the owner on 28 December 2026 in [#125](https://github.com/NarubyRive
 
 ### Two overviews
 
+Beside the two stands the **plant diagram** ([#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123)): the complete plant **without readings**, on the landing page and at the top of chapter 3 of the plant guide, to show a new player how the parts fit together. It is no third overview: it has no values, lamps or colours of state and is not a page of the board, so nothing is shown twice. One primary loop stands for the four, pumps are drawn once with their number, and the pipes have the colour of what flows in them.
+
+
 The single overview becomes two diagrams: it had no room for the whole path of the water, and the turbine of epic 3 has to fit as well.
 
 - **The primary overview is the start page**, the secondary overview the second page. The header has a button for each, "Primary" and "Secondary", and the one shown is lit. Its page title is in the header, as on the other pages. Esc goes to the primary overview. Each page has a digit as shortcut, in the order of the arrow keys, from 1 (primary overview) to 6 (secondary loop); the page shows it in its top right corner.

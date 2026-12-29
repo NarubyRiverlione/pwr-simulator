@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import text from "../../docs/plant/guide.md?raw"
 import { BYPASS_SETPOINT, CONDENSER_SHUT_OFF, createBypass } from "../engine/bypass.ts"
@@ -40,7 +40,10 @@ describe("the plant guide", () => {
 
   it("shows every part of the document, in its order", () => {
     render(<PlantGuide onBack={vi.fn()} />)
-    const parts = [...shown().children].map((part) => part.textContent)
+    // All but what the page adds: the plant diagram and the links back to it
+    const parts = [...shown().children]
+      .filter((part) => !part.matches("#plant-diagram, .to-diagram"))
+      .map((part) => part.textContent)
     expect(plain(parts.join("\n"))).toBe(plain(text))
     for (const [tag, mark] of [
       ["h1", "# "],
@@ -72,6 +75,50 @@ describe("the plant guide", () => {
     expect(scrolled.mock.calls).toEqual([["guide"]])
     fireEvent.click(screen.getByRole("button", { name: "3. The components" }))
     expect(scrolled).toHaveBeenLastCalledWith("the-components")
+  })
+
+  const part = (name: string) => within(shown()).getByRole("button", { name })
+  const current = () => shown().querySelectorAll("[aria-current]")
+  // The link back under a heading of the document
+  const link = (heading: string) =>
+    screen.getByRole("heading", { name: heading }).nextElementSibling as HTMLElement
+
+  it("has the plant diagram at the top of chapter 3", () => {
+    render(<PlantGuide onBack={vi.fn()} />)
+    const diagram = screen.getByRole("group", { name: "Plant diagram" })
+    expect(screen.getByRole("heading", { name: "3. The components" }).nextElementSibling).toContain(diagram)
+    expect(current()).toHaveLength(0)
+  })
+
+  it.each([
+    ["Condenser", "condenser"],
+    ["Reactor", "the-reactor"],
+  ])("marks %s on a click in the diagram and goes to its text", (name, id) => {
+    render(<PlantGuide onBack={vi.fn()} />)
+    fireEvent.click(part(name))
+    expect(scrolled).toHaveBeenLastCalledWith(id)
+    expect([...current()]).toEqual([part(name)])
+  })
+
+  it("has a link back to the diagram under every text of it, which marks and focuses the component", () => {
+    render(<PlantGuide onBack={vi.fn()} />)
+    expect(screen.getAllByRole("button", { name: "Back to the diagram" })).toHaveLength(
+      shown().querySelectorAll("h4").length + 1,
+    )
+    for (const [heading, name] of [
+      ["Hotwell", "Hotwell"],
+      ["2. The reactor", "Reactor"],
+    ] as const) {
+      fireEvent.click(link(heading))
+      expect(scrolled).toHaveBeenLastCalledWith("plant-diagram")
+      expect([...current()]).toEqual([part(name)])
+      expect(document.activeElement).toBe(part(name))
+    }
+  })
+
+  it("marks the component that it opens at", () => {
+    render(<PlantGuide at="deaerator" onBack={vi.fn()} />)
+    expect([...current()]).toEqual([part("Deaerator")])
   })
 
   it.each(["pressurizer", "condenser", "feedwater-valve"])("opens at the component %s", (id) => {

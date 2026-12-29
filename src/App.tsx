@@ -1,6 +1,6 @@
 /**
  * The app: the landing page, where a session is started, and the board of that session. It opens on the landing page,
- * from which the plant guide is read.
+ * from which the plant guide is read, at its top or at a component of the plant diagram.
  * From "Back to main" in the header the board stays behind it as it was, hidden and doing nothing, until "Back" or a new "Start".
  */
 import { Activity, useState } from "react"
@@ -14,9 +14,9 @@ import { useSimulation } from "./useSimulation.ts"
 
 // The landing page, or the plant guide read from it
 function Landing(props: Omit<ComponentProps<typeof LandingPage>, "onGuide">) {
-  const [guide, setGuide] = useState(false)
-  if (guide) return <PlantGuide onBack={() => setGuide(false)} />
-  return <LandingPage {...props} onGuide={() => setGuide(true)} />
+  const [guide, setGuide] = useState<{ at?: string | undefined }>()
+  if (guide) return <PlantGuide at={guide.at} onBack={() => setGuide(undefined)} />
+  return <LandingPage {...props} onGuide={(at) => setGuide({ at })} />
 }
 
 export default function App({ draw }: { draw?: Draw }) {

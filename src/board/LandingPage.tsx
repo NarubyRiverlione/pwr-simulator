@@ -1,7 +1,8 @@
 /**
- * The landing page (ADR 0018): the preset and the history that a session starts with, and "Start", above the exercises that
- * fill in that choice (#150). A welcome text stands under the title. The choice is plain data held outside, so it stays when the page is left. "Plant guide" opens
- * the guide. "Back" is there with a session.
+ * The landing page (ADR 0018): a welcome text, the plant diagram (#123), and the preset and the history that a session
+ * starts with, with "Start", above the exercises that fill in that choice (#150). The choice is plain data held outside,
+ * so it stays when the page is left. "Plant guide" opens the guide, and a component of the diagram opens it at its text.
+ * "Back" is there with a session.
  * Its controls are the simulator's and not the plant's.
  */
 import { chosenHistory, HISTORY_KINDS, hoursRange, POWER_RANGE } from "../drawStart.ts"
@@ -9,6 +10,7 @@ import type { SessionChoice } from "../drawStart.ts"
 import { EXERCISES } from "../exercises.ts"
 import { PRESET_NAMES, takesHistory } from "../engine/index.ts"
 import { OFFERED_PRESETS } from "./offeredPresets.ts"
+import { PlantDiagram } from "./PlantDiagram.tsx"
 import "./board.css"
 
 const HISTORY_NAMES: Readonly<Record<SessionChoice["history"], string>> = {
@@ -112,52 +114,65 @@ function Exercises({ choice, onChoice }: ChoiceProps) {
   )
 }
 
-type Props = ChoiceProps & { onStart: () => void; onGuide: () => void; onBack?: () => void }
+function Welcome() {
+  return (
+    <div className="plate welcome">
+      <h1>PWR Simulator</h1>
+      <small title="Version and commit of this build">{__BUILD__}</small>
+      <p>Welcome to the control room of a pressurised water reactor.</p>
+      <p>
+        A pressurised water reactor (PWR) is a nuclear reactor where water is under such high pressure that it
+        does not boil in the reactor. Steam is generated via a heat exchanger in the secondary loop.
+      </p>
+      <p>
+        The plant is modelled on Sizewell B in the United Kingdom and other public sources. New here? Open the
+        plant guide, or try the first exercise.
+      </p>
+    </div>
+  )
+}
+
+type Props = ChoiceProps & { onStart: () => void; onGuide: (at?: string) => void; onBack?: () => void }
 
 export function LandingPage({ choice, onChoice, onStart, onGuide, onBack }: Props) {
   return (
     <main className="landing">
-      <div className="plate session">
-        <h1>PWR Simulator</h1>
-        <small title="Version and commit of this build">{__BUILD__}</small>
-        <p>Welcome to the control room of a pressurised water reactor.</p>
-        <p>
-          A pressurised water reactor (PWR) is a nuclear reactor where water is under such high pressure that
-          it does not boil in the reactor. Steam is generated via a heat exchanger in the secondary loop.
-        </p>
-        <p>
-          The plant is modelled on Sizewell B in the United Kingdom and other public sources. New here? Open
-          the plant guide, or try the first exercise.
-        </p>
-        <fieldset>
-          <legend>Preset</legend>
-          <div className="controls">
-            {OFFERED_PRESETS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className="game"
-                aria-pressed={choice.preset === id}
-                onClick={() => onChoice({ ...choice, preset: id })}
-              >
-                {PRESET_NAMES[id]}
+      <div className="session">
+        <Welcome />
+        <div className="plate drawing">
+          <PlantDiagram onOpen={onGuide} />
+        </div>
+        <div className="plate choices">
+          <fieldset>
+            <legend>Preset</legend>
+            <div className="controls">
+              {OFFERED_PRESETS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="game"
+                  aria-pressed={choice.preset === id}
+                  onClick={() => onChoice({ ...choice, preset: id })}
+                >
+                  {PRESET_NAMES[id]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          {takesHistory(choice.preset) && <History choice={choice} onChoice={onChoice} />}
+          <div className="controls actions">
+            {onBack && (
+              <button type="button" className="game" onClick={onBack}>
+                Back
               </button>
-            ))}
-          </div>
-        </fieldset>
-        {takesHistory(choice.preset) && <History choice={choice} onChoice={onChoice} />}
-        <div className="controls">
-          {onBack && (
-            <button type="button" className="game" onClick={onBack}>
-              Back
+            )}
+            <button type="button" className="game" onClick={() => onGuide()}>
+              Plant guide
             </button>
-          )}
-          <button type="button" className="game" onClick={onGuide}>
-            Plant guide
-          </button>
-          <button type="button" className="game start" onClick={onStart}>
-            Start
-          </button>
+            <button type="button" className="game start" onClick={onStart}>
+              Start
+            </button>
+          </div>
         </div>
       </div>
       <Exercises choice={choice} onChoice={onChoice} />

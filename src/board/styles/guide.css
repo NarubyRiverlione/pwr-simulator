@@ -1,17 +1,18 @@
 /* The plant guide: a column of text to read, with the chapters and "Back" beside it, which stay in view. */
 
+/* The column of the text stands in the middle of the room beside the chapters, which the plant diagram takes all of */
 .guide {
-  display: flex;
+  --room: min(70rem, 100vw - 16rem - 71px);
+  display: grid;
+  grid-template-columns: 16rem var(--room);
   justify-content: center;
-  align-items: flex-start;
+  align-items: start;
   gap: 16px;
 }
 
 .guide nav {
   position: sticky;
   top: 8px;
-  flex: none;
-  width: 16rem;
 }
 
 .guide nav ul {
@@ -31,6 +32,8 @@
 
 /* Paper, as the procedure; a line of about 70 characters, also in a wide window */
 .guide article {
+  justify-self: center;
+  width: 100%;
   max-width: 38rem;
   padding: 16px 32px 32px;
   background: #f3e9d2;
@@ -67,4 +70,30 @@
 /* A chapter or component that is opened keeps a little room above it */
 .guide [id] {
   scroll-margin-top: 8px;
+}
+
+/* Wider than the text, to both sides of it, so that its names can be read */
+.guide .drawing {
+  width: var(--room);
+  margin: 16px 0 0 calc(50% - var(--room) / 2);
+  padding: 6px;
+}
+
+/* A link in the text, not a button of the board: it stays in the guide */
+.guide .to-diagram {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #1c5a96;
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.guide .to-diagram:active:enabled {
+  translate: none;
+  box-shadow: none;
 }

@@ -220,7 +220,9 @@ describe("Landing page", () => {
   it("opens on the title, the preset, the history, Start and the exercises, with no board and no Back", () => {
     open()
     expect(page()).toBe("PWR Simulator")
-    expect(screen.getAllByRole("button").map((item) => item.textContent)).toEqual([
+    // The components of the plant diagram are buttons too, which have tests of their own
+    const buttons = screen.getAllByRole("button").filter((item) => !item.closest(".plant"))
+    expect(buttons.map((item) => item.textContent)).toEqual([
       "Cold shutdown",
       "Hot standby",
       "Critical",
@@ -376,6 +378,25 @@ describe("Landing page", () => {
     click("Start")
     expect(page()).toBe("Reactor")
     expect(read("Hours since scram")).toBe("20 h")
+  })
+
+  it.each([
+    ["a click", (part: HTMLElement) => fireEvent.click(part)],
+    ["Enter", (part: HTMLElement) => fireEvent.keyDown(part, { key: "Enter" })],
+  ])("opens the guide at a component of the diagram on %s, and Back keeps the choices", (_, choose) => {
+    const scrolled: string[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id)
+    }
+    render(<App draw={clean} />)
+    click("Hot standby")
+    click("No xenon")
+    choose(screen.getByRole("button", { name: "Condenser" }))
+    expect(scrolled).toEqual(["condenser"])
+    expect(screen.getByRole("button", { name: "Condenser" }).getAttribute("aria-current")).toBe("true")
+    click("Back")
+    for (const name of ["Hot standby", "No xenon"])
+      expect(screen.getByRole("button", { name }).getAttribute("aria-pressed")).toBe("true")
   })
 
   it("leaves a paused session unchanged under the plant guide", () => {

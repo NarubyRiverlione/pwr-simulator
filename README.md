@@ -16,12 +16,12 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 - **Protection:** a scram on low steam generator level, and trips of the feed pumps on high steam generator level and low deaerator level. On STANDBY the start-up feed pump starts by itself.
 - **The procedure:** the button "Procedure" opens the operating procedure in a panel that floats over the page and can be dragged aside, a chapter for each preset from cold shutdown to about 30 %, with steps to tick off ([text](docs/plant/procedure.md)).
 - **A landing page:** the app opens on it. Pick the preset and the history ("Surprise me", "Choose" or "No xenon") and press "Start". "Back to main" in the header comes back to it.
-- **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)).
+- **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)). The **plant diagram**, on that page and in the guide, draws the complete plant without readings; a click on a component opens its text.
 - **A power history at the start:** cold shutdown, hot standby and critical start after a random run and scram (or the one chosen), shown on the reactor page. Xenon, iodine and decay heat follow from it ([what xenon does](docs/plant/xenon.md)). For a start that can be repeated, add `?xenon=off` (no xenon) or `?xenon=80,6` (80 % power, scram 6 hours ago) to the address, before the `#`.
 - **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
 
-Next is the rest of M2.7: a diagram of the complete plant. See [ROADMAP.md](ROADMAP.md) for what is left.
+See [ROADMAP.md](ROADMAP.md) for what is left.
 
 ## Setup
 

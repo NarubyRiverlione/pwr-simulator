@@ -82,16 +82,19 @@ export function Name({
   y,
   lines,
   className = "name",
+  gap = 16,
 }: {
   x: number
   y: number
   lines: string[]
   className?: string
+  // From one line to the next
+  gap?: number
 }) {
   return (
     <>
       {lines.map((line, index) => (
-        <text key={line} className={className} x={x} y={y + index * 16}>
+        <text key={line} className={className} x={x} y={y + index * gap}>
           {line}
         </text>
       ))}

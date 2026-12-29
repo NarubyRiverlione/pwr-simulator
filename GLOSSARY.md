@@ -339,6 +339,10 @@ The lamps for alarms and warnings on every page: a row of alarms in the header, 
 A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, the faster the value changes, in real seconds, and it springs back to HOLD when let go.
 _Avoid_: Dial, slider
 
+**Plant diagram**:
+The drawing of the complete plant without readings, on the landing page and in the plant guide. It shows how the parts fit together, and a part of it opens its text in the guide. It is not a page of the board and shows nothing of the state of the plant.
+_Avoid_: Overview, which is a page with readings; mimic
+
 **Plant guide**:
 The text that explains the plant to a new player: how a PWR works, the reactor, each component and what surprises a new operator. The steps to run the plant are in the procedure.
 _Avoid_: Manual, which is a mode of the valves

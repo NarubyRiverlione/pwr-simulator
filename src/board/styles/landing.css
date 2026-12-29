@@ -1,23 +1,76 @@
-/* The landing page: the start of a session and the exercises, one column in the middle of the window. */
+/*
+ * The landing page: the welcome text, the plant diagram and the choices, which fit the window together, and the
+ * exercises below them in a column to read.
+ */
 
 .landing {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding-top: 4vh;
+  gap: 8px;
 }
 
-.landing .plate {
-  width: min(40rem, 100%);
-}
-
+/* As high as the window at most, so that "Start" is in view: the diagram takes what the rest leaves */
 .landing .session {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-height: max(40rem, 100vh - 16px);
   text-align: center;
 }
 
+.landing .welcome {
+  width: min(72rem, 100%);
+  padding: 4px 16px 6px;
+}
+
+.landing .drawing,
+.landing .drawing .plant {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.landing .drawing {
+  padding: 6px;
+}
+
+.landing .choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px 16px;
+  max-width: 100%;
+  padding: 4px 16px 12px;
+}
+
+.landing .choices fieldset {
+  flex: none;
+}
+
+/* On a wide screen one row, also with "Choose" open: only the buttons then go under each other */
+@media (min-width: 1200px) {
+  .landing .choices {
+    flex-wrap: nowrap;
+  }
+}
+
+.landing .actions {
+  align-self: center;
+  min-width: 13rem;
+}
+
+.landing .exercises {
+  width: min(40rem, 100%);
+}
+
 .landing p {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
 }
 
 .exercises ul {
@@ -31,21 +84,29 @@
 }
 
 .landing h1 {
-  margin: 0;
+  display: inline;
+  margin: 0 8px 0 0;
+  font-size: 1.6rem;
 }
 
 .landing fieldset {
-  margin: 16px 0;
-  padding: 12px;
+  margin: 0;
+  padding: 2px 8px 8px;
 }
 
 .landing fieldset .controls + .controls {
-  margin-top: 16px;
-  gap: 24px;
+  margin-top: 8px;
+  gap: 16px;
+}
+
+/* Each name above its list, so that the history is no wider than its buttons ask */
+.landing label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .landing select {
-  margin-left: 8px;
   font: inherit;
 }
 
