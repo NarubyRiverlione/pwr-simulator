@@ -304,6 +304,20 @@ Good to know:
 - "Start" gives a fresh board: the event log is closed, and the ticks of the procedure and the points of the 1/M plot are gone.
 - The power presets still follow `?xenon=off`, as before.
 
+### #150 Exercises on the landing page
+
+- The texts of the four exercises (`src/exercises.ts`): do they read well, and do they give away too little or too much?
+- The landing page in two columns, at 1920 and 1280 px.
+- Play the exercises on the board: nobody has done that yet.
+
+Good to know:
+
+- "Critical at the peak" can be done. In the edge scenario `critical-at-peak` an operator holds 0.96 to 1.05 % power from half an hour to nine hours after the start, without a scram. It takes 2100 L of boric acid (395 to 461 ppm), while about 1000 pcm of xenon goes away.
+- That run does not cover the shutdown at the end of the exercise. The other three exercises have no run of their own.
+- The warning "Cold shutdown margin low" is on from the start of "Critical at the peak", as its boron is low.
+- An exercise is marked as chosen whenever the fields match it, also when they were set by hand.
+- In a window narrower than about 1200 px the exercises come below "Start".
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
