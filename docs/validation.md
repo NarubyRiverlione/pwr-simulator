@@ -10,7 +10,6 @@ What the owner still has to check or decide about finished work. The tickets the
 
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
-- **Q121.1** The reference card "Heat-up" stays at eight steps, as more do not fit on the page "Primary loop". To make room for the two feedwater steps, the cooling water and vacuum pumps became one step ("Cooling water and vacuum on"), and so did the condensate pump and the deaerator heating. The check "Cooling water flow 51.5 m³/s" went. Is that fine?
 - **Q133.1** The annunciator tile "Condenser pressure high" fits in three lines. Is that fine?
 - **Q128.1** The golden test `scram-restart` takes 40 s alone, and passes its 120 s limit when all tests run together on devbox-02. Raise the limit?
 - **Q130.1** A feedwater valve in manual loses its opening on both pump trips. The table of ADR 0016 names the valve only for the trip on high level. Is both right?
@@ -449,6 +448,21 @@ Good to know:
 - `[::1]` and `localhost.` with a dot are refused too. The case of the name does not matter.
 - Node answers a missing `Host` with 400 by itself; that is switched off so that it gets 403.
 - CRAP: none above 6.
+
+### #139 Operating procedure on the board
+
+- Read the five chapters as an operator: the rod rules (+40 pcm, again below +30, trim at +10 and −10), the feed pump at 2 %, the advice under Watch.
+- The panel on your laptop, above all the page "Reactor" at 1280 px: the core display wraps.
+- Follow a chapter by hand. The test looks once a plant second, which a person matches only at 1× to 10×.
+
+Good to know:
+
+- The decisions are in [ADR 0019](adr/0019-operating-procedure-on-the-board.md). The card "Heat-up" is gone, so Q121.1 on its eight steps was removed.
+- Not every figure is read from the text by a test: end-state ones (490 kg/s, bypass opening 65 %, room 15 %, the times) are asserted as numbers in the golden test, so a change of the text alone would not fail.
+- Heat-up takes about 15 hours of plant time from RHR off.
+- The chapters pick the shutdown banks by group, as the board does.
+- A tick box in focus no longer swallows the page keys.
+- CRAP above 6: `Board` 11, `onKey` 7.
 
 ## Not tested yet
 
