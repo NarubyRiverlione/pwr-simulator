@@ -153,7 +153,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     log = [...log, { time: plantTime(), kind, text }]
   }
 
-  const createProtections = () => createProtection(plant.blockedScrams, record)
+  const createProtections = () => createProtection(plant.blockedScrams, record, plant.pumps.every(Boolean))
   const createRods = () =>
     createRodDrive(plant.rods, (text) => record("action", text), {
       scrammed: () => protection.scrammed(),
@@ -263,6 +263,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   // A command the protections have to see at once
   const watched = (result: CommandResult): CommandResult => {
     protect()
+    return noted(result)
+  }
+
+  // The protections see each of these at once, as their order counts also while paused; alarms still come with a step
+  const ordered = (result: CommandResult): CommandResult => {
+    protection.followRhr(readings())
     return noted(result)
   }
 
@@ -398,13 +404,13 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   const equipmentCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "switchPump":
-        return noted(switchPump(command.pump, command.on))
+        return ordered(switchPump(command.pump, command.on))
       case "switchCoolingWaterPump":
         return noted(switchCoolingWaterPump(command.pump, command.on))
       case "switchVacuumPump":
         return noted(switchVacuumPump(command.pump, command.position))
       case "switchResidualHeatRemoval":
-        return noted(switchResidualHeatRemoval(command.on))
+        return ordered(switchResidualHeatRemoval(command.on))
       case "switchPressureControl":
         return noted(switchPressureControl(command.on))
       default:

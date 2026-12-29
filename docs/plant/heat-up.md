@@ -16,7 +16,7 @@ The steps are chapter 1 of the [procedure](procedure.md), which the board shows 
 - The deaerator heating is on the page Secondary loop too. It warms the half-full tank from cold to 105 °C in about 16 minutes (ADR 0015).
 - Cold shutdown also starts with the condenser full of air. The bypass is shut off from a condenser pressure of 169 mbar and may open again below 150 mbar, so without the vacuum pumps the heat-up ends on the steam relief valves. The warning "Condenser pressure high" comes on once the coolant is warm enough for the bypass (ADR 0014).
 - The pressure setpoint is 26 bar up to a coolant average of 177 °C, then rises in a straight line to 155 bar at 291 °C (ADR 0006).
-- With RHR on and four pumps running, the warning "RHR on, no heat-up" comes on (ADR 0007).
+- When the fourth pump starts with RHR on, the warning "RHR on, no heat-up" comes on. RHR taken into service with four pumps already running, as in a cooldown, raises nothing (ADR 0007).
 - The Cold shutdown preset starts with pressure control on at 26 bar.
 
 A real start-up has more steps (`docs/research/heat-up-sequence.md`).

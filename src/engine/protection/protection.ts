@@ -52,7 +52,11 @@ type Recorder = (kind: "action" | "alarm" | "scram", text: string) => void
 const available = ({ blockAbovePower }: Scram, { power }: Readings) =>
   blockAbovePower !== undefined && power > blockAbovePower
 
-export function createProtection(blockedAtStart: readonly ScramId[], record: Recorder) {
+export function createProtection(
+  blockedAtStart: readonly ScramId[],
+  record: Recorder,
+  allPumpsRunAtStart = false,
+) {
   const alarms = createAlarms()
   const blocked = new Set<ScramId>(blockedAtStart)
   let cause: string | null = null
@@ -66,6 +70,14 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
   let lowestCountRate: number | null = null
   const followCountRate = ({ rodsIn, countRate }: Readings) => {
     lowestCountRate = rodsIn ? Math.min(lowestCountRate ?? countRate, countRate) : null
+  }
+
+  // The order tells a heat-up, where the fourth pump starts with RHR in, from a cooldown, where RHR comes after it
+  let allPumpsRan = allPumpsRunAtStart
+  let rhrHoldsCold = false
+  const followRhr = ({ residualHeatRemoval, allPumpsRunning }: Readings) => {
+    rhrHoldsCold = residualHeatRemoval && allPumpsRunning && (rhrHoldsCold || !allPumpsRan)
+    allPumpsRan = allPumpsRunning
   }
 
   let shortPeriod = false
@@ -148,8 +160,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
       "feed-pumps-tripped": readings.feedPumpsTripped === null ? false : { cause: readings.feedPumpsTripped },
       "flow-low": measured("flow-low", "flowLowAlarm"),
       "delta-t-high": measured("delta-t-high", "deltaTAlarm"),
-      // Only with all four pumps: RHR belongs on in cold shutdown, and a warning lit from the start gets ignored
-      "rhr-on": readings.residualHeatRemoval && readings.allPumpsRunning,
+      "rhr-on": rhrHoldsCold,
       "power-high": measured("power-high", "powerHigh"),
       "count-rate-rising": countRateRisen(
         readings.countRate,
@@ -177,6 +188,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
     checkScrams(readings)
     holdShortPeriod(readings, pullingOut)
     followCountRate(readings)
+    followRhr(readings)
     const came = alarms.update(alarmConditions(readings, pullingOut))
     recordAlarms(came)
     return came.length > 0
@@ -191,6 +203,7 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
 
   return {
     update,
+    followRhr,
     scrammed: () => cause !== null,
     // The period block as the operator is told of it: steady while the lever is held against it
     shortPeriod: () => shortPeriod,
