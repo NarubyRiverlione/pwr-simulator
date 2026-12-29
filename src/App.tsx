@@ -4,6 +4,7 @@
  * From "New session…" the board stays behind it as it was, hidden and doing nothing, until "Back" or a new "Start".
  */
 import { Activity, useState } from "react"
+import type { ComponentProps } from "react"
 import { Board } from "./board/Board.tsx"
 import { LandingPage } from "./board/LandingPage.tsx"
 import { PlantGuide } from "./board/PlantGuide.tsx"
@@ -11,13 +12,18 @@ import { DEFAULT_CHOICE, startCommand } from "./drawStart.ts"
 import type { Draw } from "./drawStart.ts"
 import { useSimulation } from "./useSimulation.ts"
 
+// The landing page, or the plant guide read from it
+function Landing(props: Omit<ComponentProps<typeof LandingPage>, "onGuide">) {
+  const [guide, setGuide] = useState(false)
+  if (guide) return <PlantGuide onBack={() => setGuide(false)} />
+  return <LandingPage {...props} onGuide={() => setGuide(true)} />
+}
+
 export default function App({ draw }: { draw?: Draw }) {
   const [choice, setChoice] = useState(DEFAULT_CHOICE)
   // Sessions started so far; each gets a board of its own
   const [sessions, setSessions] = useState(0)
   const [landing, setLanding] = useState(true)
-  // The plant guide over the landing page
-  const [guide, setGuide] = useState(false)
   const { snapshot, send } = useSimulation(!landing, draw)
 
   const start = () => {
@@ -28,13 +34,11 @@ export default function App({ draw }: { draw?: Draw }) {
 
   return (
     <>
-      {guide && <PlantGuide onBack={() => setGuide(false)} />}
-      {landing && !guide && (
-        <LandingPage
+      {landing && (
+        <Landing
           choice={choice}
           onChoice={setChoice}
           onStart={start}
-          onGuide={() => setGuide(true)}
           {...(sessions > 0 && { onBack: () => setLanding(false) })}
         />
       )}
