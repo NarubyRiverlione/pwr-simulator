@@ -2,7 +2,7 @@
 
 Splitting uranium leaves xenon-135 behind, an extremely strong absorber of neutrons. The operator cannot add or remove it. It follows from the power of the last days, and it has to be made up for with rods and boron.
 
-Not in the simulator yet: it comes with M2.6. The figures below are calculated with the model proposed in the [research](../research/xenon.md), fitted to curves for a Westinghouse plant. They are rounded, and may shift a little when it is built.
+The figures below are those of the simulator, with the model of the [research](../research/xenon.md), fitted to curves for a Westinghouse plant. They are rounded. A power preset starts with the xenon of its power; cold shutdown, hot standby and critical start without.
 
 ## Where it comes from and where it goes
 
@@ -27,9 +27,9 @@ It takes about two days to settle.
 | ----- | ---------------- | -------- |
 | 1 %   | 120 pcm          | 10 ppm   |
 | 10 %  | 950 pcm          | 80 ppm   |
-| 30 %  | 1900 pcm         | 155 ppm  |
-| 50 %  | 2300 pcm         | 195 ppm  |
-| 100 % | 2850 pcm         | 240 ppm  |
+| 30 %  | 1880 pcm         | 155 ppm  |
+| 50 %  | 2330 pcm         | 195 ppm  |
+| 100 % | 2850 pcm         | 250 ppm  |
 
 It does not grow in step with the power: 30 % power has already two thirds of the xenon of full power. For comparison, the four control banks together are worth about 3700 pcm.
 

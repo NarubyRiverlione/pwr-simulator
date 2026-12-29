@@ -1,6 +1,7 @@
 /**
  * The reactivity of the core in pcm (ADR 0004, 0005): the excess that follows from the boron concentration (ADR 0010),
- * the worth of the inserted rods, the moderator feedback that follows the concentration and the Doppler feedback. Zero is hot, zero power, all rods out, without the excess.
+ * the worth of the inserted rods, the moderator feedback that follows the concentration, the Doppler feedback and the xenon (ADR 0018). Zero is hot, zero
+ * power, all rods out, without the excess and without xenon.
  * Sources: docs/research/reference-plant.md, docs/research/rod-banks.md.
  */
 import type { Bank, PlantState } from "../presets.ts"
@@ -134,12 +135,12 @@ const rootKelvin = (celsius: number) => Math.sqrt(celsius + 273.15)
 
 export const doppler = (fuelCelsius: number) => DOPPLER * (rootKelvin(fuelCelsius) - rootKelvin(HOT_CELSIUS))
 
-export type Conditions = Pick<PlantState, "rods" | "coolantAverage" | "fuel" | "boron">
+export type Conditions = Pick<PlantState, "rods" | "coolantAverage" | "fuel" | "boron" | "xenon">
 
 // A caller that keeps the worth of its rods can hand it in
 export function reactivity(
-  { rods, coolantAverage, fuel, boron }: Conditions,
+  { rods, coolantAverage, fuel, boron, xenon }: Conditions,
   worth = rodWorth(rods),
 ): number {
-  return excess(boron) - worth + moderator(coolantAverage, boron) + doppler(fuel)
+  return excess(boron) - worth + moderator(coolantAverage, boron) + doppler(fuel) - xenon
 }

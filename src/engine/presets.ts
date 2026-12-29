@@ -7,6 +7,8 @@ import { BYPASS_SETPOINT } from "./bypass.ts"
 import { solveCritical, solveCriticalInSequence } from "./core/critical.ts"
 import { DECAY_SHARE } from "./core/decayHeat.ts"
 import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
+import { steadyIodineXenon } from "./core/xenon.ts"
+import type { IodineXenon } from "./core/xenon.ts"
 import { fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
@@ -40,6 +42,9 @@ export type PlantState = {
   readonly fuel: number
   // Boron concentration in the coolant in ppm; borating and diluting move it from the preset's value
   readonly boron: number
+  // Iodine and xenon in the core, in pcm of the xenon they are or will become
+  readonly iodine: number
+  readonly xenon: number
   // Primary pressure in bar
   readonly pressure: number
   // Reactor power and decay heat in percent of full power
@@ -85,6 +90,8 @@ function atRest(temperature: number): Pick<PlantState, "coolantAverage" | "hotLe
 const COMMON = {
   boron: REFERENCE_BORON_PPM,
   decayHeat: 0,
+  iodine: 0,
+  xenon: 0,
   pressureControl: true,
   energy: { added: 0, removed: 0, stored: 0 },
   alarms: [],
@@ -114,7 +121,8 @@ const HOT = {
 // The state with the boron that makes it critical: its rods stand on whole steps, so a fraction of a ppm makes up the rest
 const balanced = (state: PlantState): PlantState => ({ ...state, boron: criticalBoron(state) })
 
-// Critical and steady as after a long run at this percent of full power, with the decay heat that goes with it
+// Critical and steady as after a long run at this percent of full power, with the decay heat, iodine and xenon that go
+// with it. The rods are solved without xenon and the boron with it, as if it had been diluted against it
 function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
   const fromCore = (power / 100) * FULL_POWER_MW
   const coolant = coolantPassing(PUMP_HEAT + fromCore)
@@ -123,6 +131,7 @@ function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
   return balanced({
     ...state,
     rods: solveCriticalInSequence(state),
+    ...steadyIodineXenon(power / 100),
     power,
     decayHeat: power * DECAY_SHARE,
     blockedScrams,
@@ -169,4 +178,12 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     feedPumps: [true, true],
     startUpFeedSwitch: "standby",
   },
+}
+
+// A preset with other iodine and xenon than its own. A power preset is balanced anew with its boron, so it stays
+// critical and steady; the others keep theirs
+export function presetState(id: PresetId, iodineXenon?: IodineXenon): PlantState {
+  if (iodineXenon === undefined) return PRESETS[id]
+  const state = { ...PRESETS[id], ...iodineXenon }
+  return id.startsWith("power-") ? balanced(state) : state
 }

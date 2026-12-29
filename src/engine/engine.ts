@@ -12,7 +12,8 @@ import type { Conditions } from "./core/reactivity.ts"
 import type { FeedwaterValveMode } from "./feedwaterValve.ts"
 import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
 import { PUMP_COUNT } from "./loop.ts"
-import { PRESET_NAMES, PRESETS } from "./presets.ts"
+import type { IodineXenon } from "./core/xenon.ts"
+import { PRESET_NAMES, PRESETS, presetState } from "./presets.ts"
 import type { PlantState, PresetId } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
@@ -38,7 +39,8 @@ export type PlaybackSpeed = (typeof PLAYBACK_SPEEDS)[number]
 
 export type Command =
   | { readonly type: "setSpeed"; readonly speed: PlaybackSpeed }
-  | { readonly type: "loadPreset"; readonly preset: PresetId }
+  // Without iodine and xenon of its own a preset starts with those that belong to it
+  | { readonly type: "loadPreset"; readonly preset: PresetId; readonly iodineXenon?: IodineXenon }
   | { readonly type: "selectRods"; readonly selection: RodSelection }
   // The lever is held until it is released, or until it is pressed again when it latches
   | { readonly type: "moveRods"; readonly direction: Direction }
@@ -179,10 +181,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     return OK
   }
 
-  const loadPreset = (next: PresetId): CommandResult => {
+  const loadPreset = (next: PresetId, iodineXenon?: IodineXenon): CommandResult => {
     if (!Object.keys(PRESETS).includes(next)) return refuse(`No preset ${next}`)
     preset = next
-    plant = PRESETS[next]
+    plant = presetState(next, iodineXenon)
     primary = createPrimaryLoop(plant, (text) => record("action", text))
     steps = 0
     speed = START_SPEED
@@ -200,7 +202,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   // What the rod drive reads of the plant, as it is by now
   const rodConditions = () => ({ coolantAverage: primary.coolant() })
 
-  const coreConditions = (): Conditions => ({
+  const coreConditions = (): Omit<Conditions, "xenon"> => ({
     rods: rods.positions(),
     coolantAverage: primary.coolant(),
     fuel: primary.fuel(),
@@ -339,7 +341,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "setSpeed":
         return setSpeed(command.speed)
       case "loadPreset":
-        return loadPreset(command.preset)
+        return loadPreset(command.preset, command.iodineXenon)
       default:
         return undefined
     }

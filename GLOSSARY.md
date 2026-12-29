@@ -292,6 +292,13 @@ The preset at working temperature and pressure with all rods in.
 **Power preset**:
 A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The board does not offer 100 % until the turbine is built.
 
+**Xenon**:
+Xenon-135, which fission leaves behind, mostly through iodine, and which takes reactivity. Neutrons burn it away and it decays. Measured in pcm of the reactivity it holds down.
+_Avoid_: Poison (without saying which)
+
+**Iodine**:
+Iodine-135, the store that nearly all xenon comes from, hours later. It takes no reactivity itself, and is measured in pcm of the xenon it will become.
+
 **Power history**:
 The power the reactor ran at before a preset was loaded, and the time since its scram. Iodine, xenon and decay heat follow from it.
 _Avoid_: xenon challenge
