@@ -1,6 +1,6 @@
 # Xenon, and a random power history at the start
 
-**Status: accepted, not yet built (M2.6).** Decided with the owner on 29 December 2026 in [#141](https://github.com/NarubyRiverlione/pwr-simulator/issues/141). Fills in M2.6 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Data and sources are in [the research](../research/xenon.md), what it means for the operator in [docs/plant/xenon.md](../plant/xenon.md); (A) marks an assumed value.
+**Status: accepted, built in M2.6.** Decided with the owner on 29 December 2026 in [#141](https://github.com/NarubyRiverlione/pwr-simulator/issues/141). Fills in M2.6 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Data and sources are in [the research](../research/xenon.md), what it means for the operator in [docs/plant/xenon.md](../plant/xenon.md); (A) marks an assumed value.
 
 Without xenon every start-up is the same. With iodine and xenon in the core, and a history that the operator did not choose, the critical position is no longer known beforehand.
 

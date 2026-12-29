@@ -191,6 +191,21 @@ Good to know:
 - While the xenon still rises, for example 2 hours after a scram, step 2 of chapter 3 needs OUT to +40 pcm again. The text says so, but no kept test follows chapter 3 with a history.
 - CRAP above 6: `ReactorPanel` 12.
 
+### #148 Xenon end cases
+
+- The report of the new scenario, `pnpm sim:view xenon-peak`: nobody has looked at it yet.
+- The bands in `sim/edge/xenon-peak.test.ts`: critical at 450 ± 15 ppm after 6.5 to 9 hours, power 30 ± 1.5 %, bank C 34 ± 10 %, the xenon down by more than 1400 pcm, and a margin above 1000 pcm at the end.
+
+Good to know:
+
+- No xenon was covered already, by the golden scenario of the start-up and by the chapters 2 to 5 of the procedure.
+- Against the most xenon (100 %, 8 hours) the reactor is critical after 7.4 hours at 453 ppm, and at 30 % power an hour later.
+- Power then holds for 6 hours while the xenon falls from 3898 to 2401 pcm, with boric acid 300 L at a time (452 to 584 ppm) and bank C at 31 to 37 %. No scram.
+- Shut down after 15 hours at 584 ppm, the core would be critical cold (456 pcm above) once the xenon is gone. The warning is on from 682 ppm in the dilution, long before that. Borating clears it at 689 ppm and ends at 825 ppm, with a margin of about 3120 pcm.
+- The shutdown is at 15 hours on purpose: some hours later the boron is above 615 ppm again, and the trap is gone.
+- This operator dilutes until the reactor is just above critical and does not use the table of the procedure. It ends at about the same boron.
+- No recorded run and no test limit changed. CRAP above 6 (`runScenario` 10, `play` 9, `check` 9) is in `sim/scenario.ts`.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
