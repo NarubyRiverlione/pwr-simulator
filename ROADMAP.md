@@ -25,7 +25,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ✔ done | 9/9 |  |
 | [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | ✔ done | 2/2 |  |
 | [M2.6 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | ✔ done | 7/7 |  |
-| [M2.7 Landing page and manual](https://github.com/NarubyRiverlione/pwr-simulator/milestone/16) | ◐ in progress ← next | 6/7 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) |
+| [M2.7 Landing page and plant guide](https://github.com/NarubyRiverlione/pwr-simulator/milestone/16) | ◐ in progress ← next | 6/7 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) |
 
 ### Epic 3: Turbine and generator
 
@@ -51,7 +51,7 @@ A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`)
 
 Next: [#161](https://github.com/NarubyRiverlione/pwr-simulator/issues/161) Turbine page prototype
 
-### M2.7 Landing page and manual
+### M2.7 Landing page and plant guide
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
@@ -116,8 +116,9 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#146](https://github.com/NarubyRiverlione/pwr-simulator/issues/146) Procedure: xenon in the approach to critical, and the cold shutdown margin | M2.6 Xenon |
 | [#147](https://github.com/NarubyRiverlione/pwr-simulator/issues/147) Reference cards "Bypass limit" and "Boron dosing" are too tall at 1280 × 720 | Nice to have |
 | [#148](https://github.com/NarubyRiverlione/pwr-simulator/issues/148) Xenon end cases: the reactor stays workable without xenon and at the peak | M2.6 Xenon |
-| [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | M2.7 Landing page and manual |
-| [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | M2.7 Landing page and manual |
-| [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | M2.7 Landing page and manual |
-| [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps | M2.7 Landing page and manual |
+| [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | M2.7 Landing page and plant guide |
+| [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | M2.7 Landing page and plant guide |
+| [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | M2.7 Landing page and plant guide |
+| [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps | M2.7 Landing page and plant guide |
 | [#160](https://github.com/NarubyRiverlione/pwr-simulator/issues/160) Research M3.1: turbine support systems | M3.1 Turbine support systems |
+| [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) "Back to main" in the header, and a welcome text on the landing page | M2.7 Landing page and plant guide |
