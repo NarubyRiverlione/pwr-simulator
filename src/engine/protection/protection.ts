@@ -8,6 +8,7 @@ import {
   beyond,
   bypassAtItsLimit,
   bypassNearLimit,
+  coldShutdownMarginLow,
   condenserPressureHigh,
   countRateRisen,
   deaeratorLevelHigh,
@@ -154,6 +155,10 @@ export function createProtection(blockedAtStart: readonly ScramId[], record: Rec
         readings.countRate,
         lowestCountRate,
         alarms.standing("count-rate-rising"),
+      ),
+      "cold-margin-low": coldShutdownMarginLow(
+        readings.coldShutdownMargin,
+        alarms.standing("cold-margin-low"),
       ),
     }
   }

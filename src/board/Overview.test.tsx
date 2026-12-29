@@ -281,6 +281,7 @@ describe("both overviews", () => {
     ["coolant-cold", ["Reactor"]],
     ["power-high", ["Reactor"]],
     ["count-rate-rising", ["Reactor"]],
+    ["cold-margin-low", ["Reactor"]],
     ["delta-t-high", ["Reactor"]],
     ["margin-low", ["Reactor"]],
     ["pressurizer-valve-open", ["Pressurizer"]],

@@ -8,6 +8,7 @@ import type { BypassMode } from "./bypass.ts"
 import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
+import { coldShutdownMargin } from "./core/reactivity.ts"
 import type { Conditions } from "./core/reactivity.ts"
 import type { FeedwaterValveMode } from "./feedwaterValve.ts"
 import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
@@ -232,6 +233,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     deaeratorLevel: primary.deaeratorLevel(),
     feedPumpsTripped: primary.feedPumpsTripped(),
     bypassWarmEnough: primary.bypassWarmEnough(),
+    coldShutdownMargin: coldShutdownMargin(boron.concentration()),
     rodsIn: rods.allIn(),
     residualHeatRemoval: primary.inService(),
     allPumpsRunning: primary.runningPumps() === PUMP_COUNT,

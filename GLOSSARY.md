@@ -304,7 +304,7 @@ The power the reactor ran at before a preset was loaded, and the time since its 
 _Avoid_: xenon challenge
 
 **Shutdown margin**:
-How far subcritical the core is, or would be, with all rods in. The cold shutdown margin is for a cold core without xenon.
+How far subcritical the core is, or would be, with all rods in. The cold shutdown margin is for a cold core without xenon; the warning "Cold shutdown margin low" is on when boron leaves too little of it.
 
 ### Board
 

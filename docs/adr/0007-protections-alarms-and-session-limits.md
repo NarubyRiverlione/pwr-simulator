@@ -24,6 +24,8 @@ The relief and safety valves of the pressurizer act on their own and never stick
 
 The warning "RHR on, no heat-up" is on while residual heat removal is in service and all four reactor coolant pumps are running: it takes out up to 30 MW and the pumps add 14 MW, so the coolant stays at 50 °C, and nothing else on the board says so. It waits for the fourth pump because residual heat removal belongs on in cold shutdown, and a warning that is lit from the start gets ignored. It is a prompt and not a fault: a real start-up runs both for a while. Switching residual heat removal off or a pump stopping ends it; the condition is on or off, so it has no clearing point. A cooldown that takes residual heat removal into service with four pumps running raises it too.
 
+The warning "Cold shutdown margin low" is on when the core, cold (50 °C), with all rods in and without xenon, would be less than 1000 pcm (A) subcritical at the present boron, below about 680 ppm ([ADR 0018](0018-xenon-and-a-random-power-history.md)). It is always watched, rods in or out, and has no scram or block.
+
 The withdrawal block on a short period comes and goes about once a second while the lever is held against it, as the period lengthens when the rods stop. The block follows the period, but the status LCD and the alarm hold it until the lever is let go, so that it is one alarm and not a hundred. The coolant cold alarm likewise stands from the try until the lever is let go.
 
 Decided on 26 December 2026: **an alarm on a measured value has a clearing point** a little back past its setpoint, so that a value that hovers there gives one alarm. After a scram with the bypass shut, the primary pressure went 149.84, 150.09 and then 147.8 bar, and "Pressurizer pressure low" came twice within 7 s. The clearing points are all assumed (A):
@@ -37,6 +39,7 @@ Decided on 26 December 2026: **an alarm on a measured value has a clearing point
 | Power high | above 103 % | at 102 % |
 | Delta T high | above 103 % of delta T at full power | at 102 % |
 | Neutron level rising while shut down | 2 × the lowest count rate | at 1.8 × |
+| Cold shutdown margin low | below 1000 pcm | at 1100 pcm |
 
 The warnings of the condenser, the hotwell and the storage tank have theirs in [ADR 0014](0014-condenser-vacuum-and-hotwell.md), those of the steam generator and deaerator levels in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md).
 

@@ -25,6 +25,7 @@ const calm: Readings = {
   bypassMaxOpening: 100,
   steamPressure: 76.3,
   bypassSetpoint: 76.3,
+  coldShutdownMargin: 5000,
   rodsIn: false,
   residualHeatRemoval: false,
   allPumpsRunning: true,

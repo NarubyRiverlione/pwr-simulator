@@ -51,6 +51,8 @@ const WORTHS = [
   })),
 ]
 
+const ALL_RODS_WORTH = WORTHS.flatMap(({ groups }) => groups).reduce((sum, worth) => sum + worth, 0)
+
 // The S-curve: the worth held by rods this fraction inserted
 const inserted = (fraction: number) => fraction - Math.sin(2 * Math.PI * fraction) / (2 * Math.PI)
 
@@ -144,3 +146,10 @@ export function reactivity(
 ): number {
   return excess(boron) - worth + moderator(coolantAverage, boron) + doppler(fuel) - xenon
 }
+
+// °C of a cold core, that of the cold shutdown preset
+const COLD_CELSIUS = 50
+
+// pcm the cold core is subcritical with all rods in and without xenon (ADR 0018)
+export const coldShutdownMargin = (boron: number) =>
+  ALL_RODS_WORTH - excess(boron) - moderator(COLD_CELSIUS, boron) - doppler(COLD_CELSIUS)
