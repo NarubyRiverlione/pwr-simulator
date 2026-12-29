@@ -8,7 +8,7 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 
 **Live** is the plant up to milestone M2.2, the condenser and hotwell. It runs from cold shutdown to what the bypass can take, about 44 % of full power. Full power waits for the turbine of epic 3.
 
-**On the `dev` branch**, not yet live, is version 0.2.4, with M2.3 and M2.4. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
+**On the `dev` branch**, not yet live, is version 0.2.6, with M2.3 to M2.6. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
 
 - **The whole path of the water:** condensate pumps, a deaerator with its heating, two feed pumps, a high pressure heater and a feedwater valve. A small start-up feed pump draws from the storage tank.
 - **A real steam generator level**, with swell and shrink.
@@ -19,7 +19,7 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 - **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
 
-Next is M2.6, xenon. See [ROADMAP.md](ROADMAP.md) for what is left.
+Next is M2.7, the landing page and manual. See [ROADMAP.md](ROADMAP.md) for what is left.
 
 ## Setup
 
@@ -46,7 +46,7 @@ Epic 1, the reactor (done):
 - **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power (100 % waits for epic 3).
 - **M1.2 Boron:** boron concentration in the coolant, borate and dilute.
 
-Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop (M2.1 to M2.4 are done):
+Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop (M2.1 to M2.6 are done):
 
 - **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and steam relief and safety valves.
 - **M2.2 Condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject.

@@ -24,8 +24,8 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ✔ done | 8/8 |  |
 | [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ✔ done | 9/9 |  |
 | [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | ✔ done | 2/2 |  |
-| [M2.6 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | ◐ tickets closed: close the milestone or draft more ← next | 7/7 |  |
-| [M2.7 Landing page and manual](https://github.com/NarubyRiverlione/pwr-simulator/milestone/16) | ○ drafted | 0/5 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) |
+| [M2.6 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | ✔ done | 7/7 |  |
+| [M2.7 Landing page and manual](https://github.com/NarubyRiverlione/pwr-simulator/milestone/16) | ○ drafted ← next | 0/5 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) |
 
 ### Epic 3: Turbine and generator
 
@@ -81,7 +81,7 @@ Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warni
 | 15 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | needs-triage |  |  |  |
 | 16 | [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) Research: does reject go back to the condensate storage tank, or is it discarded? | needs-triage |  |  |  |
 | 17 | [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron | ready-for-human |  |  |  |
-| 18 | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) Bring the last 15 methods to a CRAP score of 6 or less | ready-for-agent |  | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) |  |
+| 18 | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) Bring the last 17 methods to a CRAP score of 6 or less | ready-for-agent |  | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) |  |
 | 19 | [#142](https://github.com/NarubyRiverlione/pwr-simulator/issues/142) Load following: the grid asks for a load | needs-triage |  |  |  |
 | 20 | [#153](https://github.com/NarubyRiverlione/pwr-simulator/issues/153) Reactor panel: the neutron readings on one row on a small screen | ready-for-agent |  |  |  |
 | 21 | [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) Boron calculator: litres of acid or water for a target concentration | needs-triage |  |  |  |
