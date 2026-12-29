@@ -31,11 +31,12 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M3.1 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | · not drafted | 0/0 |  |
-| [M3.2 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | · not drafted | 0/0 |  |
-| [M3.3 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | · not drafted | 0/0 |  |
-| [M3.4 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted | 0/0 |  |
-| [M3.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ○ drafted | 0/1 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
+| [M3.1 Turbine support systems](https://github.com/NarubyRiverlione/pwr-simulator/milestone/17) | · not drafted | 0/0 |  |
+| [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | · not drafted | 0/0 |  |
+| [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | · not drafted | 0/0 |  |
+| [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | · not drafted | 0/0 |  |
+| [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted | 0/0 |  |
+| [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ○ drafted | 0/1 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 
 ### After the epics
 
@@ -60,7 +61,7 @@ Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warni
 | 6 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | needs-triage |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
 | 7 | [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps | ready-for-agent |  |  |  |
 
-### M3.5 Complete run
+### M3.6 Complete run
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
