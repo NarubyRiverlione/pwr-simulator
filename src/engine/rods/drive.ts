@@ -47,6 +47,11 @@ const OK: Result = { ok: true }
 
 const refuse = (reason: string): Result => ({ ok: false, reason })
 
+// The end of the step that rods between two are on their way through, going in this direction
+const stepEnd = (units: number, sign: number) => {
+  return (sign > 0 ? Math.ceil : Math.floor)(units / UNITS_PER_STEP) * UNITS_PER_STEP
+}
+
 // The groups a single bank or group selection stands for; none for the sequence or an unknown name
 function selected(selection: RodSelection): RodGroup[] {
   return ROD_GROUPS.filter(({ bank, name }) => bank === selection || name === selection)
@@ -195,8 +200,7 @@ export function createRodDrive(
   const finish = (group: RodGroup) => {
     const from = positions[group.bank][group.group] as number
     const sign = heading.get(group.name) as number
-    const round = sign > 0 ? Math.ceil : Math.floor
-    const end = round(from / UNITS_PER_STEP) * UNITS_PER_STEP
+    const end = stepEnd(from, sign)
     moveTo(group, from + sign * Math.min(speedOf(group), Math.abs(end - from)))
   }
 
@@ -215,8 +219,7 @@ export function createRodDrive(
     const to = Math.min(TRAVEL, Math.max(0, from + sign * distance))
     moveTo(group, to)
     if (!started) return to !== from
-    const round = sign > 0 ? Math.ceil : Math.floor
-    return (to - round(from / UNITS_PER_STEP) * UNITS_PER_STEP) * sign > 0
+    return (to - stepEnd(from, sign)) * sign > 0
   }
 
   const groupsFor = ({ direction, selection }: Press) =>
@@ -271,16 +274,20 @@ export function createRodDrive(
     for (const group of groups) orders.set(group, { direction: held.direction, oneStep: young, held })
   }
 
+  // A driven group moves on, any other between two steps finishes its step
+  const advanceGroup = (group: RodGroup, order: Order | undefined) => {
+    if (order === undefined) {
+      if (midStep(group)) finish(group)
+      return
+    }
+    // A step the lever has started is the one its press owed
+    if (driveGroup(group, order) && order.held !== undefined) order.held.owed = false
+  }
+
   // The driven rods move on, and any other rods between two steps finish theirs
   const advance = (orders: Orders) => {
     moving = []
-    for (const group of ROD_GROUPS) {
-      const order = orders.get(group)
-      if (order !== undefined) {
-        // A step the lever has started is the one its press owed
-        if (driveGroup(group, order) && order.held !== undefined) order.held.owed = false
-      } else if (midStep(group)) finish(group)
-    }
+    for (const group of ROD_GROUPS) advanceGroup(group, orders.get(group))
     if (moving.length > 0) percent = toPercent(positions)
   }
 
@@ -295,19 +302,23 @@ export function createRodDrive(
     if (latching && engaged && moving.length === 0) disengage()
   }
 
+  // Whether the lever is there already; scrammed rods are already on their way in
+  const nothingToPush = (direction: Direction) => lever?.direction === direction || interlocks.scrammed()
+
   // Puts the lever in a direction, unless a withdrawal block refuses it
   const hold = (direction: Direction, rodSelection: RodSelection, plant: RodConditions): Result => {
     pull = direction === "out" ? "held" : null
     const reason = direction === "out" ? block(rodSelection, plant) : undefined
     if (reason !== undefined) return refuse(reason)
-    // Scrammed rods are already on their way in
-    if (lever?.direction === direction || interlocks.scrammed()) return OK
+    if (nothingToPush(direction)) return OK
     // A lever pushed straight across has been let go on the way
     spring()
     lever = { direction, selection: rodSelection, age: 0, owed: !latching }
     record(`Rods ${direction}: ${nameOf(rodSelection)}`)
     return OK
   }
+
+  const pressesLatchedAgain = (direction: Direction) => latching && lever?.direction === direction
 
   return {
     select: (next: RodSelection): Result => {
@@ -334,7 +345,7 @@ export function createRodDrive(
       if (direction !== "in" && direction !== "out") return refuse(`No lever direction ${direction}`)
       if (selection === null) return refuse(NOTHING_SELECTED)
       // Pressing a latched lever again stops the rods
-      if (latching && lever?.direction === direction) return stop()
+      if (pressesLatchedAgain(direction)) return stop()
       return hold(direction, selection, plant)
     },
     // Letting go of a latched lever leaves it where it is
