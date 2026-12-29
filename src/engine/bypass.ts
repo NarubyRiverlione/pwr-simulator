@@ -80,6 +80,10 @@ const within = (part: number) => Math.min(Math.max(part, 0), 1)
 // Not a number is outside every range
 const outside = (value: number, [low, high]: readonly [number, number]) => !(value >= low && value <= high)
 
+// No winding up while the valve is at an end and the error pushes further past it
+const windsUp = (asked: number, error: number, most: number) =>
+  (asked <= 0 && error < 0) || (asked >= most && error > 0)
+
 // Starts in automatic, balanced at its setpoint: the integral holds the opening
 export function createBypass(start: number, record: (text: string) => void = () => undefined): Bypass {
   let mode: BypassMode = "automatic"
@@ -125,9 +129,7 @@ export function createBypass(start: number, record: (text: string) => void = () 
   const control = (pressure: number, dt: number) => {
     const error = pressure - setpoint
     const asked = GAIN * error + integral
-    // No winding up while the valve is at an end and the error pushes further past it
-    const pushing = (asked <= 0 && error < 0) || (asked >= most && error > 0)
-    if (pushing) {
+    if (windsUp(asked, error, most)) {
       // What a switch to automatic left outside 0 to 1 is over once the valve is at an end
       if (integral !== within(integral)) integral = asked <= 0 ? 0 : most
     } else {
