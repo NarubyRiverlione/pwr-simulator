@@ -23,7 +23,10 @@ const STARTUP_RATE = (
     />
     <p>For a normal startup, aim for about +50 to +100 pcm.</p>
     <p>A period below 30 s blocks rod withdrawal and below 15 s scrams the reactor.</p>
-    <p>Block "source range high" above 1 × 10⁻⁴ % power (10 000 counts/s). It scrams at 100 000 counts/s.</p>
+    <p>
+      Block "source range high" above 1.0e-9 A on the intermediate range, 1 × 10⁻⁴ % power (10 000 counts/s).
+      It scrams at 100 000 counts/s.
+    </p>
   </>
 )
 
@@ -90,9 +93,9 @@ const SCRAM_LIMITS = (
           "Source range high",
           "100 000 counts/s or more",
           "until blocked",
-          "above 1 × 10⁻⁴ % power (10 000 counts/s)",
+          "above 1.0e-9 A, 1 × 10⁻⁴ % power (10 000 counts/s)",
         ],
-        ["Intermediate range high", "25 % power or more", "until blocked", "above 10 % power"],
+        ["Intermediate range high", "2.5e-4 A (25 % power) or more", "until blocked", "above 10 % power"],
         ["Power range high, low setting", "25 % power or more", "until blocked", "above 10 % power"],
         ["Power range high", "109 % power or more", "always", "no"],
         ["Short period", "below 15 s", "always", "no"],

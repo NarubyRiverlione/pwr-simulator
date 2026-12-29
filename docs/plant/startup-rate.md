@@ -15,6 +15,6 @@ The startup rate and use columns are general industry practice from memory, not 
 ## In the simulator
 
 - A period below 30 s blocks rod withdrawal and below 15 s scrams the reactor, so 1 decade/min cannot be held.
-- Block "source range high" above 1 × 10⁻⁴ % power (10 000 counts/s). It scrams at 100 000 counts/s.
+- Block "source range high" above 1.0e-9 A on the intermediate range, 1 × 10⁻⁴ % power (10 000 counts/s). It scrams at 100 000 counts/s.
 
 On the board this is a reference card: the "?" button on the Neutrons subpanel of the reactor page opens it below that subpanel.

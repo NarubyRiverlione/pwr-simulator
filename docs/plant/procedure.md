@@ -58,7 +58,7 @@ From Hot standby to Critical.
 4. **Reactor:** Optional, to predict critical: press "Show plot", "New plot" and "Against rod steps", and "Take point". In step 5, let go after about every 100 steps, wait for the count rate to settle and press "Take point". Early points predict critical too late: the core can go critical far sooner. → "Predicted critical" reads a number of steps from the second point.
 5. **Reactor:** Select "Rod sequence" and hold OUT until the reactivity reads +40 pcm, then let go. Above −300 pcm, let go also while the period shows under 100 s, and wait. → Source range climbs and the period is positive.
 6. **Reactor:** When the lamp "Block available" of "Source range high" lights, at 10 000 counts/s, press its "Block". → The button lights and the source range reads OFF.
-7. **Reactor:** When the intermediate range reads 0.0010 %, hold IN until the reactivity reads 0 pcm. → Reactivity within 10 pcm of 0; without xenon, bank C about 31 % withdrawn.
+7. **Reactor:** When the intermediate range reads 1.0e-8 A, hold IN until the reactivity reads 0 pcm. → Reactivity within 10 pcm of 0; without xenon, bank C about 31 % withdrawn.
 
 ### Xenon after a scram
 
@@ -94,7 +94,7 @@ The xenon to expect, in ppm of boron, the unit of "Boron concentration", for the
 
 ### End
 
-- Intermediate range about 0.0010 %, reactivity about 0 pcm.
+- Intermediate range about 1.0e-8 A, reactivity about 0 pcm.
 - Source range blocked.
 - Without xenon: bank A out, bank B about 87 %, bank C about 31 %, bank D in.
 - With xenon the boron is lower, and the rods stand where the xenon left by then puts them.
@@ -106,13 +106,13 @@ From Critical to 1 % power.
 ### Start
 
 - Preset: Critical.
-- Intermediate range about 0.0010 %, source range blocked, the start-up feed pump ON in Automatic.
+- Intermediate range about 1.0e-8 A, source range blocked, the start-up feed pump ON in Automatic.
 
 ### Steps
 
 1. **Reactor:** Select "Rod sequence" and hold OUT until the reactivity reads +40 pcm, then let go. → Period about 200 s, reactor power climbs.
-2. **Reactor:** Wait until the intermediate range reads 0.90 %, then hold IN until the reactivity reads 0 pcm. → Reactor power stays near 1 %.
-3. **Reactor:** Hold 1 % on the intermediate range: below 0.90 % pull OUT to +10 pcm, above 1.1 % push IN to −10 pcm. → The intermediate range holds between 0.90 % and 1.1 %.
+2. **Reactor:** Wait until the intermediate range reads 9.0e-6 A, then hold IN until the reactivity reads 0 pcm. → Reactor power stays near 1 %.
+3. **Reactor:** Hold 1.0e-5 A on the intermediate range: below 9.0e-6 A pull OUT to +10 pcm, above 1.1e-5 A push IN to −10 pcm. → The intermediate range holds between 9.0e-6 A and 1.1e-5 A.
 4. **Steam generation:** Watch the steam generators take the heat. → Steam flow about 17 kg/s, level at the programmed level.
 
 ### Watch
@@ -152,7 +152,7 @@ From 1 % power to 10 % power.
 - "Steam generator level low" or "high": the level control has it, wait and do not move the rods.
 - "Feed pumps tripped": on a high steam generator level or a low deaerator level. On STANDBY the start-up feed pump starts by itself.
 - Above 10 % the scrams on low primary pressure and on low coolant flow come into force.
-- At 25 % the intermediate range and power range low setting scram: stay below.
+- At 25 % power, 2.5e-4 A on the intermediate range, the intermediate range and power range low setting scram: stay below.
 - Xenon from before the start goes on changing: hold the power with the rods, or with boron when they are far in or out.
 
 ### End
@@ -180,7 +180,7 @@ From 10 % power to about 30 %, the most without a turbine.
 
 ### Watch
 
-- Without the two blocks the reactor scrams at 25 %.
+- Without the two blocks the reactor scrams at 25 % power, 2.5e-4 A on the intermediate range.
 - A block comes off by itself when power falls back to 10 %.
 - "Bypass near its limit" and "Bypass at its limit": lower the power. Past the limit, about 44 %, the steam relief valves open.
 - "Steam generator level low" or "high": the level control has it, wait and do not move the rods.

@@ -28,12 +28,16 @@ export function formatPower(percent: number): string {
   return `${Math.abs(percent) < 0.001 ? percent.toExponential(1) : twoDigits(percent)} %`
 }
 
-// The power below which the intermediate range reads as nothing, under the source range block point (A)
-const NO_INTERMEDIATE_RANGE = 0.00001 // % (A)
+// The detector current of the intermediate range: 100 % power is 1e-3 A, linear (A). Only the board reads amps
+const AMPS_PER_PERCENT = 1e-5 // (A)
 
-// Never in powers of ten
+// The current below which the intermediate range reads as nothing, under the source range block point (A)
+const NO_INTERMEDIATE_RANGE = 1e-10 // A (A)
+
+// Always in powers of ten, as the instrument reads over many decades
 export function formatIntermediateRange(percent: number): string {
-  return `${percent < NO_INTERMEDIATE_RANGE ? "0" : twoDigits(percent)} %`
+  const amps = percent * AMPS_PER_PERCENT
+  return `${amps < NO_INTERMEDIATE_RANGE ? "0" : amps.toExponential(1)} A`
 }
 
 // One decimal: low power is read on the intermediate range

@@ -14,6 +14,7 @@ import { LIMITS, steamGeneratorLevelHigh } from "../engine/protection/limits.ts"
 import { SCRAMS } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalPower } from "../engine/rhr.ts"
 import { Board } from "./Board.tsx"
+import { formatIntermediateRange } from "./format.ts"
 import { CHAPTER_PRESETS, CHAPTERS, XENON_TABLE } from "./procedure.ts"
 
 const send = vi.fn()
@@ -99,7 +100,7 @@ describe("the text of the procedure", () => {
     contains(2, [
       `bank B about ${critical.rods.B[0]?.toFixed(0)} %`,
       `bank C about ${Math.floor(critical.rods.C[0] as number)} %`,
-      `Intermediate range about ${critical.power.toFixed(4)} %`,
+      `Intermediate range about ${formatIntermediateRange(critical.power)}`,
     ])
   })
 
@@ -167,9 +168,10 @@ describe("the text of the procedure", () => {
     const at10 = createEngine("power-10").snapshot()
     contains(3, ["Steam flow about 17 kg/s"])
     expect(Math.abs(createEngine("power-1").snapshot().steamFlow - 17)).toBeLessThan(1)
-    contains(4, ["At 25 %", "Above 10 %"])
+    contains(3, [0.9, 1.1].map(formatIntermediateRange))
+    contains(4, [`At 25 % power, ${formatIntermediateRange(25)}`, "Above 10 %"])
     contains(5, [
-      "scrams at 25 %",
+      `scrams at 25 % power, ${formatIntermediateRange(25)}`,
       "back to 10 %",
       `about ${at10.bypassLimit.toFixed(0)} %`,
       `only ${START_UP_FEED_MOST} kg/s`,

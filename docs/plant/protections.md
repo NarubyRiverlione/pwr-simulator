@@ -6,8 +6,8 @@ Every scram with its limit, the withdrawal blocks and the scram reset. ADR 0007 
 
 | Scram                         | Limit                    | Active           | Can be blocked                           |
 | ----------------------------- | ------------------------ | ---------------- | ---------------------------------------- |
-| Source range high             | 100 000 counts/s or more | until blocked    | above 1 × 10⁻⁴ % power (10 000 counts/s) |
-| Intermediate range high       | 25 % power or more       | until blocked    | above 10 % power                         |
+| Source range high             | 100 000 counts/s or more | until blocked    | above 1.0e-9 A, 1 × 10⁻⁴ % power (10 000 counts/s) |
+| Intermediate range high       | 2.5e-4 A (25 % power) or more | until blocked    | above 10 % power                         |
 | Power range high, low setting | 25 % power or more       | until blocked    | above 10 % power                         |
 | Power range high              | 109 % power or more      | always           | no                                       |
 | Short period                  | below 15 s               | always           | no                                       |
@@ -38,6 +38,7 @@ Only with all rods in and no active scram past its limit.
 ## In the simulator
 
 - 35.6 K is 109 % of delta T at full power.
+- The intermediate range reads detector current in amps: 100 % power is 1e-3 A, linear (A), and below 1e-10 A it reads 0 A. Its gauge is logarithmic. Reactor power, and the other limits on it, are in % of full power.
 
 The figures come from the engine; a test compares the card with it.
 

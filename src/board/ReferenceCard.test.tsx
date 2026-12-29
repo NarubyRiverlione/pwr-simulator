@@ -11,6 +11,7 @@ import { SCRAMS } from "../engine/protection/scrams.ts"
 import type { Scram } from "../engine/protection/scrams.ts"
 import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
+import { formatIntermediateRange } from "./format.ts"
 
 const snapshot = createEngine().snapshot()
 const send = vi.fn()
@@ -61,7 +62,11 @@ const armedAbove = ({ limit }: Scram) => {
 
 const limitText = ({ limit }: Scram) => {
   const { gauge, side, at, inclusive }: Limit & { inclusive?: boolean } = LIMITS[limit]
-  const value = `${figure(at)} ${UNITS[gauge]}`
+  // The intermediate range setpoint is in amps, with the power beside it
+  const value =
+    gauge === "intermediateRange"
+      ? `${formatIntermediateRange(at)} (${figure(at)} % power)`
+      : `${figure(at)} ${UNITS[gauge]}`
   return inclusive && side === "above" ? `${value} or more` : `${side} ${value}`
 }
 
@@ -81,7 +86,8 @@ const blockText = ({ limit, blockAbovePower: power }: Scram) => {
     .map((n) => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(Number(n)))
     .join("")
   const counts = LIMITS[limit].gauge === "countRate" ? ` (${figure(countRateAt(power))} counts/s)` : ""
-  return `above ${digit} × 10⁻${superscript} % power${counts}`
+  // Below the power range it is read on the intermediate range
+  return `above ${formatIntermediateRange(power)}, ${digit} × 10⁻${superscript} % power${counts}`
 }
 
 const tableRows = (name: string, table: number) =>
@@ -159,7 +165,7 @@ describe("Reference cards", () => {
       "1 decade/minabout 26 sabout +175 pcmcommon hard limit",
       "aim for about +50 to +100 pcm",
       "below 30 s blocks rod withdrawal and below 15 s scrams",
-      "above 1 × 10⁻⁴ % power (10 000 counts/s). It scrams at 100 000 counts/s",
+      "above 1.0e-9 A on the intermediate range, 1 × 10⁻⁴ % power (10 000 counts/s). It scrams at 100 000 counts/s",
     ])
       expect(text).toContain(figure)
   })

@@ -157,7 +157,7 @@ function approach(history?: PowerHistory) {
     },
     {
       act: (s, send) => {
-        // It reads 0.0010 % from here
+        // The intermediate range reads 1.0e-8 A from here
         reached ||= s.power >= 0.000995
         if (reached) level(s, send)
       },
@@ -261,6 +261,7 @@ describe("golden: the procedure, chapter by chapter as written", () => {
   })
 
   it("3. raises from critical to 1 %", { timeout: 120_000 }, () => {
+    // The chapter reads the intermediate range: 0.9 % is 9.0e-6 A and 1.1 % is 1.1e-5 A
     const periods: number[] = []
     const steps: readonly Step[] = [
       {

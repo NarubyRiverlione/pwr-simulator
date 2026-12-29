@@ -43,7 +43,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   storageTank: { min: 0, max: TANK_VOLUME },
   deaeratorLevel: { min: 0, max: 100 },
   power: { min: 0, max: 120 },
-  // Reactor power over decades, down to the shutdown level (A)
+  // Reactor power over decades, down to the shutdown level (A). The LCD reads it in amps, which are linear in power,
+  // so the logarithmic scale has the same places in amps
   intermediateRange: { min: 1e-6, max: 120, log: true },
   countRate: { min: 1, max: 1e6, log: true },
   coolantAverage: { min: 0, max: 360 },
