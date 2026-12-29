@@ -11,6 +11,7 @@ What the owner still has to check or decide about finished work. The tickets the
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
+- **Q144.1** `?xenon=` takes 0 to 100 % and any hours from 0, wider than the drawn range. A value such as `100,0` on cold shutdown gives more decay heat than residual heat removal can take. Keep it, or limit it to the drawn range?
 
 ## To check per ticket
 
@@ -147,6 +148,20 @@ Good to know:
 - The unit test on a lower bypass setpoint starts with the xenon of the power it settles at, and with 199.24 kg/s of feedwater instead of 188. Its limits are the same.
 - With the feedwater valve in manual at power, burning xenon slowly raises the power and can drain the steam generators to the low level scram, seen about 50 minutes after lowering the bypass setpoint.
 - CRAP above 6: `feedCommand` 12, from before this ticket.
+
+### #144 Random power history
+
+- The plate "Power history" on the page "Reactor": beside the boron at 1920 px, under the core display at 1280 px. At 1280 × 720 that page already scrolled, and is now slightly longer.
+- The line in the event log: "Power history: 80 % power, scram 6 h ago".
+
+Good to know:
+
+- The event log now starts with "Loaded preset: Cold shutdown" and its history when the page opens. It was empty before.
+- With a history the plant starts with its decay heat: the fuel is a little warmer, and the coolant of hot standby and critical up to about 0.3 K.
+- Two hours after a scram from 100 % the xenon still rises fast: a critical core then loses about 12 pcm a minute.
+- Power presets ignore a history. `?xenon=off` does work on them.
+- No recorded run and no test limit changed.
+- CRAP above 6: `ReactorPanel` 12, `feedCommand` 12, `createPrimaryLoop` 10, `fixedHistory` 8, `protectFeedwater` 7 and `step` 7.
 
 ## Not tested yet
 
