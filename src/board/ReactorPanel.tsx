@@ -36,7 +36,7 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
         <NeutronReadings {...snapshot} openCard={openCard} showCard={showCard} />
         <div className="plate core-plate">
           <h2>{plot.shown ? "1/M plot" : "Core display"}</h2>
-          <button type="button" className="swap" onClick={() => plot.show(!plot.shown)}>
+          <button type="button" className="game swap" onClick={() => plot.show(!plot.shown)}>
             {plot.shown ? "Show core" : "Show plot"}
           </button>
           {/* The plot lies over the hidden core display, so that the plate keeps its size */}

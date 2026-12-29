@@ -36,6 +36,7 @@ export function Header(props: Props) {
           <button
             key={overview}
             type="button"
+            className="game"
             aria-pressed={page === overview}
             onClick={() => goTo(overview)}
           >
@@ -56,7 +57,7 @@ export function Header(props: Props) {
             key={speed}
             type="button"
             // Red once pushed: a paused plant must not pass for a running one
-            className={speed === 0 ? "critical" : undefined}
+            className={speed === 0 ? "game critical" : "game"}
             aria-pressed={snapshot.speed === speed}
             onClick={() => send({ type: "setSpeed", speed })}
           >
@@ -66,10 +67,16 @@ export function Header(props: Props) {
       </fieldset>
       <PresetMenu preset={snapshot.preset} send={send} />
       <div className="side-buttons">
-        <button type="button" id={PROCEDURE_BUTTON} aria-expanded={procedureOpen} onClick={toggleProcedure}>
+        <button
+          type="button"
+          className="game"
+          id={PROCEDURE_BUTTON}
+          aria-expanded={procedureOpen}
+          onClick={toggleProcedure}
+        >
           Procedure
         </button>
-        <button type="button" aria-expanded={logOpen} onClick={toggleLog}>
+        <button type="button" className="game" aria-expanded={logOpen} onClick={toggleLog}>
           Event log
         </button>
       </div>
