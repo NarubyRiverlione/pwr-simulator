@@ -1,8 +1,9 @@
 /**
  * The reactor panel in three columns: the protections on the left, the neutron readings over the core display, or the
- * 1/M plot in its place, in the middle, and rod and boron control on the right. The coolant and the boron readings are side by side under the core
- * display in a wide window and on the left in a narrow one. The room on the left in a wide window is kept for the
- * reactor mode switch. The power history is beside the boron, or under the core display in a narrow window.
+ * 1/M plot in its place, in the middle, and rod and boron control on the right. In a wide window the coolant readings,
+ * the power history and the boron readings are side by side under the core display. In a narrow one the coolant and
+ * boron readings are on the left and the power history is under the core display. The room on the left in a wide window
+ * is kept for the reactor mode switch.
  * Temperature gauges follow later.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -54,8 +55,8 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
       {wide && (
         <div className="coolant-row">
           {coolant}
-          {boron}
           {history}
+          {boron}
         </div>
       )}
       <div className="side-column right">
