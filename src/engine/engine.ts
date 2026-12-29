@@ -428,30 +428,35 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  // Answers a command of the plant that gives a refusal reason, or null when accepted
+  const answer = (reason: string | null) => noted(reason === null ? OK : refuse(reason))
+
+  const startUpFeedCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "switchStartUpFeedPump":
+        return noted(switchStartUpFeedPump(command.position))
+      case "setStartUpFeedFlow":
+        return answer(primary.setStartUpFeedFlow(command.flow, command.held))
+      case "releaseStartUpFeedKnob":
+        primary.releaseStartUpFeedKnob()
+        return OK
+      case "setStartUpFeedMode":
+        return answer(primary.switchStartUpFeedMode(command.mode))
+      default:
+        return undefined
+    }
+  }
+
+  // The feed pumps and the feedwater valve
   const feedCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "switchFeedPump":
         return noted(switchFeedPump(command.pump, command.on))
-      case "switchStartUpFeedPump":
-        return noted(switchStartUpFeedPump(command.position))
-      case "setStartUpFeedFlow": {
-        const reason = primary.setStartUpFeedFlow(command.flow, command.held)
-        return noted(reason === null ? OK : refuse(reason))
-      }
-      case "releaseStartUpFeedKnob":
-        primary.releaseStartUpFeedKnob()
-        return OK
-      case "setFeedwaterValveOpening": {
-        const reason = primary.setFeedwaterValveOpening(command.percent, command.held)
-        return noted(reason === null ? OK : refuse(reason))
-      }
+      case "setFeedwaterValveOpening":
+        return answer(primary.setFeedwaterValveOpening(command.percent, command.held))
       case "releaseFeedwaterKnob":
         primary.releaseFeedwaterKnob()
         return OK
-      case "setStartUpFeedMode": {
-        const reason = primary.switchStartUpFeedMode(command.mode)
-        return noted(reason === null ? OK : refuse(reason))
-      }
       case "setFeedwaterValveMode":
         primary.switchFeedwaterValveMode(command.mode)
         return noted(OK)
@@ -475,7 +480,6 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   }
 
   const bypassCommand = (command: Command): CommandResult | undefined => {
-    const answer = (reason: string | null) => noted(reason === null ? OK : refuse(reason))
     switch (command.type) {
       case "setBypassMode":
         primary.switchBypassMode(command.mode)
@@ -521,6 +525,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     protectionCommand,
     equipmentCommand,
     waterCommand,
+    startUpFeedCommand,
     feedCommand,
     boronCommand,
     bypassCommand,
