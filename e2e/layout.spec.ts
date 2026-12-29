@@ -122,3 +122,20 @@ test("the primary overview has a steam generator in each corner, each pump at it
     expect(away.indexOf(Math.min(...away))).toBe(n - 1)
   }
 })
+
+test("the 1/M plot takes the room of the core display, its parts side by side", async ({ page }) => {
+  await open(page, "reactor")
+  const plate = page.locator(".core-plate")
+  const before = await box(plate)
+  await page.getByRole("button", { name: "Show plot" }).click()
+  await page.getByRole("button", { name: "New plot" }).click()
+  expect(await box(plate)).toEqual(before)
+  const plot = await box(page.getByRole("region", { name: "1/M plot" }))
+  const chart = await box(page.getByRole("img", { name: "1/M chart" }))
+  const readout = await box(page.getByLabel("Predicted critical", { exact: true }))
+  const last = await box(page.getByRole("button", { name: "Against boron" }))
+  expect(chart.height).toBeCloseTo(plot.height, 0)
+  expect(readout.x + readout.width).toBeLessThanOrEqual(chart.x)
+  expect(last.x).toBeGreaterThanOrEqual(chart.x + chart.width)
+  expect(last.y + last.height).toBeLessThanOrEqual(plot.y + plot.height)
+})

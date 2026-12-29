@@ -11,22 +11,32 @@
   left: 8px;
 }
 
-.plot .controls {
-  margin-bottom: 8px;
+.core-slot {
+  position: relative;
 }
 
-.plot-note {
-  margin: 0 0 8px;
-  font-size: 0.8rem;
-  text-align: center;
+.core-slot.plotting > .core-display {
+  visibility: hidden;
+}
+
+/* Readouts, chart and buttons side by side, in the room of the core display */
+.plot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 9rem;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .plot .readings {
-  align-items: flex-start;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
   text-align: center;
 }
 
-/* Narrow enough for the two readouts side by side in the narrowest middle column */
 .reactor-columns .plot .readings .lcd {
   min-width: 9rem;
 }
@@ -36,12 +46,34 @@
   font: 0.75rem monospace;
 }
 
-/* Dark like the core display. Its height is held, so that the page is about as tall with either */
+.plot-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Indented: a choice under New plot */
+.plot-controls .plot-axis {
+  margin-left: 12px;
+}
+
+.plot-note {
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* The chart is taken out of the flow, so that its drawn size does not feed back into the room it gets */
+.plot-graph {
+  position: relative;
+}
+
+/* Dark like the core display */
 .plot-chart {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 27rem;
-  margin: 8px auto 0;
+  height: 100%;
   border-radius: 5px;
   background: #222;
   font-family: monospace;

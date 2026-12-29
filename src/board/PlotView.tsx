@@ -1,6 +1,7 @@
 /**
- * The 1/M plot on the reactor page, in place of the core display: the operator takes its points by hand, and reads
- * where the line through the last two says the core will be critical. New plot asks for the axis first.
+ * The 1/M plot on the reactor page, in place of the core display: the readouts, the chart and the buttons side by side.
+ * The operator takes its points by hand, and reads where the line through the last two says the core will be critical.
+ * New plot asks for the axis first.
  */
 import { useState } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -31,7 +32,21 @@ export function PlotView({ plot, rods, boron, countRate, blockedScrams }: Props)
 
   return (
     <section aria-label="1/M plot" className="plot">
-      <div className="controls">
+      <div className="readings">
+        <Reading
+          name="Predicted critical"
+          value={prediction === null ? "—" : `${Math.round(prediction)} ${AXIS_UNITS[axis]}`}
+        />
+        <Reading name="Control banks" value={`${Math.round(controlSteps(rods))} steps`}>
+          <div className="bank-percents">
+            {bankPercents(rods).map(([bank, percent]) => (
+              <div key={bank}>{`${bank} ${formatWithdrawn(percent)} %`}</div>
+            ))}
+          </div>
+        </Reading>
+      </div>
+      <PlotChart axis={axis} points={points} prediction={prediction} />
+      <div className="plot-controls">
         <button
           type="button"
           disabled={sourceOff}
@@ -45,31 +60,16 @@ export function PlotView({ plot, rods, boron, countRate, blockedScrams }: Props)
         <button type="button" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
           New plot
         </button>
-      </div>
-      {choosing && (
-        <div className="controls">
-          {AXES.map(([value, label]) => (
-            <button key={value} type="button" onClick={() => start(value)}>
+        {choosing &&
+          AXES.map(([value, label]) => (
+            <button key={value} type="button" className="plot-axis" onClick={() => start(value)}>
               {label}
             </button>
           ))}
-        </div>
-      )}
-      {sourceOff && <p className="plot-note">No point: the source range is off, as its scram is blocked.</p>}
-      <div className="readings">
-        <Reading
-          name="Predicted critical"
-          value={prediction === null ? "—" : `${Math.round(prediction)} ${AXIS_UNITS[axis]}`}
-        />
-        <Reading name="Control banks" value={`${Math.round(controlSteps(rods))} steps`}>
-          <div className="bank-percents">
-            {bankPercents(rods)
-              .map(([bank, percent]) => `${bank} ${formatWithdrawn(percent)} %`)
-              .join(" · ")}
-          </div>
-        </Reading>
+        {sourceOff && (
+          <p className="plot-note">No point: the source range is off, as its scram is blocked.</p>
+        )}
       </div>
-      <PlotChart axis={axis} points={points} prediction={prediction} />
     </section>
   )
 }

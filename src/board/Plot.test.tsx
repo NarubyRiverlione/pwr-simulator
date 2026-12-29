@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
@@ -40,7 +40,8 @@ describe("1/M plot", () => {
     expect(screen.queryByLabelText("1/M plot")).toBeNull()
     press("Show plot")
     expect(screen.getByLabelText("1/M plot")).toBeDefined()
-    expect(screen.queryByLabelText("Core display")).toBeNull()
+    // Still there, hidden, to hold the size of the plate
+    expect(screen.getByLabelText("Core display").parentElement?.className).toBe("core-slot plotting")
     press("Show core")
     expect(screen.getByLabelText("Core display")).toBeDefined()
     expect(screen.queryByLabelText("1/M plot")).toBeNull()
@@ -64,7 +65,7 @@ describe("1/M plot", () => {
 
     set(at(20, 100, 50))
     expect(read("Control banks")).toBe("342 steps")
-    expect(screen.getByLabelText("1/M plot").textContent).toContain("A 100 % · B 50 % · C 0 % · D 0 %")
+    for (const bank of ["A 100 %", "B 50 %", "C 0 %", "D 0 %"]) expect(screen.getByText(bank)).toBeDefined()
 
     press("Remove last")
     expect(titles()).toHaveLength(1)
@@ -111,6 +112,32 @@ describe("1/M plot", () => {
     press("Show plot")
     expect(button("Take point").hasAttribute("disabled")).toBe(true)
     expect(screen.getByLabelText("1/M plot").textContent).toContain("the source range is off")
+  })
+
+  it("draws the chart to the size it gets", () => {
+    let resize: (width: number, height: number) => void = vi.fn()
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(changed: ResizeObserverCallback) {
+          resize = (width, height) =>
+            changed([{ contentRect: { width, height } } as ResizeObserverEntry], this as never)
+        }
+        observe = vi.fn()
+        disconnect = disconnect
+      },
+    )
+    open(at(10))
+    press("Show plot")
+    const chart = screen.getByLabelText("1/M chart")
+    act(() => resize(300, 340))
+    expect(chart.getAttribute("viewBox")).toBe("0 0 300 340")
+    act(() => resize(0, 0))
+    expect(chart.getAttribute("viewBox")).toBe("0 0 300 340")
+    press("Show core")
+    expect(disconnect).toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 
   it("keeps points and view across pages, and loses them on a preset load", () => {

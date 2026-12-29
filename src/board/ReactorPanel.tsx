@@ -39,11 +39,11 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
           <button type="button" className="swap" onClick={() => plot.show(!plot.shown)}>
             {plot.shown ? "Show core" : "Show plot"}
           </button>
-          {plot.shown ? (
-            <PlotView {...snapshot} plot={plot} />
-          ) : (
+          {/* The plot lies over the hidden core display, so that the plate keeps its size */}
+          <div className={plot.shown ? "core-slot plotting" : "core-slot"}>
             <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
-          )}
+            {plot.shown && <PlotView {...snapshot} plot={plot} />}
+          </div>
         </div>
       </div>
       {wide && (
