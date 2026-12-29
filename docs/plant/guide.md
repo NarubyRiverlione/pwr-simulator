@@ -6,7 +6,7 @@ This guide is for a new player. It tells what the parts of the plant are and why
 
 A PWR is a **pressurised water reactor**. It is a nuclear plant that makes heat in its fuel and takes that heat away with water. The water is kept at a high pressure, so that it does not boil, even when it is very hot.
 
-The fuel sits in the **core**, inside a strong steel vessel. In the core, atoms of uranium split. Each split gives heat. At full power the core of this plant gives 3411 **MW** of heat. MW means megawatt, a measure of heat or power each second.
+The fuel sits in the **core**, inside a strong steel vessel. In the core, atoms of uranium split. Each split gives heat. At full power the core of this plant gives 3411 **MW** of heat. MW means megawatt, a measure of how much heat is made each second.
 
 The **primary loop** is the first loop. It is a closed circuit of pipes. Its water is called the **coolant**. Four **reactor coolant pumps** push the coolant through the core, where it warms up. Then it goes to the **steam generators**, where it gives its heat away, and back to the core. One large vessel on this loop, the **pressurizer**, sets the pressure. At working temperature that pressure is 155 **bar**. One bar is about the pressure of the air around you.
 
