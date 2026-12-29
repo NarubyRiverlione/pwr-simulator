@@ -52,6 +52,21 @@ export function createStartUpFeedPump(
   const log = createKnobLog(record)
   const settingNow = () => setting
 
+  // Whether the level has dropped low since it was last asked
+  const levelDropped = (levelLow: boolean) => {
+    const dropped = levelLow && !wasLow
+    wasLow = levelLow
+    return dropped
+  }
+
+  // Starts it from standby if the feedwater is lost; says whether it did
+  const startFromStandby = ({ levelLow, feedPumpsLost }: StartUpFeedWatch) => {
+    if (!(levelLow || feedPumpsLost)) return false
+    started = true
+    record("Start-up feed pump started from standby")
+    return true
+  }
+
   return {
     switch: (next: StartUpFeedSwitch) => {
       // Choosing the position it is in leaves a pump started from standby running
@@ -68,15 +83,11 @@ export function createStartUpFeedPump(
       started = false
     },
     // Says whether its flow has to go to automatic: at a start from standby, and as the level of a running pump drops low
-    watch: ({ levelLow, feedPumpsLost, levelHigh }: StartUpFeedWatch): boolean => {
-      const dropped = levelLow && !wasLow
-      wasLow = levelLow
-      if (levelHigh) return false
+    watch: (seen: StartUpFeedWatch): boolean => {
+      const dropped = levelDropped(seen.levelLow)
+      if (seen.levelHigh) return false
       if (position !== "standby" || started) return dropped && running()
-      if (!(levelLow || feedPumpsLost)) return false
-      started = true
-      record("Start-up feed pump started from standby")
-      return true
+      return startFromStandby(seen)
     },
     // kg/s it asks of the tank
     demand: () => (running() ? setting : 0),
