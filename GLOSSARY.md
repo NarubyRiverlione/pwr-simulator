@@ -314,6 +314,10 @@ The page with the diagram of the secondary side, from which its panels open.
 **Core display**:
 The part of the reactor panel that shows how far each rod group is withdrawn.
 
+**1/M plot**:
+The operator's chart of an approach to critical, in place of the core display: 1/M, the first count rate divided by the count rate now, against the steps of the control banks or the boron concentration. A line through the last two points to zero says where the core will be critical.
+_Avoid_: Inverse multiplication plot, estimated critical position
+
 **Annunciator**:
 The lamps for alarms and warnings on every page: a row of alarms in the header, and a panel of warnings, a row per system, that opens over the page.
 

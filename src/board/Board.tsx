@@ -16,6 +16,7 @@ import { SecondaryOverview } from "./SecondaryOverview.tsx"
 import { SteamGenerationPanel } from "./SteamGenerationPanel.tsx"
 import { SessionEndPanel } from "./SessionEndPanel.tsx"
 import { useOpenCard } from "./useOpenCard.ts"
+import { usePlot } from "./usePlot.ts"
 import { useProcedure } from "./useProcedure.ts"
 import "./board.css"
 
@@ -27,15 +28,18 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
   const [openCard, showCard] = useOpenCard(page)
   const procedure = useProcedure(snapshot.preset)
   const { load } = procedure
+  const plot = usePlot()
+  const { clear } = plot
   const dispatch = useCallback(
     (command: Command) => {
       if (command.type === "loadPreset") {
         setLoads((count) => count + 1)
         load(command.preset)
+        clear()
       }
       send(command)
     },
-    [send, load],
+    [send, load, clear],
   )
   return (
     <>
@@ -76,6 +80,7 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
               send={send}
               openCard={openCard}
               showCard={showCard}
+              plot={plot}
             />
           )}
         </main>

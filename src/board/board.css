@@ -6,6 +6,7 @@
 @import "./styles/procedure.css";
 @import "./styles/overview.css";
 @import "./styles/reactor.css";
+@import "./styles/plot.css";
 @import "./styles/primary-loop.css";
 @import "./styles/steam-generation.css";
 @import "./styles/secondary-loop.css";

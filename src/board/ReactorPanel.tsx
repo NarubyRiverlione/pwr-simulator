@@ -1,6 +1,6 @@
 /**
- * The reactor panel in three columns: the protections on the left, the neutron readings over the core display in the
- * middle, and rod and boron control on the right. The coolant and the boron readings are side by side under the core
+ * The reactor panel in three columns: the protections on the left, the neutron readings over the core display, or the
+ * 1/M plot in its place, in the middle, and rod and boron control on the right. The coolant and the boron readings are side by side under the core
  * display in a wide window and on the left in a narrow one. The room on the left in a wide window is kept for the
  * reactor mode switch.
  * Temperature gauges follow later.
@@ -10,14 +10,16 @@ import { BoronControl } from "./BoronControl.tsx"
 import { BoronReadings } from "./BoronReadings.tsx"
 import { CoreDisplay } from "./CoreDisplay.tsx"
 import { CoolantReadings, NeutronReadings } from "./NeutronReadings.tsx"
+import { PlotView } from "./PlotView.tsx"
 import { Protections } from "./Protections.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
 import { RodControl } from "./RodControl.tsx"
+import type { PlotState } from "./usePlot.ts"
 import { useWideScreen } from "./useWideScreen.ts"
 
-type Props = CardState & { snapshot: Snapshot; send: (command: Command) => void }
+type Props = CardState & { snapshot: Snapshot; send: (command: Command) => void; plot: PlotState }
 
-export function ReactorPanel({ snapshot, send, openCard, showCard }: Props) {
+export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props) {
   // A paused plant moves nothing
   const moving = snapshot.speed === 0 ? [] : snapshot.moving
   const wide = useWideScreen()
@@ -33,8 +35,15 @@ export function ReactorPanel({ snapshot, send, openCard, showCard }: Props) {
       <div className="middle-column">
         <NeutronReadings {...snapshot} openCard={openCard} showCard={showCard} />
         <div className="plate core-plate">
-          <h2>Core display</h2>
-          <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
+          <h2>{plot.shown ? "1/M plot" : "Core display"}</h2>
+          <button type="button" className="swap" onClick={() => plot.show(!plot.shown)}>
+            {plot.shown ? "Show core" : "Show plot"}
+          </button>
+          {plot.shown ? (
+            <PlotView {...snapshot} plot={plot} />
+          ) : (
+            <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
+          )}
         </div>
       </div>
       {wide && (

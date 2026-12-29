@@ -1,0 +1,69 @@
+/* The 1/M plot, which takes the place of the core display on the reactor page. */
+
+/* In the corner of the plate, so that it takes no height from what it swaps */
+.core-plate {
+  position: relative;
+}
+
+.core-plate > .swap {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+}
+
+.plot .controls {
+  margin-bottom: 8px;
+}
+
+.plot-note {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.plot .readings {
+  align-items: flex-start;
+  text-align: center;
+}
+
+/* Narrow enough for the two readouts side by side in the narrowest middle column */
+.reactor-columns .plot .readings .lcd {
+  min-width: 9rem;
+}
+
+.bank-percents {
+  margin-top: 3px;
+  font: 0.75rem monospace;
+}
+
+/* Dark like the core display. Its height is held, so that the page is about as tall with either */
+.plot-chart {
+  display: block;
+  width: 100%;
+  max-width: 27rem;
+  margin: 8px auto 0;
+  border-radius: 5px;
+  background: #222;
+  font-family: monospace;
+}
+
+.plot-chart text {
+  fill: #eee;
+  font-size: 11px;
+}
+
+.plot-chart .grid {
+  stroke: #444;
+}
+
+.plot-chart .prediction {
+  stroke: #7ecbff;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.plot-chart .point {
+  fill: #ffd34d;
+  stroke: #222;
+  stroke-width: 2;
+}
