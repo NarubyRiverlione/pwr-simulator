@@ -47,6 +47,17 @@ describe("1/M plot", () => {
     expect(screen.queryByLabelText("1/M plot")).toBeNull()
   })
 
+  it("has a reference card while it is shown", () => {
+    open(at(10))
+    const name = "Reference card: 1/M plot"
+    expect(screen.queryByRole("button", { name })).toBeNull()
+    press("Show plot")
+    press(name)
+    expect(screen.getByRole("dialog", { name }).textContent).toContain("At 0 the core is critical")
+    press("Close reference card")
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
   it("plots points by rods and predicts critical", () => {
     const { set, take } = open(at(10))
     press("Show plot")
@@ -65,7 +76,16 @@ describe("1/M plot", () => {
 
     set(at(20, 100, 50))
     expect(read("Control banks")).toBe("342 steps")
-    for (const bank of ["A 100 %", "B 50 %", "C 0 %", "D 0 %"]) expect(screen.getByText(bank)).toBeDefined()
+    const banks = screen.getByRole("table", { name: "Control bank positions" })
+    const rows = Array.from(banks.querySelectorAll("tr"), (row) =>
+      Array.from(row.children, (cell) => cell.textContent),
+    )
+    expect(rows).toEqual([
+      ["A", "100 %"],
+      ["B", "50 %"],
+      ["C", "0 %"],
+      ["D", "0 %"],
+    ])
 
     press("Remove last")
     expect(titles()).toHaveLength(1)

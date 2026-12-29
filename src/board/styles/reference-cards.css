@@ -52,6 +52,18 @@
   translate: -50% 0;
 }
 
+/* Left of the 1/M plot and level with its lower edge, over the left column, so that the plot and rod control stay free */
+.reference-card.inverse-m {
+  inset: auto calc(100% + 8px) 0 auto;
+  box-sizing: border-box;
+  width: 17rem;
+}
+
+.reference-card.inverse-m ol {
+  margin: 8px 0 0;
+  padding-left: 1.4rem;
+}
+
 /* Left of boron control, level with its lower edge */
 .reference-card.boron-dosing {
   inset: auto calc(100% + 8px) 0 auto;

@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
 import type { Page } from "./pages.ts"
 
-export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "scram-limits"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "scram-limits" | "inverse-m"
 
 type Card = { page: Page; title: string; name: string; content: ReactNode }
 
@@ -118,7 +118,33 @@ const SCRAM_LIMITS = (
   </>
 )
 
+const INVERSE_M = (
+  <>
+    <p>1/M = count rate of the first point ÷ count rate now. At 0 the core is critical.</p>
+    <ol>
+      <li>Pull the shutdown banks fully out.</li>
+      <li>New plot: against rod steps, or against boron.</li>
+      <li>Wait for the count rate to settle, then Take point.</li>
+      <li>Move the rods or dilute a step, stop, wait, Take point.</li>
+      <li>Predicted critical is where the line through the last two points reaches 0.</li>
+    </ol>
+    <p>Settling takes about 1 minute far from critical and 5 minutes close to it.</p>
+    <p>A point taken too early puts critical further away than it is.</p>
+    <p>
+      The first predictions against rod steps are much too high: the core can go critical far sooner. Take
+      smaller steps as you get close.
+    </p>
+    <p>Above 10 000 counts/s, block "source range high". The plot takes no more points.</p>
+  </>
+)
+
 export const CARDS: Readonly<Record<CardId, Card>> = {
+  "inverse-m": {
+    page: "reactor",
+    title: "1/M plot",
+    name: "Reference card: 1/M plot",
+    content: INVERSE_M,
+  },
   "scram-limits": {
     page: "reactor",
     title: "Scram and block limits",

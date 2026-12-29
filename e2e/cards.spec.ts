@@ -12,27 +12,30 @@ const CARDS = [
   { card: "bypass limit", page: "steam-generation", free: `.plate-column:nth-child(-n+2) :is(${WORKED})` },
   { card: "startup rate", page: "reactor", free: `.rod-control button` },
   { card: "boron dosing", page: "reactor", free: `.rod-control button` },
+  { card: "1/M plot", page: "reactor", free: `.plot button, .rod-control button`, shown: "Show plot" },
 ]
 
 // Known faults: at 1280 × 720 these run past the bottom of the window, by 10 to 22 px
 const TOO_HIGH = ["bypass limit on steam-generation", "boron dosing on reactor"]
 
-async function openCard(page: Page, address: string, card: string) {
+// Shown first: a button that brings up the view the card belongs to
+async function openCard(page: Page, address: string, card: string, shown?: string) {
   await open(page, address)
+  if (shown !== undefined) await page.getByRole("button", { name: shown }).click()
   await page.getByRole("button", { name: `Reference card: ${card}` }).click()
   return page.getByRole("dialog")
 }
 
-for (const { card, page: address, free } of CARDS) {
+for (const { card, page: address, free, shown } of CARDS) {
   test(`the ${card} card on ${address} leaves its controls free`, async ({ page }) => {
-    const dialog = await openCard(page, address, card)
+    const dialog = await openCard(page, address, card, shown)
     expect(await page.locator(free).count()).toBeGreaterThan(0)
     expect(await covered(dialog, free)).toEqual([])
   })
 
   test(`the ${card} card on ${address} is whole in the window`, async ({ page }, { project }) => {
     test.fail(project.name === "1280" && TOO_HIGH.includes(`${card} on ${address}`), "known: too high")
-    const { x, y, width, height } = await box(await openCard(page, address, card))
+    const { x, y, width, height } = await box(await openCard(page, address, card, shown))
     const window = page.viewportSize() as { width: number; height: number }
     expect(x).toBeGreaterThanOrEqual(0)
     expect(y).toBeGreaterThanOrEqual(0)

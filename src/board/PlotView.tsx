@@ -38,11 +38,16 @@ export function PlotView({ plot, rods, boron, countRate, blockedScrams }: Props)
           value={prediction === null ? "—" : `${Math.round(prediction)} ${AXIS_UNITS[axis]}`}
         />
         <Reading name="Control banks" value={`${Math.round(controlSteps(rods))} steps`}>
-          <div className="bank-percents">
-            {bankPercents(rods).map(([bank, percent]) => (
-              <div key={bank}>{`${bank} ${formatWithdrawn(percent)} %`}</div>
-            ))}
-          </div>
+          <table className="bank-percents" aria-label="Control bank positions">
+            <tbody>
+              {bankPercents(rods).map(([bank, percent]) => (
+                <tr key={bank}>
+                  <th scope="row">{bank}</th>
+                  <td>{`${formatWithdrawn(percent)} %`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </Reading>
       </div>
       <PlotChart axis={axis} points={points} prediction={prediction} />

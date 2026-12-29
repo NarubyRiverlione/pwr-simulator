@@ -12,6 +12,7 @@ import { CoreDisplay } from "./CoreDisplay.tsx"
 import { CoolantReadings, NeutronReadings } from "./NeutronReadings.tsx"
 import { PlotView } from "./PlotView.tsx"
 import { Protections } from "./Protections.tsx"
+import { ReferenceCard } from "./ReferenceCard.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
 import { RodControl } from "./RodControl.tsx"
 import type { PlotState } from "./usePlot.ts"
@@ -36,6 +37,7 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
         <NeutronReadings {...snapshot} openCard={openCard} showCard={showCard} />
         <div className="plate core-plate">
           <h2>{plot.shown ? "1/M plot" : "Core display"}</h2>
+          {plot.shown && <ReferenceCard card="inverse-m" openCard={openCard} showCard={showCard} />}
           <button type="button" className="game swap" onClick={() => plot.show(!plot.shown)}>
             {plot.shown ? "Show core" : "Show plot"}
           </button>
