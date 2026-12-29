@@ -18,13 +18,15 @@ const NO_XENON: Start = { iodineXenon: { iodine: 0, xenon: 0 } }
 const between = ([low, high]: readonly [number, number], random: () => number) =>
   low + Math.floor(random() * (high - low + 1))
 
+const isHistory = (power: number, hours: number) =>
+  power >= 0 && power <= 100 && hours >= 0 && Number.isFinite(hours)
+
 // "80,6" is 80 % and 6 hours; null is what cannot be read
 function fixedHistory(value: string): PowerHistory | null {
   const parts = value.split(",")
   const [power, hours] = parts.map((part) => (part.trim() === "" ? Number.NaN : Number(part)))
   if (parts.length !== 2 || power === undefined || hours === undefined) return null
-  const readable = power >= 0 && power <= 100 && hours >= 0 && Number.isFinite(hours)
-  return readable ? { power, hours } : null
+  return isHistory(power, hours) ? { power, hours } : null
 }
 
 export function createDraw(search: string, random: () => number = Math.random): Draw {

@@ -79,6 +79,12 @@ type Props = {
   mark?: number
 }
 
+// A period that is infinite, negative or zero sits at the long end
+function needleAt(gauge: Gauge | SteamGauge, value: number | null, max: number) {
+  if (value === null || (gauge === "period" && value <= 0)) return max
+  return value
+}
+
 export function Scale({ gauge, value, limits, off, limit: most, mark }: Props) {
   const name = `${gauge} scale`
   if (off) return <span className="scale off" role="img" aria-label={name} style={{ display: "block" }} />
@@ -87,7 +93,7 @@ export function Scale({ gauge, value, limits, off, limit: most, mark }: Props) {
   // Percent along the scale, kept on it
   const at = (x: number) =>
     Math.min(Math.max(((along(Math.max(x, min)) - along(min)) / (along(max) - along(min))) * 100, 0), 100)
-  const needle = value === null || (gauge === "period" && value <= 0) ? max : value
+  const needle = needleAt(gauge, value, max)
   // Scram bands are drawn last, over the others
   const bands = limits
     .filter((limit) => limit.gauge === gauge)
