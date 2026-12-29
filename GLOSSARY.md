@@ -332,6 +332,10 @@ The lamps for alarms and warnings on every page: a row of alarms in the header, 
 A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, the faster the value changes, in real seconds, and it springs back to HOLD when let go.
 _Avoid_: Dial, slider
 
+**Plant guide**:
+The text that explains the plant to a new player: how a PWR works, the reactor, each component and what surprises a new operator. The steps to run the plant are in the procedure.
+_Avoid_: Manual, which is a mode of the valves
+
 **Reference card**:
 A table the operator can open beside the instruments or controls it is about.
 _Avoid_: Cheatsheet, popup
