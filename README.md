@@ -58,11 +58,12 @@ Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-
 
 Epic 3, the turbine and generator. Full power returns with it:
 
-- **M3.1 Turbine run-up:** from standstill to rated speed on steam from the reactor, with its trips.
-- **M3.2 Generator and load:** synchronising, load by hand, and the scram on a turbine trip.
-- **M3.3 Extraction steam and full power:** heaters on extraction steam, the reheater, and 100 % power.
-- **M3.4 Electrical supply:** the plant's own use of power, from the grid or the generator.
-- **M3.5 Complete run:** cold shutdown to 100 % and back.
+- **M3.1 Turbine support systems:** oil, turning gear and seals, until the turbine is ready to roll.
+- **M3.2 Turbine run-up:** from standstill to rated speed on steam from the reactor, with its trips.
+- **M3.3 Generator and load:** synchronising, load by hand, and the scram on a turbine trip.
+- **M3.4 Extraction steam and full power:** heaters on extraction steam, the reheater, and 100 % power.
+- **M3.5 Electrical supply:** the plant's own use of power, from the grid or the generator.
+- **M3.6 Complete run:** cold shutdown to 100 % and back.
 
 After the epics: **Faults**, equipment that fails, and **Nice to have**, which adds realism but no real step to the plant run.
 
