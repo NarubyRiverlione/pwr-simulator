@@ -19,7 +19,7 @@ Without xenon every start-up is the same. With iodine and xenon in the core, and
 - **The power presets** have the steady xenon of their power, in scenarios too, and are balanced with boron: about 80 ppm less at 10 %.
 - **Critical** keeps its rods where they are and solves the boron, as if the operator had already diluted. After a high peak that is about 410 ppm.
 - "Restart" after a session ends keeps the history. Picking a preset or reloading the page draws a new one.
-- **Hidden URL parameter:** `?xenon=off` starts every preset without xenon, the power presets too, and `?xenon=80,6` fixes the history at 80 % and 6 hours. Off is about the start only: xenon then builds up as normal.
+- **Hidden URL parameter:** `?xenon=off` starts every preset without xenon, the power presets too, and `?xenon=80,6` fixes the history at 80 % and 6 hours. Off is about the start only: xenon then builds up as normal. It takes 0 to 100 % and any hours, also outside the drawn range, as it is for testing: `?xenon=100,0` on cold shutdown gives more decay heat than residual heat removal can take.
 
 ## Board
 
