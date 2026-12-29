@@ -619,3 +619,26 @@ export const againstXenon =
     if (logged(snapshot, "Diluting stopped")) holdAgainstXenon(snapshot, send)
     else diluteAgainstXenon(snapshot, send)
   }
+
+// Percent power the exercise "Critical at the peak" is held at
+export const PEAK_POWER = 1
+// Percent bank C is left below which the operator borates, so that the rods come back out
+export const PEAK_C_LOW = 20
+
+// pcm the operator aims for: +40 to climb, less when nearly there, 0 on power and -10 above it
+function onOnePercent({ power }: Snapshot) {
+  if (power < 0.9 * PEAK_POWER) return 40
+  if (power < 0.95 * PEAK_POWER) return 10
+  return power > 1.05 * PEAK_POWER ? -10 : 0
+}
+
+// Raises to 1 % and holds it with the rods while the xenon falls, borating a little when they have gone far in. Level
+// control does the feedwater, through the start-up feed pump
+export const holdOnePercent: Operate = (snapshot, send) => {
+  select(snapshot, send, "sequence")
+  const target = onOnePercent(snapshot)
+  if (snapshot.reactivity < target - 5 && !rising(snapshot)) lever(snapshot, send, "out")
+  else lever(snapshot, send, snapshot.reactivity > target + 5 ? "in" : null)
+  if ((snapshot.rods.C[0] as number) < PEAK_C_LOW && snapshot.injection === null)
+    send({ type: "startInjection", kind: "borate", litres: BORATE_BATCH })
+}

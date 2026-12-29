@@ -1,9 +1,35 @@
-/* The landing page: one plate in the middle of the window. */
+/* The landing page: the start of a session and the exercises, side by side in the middle of the window. */
 
-.landing .plate {
+.landing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 4vh;
+}
+
+.landing .session {
   width: min(40rem, 100%);
-  margin: 4vh auto 0;
   text-align: center;
+}
+
+.landing .exercises {
+  width: min(32rem, 100%);
+}
+
+.exercises ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercises li + li {
+  margin-top: 16px;
+}
+
+.exercises p {
+  margin: 8px 0 0;
 }
 
 .landing h1 {

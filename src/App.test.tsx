@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import App from "./App.tsx"
 import type { Draw } from "./drawStart.ts"
+import { EXERCISES } from "./exercises.ts"
 
 // Nothing drawn, so that no test depends on chance
 const clean: Draw = () => ({})
@@ -191,7 +192,7 @@ describe("Landing page", () => {
   const newSession = () => load("New session…")
   const page = () => screen.getByRole("heading", { level: 1 }).textContent
 
-  it("opens on the title, the preset, the history and Start, with no board and no Back", () => {
+  it("opens on the title, the preset, the history, Start and the exercises, with no board and no Back", () => {
     open()
     expect(page()).toBe("PWR Simulator")
     expect(screen.getAllByRole("button").map((item) => item.textContent)).toEqual([
@@ -204,8 +205,42 @@ describe("Landing page", () => {
       "Choose",
       "No xenon",
       "Start",
+      "First start-up",
+      "At the xenon peak",
+      "Critical at the peak",
+      "Cold, a day and a half later",
     ])
+    const shown = EXERCISES.map(({ text }) => text.replace(/\u00a0/g, " "))
+    for (const text of shown) expect(screen.getByText(text)).toBeTruthy()
     expect(screen.queryByLabelText("Plant time")).toBeNull()
+  })
+
+  it.each([
+    ["First start-up", "Hot standby", "—", "—"],
+    ["At the xenon peak", "Hot standby", "100 %", "8 h"],
+    ["Critical at the peak", "Critical", "100 %", "8 h"],
+    ["Cold, a day and a half later", "Cold shutdown", "100 %", "36 h"],
+  ])("fills in the choice of %s, and Start loads it", (exercise, preset, power, hours) => {
+    window.location.hash = "#reactor"
+    open()
+    click(exercise)
+    expect(button(exercise)?.getAttribute("aria-pressed")).toBe("true")
+    expect(button(preset)?.getAttribute("aria-pressed")).toBe("true")
+    expect(screen.queryByLabelText("Plant time")).toBeNull()
+    click("Start")
+    expect(read("Power before scram")).toBe(power)
+    expect(read("Hours since scram")).toBe(hours)
+    expect(logged()[0]).toBe(`00:00:00 Loaded preset: ${preset}`)
+  })
+
+  it("lets the fields of an exercise be changed before Start", () => {
+    window.location.hash = "#reactor"
+    open()
+    click("At the xenon peak")
+    choose("Hours since scram", "20")
+    expect(button("At the xenon peak")?.getAttribute("aria-pressed")).toBe("false")
+    click("Start")
+    expect(read("Hours since scram")).toBe("20 h")
   })
 
   it("holds plant time until Start", () => {

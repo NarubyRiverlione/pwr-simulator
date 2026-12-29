@@ -1,10 +1,12 @@
 /**
- * The landing page (ADR 0018): the preset and the history that a session starts with, and "Start". The choice is plain
- * data held outside, so it can be set from elsewhere and stays when the page is left. "Back" is there with a session.
+ * The landing page (ADR 0018): the preset and the history that a session starts with, and "Start", beside the exercises that
+ * fill in that choice (#150). The choice is plain data held outside, so it stays when the page is left. "Back" is there
+ * with a session.
  * Its controls are the simulator's and not the plant's.
  */
 import { chosenHistory, HISTORY_KINDS, hoursRange, POWER_RANGE } from "../drawStart.ts"
 import type { SessionChoice } from "../drawStart.ts"
+import { EXERCISES } from "../exercises.ts"
 import { PRESET_NAMES, takesHistory } from "../engine/index.ts"
 import { OFFERED_PRESETS } from "./offeredPresets.ts"
 import "./board.css"
@@ -81,12 +83,41 @@ function History({ choice, onChoice }: ChoiceProps) {
   )
 }
 
+// Whether "Start" would load just what this exercise asks for; power and hours count with "choose" only
+const chosen = (choice: SessionChoice, asked: SessionChoice) =>
+  choice.preset === asked.preset &&
+  choice.history === asked.history &&
+  (asked.history !== "choose" || (choice.power === asked.power && choice.hours === asked.hours))
+
+function Exercises({ choice, onChoice }: ChoiceProps) {
+  return (
+    <section className="plate exercises" aria-labelledby="exercises">
+      <h2 id="exercises">Exercises</h2>
+      <ul>
+        {EXERCISES.map((exercise) => (
+          <li key={exercise.title}>
+            <button
+              type="button"
+              className="game"
+              aria-pressed={chosen(choice, exercise.choice)}
+              onClick={() => onChoice(exercise.choice)}
+            >
+              {exercise.title}
+            </button>
+            <p>{exercise.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 type Props = ChoiceProps & { onStart: () => void; onBack?: () => void }
 
 export function LandingPage({ choice, onChoice, onStart, onBack }: Props) {
   return (
     <main className="landing">
-      <div className="plate">
+      <div className="plate session">
         <h1>PWR Simulator</h1>
         <small title="Version and commit of this build">{__BUILD__}</small>
         <fieldset>
@@ -117,6 +148,7 @@ export function LandingPage({ choice, onChoice, onStart, onBack }: Props) {
           </button>
         </div>
       </div>
+      <Exercises choice={choice} onChoice={onChoice} />
     </main>
   )
 }

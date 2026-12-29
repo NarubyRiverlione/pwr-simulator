@@ -223,6 +223,10 @@ One run of the plant, from a preset until the operator leaves or a physical limi
 **Landing page**:
 The page the simulator opens on, where a session is started with a preset and a history. It is not a page of the board.
 
+**Exercise**:
+A ready-made start on the landing page for the operator to try: a preset and a history, with what happened, the goal and the chapter of the procedure to open. Nothing checks the goal.
+_Avoid_: Scenario, which is a scripted run without a screen; challenge, mission
+
 **Critical**:
 The chain reaction sustains itself at a steady power.
 
@@ -350,7 +354,7 @@ _Avoid_: Manual, which is a mode of the valves
 ### Testing
 
 **Scenario**:
-A scripted run of the plant without a screen, with checks on what happens.
+A scripted run of the plant without a screen, with checks on what happens. What the operator can try on the board is an exercise.
 
 **Golden path**:
 The scenarios of normal operation, from cold shutdown to about 30 % of full power and back to a scram. It reaches full power again once the turbine is built.

@@ -140,6 +140,24 @@ test("the 1/M plot takes the room of the core display, its parts side by side", 
   expect(last.y + last.height).toBeLessThanOrEqual(plot.y + plot.height)
 })
 
+for (const exercise of [
+  "First start-up",
+  "At the xenon peak",
+  "Critical at the peak",
+  "Cold, a day and a half later",
+]) {
+  test(`the landing page with the exercise ${exercise}`, async ({ page }) => {
+    await page.goto("")
+    await page.getByRole("button", { name: exercise, exact: true }).click()
+    await expect(page.getByRole("button", { name: "Start", exact: true })).toBeInViewport({ ratio: 1 })
+    const texts = page.getByRole("region", { name: "Exercises" }).getByRole("listitem")
+    await expect(texts).toHaveCount(4)
+    for (const text of await texts.all()) await expect(text).toBeInViewport({ ratio: 1 })
+    const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(across).toBeLessThanOrEqual(0)
+  })
+}
+
 for (const [preset, history] of [
   ["Cold shutdown", "Surprise me"],
   ["Cold shutdown", "Choose"],

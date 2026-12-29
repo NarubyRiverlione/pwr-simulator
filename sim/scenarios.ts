@@ -7,6 +7,7 @@
 import {
   leaveValveOpen,
   againstXenon,
+  holdOnePercent,
   approach,
   approachByDilution,
   coolDown,
@@ -42,6 +43,8 @@ import {
   withdrawContinuously,
   withFeedPump,
 } from "./operators.ts"
+import { chosenHistory } from "../src/drawStart.ts"
+import { CRITICAL_AT_THE_PEAK } from "../src/exercises.ts"
 import type { Scenario } from "./scenario.ts"
 
 export type NamedScenario = Scenario & { readonly name: string; readonly description: string }
@@ -86,6 +89,18 @@ export const XENON_SHUT_AT = 15 * HOUR
 export const XENON_SECONDS = XENON_SHUT_AT + 2.5 * HOUR
 // The shorter run that compares the playback speeds: nearly no xenon, so that the dilution is short
 export const XENON_SHORT_SHUT_AT = 1.5 * HOUR
+
+// 1 % comes after some twenty minutes, and is then held while the xenon falls
+export const AT_PEAK_SECONDS = 9 * HOUR
+// The shorter run that compares the playback speeds: the raise and the first of the hold
+export const AT_PEAK_SHORT_SECONDS = 0.75 * HOUR
+
+// The start of the exercise itself, so that the run cannot drift from it
+const atPeak = {
+  preset: CRITICAL_AT_THE_PEAK.choice.preset,
+  history: chosenHistory(CRITICAL_AT_THE_PEAK.choice),
+  operate: holdOnePercent,
+}
 
 // About 10 % comes after some twenty minutes, and is then held
 export const HAND_OVER_SECONDS = HOUR / 2
@@ -174,6 +189,15 @@ export const SCENARIOS = {
     history: { power: 30, hours: 72 },
     seconds: XENON_SHORT_SHUT_AT + 2400,
     operate: withFeedPump(againstXenon(XENON_SHORT_SHUT_AT)),
+  }),
+  "critical-at-peak": named("critical-at-peak", "Edge: the exercise at 1 % power while the xenon falls", {
+    ...atPeak,
+    seconds: AT_PEAK_SECONDS,
+    compareSpeeds: false,
+  }),
+  "critical-at-peak-short": named("critical-at-peak-short", "Edge: the first 45 minutes of that exercise", {
+    ...atPeak,
+    seconds: AT_PEAK_SHORT_SECONDS,
   }),
   "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
     preset: "power-10",

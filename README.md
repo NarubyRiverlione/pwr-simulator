@@ -20,7 +20,7 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 - **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
 
-Next is the rest of M2.7: scenarios to try and the manual. See [ROADMAP.md](ROADMAP.md) for what is left.
+Next is the rest of M2.7: exercises to try and the manual. See [ROADMAP.md](ROADMAP.md) for what is left.
 
 ## Setup
 
@@ -55,7 +55,7 @@ Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-
 - **M2.4 Control and protection:** automatic level control, the low level scram, pump trips, and the start-up feed pump starting by itself.
 - **M2.5 Complete run:** cold shutdown to about 30 % on the bypass and back down.
 - **M2.6 Xenon:** xenon and iodine in the core, and a different history at every start ([what xenon does](docs/plant/xenon.md)).
-- **M2.7 Landing page and manual:** a page that starts a session, with scenarios to try, and a manual on the plant for new players.
+- **M2.7 Landing page and manual:** a page that starts a session, with exercises to try, and a manual on the plant for new players.
 
 Epic 3, the turbine and generator. Full power returns with it:
 
