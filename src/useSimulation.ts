@@ -1,7 +1,8 @@
 /**
  * Runs the engine in the browser and gives the board snapshots and a way to send commands (ADR 0001, 0008).
- * Plant time stands still while the tab is hidden. The same shape would fit an engine in a worker or on a server.
- * A preset that is loaded without a past of its own gets one drawn, also the one the page opens with.
+ * Plant time stands still while the tab is hidden and while the session is not running, before the first start and
+ * under the landing page. The same shape would fit an engine in a worker or on a server.
+ * A preset that is loaded without a past of its own gets one drawn.
  */
 import { useCallback, useEffect, useState } from "react"
 import { createDraw } from "./drawStart.ts"
@@ -21,17 +22,18 @@ function withStart(command: Command, draw: Draw): Command {
   return { ...command, ...draw(command.preset) }
 }
 
-export function useSimulation(given?: Draw): { snapshot: Snapshot; send: (command: Command) => void } {
+export function useSimulation(
+  running: boolean,
+  given?: Draw,
+): { snapshot: Snapshot; send: (command: Command) => void } {
   const [draw] = useState(() => given ?? createDraw(window.location.search))
-  const [engine] = useState(() => {
-    const created = createEngine()
-    created.send(withStart({ type: "loadPreset", preset: "cold-shutdown" }, draw))
-    return created
-  })
+  const [engine] = useState(createEngine)
+  const [clock] = useState(() => createClock(engine))
   const [snapshot, setSnapshot] = useState(engine.snapshot)
 
   useEffect(() => {
-    const clock = createClock(engine)
+    if (!running) return
+    // From now: the time spent not running is dropped
     let last = performance.now()
     const tick = () => {
       const now = performance.now()
@@ -51,7 +53,7 @@ export function useSimulation(given?: Draw): { snapshot: Snapshot; send: (comman
       clearInterval(timer)
       document.removeEventListener("visibilitychange", restart)
     }
-  }, [engine])
+  }, [engine, clock, running])
 
   const send = useCallback(
     (command: Command) => {

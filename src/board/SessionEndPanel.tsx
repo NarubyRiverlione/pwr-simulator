@@ -4,7 +4,8 @@
  * new session, so a later end opens it unfolded.
  */
 import { useState } from "react"
-import { formatLimitValue, PRESET_NAMES, SESSION_LIMITS } from "../engine/index.ts"
+import { NO_XENON } from "../drawStart.ts"
+import { formatLimitValue, PRESET_NAMES, SESSION_LIMITS, takesHistory } from "../engine/index.ts"
 import type { Command, PresetId, SessionEnd, Snapshot } from "../engine/index.ts"
 import { formatPlantTime } from "./format.ts"
 import { OFFERED_PRESETS } from "./offeredPresets.ts"
@@ -18,10 +19,11 @@ export function SessionEndPanel({ end, snapshot, send }: Props) {
   const [choosing, setChoosing] = useState(false)
   const { name } = SESSION_LIMITS[end.limit]
   const load = (preset: PresetId) => send({ type: "loadPreset", preset })
-  // The same start again, so the history is kept
+  // The same start again, so the history is kept, and so is having none
   const restart = () => {
     const { preset, history } = snapshot
-    send({ type: "loadPreset", preset, ...(history && { history }) })
+    const past = history ? { history } : takesHistory(preset) && NO_XENON
+    send({ type: "loadPreset", preset, ...past })
   }
 
   if (folded)

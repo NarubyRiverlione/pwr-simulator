@@ -139,3 +139,25 @@ test("the 1/M plot takes the room of the core display, its parts side by side", 
   expect(last.x).toBeGreaterThanOrEqual(chart.x + chart.width)
   expect(last.y + last.height).toBeLessThanOrEqual(plot.y + plot.height)
 })
+
+for (const [preset, history] of [
+  ["Cold shutdown", "Surprise me"],
+  ["Cold shutdown", "Choose"],
+  ["Hot standby", "No xenon"],
+  ["10 % power", undefined],
+] as const) {
+  test(`the landing page with ${preset} and ${history ?? "no history"}`, async ({ page }) => {
+    await page.goto("")
+    await page.getByRole("button", { name: preset, exact: true }).click()
+    if (history) await page.getByRole("button", { name: history, exact: true }).click()
+    const start = await box(page.getByRole("button", { name: "Start", exact: true }))
+    const size = page.viewportSize()
+    expect(start.y + start.height).toBeLessThanOrEqual(size?.height ?? 0)
+    const presets = page.getByRole("group", { name: "Preset" }).getByRole("button")
+    const tops = await Promise.all((await presets.all()).map(async (button) => (await box(button)).y))
+    // The presets on one row
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(3)
+    const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(across).toBeLessThanOrEqual(0)
+  })
+}

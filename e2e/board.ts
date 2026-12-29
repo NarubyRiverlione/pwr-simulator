@@ -7,6 +7,7 @@ export type Box = { x: number; y: number; width: number; height: number }
 
 export async function open(page: Page, address: string, preset?: string) {
   await page.goto(`#${address}`)
+  await page.getByRole("button", { name: "Start", exact: true }).click()
   if (preset === undefined) return
   await page.getByRole("button", { name: /^Preset:/ }).click()
   await page.getByRole("button", { name: preset, exact: true }).click()

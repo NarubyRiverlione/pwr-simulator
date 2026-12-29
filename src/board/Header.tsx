@@ -25,6 +25,7 @@ type Props = {
   toggleLog: () => void
   procedureOpen: boolean
   toggleProcedure: () => void
+  onNewSession?: (() => void) | undefined
 }
 
 export function Header(props: Props) {
@@ -65,7 +66,11 @@ export function Header(props: Props) {
           </button>
         ))}
       </fieldset>
-      <PresetMenu preset={snapshot.preset} send={send} />
+      <PresetMenu
+        preset={snapshot.preset}
+        send={send}
+        {...(props.onNewSession && { onNewSession: props.onNewSession })}
+      />
       <div className="side-buttons">
         <button
           type="button"

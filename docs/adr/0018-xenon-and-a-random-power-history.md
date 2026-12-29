@@ -14,12 +14,21 @@ Without xenon every start-up is the same. With iodine and xenon in the core, and
 
 - The **power history** is the power before the scram and the hours since. Iodine, xenon and decay heat all follow from it.
 - The draw is made outside the engine, which gets the history with the preset that it loads. The engine stays without randomness ([ADR 0001](0001-browser-only-behind-commands-and-snapshots.md)).
-- Cold shutdown, hot standby and critical get a draw on the board. In the engine they are clean unless a history is passed in, so tests and scenarios draw nothing.
+- Cold shutdown, hot standby and critical get a draw on the board, unless the landing page asks otherwise. In the engine they are clean unless a history is passed in, so tests and scenarios draw nothing.
 - **Range:** 30 to 100 % power (A). 2 to 72 hours for hot standby and critical, 12 to 72 hours for cold shutdown (A).
 - **The power presets** have the steady xenon of their power, in scenarios too, and are balanced with boron: about 80 ppm less at 10 %.
 - **Critical** keeps its rods where they are and solves the boron, as if the operator had already diluted. After a high peak that is about 410 ppm.
-- "Restart" after a session ends keeps the history. Picking a preset or reloading the page draws a new one.
+- "Restart" after a session ends keeps the history, and keeps having none. Picking a preset in the header or after a session draws a new one.
 - **Hidden URL parameter:** `?xenon=off` starts every preset without xenon, the power presets too, and `?xenon=80,6` fixes the history at 80 % and 6 hours. Off is about the start only: xenon then builds up as normal. It takes 0 to 100 % and any hours, also outside the drawn range, as it is for testing: `?xenon=100,0` on cold shutdown gives more decay heat than residual heat removal can take.
+
+## Landing page
+
+Added with [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149), which lifts "no choice of history on the board" of #144. The app opens on it, and no plant time passes before "Start".
+
+- The preset, and for cold shutdown, hot standby and critical the history: **"Surprise me"** (default, the draw), **"Choose"** (power and hours, within the ranges of the draw) or **"No xenon"**, a start without a past. A power preset keeps the steady xenon of its power.
+- `?xenon=` stays. "Surprise me" follows it; it does not fill in the "Choose" fields, as it takes values outside their ranges.
+- Without a session, the address of a page shows the landing page, and "Start" opens that page. The board's keys do nothing there.
+- The preset menu keeps its draw and gets "New session…", which pauses the plant. "Back" returns to the session as it was; only "Start" replaces it.
 
 ## Board
 

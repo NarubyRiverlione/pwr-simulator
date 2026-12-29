@@ -1,0 +1,32 @@
+/* The landing page: one plate in the middle of the window. */
+
+.landing .plate {
+  width: min(40rem, 100%);
+  margin: 4vh auto 0;
+  text-align: center;
+}
+
+.landing h1 {
+  margin: 0;
+}
+
+.landing fieldset {
+  margin: 16px 0;
+  padding: 12px;
+}
+
+.landing fieldset .controls + .controls {
+  margin-top: 16px;
+  gap: 24px;
+}
+
+.landing select {
+  margin-left: 8px;
+  font: inherit;
+}
+
+.landing .start {
+  padding: 8px 40px;
+  font-size: 1.1rem;
+  font-weight: bold;
+}

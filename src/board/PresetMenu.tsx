@@ -1,15 +1,15 @@
 /**
- * The preset button in the header and the dropdown it opens with the offered presets, the current one marked. A choice,
- * Escape or a press outside closes it.
+ * The preset button in the header and the dropdown it opens with the offered presets, the current one marked, and "New
+ * session…" to the landing page. A choice, Escape or a press outside closes it.
  */
 import { useEffect, useRef, useState } from "react"
 import { PRESET_NAMES } from "../engine/index.ts"
 import type { Command, PresetId } from "../engine/index.ts"
 import { OFFERED_PRESETS } from "./offeredPresets.ts"
 
-type Props = { preset: PresetId; send: (command: Command) => void }
+type Props = { preset: PresetId; send: (command: Command) => void; onNewSession?: () => void }
 
-export function PresetMenu({ preset, send }: Props) {
+export function PresetMenu({ preset, send, onNewSession }: Props) {
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -40,6 +40,11 @@ export function PresetMenu({ preset, send }: Props) {
     toggle.current?.focus()
   }
 
+  const newSession = () => {
+    setOpen(false)
+    onNewSession?.()
+  }
+
   return (
     <div className="preset-menu" ref={menu}>
       <button type="button" className="game" ref={toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -59,6 +64,11 @@ export function PresetMenu({ preset, send }: Props) {
               {PRESET_NAMES[id]}
             </button>
           ))}
+          {onNewSession && (
+            <button type="button" className="game" onClick={newSession}>
+              New session…
+            </button>
+          )}
         </fieldset>
       )}
     </div>

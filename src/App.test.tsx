@@ -5,7 +5,11 @@ import type { Draw } from "./drawStart.ts"
 
 // Nothing drawn, so that no test depends on chance
 const clean: Draw = () => ({})
-const app = () => render(<App draw={clean} />)
+const app = (draw: Draw | undefined = clean) => {
+  const rendered = render(<App draw={draw} />)
+  click("Start")
+  return rendered
+}
 const read = (name: string) => screen.getByLabelText(name, { selector: "output" }).textContent
 const logged = () => {
   click("Event log")
@@ -122,7 +126,7 @@ describe("App", () => {
 
   it("opens with a drawn history, on the panel and in the log", () => {
     window.location.hash = "#reactor"
-    render(<App draw={counting()} />)
+    app(counting())
     expect(read("Power before scram")).toBe("50 %")
     expect(read("Hours since scram")).toBe("10 h")
     expect(logged()).toEqual([
@@ -134,7 +138,7 @@ describe("App", () => {
 
   it("draws anew for a preset picked from the menu, also the same one", () => {
     window.location.hash = "#reactor"
-    render(<App draw={counting()} />)
+    app(counting())
     load("Hot standby")
     expect(read("Hours since scram")).toBe("11 h")
     load("Hot standby")
@@ -154,8 +158,160 @@ describe("App", () => {
   ])("follows xenon=%s in the address", (value, power, hours) => {
     window.history.replaceState(null, "", `?xenon=${value}#reactor`)
     render(<App />)
+    click("Start")
+    // Surprise me on the landing page, then a preset from the menu
+    expect(read("Power before scram")).toBe(power)
+    expect(read("Hours since scram")).toBe(hours)
     load("Critical")
     expect(read("Power before scram")).toBe(power)
     expect(read("Hours since scram")).toBe(hours)
+  })
+})
+
+describe("Landing page", () => {
+  beforeEach(() => {
+    window.location.hash = ""
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] })
+  })
+  afterEach(() => {
+    window.history.replaceState(null, "", "/")
+    cleanup()
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  const open = (draw: Draw = counting()) => render(<App draw={draw} />)
+  const button = (name: string) => screen.queryByRole("button", { name })
+  const choose = (name: string, value: string) =>
+    fireEvent.change(screen.getByRole("combobox", { name }), { target: { value } })
+  const offered = (name: string) =>
+    within(screen.getByRole("combobox", { name }))
+      .getAllByRole("option")
+      .map((option) => Number(option.getAttribute("value")))
+  const newSession = () => load("New session…")
+  const page = () => screen.getByRole("heading", { level: 1 }).textContent
+
+  it("opens on the title, the preset, the history and Start, with no board and no Back", () => {
+    open()
+    expect(page()).toBe("PWR Simulator")
+    expect(screen.getAllByRole("button").map((item) => item.textContent)).toEqual([
+      "Cold shutdown",
+      "Hot standby",
+      "Critical",
+      "1 % power",
+      "10 % power",
+      "Surprise me",
+      "Choose",
+      "No xenon",
+      "Start",
+    ])
+    expect(screen.queryByLabelText("Plant time")).toBeNull()
+  })
+
+  it("holds plant time until Start", () => {
+    open()
+    pass(60_000)
+    click("Start")
+    expect(clock()).toBe("00:00:00")
+    pass(1000)
+    expect(clock()).toBe("00:00:01")
+  })
+
+  it("leads to the page of the address after Start, and leaves the keys alone before", () => {
+    window.location.hash = "#reactor"
+    open()
+    for (const key of ["ArrowRight", "PageDown", "3", "Escape"]) fireEvent.keyDown(window, { key })
+    expect(window.location.hash).toBe("#reactor")
+    click("Start")
+    expect(page()).toBe("Reactor")
+  })
+
+  it("starts the chosen preset with a drawn history", () => {
+    window.location.hash = "#reactor"
+    open()
+    click("Hot standby")
+    click("Start")
+    expect(read("Hours since scram")).toBe("10 h")
+    expect(logged()[0]).toBe("00:00:00 Loaded preset: Hot standby")
+  })
+
+  it("starts with the chosen history, within the ranges of the preset", () => {
+    window.location.hash = "#reactor"
+    open()
+    click("Hot standby")
+    click("Choose")
+    expect(offered("Power before scram")).toEqual(Array.from({ length: 71 }, (_, i) => 30 + i))
+    expect(offered("Hours since scram")).toEqual(Array.from({ length: 71 }, (_, i) => 2 + i))
+    choose("Power before scram", "55")
+    choose("Hours since scram", "3")
+    click("Cold shutdown")
+    expect(offered("Hours since scram")).toEqual(Array.from({ length: 61 }, (_, i) => 12 + i))
+    click("Start")
+    expect(read("Power before scram")).toBe("55 %")
+    expect(read("Hours since scram")).toBe("12 h")
+  })
+
+  it("starts without a history with No xenon", () => {
+    window.location.hash = "#reactor"
+    open()
+    click("Critical")
+    click("No xenon")
+    click("Start")
+    expect(read("Power before scram")).toBe("—")
+  })
+
+  it.each(["1 % power", "10 % power"])("offers no history for %s", (preset) => {
+    window.location.hash = "#reactor"
+    open()
+    click("Choose")
+    click(preset)
+    expect(button("Surprise me")).toBeNull()
+    expect(screen.queryByRole("combobox")).toBeNull()
+    click("Start")
+    expect(read("Hours since scram")).toBe("—")
+    expect(logged()[0]).toBe(`00:00:00 Loaded preset: ${preset}`)
+  })
+
+  it("pauses the session under New session…, and Back returns to it as it was", () => {
+    window.location.hash = "#reactor"
+    open()
+    click("Start")
+    click("10×")
+    pass(1000)
+    click("Event log")
+    newSession()
+    expect(page()).toBe("PWR Simulator")
+    for (const key of ["ArrowRight", "PageUp", "1", "Escape"]) fireEvent.keyDown(window, { key })
+    expect(window.location.hash).toBe("#reactor")
+    pass(60_000)
+    click("Critical")
+    click("Back")
+    expect(clock()).toBe("00:00:10")
+    expect(page()).toBe("Reactor")
+    expect(read("Hours since scram")).toBe("10 h")
+    expect(screen.getByRole("button", { name: "10×" }).getAttribute("aria-pressed")).toBe("true")
+    expect(screen.getByRole("complementary")).toBeTruthy()
+    pass(1000)
+    expect(clock()).toBe("00:00:20")
+    fireEvent.keyDown(window, { key: "ArrowRight" })
+    expect(window.location.hash).toBe("#primary")
+  })
+
+  it("replaces the session on Start, keeping the choice made before", () => {
+    window.location.hash = "#reactor"
+    open()
+    click("Hot standby")
+    click("Start")
+    click("10×")
+    pass(1000)
+    click("Event log")
+    newSession()
+    expect(screen.getByRole("button", { name: "Hot standby" }).getAttribute("aria-pressed")).toBe("true")
+    click("Start")
+    expect(clock()).toBe("00:00:00")
+    expect(read("Hours since scram")).toBe("11 h")
+    expect(screen.queryByRole("complementary")).toBeNull()
+    pass(1000)
+    expect(clock()).toBe("00:00:01")
   })
 })

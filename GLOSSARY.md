@@ -220,6 +220,9 @@ The time-stamped record of what happened in a session.
 **Session**:
 One run of the plant, from a preset until the operator leaves or a physical limit is exceeded.
 
+**Landing page**:
+The page the simulator opens on, where a session is started with a preset and a history. It is not a page of the board.
+
 **Critical**:
 The chain reaction sustains itself at a steady power.
 

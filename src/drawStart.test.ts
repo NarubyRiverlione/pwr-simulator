@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createDraw } from "./drawStart.ts"
+import { createDraw, startCommand } from "./drawStart.ts"
 import type { PresetId } from "./engine/index.ts"
 
 const LOWEST = () => 0
@@ -39,4 +39,38 @@ describe("draw of a start", () => {
       })
     },
   )
+})
+
+describe("load of a choice", () => {
+  const choice = { preset: "hot-standby", history: "choose", power: 80, hours: 6 } as const
+
+  it("leaves the history to the draw with surprise", () => {
+    expect(startCommand({ ...choice, history: "surprise" })).toEqual({
+      type: "loadPreset",
+      preset: "hot-standby",
+    })
+  })
+
+  it("carries the chosen history, moved into its ranges", () => {
+    expect(startCommand(choice)).toMatchObject({ history: { power: 80, hours: 6 } })
+    expect(startCommand({ ...choice, preset: "cold-shutdown", power: 5 })).toMatchObject({
+      history: { power: 30, hours: 12 },
+    })
+    expect(startCommand({ ...choice, power: 200, hours: 100 })).toMatchObject({
+      history: { power: 100, hours: 72 },
+    })
+  })
+
+  it("carries no xenon with none", () => {
+    expect(startCommand({ ...choice, history: "none" })).toMatchObject({
+      iodineXenon: { iodine: 0, xenon: 0 },
+    })
+  })
+
+  it.each(["choose", "none"] as const)("carries nothing for a power preset with %s", (history) => {
+    expect(startCommand({ ...choice, preset: "power-10", history })).toEqual({
+      type: "loadPreset",
+      preset: "power-10",
+    })
+  })
 })

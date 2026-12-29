@@ -53,7 +53,12 @@ describe("end of a session", () => {
   it("restarts this preset", () => {
     show(ended)
     fireEvent.click(button("Restart this preset"))
-    expect(send).toHaveBeenCalledExactlyOnceWith({ type: "loadPreset", preset: "hot-standby" })
+    // Without a history it was started with no xenon, which is kept too, so that none is drawn
+    expect(send).toHaveBeenCalledExactlyOnceWith({
+      type: "loadPreset",
+      preset: "hot-standby",
+      iodineXenon: { iodine: 0, xenon: 0 },
+    })
   })
 
   it("keeps the history on a restart", () => {
