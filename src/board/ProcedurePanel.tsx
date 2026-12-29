@@ -5,6 +5,7 @@
  */
 import type { PointerEvent } from "react"
 import { useRef } from "react"
+import { CardTable } from "./CardTable.tsx"
 import { CHAPTERS } from "./procedure.ts"
 import type { ProcedureState } from "./useProcedure.ts"
 
@@ -116,6 +117,15 @@ export function ProcedurePanel({ procedure }: { procedure: ProcedureState }) {
             )
           })}
         </ol>
+        {shown.table && (
+          <>
+            <h4>{shown.table.title}</h4>
+            {shown.table.note.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            <CardTable head={shown.table.head} rows={shown.table.rows} />
+          </>
+        )}
         <Items title="Watch" items={shown.watch} />
         <Items title="End" items={shown.end} />
       </div>

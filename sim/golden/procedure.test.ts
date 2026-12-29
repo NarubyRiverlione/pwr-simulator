@@ -1,10 +1,12 @@
+/// <reference types="vite/client" />
 /**
  * Each chapter of the operating procedure, followed as docs/plant/procedure.md writes it from its preset, with only the
  * actions it names and the board offers. A step is done once its reading shows it worked (ADR 0019).
  */
 import { describe, expect, it } from "vitest"
 import { createEngine, ROD_GROUPS, STEP_SECONDS } from "../../src/engine/index.ts"
-import type { Command, PresetId, Snapshot } from "../../src/engine/index.ts"
+import type { Command, PowerHistory, PresetId, Snapshot } from "../../src/engine/index.ts"
+import { XENON_TABLE } from "../../src/board/procedure.ts"
 
 type Send = (command: Command) => void
 
@@ -14,8 +16,15 @@ type Step = { act?: (s: Snapshot, send: Send) => void; shows: (s: Snapshot) => b
 const HOUR = 3600
 
 // Follows the steps in turn, a look each second of plant time, then keeps the last one until the end state has stood
-function follow(preset: PresetId, steps: readonly Step[], done: (s: Snapshot) => boolean, most: number) {
+function follow(
+  preset: PresetId,
+  steps: readonly Step[],
+  done: (s: Snapshot) => boolean,
+  most: number,
+  history?: PowerHistory,
+) {
   const engine = createEngine(preset)
+  if (history) engine.send({ type: "loadPreset", preset, history })
   const send: Send = (command) => {
     const result = engine.send(command)
     expect(result, JSON.stringify(command)).toEqual({ ok: true })
@@ -88,6 +97,78 @@ const unblocked = (
   ids: readonly ("source-range" | "intermediate-range" | "power-range-low")[],
 ) => ids.filter((id) => s.blockableScrams.includes(id) && !s.blockedScrams.includes(id))
 
+// The table of chapter 2 for a power it prints, read between its rows as the chapter says
+function xenonFigure({ power, hours }: PowerHistory) {
+  const column = XENON_TABLE.head.indexOf(`${power} %`)
+  const rows = XENON_TABLE.rows.map((row) => [Number(row[0]), Number(row[column])] as const)
+  const next = rows.findIndex(([at]) => at >= hours)
+  const [to, high] = rows[next] as readonly [number, number]
+  const [from, low] = rows[next - 1] ?? [to - 1, high]
+  return low + ((high - low) * (hours - from)) / (to - from)
+}
+
+// Chapter 2 as written
+function approach(history?: PowerHistory) {
+  const shutdown = ["SA1", "SA2", "SB1", "SB2", "SC", "SD", "SE"].map((name): Step => {
+    const group = ROD_GROUPS.find((found) => found.name === name)
+    const out = (s: Snapshot) => !!group && s.rods[group.bank][group.group] === 100
+    return {
+      act: (s, send) => {
+        select(s, send, name)
+        lever(s, send, out(s) ? null : "out")
+      },
+      shows: out,
+    }
+  })
+  // The power dips as the rods go in, so the operator does not look back at it
+  let reached = false
+  // "825 ppm less the figure for the hours as they are by then"; with "—" there is nothing to dilute
+  let seconds = 0
+  const target = () =>
+    history ? 825 - xenonFigure({ ...history, hours: history.hours + seconds / HOUR }) : 825
+  const steps: readonly Step[] = [
+    // Looking up sends nothing to the plant
+    { shows: () => true },
+    ...shutdown,
+    {
+      act: (s, send) => {
+        seconds++
+        if (s.boron > target() && !s.injection)
+          send({ type: "startInjection", kind: "dilute", litres: 25_000 })
+        if (s.boron <= target() && s.injection) send({ type: "stopInjection" })
+      },
+      shows: (s) => s.boron < target() + 0.5 && !s.injection,
+    },
+    // The plot is optional and sends nothing to the plant
+    { shows: () => true },
+    {
+      act: (s, send) => {
+        select(s, send, "sequence")
+        lever(s, send, pullTo(s, 40))
+      },
+      shows: (s) => s.reactivity >= 40,
+    },
+    {
+      act: (s, send) => {
+        lever(s, send, null)
+        for (const scram of unblocked(s, ["source-range"])) send({ type: "blockScram", scram, on: true })
+      },
+      shows: (s) => s.blockedScrams.includes("source-range"),
+    },
+    {
+      act: (s, send) => {
+        // It reads 0.0010 % from here
+        reached ||= s.power >= 0.000995
+        if (reached) level(s, send)
+      },
+      shows: (s) => reached && levelled(s),
+    },
+  ]
+  // Against xenon the rods go in now and then as it decays, so only the reactivity has to stand
+  const still = (s: Snapshot) => Math.abs(s.reactivity) <= 10
+  return follow("hot-standby", steps, history ? still : levelled, (history ? 24 : 4) * HOUR, history)
+}
+
 describe("golden: the procedure, chapter by chapter as written", () => {
   it("1. heats up from cold shutdown to hot standby", { timeout: 600_000 }, () => {
     const steps: readonly Step[] = [
@@ -156,51 +237,27 @@ describe("golden: the procedure, chapter by chapter as written", () => {
   })
 
   it("2. approaches critical from hot standby", { timeout: 120_000 }, () => {
-    const shutdown = ["SA1", "SA2", "SB1", "SB2", "SC", "SD", "SE"].map((name): Step => {
-      const group = ROD_GROUPS.find((found) => found.name === name)
-      const out = (s: Snapshot) => !!group && s.rods[group.bank][group.group] === 100
-      return {
-        act: (s, send) => {
-          select(s, send, name)
-          lever(s, send, out(s) ? null : "out")
-        },
-        shows: out,
-      }
-    })
-    // The power dips as the rods go in, so the operator does not look back at it
-    let reached = false
-    const steps: readonly Step[] = [
-      ...shutdown,
-      {
-        act: (s, send) => {
-          select(s, send, "sequence")
-          lever(s, send, pullTo(s, 40))
-        },
-        shows: (s) => s.reactivity >= 40,
-      },
-      {
-        act: (s, send) => {
-          lever(s, send, null)
-          for (const scram of unblocked(s, ["source-range"])) send({ type: "blockScram", scram, on: true })
-        },
-        shows: (s) => s.blockedScrams.includes("source-range"),
-      },
-      {
-        act: (s, send) => {
-          // It reads 0.0010 % from here
-          reached ||= s.power >= 0.000995
-          if (reached) level(s, send)
-        },
-        shows: (s) => reached && levelled(s),
-      },
-    ]
-    const { final, troubles } = follow("hot-standby", steps, levelled, 4 * HOUR)
+    const { final, troubles } = approach()
     expect(troubles).toEqual([])
+    expect(final.boron).toBeCloseTo(825, 0)
     expect(final.power).toBeCloseTo(0.001, 3)
     expect(final.blockedScrams).toEqual(["source-range"])
     expect(all(final.rods.A, 100) && all(final.rods.D, 0)).toBe(true)
     expect(Math.abs((final.rods.B[0] as number) - 87)).toBeLessThan(2)
     expect(Math.abs((final.rods.C[0] as number) - 31)).toBeLessThan(2)
+  })
+
+  it("2. approaches critical against a high xenon peak", { timeout: 300_000 }, () => {
+    const { final, troubles } = approach({ power: 100, hours: 8 })
+    // The warning the chapter says to expect, and nothing else
+    expect(troubles).toEqual(["Alarm: Cold shutdown margin low"])
+    // Diluted less than the 395 ppm of the peak, as the xenon has decayed meanwhile
+    expect(Math.abs(final.boron - 450)).toBeLessThan(10)
+    // So the rods stand near their place without xenon
+    expect(final.rods.B[0]).toBeGreaterThan(50)
+    expect(final.power).toBeCloseTo(0.001, 3)
+    expect(final.blockedScrams).toEqual(["source-range"])
+    expect(Math.abs(final.reactivity)).toBeLessThanOrEqual(10)
   })
 
   it("3. raises from critical to 1 %", { timeout: 120_000 }, () => {

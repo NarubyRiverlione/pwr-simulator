@@ -112,8 +112,8 @@ describe("Reference cards", () => {
       .queryAllByRole("button", { name: /^Reference card:/ })
       .map((found) => found.closest("section")?.querySelector("h2")?.textContent)
 
-  it("has a button on the protections, neutrons, boron control and room on the bypass only", () => {
-    expect(subpanels()).toEqual(["Protections", "Neutrons", "Boron control"])
+  it("has a button on the protections, neutrons, history, boron control and room on the bypass only", () => {
+    expect(subpanels()).toEqual(["Protections", "Neutrons", "Power history", "Boron control"])
     goTo("#steam-generation")
     expect(subpanels()).toEqual(["Room on the bypass"])
     goTo("#primary")

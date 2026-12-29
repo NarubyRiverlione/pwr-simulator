@@ -5,8 +5,9 @@
 import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
 import type { Page } from "./pages.ts"
+import { XENON_TABLE } from "./procedure.ts"
 
-export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "scram-limits" | "inverse-m"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "scram-limits" | "inverse-m" | "xenon"
 
 type Card = { page: Page; title: string; name: string; content: ReactNode }
 
@@ -138,12 +139,27 @@ const INVERSE_M = (
   </>
 )
 
+const XENON = (
+  <>
+    {XENON_TABLE.note.map((text) => (
+      <p key={text}>{text}</p>
+    ))}
+    <CardTable head={XENON_TABLE.head} rows={XENON_TABLE.rows} />
+  </>
+)
+
 export const CARDS: Readonly<Record<CardId, Card>> = {
   "inverse-m": {
     page: "reactor",
     title: "1/M plot",
     name: "Reference card: 1/M plot",
     content: INVERSE_M,
+  },
+  xenon: {
+    page: "reactor",
+    title: XENON_TABLE.title,
+    name: "Reference card: xenon after a scram",
+    content: XENON,
   },
   "scram-limits": {
     page: "reactor",

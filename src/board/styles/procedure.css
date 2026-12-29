@@ -88,6 +88,18 @@
   color: #1d4d1d;
 }
 
+.procedure table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+
+.procedure :is(th, td) {
+  padding: 0 4px;
+  border: 1px solid #8a8a8a;
+  text-align: right;
+}
+
 .procedure li.ticked span {
   color: #666;
   text-decoration: line-through;

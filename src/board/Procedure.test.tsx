@@ -14,7 +14,7 @@ import { LIMITS, steamGeneratorLevelHigh } from "../engine/protection/limits.ts"
 import { SCRAMS } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalPower } from "../engine/rhr.ts"
 import { Board } from "./Board.tsx"
-import { CHAPTER_PRESETS, CHAPTERS } from "./procedure.ts"
+import { CHAPTER_PRESETS, CHAPTERS, XENON_TABLE } from "./procedure.ts"
 
 const send = vi.fn()
 const snapshot = createEngine().snapshot()
@@ -101,6 +101,54 @@ describe("the text of the procedure", () => {
       `bank C about ${Math.floor(critical.rods.C[0] as number)} %`,
       `Intermediate range about ${critical.power.toFixed(4)} %`,
     ])
+  })
+
+  // ppm: what the xenon of a history takes off the boron that makes the critical preset critical, to the nearest 5
+  const xenonPpm = (power: number, hours: number) => {
+    const engine = createEngine()
+    engine.send({ type: "loadPreset", preset: "critical", history: { power, hours } })
+    return String(5 * Math.round((PRESETS.critical.boron - engine.snapshot().boron) / 5))
+  }
+
+  it("has the xenon of the engine in the table, on the chapter and on its card", () => {
+    const powers = [30, 50, 80, 100]
+    const hours = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 30, 36, 48, 60, 72]
+    const figures = hours.map((after) => [String(after), ...powers.map((power) => xenonPpm(power, after))])
+    expect(XENON_TABLE.head).toEqual(["Hours", ...powers.map((power) => `${power} %`)])
+    expect(XENON_TABLE.rows).toEqual(figures)
+
+    window.location.hash = "#reactor"
+    render(<Board snapshot={snapshot} send={send} />)
+    fireEvent.click(button("Reference card: xenon after a scram"))
+    fireEvent.click(button("Procedure"))
+    fireEvent.click(button("Chapter 2: Approach to critical"))
+    const card = screen.getByRole("dialog", { name: "Reference card: xenon after a scram" })
+    for (const shown of [card, panel() as HTMLElement]) {
+      const rows = [...shown.querySelectorAll("tbody tr")]
+      expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual(figures)
+      for (const text of [
+        'in ppm of boron, the unit of "Boron concentration"',
+        "dilute that much, from 825 to about 585 ppm",
+        "1 ppm is worth about 12 pcm",
+      ])
+        expect(shown.textContent).toContain(text)
+    }
+    cleanup()
+  })
+
+  it("names the buttons of the board in the plot step and the dilution", () => {
+    window.location.hash = "#reactor"
+    render(<Board snapshot={snapshot} send={send} />)
+    contains(
+      2,
+      ["Show plot", "New plot", "Against rod steps", "Take point", "Dilute", "Start", "Stop"].map(
+        (name) => `\\"${name}\\"`,
+      ),
+    )
+    for (const name of ["Show plot", "New plot"]) fireEvent.click(button(name))
+    for (const name of ["Against rod steps", "Take point", "Dilute", "Start", "Stop"]) button(name)
+    screen.getByRole("radio", { name: /^25000 L of water/ })
+    cleanup()
   })
 
   it.each([

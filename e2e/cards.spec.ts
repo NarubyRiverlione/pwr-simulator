@@ -12,6 +12,12 @@ const CARDS = [
   { card: "bypass limit", page: "steam-generation", free: `.plate-column:nth-child(-n+2) :is(${WORKED})` },
   { card: "startup rate", page: "reactor", free: `.rod-control button` },
   { card: "boron dosing", page: "reactor", free: `.rod-control button` },
+  {
+    card: "xenon after a scram",
+    page: "reactor",
+    // Also the boron that the operator dilutes by it
+    free: `.rod-control button, .boron-control button, .boron-readings .lcd, .history-readings .lcd`,
+  },
   { card: "1/M plot", page: "reactor", free: `.plot button, .rod-control button`, shown: "Show plot" },
 ]
 

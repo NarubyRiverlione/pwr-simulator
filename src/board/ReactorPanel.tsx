@@ -27,7 +27,7 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
   const wide = useWideScreen()
   const coolant = <CoolantReadings {...snapshot} />
   const boron = <BoronReadings {...snapshot} />
-  const history = <HistoryReadings {...snapshot} />
+  const history = <HistoryReadings {...snapshot} openCard={openCard} showCard={showCard} />
   return (
     <div className={wide ? "reactor-columns wide" : "reactor-columns"}>
       <div className="side-column left">

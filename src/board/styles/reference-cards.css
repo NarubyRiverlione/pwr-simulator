@@ -64,6 +64,27 @@
   padding-left: 1.4rem;
 }
 
+/* The narrowest plate with a "?": its title keeps clear of the button and the plate takes the width */
+.history-readings > h2 {
+  padding-inline: 1.8rem;
+  white-space: nowrap;
+}
+
+/* Above the power history, over the core display, so that boron, its control and rod control stay free */
+.reference-card.xenon {
+  inset: auto 0 calc(100% + 8px) auto;
+  box-sizing: border-box;
+  width: 22rem;
+}
+
+.reference-card.xenon table {
+  width: 100%;
+}
+
+.reference-card.xenon :is(th, td) {
+  padding-block: 0;
+}
+
 /* Left of boron control, level with its lower edge */
 .reference-card.boron-dosing {
   inset: auto calc(100% + 8px) 0 auto;

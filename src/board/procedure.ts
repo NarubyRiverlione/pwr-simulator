@@ -7,6 +7,13 @@ import type { PresetId } from "../engine/index.ts"
 
 export type Step = { page: string; action: string; check: string }
 
+export type Table = {
+  title: string
+  note: readonly string[]
+  head: readonly string[]
+  rows: readonly (readonly string[])[]
+}
+
 export type Chapter = {
   title: string
   // From what to what
@@ -15,6 +22,7 @@ export type Chapter = {
   steps: readonly Step[]
   watch: readonly string[]
   end: readonly string[]
+  table: Table | null
 }
 
 // The preset each chapter starts from, in the order of the chapters
@@ -39,6 +47,22 @@ function parts(lines: readonly string[], mark: string): [string, string[]][] {
 const items = (lines: readonly string[]) =>
   lines.filter((line) => line.startsWith("- ")).map((line) => line.slice(2))
 
+const cells = (line: string) =>
+  line
+    .split("|")
+    .slice(1, -1)
+    .map((cell) => cell.trim())
+
+// A section with a table: its note, then the head, the rule under it and the rows
+function table(title: string, lines: readonly string[] | undefined): Table | null {
+  if (!lines) return null
+  const [head = [], , ...rows] = lines.filter((line) => line.startsWith("|")).map(cells)
+  const note = lines.filter((line) => line !== "" && !line.startsWith("|"))
+  return { title, note, head, rows }
+}
+
+const XENON_TABLE_TITLE = "Xenon after a scram"
+
 function step(line: string): Step[] {
   const match = /^\d+\. \*\*(.+?):\*\* (.+) → (.+)$/.exec(line)
   if (!match) return []
@@ -56,6 +80,7 @@ function chapter([heading, lines]: [string, string[]]): Chapter {
     steps: section("Steps").flatMap(step),
     watch: items(section("Watch")),
     end: items(section("End")),
+    table: table(XENON_TABLE_TITLE, sections.get(XENON_TABLE_TITLE)),
   }
 }
 
@@ -63,3 +88,6 @@ function chapter([heading, lines]: [string, string[]]): Chapter {
 export const CHAPTERS: readonly Chapter[] = parts(text.split(/\r?\n/), "## ")
   .filter(([heading]) => /^\d+\. /.test(heading))
   .map(chapter)
+
+// Chapter 2 prints it, and so does its reference card
+export const XENON_TABLE = CHAPTERS.find((found) => found.table)?.table as Table
