@@ -14,6 +14,7 @@ import { LIMITS, steamGeneratorLevelHigh } from "../engine/protection/limits.ts"
 import { SCRAMS } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalPower } from "../engine/rhr.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 import { formatIntermediateRange } from "./format.ts"
 import { CHAPTER_PRESETS, CHAPTERS, XENON_TABLE } from "./procedure.ts"
 
@@ -194,16 +195,15 @@ const goTo = (hash: string) =>
     window.dispatchEvent(new HashChangeEvent("hashchange"))
   })
 
-const load = (preset: string) => {
-  fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }))
-  fireEvent.click(screen.getByRole("button", { name: preset }))
-}
+let show: (next: typeof snapshot) => void
+const load = (preset: string) => loadOnBoard(show, snapshot, preset)
 
 describe("the procedure on the board", () => {
   beforeEach(() => {
     window.location.hash = "#reactor"
     send.mockClear()
-    render(<Board snapshot={snapshot} send={send} />)
+    const view = render(<Board snapshot={snapshot} send={send} />)
+    show = (next) => view.rerender(<Board snapshot={next} send={send} />)
   })
   afterEach(cleanup)
 

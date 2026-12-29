@@ -60,7 +60,7 @@ function subscribe(changed: () => void) {
 const isTyped = ({ target }: KeyboardEvent) =>
   target instanceof HTMLInputElement && target.type !== "checkbox"
 
-// A prevented key has been used already, such as Escape on an open menu
+// A prevented key has been used already, such as an arrow on a focused knob
 const isForElsewhere = (event: KeyboardEvent) => event.defaultPrevented || isModified(event) || isTyped(event)
 
 // The page from the address; arrow keys and Page Up/Down move between pages, a digit opens its page, Esc the primary overview

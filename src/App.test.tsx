@@ -1,8 +1,9 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import App from "./App.tsx"
 import type { Draw } from "./drawStart.ts"
 import { EXERCISES } from "./exercises.ts"
+import { useSimulation } from "./useSimulation.ts"
 
 // Nothing drawn, so that no test depends on chance
 const clean: Draw = () => ({})
@@ -25,9 +26,12 @@ function counting(): Draw {
 }
 const clock = () => screen.getByLabelText("Plant time").textContent
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }))
+const backToMain = () => click("Back to main")
+// A new session with this preset, from the landing page
 const load = (preset: string) => {
-  fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }))
+  backToMain()
   click(preset)
+  click("Start")
 }
 const pass = (milliseconds: number) => act(() => vi.advanceTimersByTime(milliseconds))
 
@@ -137,13 +141,23 @@ describe("App", () => {
     expect(screen.queryByText(/xenon/i)).toBeNull()
   })
 
-  it("draws anew for a preset picked from the menu, also the same one", () => {
+  it("draws anew for a preset started from the landing page, also the same one", () => {
     window.location.hash = "#reactor"
     app(counting())
     load("Hot standby")
     expect(read("Hours since scram")).toBe("11 h")
     load("Hot standby")
     expect(read("Hours since scram")).toBe("12 h")
+  })
+
+  // As "Choose another" loads it after a session ends
+  it("draws anew for a preset loaded without a past in a running session", () => {
+    const draw = counting()
+    const { result } = renderHook(() => useSimulation(false, draw))
+    for (const hours of [10, 11]) {
+      act(() => result.current.send({ type: "loadPreset", preset: "hot-standby" }))
+      expect(result.current.snapshot.history?.hours).toBe(hours)
+    }
   })
 
   it("shows no history where none is drawn", () => {
@@ -160,7 +174,7 @@ describe("App", () => {
     window.history.replaceState(null, "", `?xenon=${value}#reactor`)
     render(<App />)
     click("Start")
-    // Surprise me on the landing page, then a preset from the menu
+    // Surprise me on the landing page, then another preset started from it
     expect(read("Power before scram")).toBe(power)
     expect(read("Hours since scram")).toBe(hours)
     load("Critical")
@@ -189,8 +203,19 @@ describe("Landing page", () => {
     within(screen.getByRole("combobox", { name }))
       .getAllByRole("option")
       .map((option) => Number(option.getAttribute("value")))
-  const newSession = () => load("New session…")
   const page = () => screen.getByRole("heading", { level: 1 }).textContent
+
+  it("welcomes under the title", () => {
+    open()
+    for (const paragraph of [
+      "Welcome to the control room of a pressurised water reactor.",
+      "A pressurised water reactor (PWR) is a nuclear reactor where water is under such high pressure that it " +
+        "does not boil in the reactor. Steam is generated via a heat exchanger in the secondary loop.",
+      "The plant is modelled on Sizewell B in the United Kingdom and other public sources. New here? Open the " +
+        "plant guide, or try the first exercise.",
+    ])
+      expect(screen.getByText(paragraph)).toBeTruthy()
+  })
 
   it("opens on the title, the preset, the history, Start and the exercises, with no board and no Back", () => {
     open()
@@ -308,14 +333,14 @@ describe("Landing page", () => {
     expect(logged()[0]).toBe(`00:00:00 Loaded preset: ${preset}`)
   })
 
-  it("pauses the session under New session…, and Back returns to it as it was", () => {
+  it("pauses the session under Back to main, and Back returns to it as it was", () => {
     window.location.hash = "#reactor"
     open()
     click("Start")
     click("10×")
     pass(1000)
     click("Event log")
-    newSession()
+    backToMain()
     expect(page()).toBe("PWR Simulator")
     for (const key of ["ArrowRight", "PageUp", "1", "Escape"]) fireEvent.keyDown(window, { key })
     expect(window.location.hash).toBe("#reactor")
@@ -360,7 +385,7 @@ describe("Landing page", () => {
     click("Start")
     click("10×")
     pass(1000)
-    newSession()
+    backToMain()
     click("Plant guide")
     for (const key of ["ArrowRight", "PageUp", "1", "Escape"]) fireEvent.keyDown(window, { key })
     pass(60_000)
@@ -379,7 +404,7 @@ describe("Landing page", () => {
     click("10×")
     pass(1000)
     click("Event log")
-    newSession()
+    backToMain()
     expect(screen.getByRole("button", { name: "Hot standby" }).getAttribute("aria-pressed")).toBe("true")
     click("Start")
     expect(clock()).toBe("00:00:00")

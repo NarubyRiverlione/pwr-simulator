@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ALARMS, createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 
 const base = createEngine().snapshot()
 const send = vi.fn()
@@ -114,14 +115,18 @@ describe("Annunciator", () => {
   )
 
   it("keeps the panel open on another page, on loading a preset and on a click elsewhere", () => {
-    render(board())
+    const { rerender } = render(board())
     fireEvent.click(button("All"))
     fireEvent.click(document.body)
     window.location.hash = "#primary"
     fireEvent(window, new Event("hashchange"))
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Primary loop")
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(button("Hot standby"))
+    // A preset is loaded from the end of a session, which closes the panel: opened again there
+    const show = (next: Snapshot) => {
+      rerender(board(next))
+      if (next.end) fireEvent.click(button("All"))
+    }
+    loadOnBoard(show, base, "Hot standby")
     expect(sent()).toEqual([{ type: "loadPreset", preset: "hot-standby" }])
     expect(panelOpen()).toBe(true)
   })

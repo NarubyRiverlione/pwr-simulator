@@ -1,7 +1,7 @@
 /**
  * The app: the landing page, where a session is started, and the board of that session. It opens on the landing page,
  * from which the plant guide is read.
- * From "New session…" the board stays behind it as it was, hidden and doing nothing, until "Back" or a new "Start".
+ * From "Back to main" in the header the board stays behind it as it was, hidden and doing nothing, until "Back" or a new "Start".
  */
 import { Activity, useState } from "react"
 import type { ComponentProps } from "react"
@@ -44,7 +44,7 @@ export default function App({ draw }: { draw?: Draw }) {
       )}
       {sessions > 0 && (
         <Activity mode={landing ? "hidden" : "visible"}>
-          <Board key={sessions} snapshot={snapshot} send={send} onNewSession={() => setLanding(true)} />
+          <Board key={sessions} snapshot={snapshot} send={send} onBackToMain={() => setLanding(true)} />
         </Activity>
       )}
     </>

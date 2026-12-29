@@ -140,6 +140,20 @@ test("the 1/M plot takes the room of the core display, its parts side by side", 
   expect(last.y + last.height).toBeLessThanOrEqual(plot.y + plot.height)
 })
 
+test("the landing page is one column, the exercises below the choices", async ({ page }) => {
+  await page.goto("")
+  const title = await box(page.getByRole("heading", { level: 1 }))
+  const presets = await box(page.getByRole("group", { name: "Preset" }))
+  const choices = await box(page.locator(".landing .session"))
+  const exercises = await box(page.getByRole("region", { name: "Exercises" }))
+  expect(title.y + title.height).toBeLessThanOrEqual(presets.y)
+  expect(exercises.y).toBeGreaterThanOrEqual(choices.y + choices.height)
+  expect(exercises.x).toBeCloseTo(choices.x, 0)
+  expect(exercises.width).toBeCloseTo(choices.width, 0)
+  // A comfortable line, also on the big screen
+  expect(choices.width).toBeLessThanOrEqual(680)
+})
+
 for (const exercise of [
   "First start-up",
   "At the xenon peak",
@@ -152,11 +166,26 @@ for (const exercise of [
     await expect(page.getByRole("button", { name: "Start", exact: true })).toBeInViewport({ ratio: 1 })
     const texts = page.getByRole("region", { name: "Exercises" }).getByRole("listitem")
     await expect(texts).toHaveCount(4)
-    for (const text of await texts.all()) await expect(text).toBeInViewport({ ratio: 1 })
+    // In one column (#167) a low window has them below the choices, to be scrolled to
+    const low = (page.viewportSize()?.height ?? 0) < 1080
+    const choices = await box(page.locator(".landing .session"))
+    for (const text of await texts.all()) {
+      expect((await box(text)).y).toBeGreaterThanOrEqual(choices.y + choices.height)
+      if (low) await text.scrollIntoViewIfNeeded()
+      await expect(text).toBeInViewport({ ratio: 1 })
+    }
     const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(across).toBeLessThanOrEqual(0)
   })
 }
+
+test("the landing page of a session keeps Start in view with Choose open and Back", async ({ page }) => {
+  await open(page, "reactor")
+  await page.getByRole("button", { name: "Back to main", exact: true }).click()
+  await page.getByRole("button", { name: "Choose", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Back", exact: true })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeInViewport({ ratio: 1 })
+})
 
 for (const [preset, history] of [
   ["Cold shutdown", "Surprise me"],

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 import { RESET_HOLD_MS } from "./ResetHandle.tsx"
 
 const base = createEngine().snapshot()
@@ -185,10 +186,9 @@ describe("Reactor panel", () => {
   })
 
   it("forgets a picked bank when a preset is loaded", () => {
-    render(<Board snapshot={snapshot} send={send} />)
+    const view = render(<Board snapshot={snapshot} send={send} />)
     fireEvent.click(button("D"))
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(button("Cold shutdown"))
+    loadOnBoard((next) => view.rerender(<Board snapshot={next} send={send} />), snapshot, "Cold shutdown")
     expect([pressed("D"), pressed("B")]).toEqual([false, true])
   })
 

@@ -90,9 +90,9 @@ function PagePanel({ page, snapshot, send, openCard, showCard, plot, loads }: Pa
   )
 }
 
-type BoardProps = { snapshot: Snapshot; send: Send; onNewSession?: () => void }
+type BoardProps = { snapshot: Snapshot; send: Send; onBackToMain?: () => void }
 
-export function Board({ snapshot, send, onNewSession }: BoardProps) {
+export function Board({ snapshot, send, onBackToMain }: BoardProps) {
   const page = usePage()
   const [logOpen, setLogOpen] = useState(false)
   // Counts preset loads, so the reactor panel starts afresh and forgets a half-made selection
@@ -123,7 +123,7 @@ export function Board({ snapshot, send, onNewSession }: BoardProps) {
         toggleLog={() => setLogOpen(!logOpen)}
         procedureOpen={procedure.open}
         toggleProcedure={() => procedure.setOpen(!procedure.open)}
-        onNewSession={onNewSession}
+        onBackToMain={onBackToMain}
       />
       <main>
         <kbd className="page-key" title="Keyboard shortcut of this page">

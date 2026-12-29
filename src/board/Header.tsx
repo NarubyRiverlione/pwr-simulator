@@ -7,7 +7,6 @@ import { Annunciator } from "./Annunciator.tsx"
 import { formatPlantTime } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
-import { PresetMenu } from "./PresetMenu.tsx"
 import { PROCEDURE_BUTTON } from "./ProcedurePanel.tsx"
 import { StatusLcd } from "./StatusLcd.tsx"
 
@@ -25,7 +24,7 @@ type Props = {
   toggleLog: () => void
   procedureOpen: boolean
   toggleProcedure: () => void
-  onNewSession?: (() => void) | undefined
+  onBackToMain?: (() => void) | undefined
 }
 
 export function Header(props: Props) {
@@ -66,11 +65,9 @@ export function Header(props: Props) {
           </button>
         ))}
       </fieldset>
-      <PresetMenu
-        preset={snapshot.preset}
-        send={send}
-        {...(props.onNewSession && { onNewSession: props.onNewSession })}
-      />
+      <button type="button" className="game" onClick={props.onBackToMain}>
+        Back to main
+      </button>
       <div className="side-buttons">
         <button
           type="button"

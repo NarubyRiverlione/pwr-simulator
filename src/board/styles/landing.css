@@ -1,21 +1,23 @@
-/* The landing page: the start of a session and the exercises, side by side in the middle of the window. */
+/* The landing page: the start of a session and the exercises, one column in the middle of the window. */
 
 .landing {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
   gap: 16px;
   padding-top: 4vh;
 }
 
-.landing .session {
+.landing .plate {
   width: min(40rem, 100%);
+}
+
+.landing .session {
   text-align: center;
 }
 
-.landing .exercises {
-  width: min(32rem, 100%);
+.landing p {
+  margin: 8px 0 0;
 }
 
 .exercises ul {
@@ -26,10 +28,6 @@
 
 .exercises li + li {
   margin-top: 16px;
-}
-
-.exercises p {
-  margin: 8px 0 0;
 }
 
 .landing h1 {

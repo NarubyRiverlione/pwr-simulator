@@ -1,4 +1,4 @@
-/* The header on every page, with the status LCD, the preset menu, SCRAM and the annunciator. */
+/* The header on every page, with the status LCD, SCRAM and the annunciator. */
 
 /* Above the end-of-session panel, so the navigation is never covered */
 header {
@@ -24,31 +24,6 @@ header output[aria-label="Plant time"] {
 /* The four pixels of the default margins would push SCRAM off the first row at 1280px */
 header fieldset {
   margin-inline: 0;
-}
-
-.preset-menu {
-  position: relative;
-}
-
-.preset-menu fieldset {
-  position: absolute;
-  z-index: 1;
-  top: 100%;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: max-content;
-  margin: 4px 0 0;
-  border: 2px solid #555;
-  background: #d4d4d4;
-  box-shadow: 0 6px 16px #0006;
-}
-
-/* SCRAM stays on top of the preset dropdown, also when the header wraps */
-header .scram {
-  position: relative;
-  z-index: 2;
 }
 
 header h1 {
@@ -138,7 +113,7 @@ button.scram:active:enabled {
   margin-left: auto;
 }
 
-/* Over the page from the bottom edge of the header, so nothing moves. No z-index: the preset menu stays on top */
+/* Over the page from the bottom edge of the header, so nothing moves */
 .warnings {
   position: absolute;
   top: calc(100% + 2px);

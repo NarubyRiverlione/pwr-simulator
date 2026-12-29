@@ -1,6 +1,6 @@
 /**
- * The landing page (ADR 0018): the preset and the history that a session starts with, and "Start", beside the exercises that
- * fill in that choice (#150). The choice is plain data held outside, so it stays when the page is left. "Plant guide" opens
+ * The landing page (ADR 0018): the preset and the history that a session starts with, and "Start", above the exercises that
+ * fill in that choice (#150). A welcome text stands under the title. The choice is plain data held outside, so it stays when the page is left. "Plant guide" opens
  * the guide. "Back" is there with a session.
  * Its controls are the simulator's and not the plant's.
  */
@@ -120,6 +120,15 @@ export function LandingPage({ choice, onChoice, onStart, onGuide, onBack }: Prop
       <div className="plate session">
         <h1>PWR Simulator</h1>
         <small title="Version and commit of this build">{__BUILD__}</small>
+        <p>Welcome to the control room of a pressurised water reactor.</p>
+        <p>
+          A pressurised water reactor (PWR) is a nuclear reactor where water is under such high pressure that
+          it does not boil in the reactor. Steam is generated via a heat exchanger in the secondary loop.
+        </p>
+        <p>
+          The plant is modelled on Sizewell B in the United Kingdom and other public sources. New here? Open
+          the plant guide, or try the first exercise.
+        </p>
         <fieldset>
           <legend>Preset</legend>
           <div className="controls">

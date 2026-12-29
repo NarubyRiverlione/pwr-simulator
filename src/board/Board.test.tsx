@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 
 const snapshot: Snapshot = {
   ...createEngine().snapshot(),
@@ -37,7 +38,7 @@ describe("Board", () => {
       render(<Board snapshot={snapshot} send={send} />)
       expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
       expect(button("10×").getAttribute("aria-pressed")).toBe("true")
-      expect(button("Preset: Cold shutdown ▾").getAttribute("aria-expanded")).toBe("false")
+      expect(button("Back to main")).toBeTruthy()
       expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
       expect(button("Primary")).toBeTruthy()
       // The commit depends on where the tests run, the version on the milestones
@@ -48,17 +49,23 @@ describe("Board", () => {
   )
 
   it("sends playback speed and preset commands", () => {
-    render(<Board snapshot={snapshot} send={send} />)
+    const view = render(<Board snapshot={snapshot} send={send} />)
     for (const name of ["Pause", "1×", "10×", "60×", "300×"]) fireEvent.click(button(name))
-    for (const name of ["Hot standby", "Critical"]) {
-      fireEvent.click(button("Preset: Cold shutdown ▾"))
-      fireEvent.click(button(name))
-    }
+    const show = (next: Snapshot) => view.rerender(<Board snapshot={next} send={send} />)
+    for (const name of ["Hot standby", "Critical"]) loadOnBoard(show, snapshot, name)
     expect(send.mock.calls.map(([command]) => command)).toEqual([
       ...[0, 1, 10, 60, 300].map((speed) => ({ type: "setSpeed", speed })),
       { type: "loadPreset", preset: "hot-standby" },
       { type: "loadPreset", preset: "critical" },
     ])
+  })
+
+  it("asks for the landing page with Back to main, and sends the plant nothing", () => {
+    const back = vi.fn()
+    render(<Board snapshot={snapshot} send={send} onBackToMain={back} />)
+    fireEvent.click(button("Back to main"))
+    expect(back).toHaveBeenCalledOnce()
+    expect(send).not.toHaveBeenCalled()
   })
 
   it("opens and closes the event log, closed by default", () => {
@@ -136,22 +143,6 @@ describe("Board", () => {
     await press("ArrowRight")
     fireEvent.click(button("Primary"))
     await settle()
-    expect(heading()).toBe("Primary overview")
-  })
-
-  it("only closes the preset menu with Esc, and goes to the overview with the next one", async () => {
-    window.location.hash = "#primary"
-    render(<Board snapshot={snapshot} send={send} />)
-    const toggle = screen.getByRole("button", { name: /^Preset:/ })
-    fireEvent.click(toggle)
-    const inMenu = screen.getByRole("group", { name: "Preset" }).querySelector("button") as HTMLElement
-    inMenu.focus()
-    fireEvent.keyDown(inMenu, { key: "Escape" })
-    await settle()
-    expect(screen.queryByRole("group", { name: "Preset" })).toBeNull()
-    expect(document.activeElement).toBe(toggle)
-    expect(window.location.hash).toBe("#primary")
-    await press("Escape")
     expect(heading()).toBe("Primary overview")
   })
 

@@ -11,10 +11,12 @@ import { SCRAMS } from "../engine/protection/scrams.ts"
 import type { Scram } from "../engine/protection/scrams.ts"
 import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 import { formatIntermediateRange } from "./format.ts"
 
 const snapshot = createEngine().snapshot()
 const send = vi.fn()
+let show: (next: typeof snapshot) => void
 
 const STARTUP = "Reference card: startup rate"
 const BORON = "Reference card: boron dosing"
@@ -109,7 +111,8 @@ describe("Reference cards", () => {
   beforeEach(() => {
     window.location.hash = "#reactor"
     send.mockClear()
-    render(<Board snapshot={snapshot} send={send} />)
+    const view = render(<Board snapshot={snapshot} send={send} />)
+    show = (next) => view.rerender(<Board snapshot={next} send={send} />)
   })
   afterEach(cleanup)
 
@@ -298,15 +301,13 @@ describe("Reference cards", () => {
   it("keeps the bypass card open when a preset is loaded", () => {
     goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
+    loadOnBoard(show, snapshot, "10 % power")
     expect(card(BYPASS)).not.toBeNull()
   })
 
   it("stays open when a preset is loaded", () => {
     fireEvent.click(button(BORON))
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
+    loadOnBoard(show, snapshot, "10 % power")
     expect(card(BORON)).not.toBeNull()
   })
 })
