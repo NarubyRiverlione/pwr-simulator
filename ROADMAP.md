@@ -49,13 +49,13 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#161](https://github.com/NarubyRiverlione/pwr-simulator/issues/161) Turbine page prototype
+Next: [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history
 
 ### M2.7 Landing page and manual
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | needs-triage |  |  | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
+| 1 | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | ready-for-agent |  |  | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
 | 2 | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) |  |
 | 3 | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 | 4 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | needs-triage |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
@@ -119,4 +119,5 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#146](https://github.com/NarubyRiverlione/pwr-simulator/issues/146) Procedure: xenon in the approach to critical, and the cold shutdown margin | M2.6 Xenon |
 | [#147](https://github.com/NarubyRiverlione/pwr-simulator/issues/147) Reference cards "Bypass limit" and "Boron dosing" are too tall at 1280 × 720 | Nice to have |
 | [#148](https://github.com/NarubyRiverlione/pwr-simulator/issues/148) Xenon end cases: the reactor stays workable without xenon and at the peak | M2.6 Xenon |
+| [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps | M2.7 Landing page and manual |
 | [#160](https://github.com/NarubyRiverlione/pwr-simulator/issues/160) Research M3.1: turbine support systems | M3.1 Turbine support systems |
