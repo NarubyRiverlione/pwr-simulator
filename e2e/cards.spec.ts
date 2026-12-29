@@ -21,9 +21,6 @@ const CARDS = [
   { card: "1/M plot", page: "reactor", free: `.plot button, .rod-control button`, shown: "Show plot" },
 ]
 
-// Known faults: at 1280 × 720 these run past the bottom of the window, by 10 to 22 px
-const TOO_HIGH = ["bypass limit on steam-generation", "boron dosing on reactor"]
-
 // Shown first: a button that brings up the view the card belongs to
 async function openCard(page: Page, address: string, card: string, shown?: string) {
   await open(page, address)
@@ -39,8 +36,7 @@ for (const { card, page: address, free, shown } of CARDS) {
     expect(await covered(dialog, free)).toEqual([])
   })
 
-  test(`the ${card} card on ${address} is whole in the window`, async ({ page }, { project }) => {
-    test.fail(project.name === "1280" && TOO_HIGH.includes(`${card} on ${address}`), "known: too high")
+  test(`the ${card} card on ${address} is whole in the window`, async ({ page }) => {
     const { x, y, width, height } = await box(await openCard(page, address, card, shown))
     const window = page.viewportSize() as { width: number; height: number }
     expect(x).toBeGreaterThanOrEqual(0)

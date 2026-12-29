@@ -168,3 +168,23 @@
   min-width: 100%;
   margin: 8px 0 0;
 }
+
+/* A 720 px high window: the two cards that would run past it are raised or made more compact */
+@media (max-height: 800px) {
+  /* Raised above the lower edge of boron control, which is itself below the window */
+  .reference-card.boron-dosing {
+    bottom: 44px;
+  }
+
+  /* A little wider, into the margin of the page, and with less space between the lines */
+  .reference-card.bypass-limit {
+    top: -10px;
+    width: calc(100% + 12px);
+    padding: 2px 8px 3px;
+    line-height: 1.1;
+  }
+
+  .reference-card.bypass-limit p {
+    margin-top: 1px;
+  }
+}
