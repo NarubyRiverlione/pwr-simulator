@@ -275,7 +275,7 @@ Good to know:
 
 - The look of the landing page, at 1920 and 1280 px.
 - "Choose" opens at 100 % and 24 hours, picked by the worker. Good defaults?
-- During a session: "New session…" in the preset menu, then "Back". The event log, the procedure and the 1/M plot are as you left them.
+- During a session: "Back to main" in the header, then "Back". The event log, the procedure and the 1/M plot are as you left them.
 
 Good to know:
 
@@ -286,7 +286,6 @@ Good to know:
 ### #150 Exercises on the landing page
 
 - The texts of the four exercises (`src/exercises.ts`): do they read well, and do they give away too little or too much?
-- The landing page in two columns, at 1920 and 1280 px.
 - Play the exercises on the board: nobody has done that yet.
 
 Good to know:
@@ -295,7 +294,6 @@ Good to know:
 - That run does not cover the shutdown at the end of the exercise. The other three exercises have no run of their own.
 - The warning "Cold shutdown margin low" is on from the start of "Critical at the peak", as its boron is low.
 - An exercise is marked as chosen whenever the fields match it, also when they were set by hand.
-- In a window narrower than about 1200 px the exercises come below "Start".
 
 ### #151 Plant guide in the app
 
@@ -307,6 +305,15 @@ Good to know:
 - A test compares the figures of the text with the engine. It does not cover the four steam generators, which the engine has as one, or what the text says without a figure, such as "climbs slowly" and "a few percent" of decay heat.
 - The test on "about an hour" for the vacuum is loose: it accepts half an hour to an hour and a half.
 - The app shows headings, paragraphs and bold text. A list, table or link in `docs/plant/guide.md` makes a test fail, until the app can show it.
+
+### #167 "Back to main" and the welcome text
+
+- The landing page in one column with the welcome text, and the place of "Back to main" in the header.
+
+Good to know:
+
+- At 1280 × 720 only the first exercises are in view; the others need scrolling. The layout test of #150 now scrolls to them on a low window. At 1920 × 1080 all four must still be in view.
+- The header no longer names the loaded preset. The event log has it.
 
 ## Not tested yet
 
