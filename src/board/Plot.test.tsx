@@ -87,7 +87,11 @@ describe("1/M plot", () => {
       ["D", "0 %"],
     ])
 
+    const marked = () => Array.from(document.querySelectorAll(".point"), (p) => p.classList.contains("last"))
+    expect(marked()).toEqual([false, true])
+
     press("Remove last")
+    expect(marked()).toEqual([true])
     expect(titles()).toHaveLength(1)
     expect(read("Predicted critical")).toBe("—")
     expect(document.querySelector(".prediction")).toBeNull()

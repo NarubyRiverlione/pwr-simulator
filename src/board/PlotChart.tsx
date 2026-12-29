@@ -98,7 +98,13 @@ export function PlotChart(props: Props) {
         {points.map((point, index) => {
           const value = values[index] as number
           return (
-            <circle key={index} className="point" cx={x(point.x)} cy={y(value)} r={4}>
+            <circle
+              key={index}
+              className={index === points.length - 1 ? "point last" : "point"}
+              cx={x(point.x)}
+              cy={y(value)}
+              r={index === points.length - 1 ? 6 : 4}
+            >
               <title>{`${Math.round(point.x)} ${AXIS_UNITS[axis]}, 1/M ${value.toFixed(3)}`}</title>
             </circle>
           )

@@ -116,3 +116,8 @@
   stroke: #222;
   stroke-width: 2;
 }
+
+/* The point taken last, which Remove last takes away */
+.plot-chart .point.last {
+  fill: #5ee06a;
+}
