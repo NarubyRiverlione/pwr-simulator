@@ -215,6 +215,17 @@ Good to know:
 - SC, SD and SE are listed by hand in `src/engine/rods/banks.ts` as the banks with a single group. A change of `CLUSTERS` has to follow there.
 - In the tests only types changed. No recorded run changed.
 
+### #137 CRAP scores of 6 or less
+
+- The page "Reactor" at 1920 and 1280 px: change the width past the switch between the two layouts, and show and hide the 1/M plot. The layout tests pass, but nobody looked at it.
+
+Good to know:
+
+- All 17 methods, and what is split off from them, score 6 or less. No method in `src/` scores above 6 now, and none is N/A.
+- Behaviour is the same: no existing test and no recorded run changed. The scenario `heat-up` takes as long as before, about 7.6 s.
+- New is a test for the branch of the bypass controller that had none.
+- The CRAP tool gives N/A for a short arrow function whose expression is on its own line. A `{ return … }` body solves that.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
