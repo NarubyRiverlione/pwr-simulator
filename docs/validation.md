@@ -11,8 +11,30 @@ What the owner still has to check or decide about finished work. The tickets the
 The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
+- **Q160.1** Sealing from cold? Recommended: main steam only, no auxiliary steam supply. It moves the vacuum step of ADR 0014, and the recorded runs with a heat-up are recorded anew.
+- **Q160.2** From which steam pressure do the seals work? Recommended: 8 bar (A).
+- **Q160.3** Air leak with open glands? Recommended: 1.5 kg/s (A).
+- **Q160.4** Does jacking oil get its own switch? Recommended: yes.
+- **Q160.5** Standby and emergency oil pumps? Recommended: OFF and ON in M3.1, a standby position in M3.2, no DC pump.
+- **Q160.6** Rotor bow and time on turning gear? Recommended: neither.
+- **Q160.7** Interlocks as protections, or only in the procedure? Recommended: protections.
+- **Q160.8** Where on the board? Recommended: a new page "Turbine", with the turbine placeholders moved to it.
+- **Q160.9** Start state of the hot presets? Recommended: ready to roll.
+- **Q160.10** Gland steam in the water and heat balance? Recommended: no.
 
 ## To check per ticket
+
+### #160 Research M3.1: turbine support systems
+
+- [The research](research/turbine-support-systems.md): answer Q160.1 to Q160.10. They go into the M3.1 ADR.
+- The leak of 1.5 kg/s is chosen for its effect. An EPRI guide suggests less, which would leave about 57 mbar and make gland steam pointless.
+
+Good to know:
+
+- No complete set of values of a 3000 rpm unit was found. Turning gear speed and oil pressures are (A), and the lift oil figure for 3000 rpm was seen only as a search extract.
+- The board layout was not tried in a browser.
+- The trip setpoints for M3.2 are in sections 5.8 and 11.3 of the Westinghouse manual, to be downloaded by hand.
+- Nothing was found on the auxiliary or gland steam of Sizewell B.
 
 ### #141 Xenon decisions and M2.6 tickets
 
