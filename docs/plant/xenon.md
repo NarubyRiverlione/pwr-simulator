@@ -51,10 +51,10 @@ The steps on the axis are not even: they are 4 hours up to 24 hours, and longer 
 
 | Power before | At the scram | Peak, and when       | Back at the value of the scram |
 | ------------ | ------------ | -------------------- | ------------------------------ |
-| 100 %        | 2850 pcm     | 5150 pcm after 8 h   | after 26 h                     |
-| 80 %         | 2700 pcm     | 4350 pcm after 8 h   | after 23 h                     |
-| 50 %         | 2330 pcm     | 3100 pcm after 6.5 h | after 18 h                     |
-| 30 %         | 1880 pcm     | 2170 pcm after 5 h   | after 13 h                     |
+| 100 %        | 2850 pcm     | 5150 pcm after 8 h   | after 25 h                     |
+| 80 %         | 2700 pcm     | 4350 pcm after 8 h   | after 22 h                     |
+| 50 %         | 2330 pcm     | 3100 pcm after 6.5 h | after 17 h                     |
+| 30 %         | 1880 pcm     | 2170 pcm after 5 h   | after 12 h                     |
 | 10 %         | 950 pcm      | 970 pcm after 2 h    | after 5 h                      |
 
 The higher the power was, the higher the peak: there is more iodine in store.

@@ -91,7 +91,7 @@ Recommended:
 - **The draw is made outside the engine**, which gets the iodine and xenon as part of the start state. The engine stays without randomness (ADR 0001), and the scenarios start clean by default.
 - **The board shows the history**, for example "Scram 6 h ago, after a long run at 80 %", and never the xenon itself.
 
-Open, for the owner:
+The questions below were answered on 29 December 2026 in [ADR 0018](../adr/0018-xenon-and-a-random-power-history.md), which goes before the recommendations here.
 
 1. **Which presets get a random history?** Recommended: hot standby and critical. Cold shutdown takes hours to heat up, so give it a longer time since the scram. The power presets get the steady xenon of their power.
 2. **Does decay heat follow the same history?** Recommended: yes, or the board contradicts itself. The presets start without it below power.

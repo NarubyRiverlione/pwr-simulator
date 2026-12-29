@@ -292,6 +292,13 @@ The preset at working temperature and pressure with all rods in.
 **Power preset**:
 A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The board does not offer 100 % until the turbine is built.
 
+**Power history**:
+The power the reactor ran at before a preset was loaded, and the time since its scram. Iodine, xenon and decay heat follow from it.
+_Avoid_: xenon challenge
+
+**Shutdown margin**:
+How far subcritical the core is, or would be, with all rods in. The cold shutdown margin is for a cold core without xenon.
+
 ### Board
 
 **Panel**:

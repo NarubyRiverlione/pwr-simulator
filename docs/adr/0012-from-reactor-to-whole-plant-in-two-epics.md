@@ -27,7 +27,7 @@ Each milestone leaves a working simulator and includes its own part of the board
   _Done when_ the loop runs unattended in automatic, and losing the only running feed pump ends in a scram. _Done_ on 28 December 2026; the scenarios `hold-presets`, `raise-on-level-control` and `feed-pump-lost` show it.
 - **M2.5, complete run:** cold shutdown to about 30 % on the bypass and back down, as a golden scenario, with the presets, overview and documents brought up to date.
   _Done when_ the owner has done that run on the board.
-- **M2.6, xenon** ([research](../research/xenon.md)): iodine and xenon in the core, and a session that starts with a random history, so that every start-up is different. A hidden URL parameter gives a start without xenon, for tests that can be repeated. The 1/M plot (#58) comes along, as the critical position is no longer known beforehand.
+- **M2.6, xenon** ([ADR 0018](0018-xenon-and-a-random-power-history.md), [research](../research/xenon.md)): iodine and xenon in the core, and a session that starts with a random history, so that every start-up is different. A hidden URL parameter gives a start without xenon, for tests that can be repeated. The 1/M plot (#58) comes along, as the critical position is no longer known beforehand.
   _Done when_ the operator can bring the reactor critical and hold its power after a random history, and the published steady values and peaks come out of the engine within 10 %.
 
 Xenon came after the epics at first. On 28 December 2026 the owner moved it here: it gives the operator work that the plant now lacks, and needs no turbine. It is part of the reactor, but gets a number after M2.5 so that the version goes up with it ([ADR 0017](0017-version-number-follows-the-milestones.md)).

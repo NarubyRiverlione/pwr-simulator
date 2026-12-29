@@ -20,9 +20,17 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q131.1** A low level puts the flow of the start-up feed pump back to automatic also for a pump started from STANDBY that the operator then took to manual. ADR 0016 names this for ON only. Keep it?
 - **Q131.2** There is no hysteresis at 11.5 %: a level hovering there puts a manual flow back to automatic at each new drop. Keep it?
 - **M2.5** During the complete run: is there too much sitting and waiting? If so, which controls should start in manual instead of automatic: the steam generator level, the bypass, the deaerator, the pressurizer pressure? Epic 3 is by hand from the start (ADR 0012).
-- **M2.6** ([#141](https://github.com/NarubyRiverlione/pwr-simulator/issues/141)) The six questions on the random history at the start, in section 6 of the [xenon research](research/xenon.md).
 
 ## To check per ticket
+
+### #141 Xenon decisions and M2.6 tickets
+
+- [ADR 0018](adr/0018-xenon-and-a-random-power-history.md) says what you decided. It has about 680 ppm and 615 ppm (critical cold) where the round of questions said 685 and 610.
+
+Good to know:
+
+- The 1000 pcm of the cold shutdown margin is assumed (A): no source was checked.
+- #144 ignores a value of `?xenon` that cannot be read. This was not asked.
 
 ### #75 Free steam pressure, held by the bypass valve
 
