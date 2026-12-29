@@ -49,15 +49,15 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history
+Next: [#161](https://github.com/NarubyRiverlione/pwr-simulator/issues/161) Turbine page prototype
 
 ### M2.7 Landing page and manual
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | ready-for-agent |  |  | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
+| 1 | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | ready-for-agent | NarubyRiverlione |  | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
 | 2 | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | ready-for-agent |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) |  |
-| 3 | [#166](https://github.com/NarubyRiverlione/pwr-simulator/issues/166) Plant guide: the text for new players | ready-for-agent |  |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
+| 3 | [#166](https://github.com/NarubyRiverlione/pwr-simulator/issues/166) Plant guide: the text for new players | ready-for-agent | NarubyRiverlione |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
 | 4 | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | ready-for-agent |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) [#166](https://github.com/NarubyRiverlione/pwr-simulator/issues/166) | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 | 5 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | ready-for-agent |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
 
