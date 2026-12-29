@@ -12,6 +12,8 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **Q144.1** `?xenon=` takes 0 to 100 % and any hours from 0, wider than the drawn range. A value such as `100,0` on cold shutdown gives more decay heat than residual heat removal can take. Keep it, or limit it to the drawn range?
+- **Q146.1** The end of chapter 3 says a steam flow of about 17 kg/s. Eight hours after a scram from 100 % decay heat makes it about 25 kg/s. A line under Watch says so and the figure stayed. Good enough?
+- **Q146.2** The long xenon tests in `src/engine/core/xenon.test.ts` take 24 to 29 s of their 30 s on devbox-02, so `pnpm test` fails there unless it runs with `--maxWorkers=2`. A ticket to make them faster?
 
 ## To check per ticket
 
@@ -174,6 +176,20 @@ Good to know:
 - Diluting with all rods in, it comes at 681.8 ppm, 36 minutes before "Neutron level rising while shut down" at 647.7 ppm. The edge scenario `dilution-rods-in` expects it, with the approval of the owner.
 - `README.md` lists no warnings, so it did not change. No recorded run changed.
 - CRAP above 6: `feedCommand` 12, from before this ticket.
+
+### #146 Procedure with xenon
+
+- Read chapter 2 "Approach to critical" as an operator, above all step 3: the dilution stops at the figure for the hours as they are by then, not those at the start. Stopping at the figure of the start (395 ppm) ended with the rods fully in and a scram on low steam generator level after 15 hours.
+- The new lines under Watch in the chapters 3 to 5.
+- The card "Xenon after a scram", opened by the "?" of the plate "Power history", over the core display.
+
+Good to know:
+
+- Followed as written from hot standby with 100 %, 8 hours, chapter 2 reaches critical at about 450 ppm, with bank B about 80 % and bank C about 24 % out. Only "Cold shutdown margin low" comes on, as the text says. The dilution takes about 7 hours of plant time.
+- The chapter and the card read the same table from `docs/plant/procedure.md`. A test compares every figure with the engine.
+- The example of 240 ppm (825 to 585) is that of the ticket. The table has 250 ppm for 100 % at 0 hours.
+- While the xenon still rises, for example 2 hours after a scram, step 2 of chapter 3 needs OUT to +40 pcm again. The text says so, but no kept test follows chapter 3 with a history.
+- CRAP above 6: `ReactorPanel` 12.
 
 ## Not tested yet
 
