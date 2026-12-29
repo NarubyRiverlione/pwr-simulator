@@ -77,7 +77,7 @@ Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warni
 | 11 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | needs-triage |  |  |  |
 | 12 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
 | 13 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
-| 14 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | ready-for-agent |  |  | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) |
+| 14 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | ready-for-agent | NarubyRiverlione |  | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) |
 | 15 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | needs-triage |  |  |  |
 | 16 | [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) Research: does reject go back to the condensate storage tank, or is it discarded? | needs-triage |  |  |  |
 | 17 | [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron | ready-for-human |  |  |  |
