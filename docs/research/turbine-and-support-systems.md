@@ -136,7 +136,7 @@ By the owner on 29 December 2026:
 
 ## Open for M3.1
 
-- **Sealing from cold:** our plant has no auxiliary boiler. Either the vacuum waits for steam from the steam generators, or a simple auxiliary steam supply is added. This touches [ADR 0014](../adr/0014-condenser-vacuum-and-hotwell.md).
+- **Sealing from cold:** our plant has no auxiliary boiler. Either the vacuum waits for steam from the steam generators, or a simple auxiliary steam supply is added. This touches [ADR 0014](../adr/0014-condenser-vacuum-and-hotwell.md). Researched in [turbine-support-systems.md](turbine-support-systems.md), with the values, interlocks, board and presets of M3.1.
 
 ## Sources
 
