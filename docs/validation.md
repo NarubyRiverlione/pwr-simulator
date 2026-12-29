@@ -238,6 +238,16 @@ Good to know:
 - New is a test for the branch of the bypass controller that had none.
 - The CRAP tool gives N/A for a short arrow function whose expression is on its own line. A `{ return … }` body solves that.
 
+### #113 Warning "RHR on, no heat-up"
+
+- On the board: start the four coolant pumps from cold shutdown with RHR on, and the warning comes on with the fourth. In a cooldown, take RHR into service with the four pumps running: no warning, and the playback speed stays as it is.
+
+Good to know:
+
+- The two accepted edge cases are in ADR 0007, each with a test.
+- The order of the two actions counts also while paused.
+- `cool-down` and `relief-cool-down` no longer expect the warning. No recorded run changed.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
