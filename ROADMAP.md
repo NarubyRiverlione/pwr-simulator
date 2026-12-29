@@ -23,8 +23,8 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M2.2 Condenser and hotwell](https://github.com/NarubyRiverlione/pwr-simulator/milestone/5) | ✔ done | 13/13 |  |
 | [M2.3 Condensate and feedwater pumps](https://github.com/NarubyRiverlione/pwr-simulator/milestone/6) | ✔ done | 8/8 |  |
 | [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ✔ done | 9/9 |  |
-| [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | ◐ tickets closed: close the milestone or draft more ← next | 2/2 |  |
-| [M2.6 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | ◐ in progress | 2/6 | [#143](https://github.com/NarubyRiverlione/pwr-simulator/issues/143) [#144](https://github.com/NarubyRiverlione/pwr-simulator/issues/144) [#145](https://github.com/NarubyRiverlione/pwr-simulator/issues/145) [#146](https://github.com/NarubyRiverlione/pwr-simulator/issues/146) |
+| [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | ✔ done | 2/2 |  |
+| [M2.6 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | ◐ in progress ← next | 2/6 | [#143](https://github.com/NarubyRiverlione/pwr-simulator/issues/143) [#144](https://github.com/NarubyRiverlione/pwr-simulator/issues/144) [#145](https://github.com/NarubyRiverlione/pwr-simulator/issues/145) [#146](https://github.com/NarubyRiverlione/pwr-simulator/issues/146) |
 
 ### Epic 3: Turbine and generator
 
