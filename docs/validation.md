@@ -271,6 +271,26 @@ Good to know:
 - Still in %: reactor power, the blocks above 10 % power and the scrams of the power range.
 - Below 1e-10 A it reads 0 A, a decade below the source range block point.
 
+### #166 Plant guide, the text
+
+The ticket stays open until you have read and approved [the text](plant/guide.md). #151 waits for that.
+
+- Does the text read well for a player who has never seen a PWR?
+- Chapter 1 explains the megawatt as "a measure of heat or power each second". That is wrong, as a megawatt is already an amount per second. Proposed: "MW means megawatt, a measure of how much heat is made each second".
+- These general statements have no checked source. Keep, source or cut them:
+  - Pressure and vessel: high pressure keeps the water from boiling, the core sits in a strong steel vessel, bad pressure could overload or break pipes, the safety valves are spring valves, the pressurizer heaters are electric.
+  - Physics: the chain reaction, boron and rods catch neutrons, water slows them, natural circulation, xenon is a gas.
+  - Real plants: the coolant becomes radioactive and the separate loops keep the secondary side clean, the turbine drives a generator, many thin tubes in the steam generators, sea water inside the condenser tubes, a deaerator removes air, the heater is heated with steam.
+  - Too little water in the steam generators is dangerous.
+  - Swell comes from growing steam bubbles. The engine makes the level swell with the load, without bubbles.
+
+Good to know:
+
+- 2433 words: about 400 for each of the chapters 1, 2 and 4, and 57 to 76 for each of the 18 components.
+- The figures were compared with the engine by hand. The test that guards them comes with #151.
+- The guide says that the heat of the high pressure heater is "simply added", as the engine takes no steam for it. The same is true of the deaerator, which the guide does not say.
+- The trip on high steam generator level also stops the start-up feed pump. The guide names only the feed pumps.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
