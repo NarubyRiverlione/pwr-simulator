@@ -248,6 +248,16 @@ Good to know:
 - The order of the two actions counts also while paused.
 - `cool-down` and `relief-cool-down` no longer expect the warning. No recorded run changed.
 
+### #147 Reference cards too tall at 1280 × 720
+
+- At 1280 × 720: the card "Bypass limit" has its lines closer together and is 12 px wider. Does it still read well?
+- At 1280 × 720: the card "Boron dosing" is 44 px higher than the lower edge of its plate. Does it sit well?
+
+Good to know:
+
+- Both cards are whole in the window with 9 to 12 px left below them, also "Bypass limit" with the relief valve in manual. No text was cut and no font made smaller.
+- The new rules count for every window up to 800 px high, also a wide one. At 1920 × 1080 nothing changed.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
