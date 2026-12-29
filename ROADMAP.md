@@ -46,35 +46,47 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 ## Tickets
 
-A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.
+A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
 Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown
 
-| # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |
-| - | ------ | --------- | ------ | -------- | ---------- | -------- |
-| 1 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | Nice to have | ready-for-agent |  |  |  |
-| 2 | [#147](https://github.com/NarubyRiverlione/pwr-simulator/issues/147) Reference cards "Bypass limit" and "Boron dosing" are too tall at 1280 × 720 | Nice to have | ready-for-agent |  |  |  |
-| 3 | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | M2.7 Landing page and manual | needs-triage |  |  | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
-| 4 | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | M2.7 Landing page and manual | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) |  |
-| 5 | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | M2.7 Landing page and manual | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
-| 6 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | M2.7 Landing page and manual | needs-triage |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
-| 7 | [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps | M2.7 Landing page and manual | ready-for-agent |  |  |  |
-| 8 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) Manual: turbine, its support systems and the generator | M3.5 Complete run | needs-triage |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
-| 9 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | Nice to have | needs-triage |  |  |  |
-| 10 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | Nice to have | needs-triage |  |  |  |
-| 11 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | Nice to have | needs-triage |  |  |  |
-| 12 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | Nice to have | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
-| 13 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | Nice to have | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
-| 14 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | Nice to have | ready-for-agent |  |  | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) |
-| 15 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | Nice to have | needs-triage |  |  |  |
-| 16 | [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) Research: does reject go back to the condensate storage tank, or is it discarded? | Nice to have | needs-triage |  |  |  |
-| 17 | [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron | Nice to have | ready-for-human |  |  |  |
-| 18 | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) Bring the last 15 methods to a CRAP score of 6 or less | Nice to have | ready-for-agent |  | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) |  |
-| 19 | [#142](https://github.com/NarubyRiverlione/pwr-simulator/issues/142) Load following: the grid asks for a load | Nice to have | needs-triage |  |  |  |
-| 20 | [#153](https://github.com/NarubyRiverlione/pwr-simulator/issues/153) Reactor panel: the neutron readings on one row on a small screen | Nice to have | ready-for-agent |  |  |  |
-| 21 | [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) Boron calculator: litres of acid or water for a target concentration | Nice to have | needs-triage |  |  |  |
-| 22 | [#155](https://github.com/NarubyRiverlione/pwr-simulator/issues/155) Xenon graph: read the xenon after a scram from a curve on the reactor panel | Nice to have | needs-triage |  |  |  |
-| 23 | [#156](https://github.com/NarubyRiverlione/pwr-simulator/issues/156) Long engine tests run close to their timeout | Nice to have | ready-for-agent |  |  |  |
+### M2.7 Landing page and manual
+
+| # | Ticket | Status | Assignee | Waiting on | Unblocks |
+| - | ------ | ------ | -------- | ---------- | -------- |
+| 3 | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | needs-triage |  |  | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
+| 4 | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) |  |
+| 5 | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
+| 6 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | needs-triage |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
+| 7 | [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps | ready-for-agent |  |  |  |
+
+### M3.5 Complete run
+
+| # | Ticket | Status | Assignee | Waiting on | Unblocks |
+| - | ------ | ------ | -------- | ---------- | -------- |
+| 8 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) Manual: turbine, its support systems and the generator | needs-triage |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
+
+### Nice to have
+
+| # | Ticket | Status | Assignee | Waiting on | Unblocks |
+| - | ------ | ------ | -------- | ---------- | -------- |
+| 1 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | ready-for-agent |  |  |  |
+| 2 | [#147](https://github.com/NarubyRiverlione/pwr-simulator/issues/147) Reference cards "Bypass limit" and "Boron dosing" are too tall at 1280 × 720 | ready-for-agent |  |  |  |
+| 9 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | needs-triage |  |  |  |
+| 10 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | needs-triage |  |  |  |
+| 11 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | needs-triage |  |  |  |
+| 12 | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) Boron recovery: tanks and evaporator | needs-triage |  |  | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) |
+| 13 | [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) Boron recovery page: tanks and evaporator on the board | needs-triage |  | [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) |  |
+| 14 | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) Rod drive: split driveLever | ready-for-agent |  |  | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) |
+| 15 | [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) Residual heat removal isolates itself at high pressure | needs-triage |  |  |  |
+| 16 | [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) Research: does reject go back to the condensate storage tank, or is it discarded? | needs-triage |  |  |  |
+| 17 | [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron | ready-for-human |  |  |  |
+| 18 | [#137](https://github.com/NarubyRiverlione/pwr-simulator/issues/137) Bring the last 15 methods to a CRAP score of 6 or less | ready-for-agent |  | [#70](https://github.com/NarubyRiverlione/pwr-simulator/issues/70) |  |
+| 19 | [#142](https://github.com/NarubyRiverlione/pwr-simulator/issues/142) Load following: the grid asks for a load | needs-triage |  |  |  |
+| 20 | [#153](https://github.com/NarubyRiverlione/pwr-simulator/issues/153) Reactor panel: the neutron readings on one row on a small screen | ready-for-agent |  |  |  |
+| 21 | [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) Boron calculator: litres of acid or water for a target concentration | needs-triage |  |  |  |
+| 22 | [#155](https://github.com/NarubyRiverlione/pwr-simulator/issues/155) Xenon graph: read the xenon after a scram from a curve on the reactor panel | needs-triage |  |  |  |
+| 23 | [#156](https://github.com/NarubyRiverlione/pwr-simulator/issues/156) Long engine tests run close to their timeout | ready-for-agent |  |  |  |
 
 ## Needs validation
 
