@@ -56,7 +56,7 @@ Next: [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landi
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
 | 1 | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) Landing page: start a session with a preset and a chosen or random history | ready-for-agent |  |  | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |
-| 2 | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) |  |
+| 2 | [#150](https://github.com/NarubyRiverlione/pwr-simulator/issues/150) Scenarios to try on the landing page | ready-for-agent |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) |  |
 | 3 | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | needs-triage |  | [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149) | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 | 4 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | needs-triage |  | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) |  |
 
