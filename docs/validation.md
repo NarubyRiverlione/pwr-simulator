@@ -297,6 +297,17 @@ Good to know:
 - An exercise is marked as chosen whenever the fields match it, also when they were set by hand.
 - In a window narrower than about 1200 px the exercises come below "Start".
 
+### #151 Plant guide in the app
+
+- How the guide looks and reads, at 1920 and 1280 px.
+- The place of the button "Plant guide", to the left of "Start".
+
+Good to know:
+
+- A test compares the figures of the text with the engine. It does not cover the four steam generators, which the engine has as one, or what the text says without a figure, such as "climbs slowly" and "a few percent" of decay heat.
+- The test on "about an hour" for the vacuum is loose: it accepts half an hour to an hour and a half.
+- The app shows headings, paragraphs and bold text. A list, table or link in `docs/plant/guide.md` makes a test fail, until the app can show it.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
