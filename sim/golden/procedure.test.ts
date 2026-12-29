@@ -99,10 +99,16 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       },
       {
         act: (s, send) => {
+          if (s.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
+        },
+        shows: (s) => !s.residualHeatRemoval,
+      },
+      {
+        act: (s, send) => {
           const stopped = s.pumps.indexOf(false)
           if (stopped >= 0) send({ type: "switchPump", pump: stopped, on: true })
         },
-        shows: (s) => Math.round(s.flow) === 100,
+        shows: (s) => Math.round(s.flow) === 100 && s.coolantAverage > 50.5,
       },
       {
         act: (s, send) => {
@@ -122,12 +128,6 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       },
       {
         act: (s, send) => {
-          if (s.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
-        },
-        shows: (s) => s.coolantAverage > 50.5,
-      },
-      {
-        act: (s, send) => {
           if (s.startUpFeedSwitch !== "on") send({ type: "switchStartUpFeedPump", position: "on" })
         },
         shows: (s) => s.startUpFeedPump && Math.abs(s.steamGeneratorLevel - 33) < 1,
@@ -140,13 +140,13 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       (s) => s.pressure > 154.5 && Math.abs(s.steamPressure - 76.3) < 0.5,
       20 * HOUR,
     )
-    // The vacuum in about an hour, the deaerator in about 16 minutes, and about 15 hours from RHR off
-    const [, , vacuum = 0, deaerator = 0, rhrOff = 0, , standby = 0] = shown
-    expect(vacuum / HOUR).toBeLessThan(1.3)
+    // The vacuum in about an hour, the deaerator in about 16 minutes, and about 15 hours from the pumps
+    const [, , pumps = 0, vacuum = 0, deaerator = 0, , standby = 0] = shown
+    expect((vacuum - pumps) / HOUR).toBeLessThan(1.3)
     expect((deaerator - vacuum) / 60).toBeLessThan(20)
-    expect((standby - rhrOff) / HOUR).toBeGreaterThan(14)
-    expect((standby - rhrOff) / HOUR).toBeLessThan(15.5)
-    expect(troubles).toEqual(["Alarm: RHR on, no heat-up"])
+    expect((standby - pumps) / HOUR).toBeGreaterThan(14)
+    expect((standby - pumps) / HOUR).toBeLessThan(15.5)
+    expect(troubles).toEqual([])
     expect(Math.round(final.coolantAverage)).toBe(292)
     expect(Math.round(final.pressure)).toBe(155)
     expect(Math.round(final.steamPressure)).toBe(76)

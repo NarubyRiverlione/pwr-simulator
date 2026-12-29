@@ -16,16 +16,16 @@ From Cold shutdown to Hot standby.
 ### Steps
 
 1. **Primary loop:** Check that pressure control is on, and press "Pressure control on" if it is not. → Primary pressure 25 bar or more.
-2. **Primary loop:** Start the four coolant pumps. → Coolant flow rises to 100 %.
-3. **Secondary loop:** Switch the four cooling water pumps ON, then the three vacuum pumps ON. → Condenser pressure falls below 150 mbar, in about an hour.
-4. **Secondary loop:** Switch condensate pump 1 ON and the deaerator heating ON. → Deaerator temperature reaches 105 °C, in about 16 minutes.
-5. **Primary loop:** Press "RHR off". → Coolant average starts to rise.
+2. **Primary loop:** Press "RHR off". → The residual heat removal is out of service.
+3. **Primary loop:** Start the four coolant pumps. → Coolant flow rises to 100 % and the coolant average starts to rise.
+4. **Secondary loop:** Switch the four cooling water pumps ON, then the three vacuum pumps ON. → Condenser pressure falls below 150 mbar, in about an hour.
+5. **Secondary loop:** Switch condensate pump 1 ON and the deaerator heating ON. → Deaerator temperature reaches 105 °C, in about 16 minutes.
 6. **Steam generation:** Switch the start-up feed pump ON and leave its flow in Automatic. → Steam generator level holds at 33 %.
-7. **Primary loop:** Wait, at a high playback speed. → Primary pressure stays at 26 bar up to a coolant average of 177 °C, then rises with it to 155 bar. About 15 hours of plant time from step 5.
+7. **Primary loop:** Wait, at a high playback speed. → Primary pressure stays at 26 bar up to a coolant average of 177 °C, then rises with it to 155 bar. About 15 hours of plant time from step 3.
 
 ### Watch
 
-- "RHR on, no heat-up" comes on with the fourth pump running and RHR in service: RHR takes out up to 30 MW, the four pumps add only 14 MW. Step 5 ends it.
+- "RHR on, no heat-up" comes on with the fourth pump running and RHR in service: RHR takes out up to 30 MW, the four pumps add only 14 MW. That is why RHR goes off in step 2, before the pumps.
 - A coolant pump does not start below 25 bar: switch pressure control on and wait.
 - "Condenser pressure high": switch the vacuum pumps ON. Without vacuum or cooling water the bypass stays shut and the steam leaves through the steam relief valves.
 - "Steam generator level low": the start-up feed pump is off, or its flow is in Manual.
