@@ -52,7 +52,7 @@ The pressurizer is a tall vessel with water below and a **steam bubble** above. 
 
 #### Steam generators
 
-There are four steam generators, shown as one. They move the heat from the coolant to the water of the secondary side. The **steam generator level** says how full they are, in percent. With too little water they cannot take the heat away. Below 11.5 percent the reactor scrams. If they boil nearly dry, the **session**, your run of the plant, ends. Too much water stops the feed of new water.
+There are four steam generators, shown as one. They move the heat from the coolant to the water of the secondary side. The **steam generator level** says how full they are, in percent. Too little water is dangerous. Below 11.5 percent the reactor scrams. If they boil nearly dry, the **session**, your run of the plant, ends. Too much water stops the feed of new water.
 
 #### Residual heat removal
 
@@ -106,11 +106,11 @@ The deaerator is a heated tank between the condensate pumps and the feed pumps. 
 
 #### High pressure heater
 
-This heater warms the feedwater after the feed pumps, just before the steam generators. It uses the heat of steam, so the more steam leaves, the warmer the water, up to 227 °C. It works by itself and follows a little behind. It has no switch. Without it, colder water would enter the steam generators, and more heat would go into warming it.
+This heater warms the feedwater after the feed pumps, just before the steam generators. The more steam leaves, the warmer the water, up to 227 °C. In a real plant its heat comes from steam. Here the heat is simply added. It works by itself, a little behind. It has no switch. Without it, colder water would enter the steam generators, and more heat would go into warming it.
 
 #### Feed pumps
 
-Two large pumps send water from the deaerator to the steam generators. One pump can give about two thirds of the full power flow. Without them the steam generator level falls, and at last the reactor scrams. A **pump trip** is a stop by protection. The feed pumps trip when the steam generator level is too high or the deaerator level too low.
+Two large pumps send water from the deaerator to the steam generators. One pump can give about two thirds of the full power flow. At power, without them the steam generator level falls, and at last the reactor scrams. A **pump trip** is a stop by protection. The feed pumps trip when the steam generator level is too high or the deaerator level too low.
 
 #### Start-up feed pump
 
