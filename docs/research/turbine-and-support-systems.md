@@ -126,11 +126,17 @@ Trips by the trip oil: low lube oil pressure, low vacuum, thrust bearing wear, o
 - **Low vacuum trip** at 250 to 500 mbar in [C1, module 5]. Our bypass shuts at 169 mbar (ADR 0014). With the CANDU value the turbine would run on while the bypass is blocked, so M3.2 needs its own value.
 - **Run-up rate** depends on the metal temperature: cold slow, hot fast. A hot turbine run up slowly is cooled by the steam [C1, module 11]. No rate was given. A cold run-up at a real rate can take an hour or more, which M3.2 has to weigh.
 
-## Open questions
+## Decided
 
-1. **One turbine generator or two?** Proposed: one.
-2. **Turbine model:** efficiency per section with entropy, or an enthalpy table? Proposed: entropy.
-3. **Support systems:** lube oil, turning gear and gland steam, with control oil folded in? Proposed: yes.
+By the owner on 29 December 2026:
+
+1. **One turbine generator.**
+2. **Turbine model:** an efficiency per section, with entropy in the water module.
+3. **Support systems of M3.1:** lube oil, turning gear and gland steam, with control oil folded into the lube oil.
+
+## Open for M3.1
+
+- **Sealing from cold:** our plant has no auxiliary boiler. Either the vacuum waits for steam from the steam generators, or a simple auxiliary steam supply is added. This touches [ADR 0014](../adr/0014-condenser-vacuum-and-hotwell.md).
 
 ## Sources
 
