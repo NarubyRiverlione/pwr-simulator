@@ -1,10 +1,13 @@
 /**
- * The state of the procedure panel: whether it is open, the chapter shown and the steps ticked off. The board holds it,
+ * The state of the procedure panel: whether it is open and where the operator has put it, the chapter shown and the steps ticked off. The board holds it,
  * so it stays when the page changes. A preset load shows its chapter with nothing ticked.
  */
 import { useCallback, useState } from "react"
 import type { PresetId } from "../engine/index.ts"
 import { CHAPTER_PRESETS } from "./procedure.ts"
+
+// The top left corner of the panel in the window, in pixels
+export type Place = { left: number; top: number }
 
 // The last chapter for a preset that none starts from, such as full power
 function chapterOf(preset: PresetId): number {
@@ -14,6 +17,8 @@ function chapterOf(preset: PresetId): number {
 
 export function useProcedure(preset: PresetId) {
   const [open, setOpen] = useState(false)
+  // Where the operator dragged the panel to; until then the style sheet places it
+  const [place, move] = useState<Place | null>(null)
   const [chapter, show] = useState(() => chapterOf(preset))
   // A step is its chapter and number
   const [ticks, setTicks] = useState<ReadonlySet<string>>(new Set())
@@ -28,7 +33,7 @@ export function useProcedure(preset: PresetId) {
     show(chapterOf(next))
     setTicks(new Set())
   }, [])
-  return { open, setOpen, chapter, show, ticks, tick, load }
+  return { open, setOpen, place, move, chapter, show, ticks, tick, load }
 }
 
 export type ProcedureState = ReturnType<typeof useProcedure>

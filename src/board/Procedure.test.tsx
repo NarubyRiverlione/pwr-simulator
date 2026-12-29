@@ -169,6 +169,29 @@ describe("the procedure on the board", () => {
     expect(document.activeElement).toBe(button("Procedure"))
   })
 
+  it("is dragged by its title, stays there and stays inside the window", () => {
+    fireEvent.click(button("Procedure"))
+    // A simulated pointer cannot be captured
+    const handle = () =>
+      Object.assign(panel()?.querySelector("h2") as HTMLElement, { setPointerCapture: () => undefined })
+    const pointer = (type: string, x: number, y: number) =>
+      fireEvent(handle(), new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0 }))
+    // Without a drag the pointer moves nothing
+    pointer("pointermove", 50, 50)
+    expect(panel()?.style.left).toBe("")
+    pointer("pointerdown", 10, 10)
+    pointer("pointermove", 210, 110)
+    pointer("pointerup", 210, 110)
+    pointer("pointermove", 500, 500)
+    expect([panel()?.style.left, panel()?.style.top]).toEqual(["200px", "100px"])
+    fireEvent.click(button("Close procedure"))
+    fireEvent.click(button("Procedure"))
+    expect(panel()?.style.left).toBe("200px")
+    pointer("pointerdown", 200, 100)
+    pointer("pointermove", -500, 5000)
+    expect([panel()?.style.left, panel()?.style.top]).toEqual(["0px", `${window.innerHeight - 200}px`])
+  })
+
   it("shows the parts of a chapter as the file writes them", () => {
     fireEvent.click(button("Procedure"))
     const shown = panel()?.textContent

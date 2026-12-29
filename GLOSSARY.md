@@ -330,7 +330,7 @@ A table the operator can open beside the instruments or controls it is about.
 _Avoid_: Cheatsheet, popup
 
 **Procedure**:
-The operating procedure of the plant, which the operator opens beside the pages and follows step by step: a chapter for each preset the plant can be run on from.
+The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from.
 _Avoid_: Manual, which is a mode of the valves
 
 ### Testing

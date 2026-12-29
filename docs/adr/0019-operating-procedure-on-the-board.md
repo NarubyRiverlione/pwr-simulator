@@ -5,7 +5,7 @@ The reference cards gave only parts of how to run the plant: the heat-up in seve
 ## Decisions
 
 - **The name is "Procedure".** Not "manual", which is a mode of the valves.
-- **It is a column beside the page**, opened by the button in the header, and stays open over page changes. The page gets narrower instead of being covered, so every control stays in reach; at 1280 px some plates wrap and a page scrolls further. A floating panel was rejected: at that width it covers the controls a step needs wherever it lies.
+- **It floats over the page**, opened by the button in the header, and stays open over page changes. The operator drags it by its title onto controls that the step does not need. It was first a column beside the page, which got narrower; the owner changed that on 29 December 2026, as rows of controls wrapped and the page was squeezed.
 - **One place for the text:** `docs/plant/procedure.md`. The board reads that file and shows it as written, so it calculates no physics ([ADR 0001](0001-browser-only-behind-commands-and-snapshots.md)).
 - **Each chapter** has a start, numbered steps, what to watch and an end. It starts from a preset that can be loaded.
 - **Steps are ticked by the operator.** The board does not tick them: it would have to judge the plant. The ticks are forgotten at a preset load, which also shows the chapter of that preset.

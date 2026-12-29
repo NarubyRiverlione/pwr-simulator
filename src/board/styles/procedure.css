@@ -1,30 +1,28 @@
-/* The procedure panel: a column beside the page, which gets narrower, so that it covers no control. */
+/* The procedure panel: floats over the page, so that the page keeps its width; dragged by its title out of the way. */
 
-.workspace.docked {
-  display: flex;
-  align-items: flex-start;
-}
-
-.workspace.docked > main {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Stays in view as the page scrolls, and scrolls by itself. The height leaves room for the header above it */
 .plate.procedure {
-  position: sticky;
-  z-index: 2;
-  top: 8px;
+  /* Paper, so that the open procedure stands out from the grey plates */
+  background: #f3e9d2;
+  position: fixed;
+  z-index: 20;
+  top: 140px;
+  right: 12px;
   display: flex;
-  flex: none;
   flex-direction: column;
   width: 24rem;
-  max-height: calc(100vh - 150px);
-  margin: 8px 12px 12px 0;
+  max-height: 70vh;
+  margin: 0;
+  box-shadow: 0 6px 24px #0009;
   font-size: 0.85rem;
 }
 
-/* A laptop screen: as narrow as leaves the pages their columns */
+.procedure > h2 {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+/* A laptop screen: narrower, so that it covers less */
 @media (width < 1600px) {
   .plate.procedure {
     width: 18.5rem;
@@ -93,30 +91,4 @@
 .procedure li.ticked span {
   color: #666;
   text-decoration: line-through;
-}
-
-/* A narrower page: the note under a valve wraps, with room for two lines so that the knob does not move */
-.docked .plate-columns .note {
-  min-height: 2lh;
-  white-space: normal;
-}
-
-/* The reactor page keeps rod control beside the readings: the middle column gives way, and the core display wraps */
-@media (width < 1600px) {
-  .docked .reactor-columns {
-    flex-wrap: nowrap;
-  }
-
-  .docked .side-column.left {
-    flex: none;
-  }
-
-  .docked .side-column.right {
-    flex: none;
-    width: 19rem;
-  }
-
-  .docked .middle-column {
-    min-width: 0;
-  }
 }

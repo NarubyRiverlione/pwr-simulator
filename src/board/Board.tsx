@@ -52,40 +52,38 @@ export function Board({ snapshot, send }: { snapshot: Snapshot; send: (command: 
         procedureOpen={procedure.open}
         toggleProcedure={() => procedure.setOpen(!procedure.open)}
       />
-      <div className={procedure.open ? "workspace docked" : "workspace"}>
-        <main>
-          <kbd className="page-key" title="Keyboard shortcut of this page">
-            {shortcutOf(page)}
-          </kbd>
-          {snapshot.end && <SessionEndPanel end={snapshot.end} snapshot={snapshot} send={dispatch} />}
-          {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
-          {page === "steam-generation" && (
-            <SteamGenerationPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
-          )}
-          {page === "secondary" && <SecondaryLoopPanel snapshot={snapshot} send={send} />}
-          {page === "primary-overview" && (
-            <div className="plate overview">
-              <PrimaryOverview snapshot={snapshot} />
-            </div>
-          )}
-          {page === "secondary-overview" && (
-            <div className="plate overview">
-              <SecondaryOverview snapshot={snapshot} />
-            </div>
-          )}
-          {page === "reactor" && (
-            <ReactorPanel
-              key={loads}
-              snapshot={snapshot}
-              send={send}
-              openCard={openCard}
-              showCard={showCard}
-              plot={plot}
-            />
-          )}
-        </main>
-        {procedure.open && <ProcedurePanel procedure={procedure} />}
-      </div>
+      <main>
+        <kbd className="page-key" title="Keyboard shortcut of this page">
+          {shortcutOf(page)}
+        </kbd>
+        {snapshot.end && <SessionEndPanel end={snapshot.end} snapshot={snapshot} send={dispatch} />}
+        {page === "primary" && <PrimaryLoopPanel snapshot={snapshot} send={send} />}
+        {page === "steam-generation" && (
+          <SteamGenerationPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+        )}
+        {page === "secondary" && <SecondaryLoopPanel snapshot={snapshot} send={send} />}
+        {page === "primary-overview" && (
+          <div className="plate overview">
+            <PrimaryOverview snapshot={snapshot} />
+          </div>
+        )}
+        {page === "secondary-overview" && (
+          <div className="plate overview">
+            <SecondaryOverview snapshot={snapshot} />
+          </div>
+        )}
+        {page === "reactor" && (
+          <ReactorPanel
+            key={loads}
+            snapshot={snapshot}
+            send={send}
+            openCard={openCard}
+            showCard={showCard}
+            plot={plot}
+          />
+        )}
+      </main>
+      {procedure.open && <ProcedurePanel procedure={procedure} />}
       {logOpen && (
         <aside aria-label="Event log">
           <h2>Event log</h2>

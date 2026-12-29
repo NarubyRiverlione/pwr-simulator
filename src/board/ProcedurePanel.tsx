@@ -1,11 +1,21 @@
 /**
- * The operating procedure, beside the page and open while the operator changes pages: a chapter at a time with its
+ * The operating procedure, floating over the page where the operator drags it by its title, and open while the operator
+ * changes pages: a chapter at a time with its
  * start, steps to tick off, what to watch and how it ends (ADR 0019).
  */
+import type { PointerEvent } from "react"
+import { useRef } from "react"
 import { CHAPTERS } from "./procedure.ts"
 import type { ProcedureState } from "./useProcedure.ts"
 
 export const PROCEDURE_BUTTON = "procedure-toggle"
+
+// How much of the panel stays inside the window, so that it can always be taken back
+const KEPT = 40
+// The height that stays above the lower edge: the title, the chapters and a step
+const KEPT_HEIGHT = 200
+
+const within = (value: number, most: number) => Math.min(Math.max(value, 0), Math.max(most, 0))
 
 function Items({ title, items }: { title: string; items: readonly string[] }) {
   return (
@@ -21,7 +31,9 @@ function Items({ title, items }: { title: string; items: readonly string[] }) {
 }
 
 export function ProcedurePanel({ procedure }: { procedure: ProcedureState }) {
-  const { chapter, show, ticks, tick, setOpen } = procedure
+  const { chapter, show, ticks, tick, setOpen, place, move } = procedure
+  // From the pointer to the corner of the panel, while it is dragged
+  const grip = useRef<{ x: number; y: number } | null>(null)
   const shown = CHAPTERS[chapter]
   if (!shown) return null
 
@@ -31,9 +43,39 @@ export function ProcedurePanel({ procedure }: { procedure: ProcedureState }) {
     document.getElementById(PROCEDURE_BUTTON)?.focus()
   }
 
+  const grab = (event: PointerEvent<HTMLHeadingElement>) => {
+    const panel = event.currentTarget.parentElement?.getBoundingClientRect()
+    if (!panel || event.button !== 0) return
+    event.preventDefault()
+    // Keeps the drag when the pointer outruns the title
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    grip.current = { x: event.clientX - panel.left, y: event.clientY - panel.top }
+  }
+  const drag = ({ clientX, clientY }: PointerEvent) => {
+    if (!grip.current) return
+    move({
+      left: within(clientX - grip.current.x, window.innerWidth - KEPT),
+      top: within(clientY - grip.current.y, window.innerHeight - KEPT_HEIGHT),
+    })
+  }
+  const drop = () => {
+    grip.current = null
+  }
+
   return (
-    <section aria-label="Procedure" className="plate procedure">
-      <h2>Procedure</h2>
+    <section
+      aria-label="Procedure"
+      className="plate procedure"
+      // Shorter the lower it is put, so that its last steps can still be scrolled to
+      style={
+        place
+          ? { ...place, right: "auto", maxHeight: `min(70vh, calc(100vh - ${place.top + 8}px))` }
+          : undefined
+      }
+    >
+      <h2 onPointerDown={grab} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
+        Procedure
+      </h2>
       <button type="button" className="close" aria-label="Close procedure" onClick={close}>
         ✕
       </button>
