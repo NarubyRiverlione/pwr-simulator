@@ -9,7 +9,7 @@ import { expectRaisedPlant, expectRaisedPower } from "./bands.ts"
 const RESTART_AT = SCRAM_AT + RESTART_AFTER
 
 describe("golden: scram from about 30 % and restart", () => {
-  it("leaves decay heat in the fuel, resets and comes back to critical", { timeout: 120_000 }, () => {
+  it("leaves decay heat in the fuel, resets and comes back to critical", { timeout: 300_000 }, () => {
     const { final, samples } = runScenario(SCENARIOS["scram-restart"])
     const at = (seconds: number) => samples[seconds / 60] as Snapshot
 

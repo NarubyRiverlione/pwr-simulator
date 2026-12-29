@@ -35,12 +35,12 @@ In M2.3 the operator holds the level of the steam generators by hand. In M2.4 it
 | Trip | At | What it does | Start again |
 | --- | --- | --- | --- |
 | Steam generator level high | above 69 % | stops both feed pumps and the start-up feed pump, and shuts the feedwater valve | below 60 % (A) |
-| Deaerator level low | below 10 % (A) | stops both feed pumps | from 12 % (A) |
+| Deaerator level low | below 10 % (A) | stops both feed pumps, and shuts the feedwater valve if it is in manual | from 12 % (A) |
 
 - **A tripped pump goes to OFF** and stays there until the operator starts it. The start-up feed pump, if it was on, goes to STANDBY.
-- **A start is refused while the cause stands**, with the reason on the status LCD. There is no separate reset. This changes "can always be switched on" of ADR 0015.
+- **A start is refused while the cause stands**, with the reason on the status LCD; the trip on high level refuses the knob of the feedwater valve too. There is no separate reset. This changes "can always be switched on" of ADR 0015.
 - The valve in manual loses its opening, as the bypass valve does at a shut-off, so that nothing springs back.
-- **New warning "Feed pumps tripped"**, yellow, with its cause. It comes only if one of the three pumps was running, the start-up feed pump included. It stands as long as the cause does, and after that until one of them runs again: else it would go out at 60 %, and at 10 % power the level would fall for about 7.5 minutes without feedwater and without a warning.
+- **New warning "Feed pumps tripped"**, yellow, with its cause. It comes only if one of the three pumps was running, the start-up feed pump included. A trip that stops no running pump it acts on gives none. A second cause while it stands does not change the cause shown, as for a scram. It stands as long as the cause does, and after that until one of them runs again: else it would go out at 60 %, and at 10 % power the level would fall for about 7.5 minutes without feedwater and without a warning.
 - 10 % of the deaerator is about 1.5 minutes at 30 % power.
 
 ## Start of the start-up feed pump
@@ -54,7 +54,8 @@ And then:
 
 - **Its flow goes to automatic**, whatever it was. A knob left at 0 would make the start useless.
 - It does not start while the trip on high level stands, and that trip does not start it.
-- **On ON with its flow in manual**, the low level puts the flow in automatic too, once, as the level drops below 11.5 %. Else ON would protect less than STANDBY. The operator can take it back at once; OFF keeps the pump out.
+- **On ON with its flow in manual**, the low level puts the flow in automatic too, once, as the level drops below 11.5 %. Else ON would protect less than STANDBY. The operator can take it back at once; OFF keeps the pump out. The same holds for a pump that standby started and the operator then took to manual.
+- **There is no hysteresis at 11.5 %:** each new drop below it puts the flow back to automatic.
 - **Feed pumps switched off by hand do not start it at once**, as they are off on purpose in hot standby. The low level does.
 
 ## Presets

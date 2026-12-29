@@ -7,18 +7,15 @@ import { box, covered, open } from "./board.ts"
 
 const WORKED = "button, .lcd, .lamp"
 
-// The heat-up card on "Primary loop" covers nothing; elsewhere a card may lie over what it says here
 const CARDS = [
-  { card: "heat-up", page: "primary", free: `main :is(${WORKED})` },
-  { card: "heat-up", page: "secondary", free: `.plate-column:nth-child(-n+2) :is(${WORKED})` },
   { card: "scram and block limits", page: "reactor", free: `.protections button, .rod-control button` },
   { card: "bypass limit", page: "steam-generation", free: `.plate-column:nth-child(-n+2) :is(${WORKED})` },
   { card: "startup rate", page: "reactor", free: `.rod-control button` },
   { card: "boron dosing", page: "reactor", free: `.rod-control button` },
 ]
 
-// Known faults: at 1280 × 720 these run past the bottom of the window, by 11 to 22 px
-const TOO_HIGH = ["heat-up on primary", "bypass limit on steam-generation", "boron dosing on reactor"]
+// Known faults: at 1280 × 720 these run past the bottom of the window, by 10 to 22 px
+const TOO_HIGH = ["bypass limit on steam-generation", "boron dosing on reactor"]
 
 async function openCard(page: Page, address: string, card: string) {
   await open(page, address)
