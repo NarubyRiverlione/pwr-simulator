@@ -24,6 +24,15 @@ type Grip =
   | { readonly by: "key"; readonly key: string; readonly direction: number; readonly since: number }
   | { readonly by: "pointer"; readonly id: number; readonly from: number; turn: number }
 
+// Which way a key turns the knob; with a modifier the key belongs to the browser
+function keyDirection({ key, altKey, ctrlKey, metaKey }: KeyboardEvent) {
+  if (altKey || ctrlKey || metaKey) return undefined
+  return KEY_DIRECTIONS[key]
+}
+
+// Whether this key is the one that turns the knob
+const holds = (grip: Grip | null, key: string) => grip?.by === "key" && grip.key === key
+
 type Props = {
   label: string
   value: number
@@ -137,13 +146,11 @@ export function Knob(props: Props) {
   }
 
   const keyDown = (event: KeyboardEvent) => {
-    const direction = KEY_DIRECTIONS[event.key]
-    // With a modifier the key belongs to the browser
-    if (direction === undefined || event.altKey || event.ctrlKey || event.metaKey) return
+    const direction = keyDirection(event)
+    if (direction === undefined) return
     // Also keeps the board from changing the page
     event.preventDefault()
-    const held = grip.current
-    if (event.repeat || (held?.by === "key" && held.key === event.key)) return
+    if (event.repeat || holds(grip.current, event.key)) return
     take({ by: "key", key: event.key, direction, since: performance.now() })
     setTurn(direction * keyTurn(0))
     press(direction)
@@ -179,7 +186,7 @@ export function Knob(props: Props) {
         onBlur={release}
         onKeyDown={keyDown}
         onKeyUp={(event: KeyboardEvent) => {
-          if (grip.current?.by === "key" && grip.current.key === event.key) release()
+          if (holds(grip.current, event.key)) release()
         }}
       />
       <span className="turn-knob-label">{label}</span>
