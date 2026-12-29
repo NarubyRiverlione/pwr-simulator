@@ -182,15 +182,26 @@ function isPump(pump: number): boolean {
   return Number.isInteger(pump) && pump >= 0 && pump < PUMP_COUNT
 }
 
+// MW the core gives at rest. After a scram the decay heat is all it gives; else the preset has been at the level that
+// left its decay heat
+const coreAtRest = (start: PlantState) => {
+  return (start.history ? start.decayHeat / 100 : longRunLevel(start.decayHeat / 100)) * FULL_POWER_MW
+}
+
+// kg/s the path that runs gives at rest: the small pump all that is wanted, else the valve where a feed pump runs
+const feedAtRest = (start: PlantState, wanted: number) => {
+  if (start.startUpFeedSwitch === "on") return { bySmallPump: wanted, byValve: 0 }
+  const byValve = start.feedPumps.includes(true) ? Math.min(wanted, FULL_LOAD_STEAM) : 0
+  return { bySmallPump: 0, byValve }
+}
+
 export function createPrimaryLoop(start: PlantState, record?: (text: string) => void) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
   let residualHeatRemoval = start.residualHeatRemoval
   const smallPumpFeeds = start.startUpFeedSwitch === "on"
   // At rest the steam generator is as warm as the coolant, or held at the bypass setpoint with the heat arriving
-  // After a scram the decay heat is all the core gives; else the preset has been at the level that left its decay heat
-  const fromCore =
-    (start.history ? start.decayHeat / 100 : longRunLevel(start.decayHeat / 100)) * FULL_POWER_MW
+  const fromCore = coreAtRest(start)
   const held = atPressure(BYPASS_SETPOINT)
   const boiling = Math.min(start.coolantAverage, held.temperature)
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
@@ -229,8 +240,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   // At rest the path that runs gives the steam that the heat arriving makes, off the steps of its knob, so that the flows
   // are in balance. That is what leaves, but at full load, where the bypass alone cannot take it: there the valve gives the
   // steam of full load, which is what the condensate pumps of that preset pass
-  const bySmallPump = smallPumpFeeds ? wanted : 0
-  const byValve = !smallPumpFeeds && start.feedPumps.includes(true) ? Math.min(wanted, FULL_LOAD_STEAM) : 0
+  const { bySmallPump, byValve } = feedAtRest(start, wanted)
   const startUpFeedPump = createStartUpFeedPump(start.startUpFeedSwitch, record, bySmallPump)
   const feedwaterValve = createFeedwaterValve((byValve / FEEDWATER_VALVE_FLOW) * 100, record)
   let startUpFeedFlow = bySmallPump
@@ -285,6 +295,21 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     return reason
   }
 
+  const stopMainFeed = () => {
+    for (const pump of feedPumps.readout().feedPumps.keys()) feedPumps.switchPump(pump, false)
+    feedwaterValve.shut()
+  }
+
+  // kg/s level control can have of the valve in automatic, with these kg/s the deaerator has
+  const automaticValveRoom = (fed: number) =>
+    feedwaterValve.mode() === "automatic" ? Math.min(FEEDWATER_VALVE_FLOW, feedPumps.capacity(), fed) : 0
+
+  // kg/s level control can have of the start-up feed pump in automatic
+  const automaticPumpRoom = (dt: number) =>
+    startUpFeedPump.mode() === "automatic" && startUpFeedPump.running()
+      ? Math.min(START_UP_FEED_MOST, hotwell.stock(dt))
+      : 0
+
   // Stops what a trip stops, a tripped feed pump until the operator starts it, and starts the pump that stands by
   const protectFeedwater = () => {
     const feeding = feedPumps.capacity() > 0
@@ -292,10 +317,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       { steamGenerator: steamGenerator.level(), deaerator: deaerator.level() },
       { feed: feeding, startUp: startUpFeedPump.running() },
     )
-    if (came.high || came.low) {
-      for (const pump of feedPumps.readout().feedPumps.keys()) feedPumps.switchPump(pump, false)
-      feedwaterValve.shut()
-    }
+    if (came.high || came.low) stopMainFeed()
     if (came.high) startUpFeedPump.trip()
     const automatic = startUpFeedPump.watch({
       levelLow: beyond("levelLowScram", steamGenerator.level()),
@@ -371,19 +393,13 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const fed = deaerator.available(source, dt)
       const byHandBeside = startUpFeedPump.mode() === "manual" ? held : 0
       const least = byHandBeside + (feedwaterValve.mode() === "manual" ? mainFlow(fed) : 0)
-      const valveRoom =
-        feedwaterValve.mode() === "automatic" ? Math.min(FEEDWATER_VALVE_FLOW, feedPumps.capacity(), fed) : 0
-      const pumpRoom =
-        startUpFeedPump.mode() === "automatic" && startUpFeedPump.running()
-          ? Math.min(START_UP_FEED_MOST, hotwell.stock(dt))
-          : 0
       const asked = levelControl.step(
         {
           steam: bypassed + released,
           level: steamGenerator.level(),
           programmed: steamGenerator.programmed(),
           least,
-          most: least + valveRoom + pumpRoom,
+          most: least + automaticValveRoom(fed) + automaticPumpRoom(dt),
         },
         dt,
       )
