@@ -5,7 +5,13 @@
  */
 import type { ReactNode } from "react"
 import type { Gauge, Snapshot } from "../engine/index.ts"
-import { formatCountRate, formatPeriod, formatReactivity, formatReactorPower } from "./format.ts"
+import {
+  formatCountRate,
+  formatIntermediateRange,
+  formatPeriod,
+  formatReactivity,
+  formatReactorPower,
+} from "./format.ts"
 import { Reading } from "./Reading.tsx"
 import { ReferenceCard } from "./ReferenceCard.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
@@ -63,7 +69,7 @@ export function NeutronReadings({
   const rows: readonly Row[] = [
     ["Reactor power", formatReactorPower(power), "power", power],
     ["Source range", sourceOff ? "OFF" : formatCountRate(countRate), "countRate", countRate, sourceOff],
-    ["Intermediate range", formatReactorPower(power), "intermediateRange", power],
+    ["Intermediate range", formatIntermediateRange(power), "intermediateRange", power],
   ]
   const together: readonly Row[] = [
     ["Reactivity ρ", formatReactivity(reactivity)],

@@ -54,7 +54,7 @@ From Hot standby to Critical.
 1. **Reactor:** Withdraw the shutdown banks, one group after the other: SA 1, SA 2, SB 1, SB 2, SC, SD, SE. Pick the bank and its group and hold OUT. → Core display at 100 % for each, then the next-group display says NEXT: A.
 2. **Reactor:** Select "Rod sequence" and hold OUT until the reactivity reads +40 pcm, then let go. Above −300 pcm, let go also while the period shows under 100 s, and wait. → Source range climbs and the period is positive.
 3. **Reactor:** When the lamp "Block available" of "Source range high" lights, at 10 000 counts/s, press its "Block". → The button lights and the source range reads OFF.
-4. **Reactor:** When reactor power reads 0.0010 %, hold IN until the reactivity reads 0 pcm. → Reactivity within 10 pcm of 0, bank C about 31 % withdrawn.
+4. **Reactor:** When the intermediate range reads 0.0010 %, hold IN until the reactivity reads 0 pcm. → Reactivity within 10 pcm of 0, bank C about 31 % withdrawn.
 
 ### Watch
 
@@ -65,7 +65,7 @@ From Hot standby to Critical.
 
 ### End
 
-- Reactor power about 0.0010 %, reactivity about 0 pcm.
+- Intermediate range about 0.0010 %, reactivity about 0 pcm.
 - Source range blocked.
 - Bank A out, bank B about 87 %, bank C about 31 %, bank D in.
 
@@ -76,13 +76,13 @@ From Critical to 1 % power.
 ### Start
 
 - Preset: Critical.
-- Reactor power about 0.0010 %, source range blocked, the start-up feed pump ON in Automatic.
+- Intermediate range about 0.0010 %, source range blocked, the start-up feed pump ON in Automatic.
 
 ### Steps
 
 1. **Reactor:** Select "Rod sequence" and hold OUT until the reactivity reads +40 pcm, then let go. → Period about 200 s, reactor power climbs.
-2. **Reactor:** Wait until reactor power reads 0.90 %, then hold IN until the reactivity reads 0 pcm. → Reactor power stays near 1 %.
-3. **Reactor:** Hold 1 %: below 0.90 % pull OUT to +10 pcm, above 1.1 % push IN to −10 pcm. → Reactor power holds between 0.90 % and 1.1 %.
+2. **Reactor:** Wait until the intermediate range reads 0.90 %, then hold IN until the reactivity reads 0 pcm. → Reactor power stays near 1 %.
+3. **Reactor:** Hold 1 % on the intermediate range: below 0.90 % pull OUT to +10 pcm, above 1.1 % push IN to −10 pcm. → The intermediate range holds between 0.90 % and 1.1 %.
 4. **Steam generation:** Watch the steam generators take the heat. → Steam flow about 17 kg/s, level at the programmed level.
 
 ### Watch

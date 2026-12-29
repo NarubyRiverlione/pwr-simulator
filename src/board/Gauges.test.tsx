@@ -140,14 +140,13 @@ describe("gauges", () => {
   it.each([
     [8e-7, "0 %"],
     [0.000078, "0.000078 %"],
-  ])("writes a reactor power of %s as %s in both places it is read", (power, text) => {
+  ])("writes a power of %s as %s on the intermediate range only", (power, text) => {
     show("#reactor", { power })
-    for (const name of ["Reactor power", "Intermediate range"]) {
-      expect(screen.getByLabelText(name).textContent).toBe(text)
-    }
+    expect(screen.getByLabelText("Intermediate range").textContent).toBe(text)
+    expect(screen.getByLabelText("Reactor power").textContent).toBe("0.0 %")
     cleanup()
     show("", { power })
-    expect(screen.getByRole("group", { name: "Power" }).textContent).toBe(`Power${text}`)
+    expect(screen.getByRole("group", { name: "Power" }).textContent).toBe("Power0.0 %")
   })
 
   it("moves both period bands with their setpoints", () => {
@@ -214,10 +213,10 @@ describe("gauges", () => {
   })
 
   it.each([
-    [0, "0 %"],
-    [99.4, "99 %"],
-    [99.6, "100 %"],
-    [100.4, "100 %"],
+    [0, "0.0 %"],
+    [99.4, "99.4 %"],
+    [99.96, "100.0 %"],
+    [100.4, "100.4 %"],
   ])("writes a power of %s percent as %s", (power, text) => {
     show("#reactor", { power })
     expect(screen.getByLabelText("Reactor power").textContent).toBe(text)

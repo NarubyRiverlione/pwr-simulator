@@ -99,7 +99,7 @@ describe("the text of the procedure", () => {
     contains(2, [
       `bank B about ${critical.rods.B[0]?.toFixed(0)} %`,
       `bank C about ${Math.floor(critical.rods.C[0] as number)} %`,
-      `power about ${critical.power.toFixed(4)} %`,
+      `Intermediate range about ${critical.power.toFixed(4)} %`,
     ])
   })
 

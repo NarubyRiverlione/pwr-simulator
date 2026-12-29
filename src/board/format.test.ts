@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { formatFixed, formatPeriod, formatPower, formatReactorPower } from "./format.ts"
+import {
+  formatFixed,
+  formatIntermediateRange,
+  formatPeriod,
+  formatPower,
+  formatReactorPower,
+} from "./format.ts"
 
-describe("reactor power", () => {
+describe("intermediate range", () => {
   it.each([
     [0, "0 %"],
     [8e-7, "0 %"],
@@ -16,6 +22,18 @@ describe("reactor power", () => {
     [9.96, "10 %"],
     [45, "45 %"],
     [99.6, "100 %"],
+  ])("reads %s as %s", (power, text) => {
+    expect(formatIntermediateRange(power)).toBe(text)
+  })
+})
+
+describe("reactor power", () => {
+  it.each([
+    [0, "0.0 %"],
+    [0.001, "0.0 %"],
+    [0.96, "1.0 %"],
+    [29.44, "29.4 %"],
+    [100, "100.0 %"],
   ])("reads %s as %s", (power, text) => {
     expect(formatReactorPower(power)).toBe(text)
   })
