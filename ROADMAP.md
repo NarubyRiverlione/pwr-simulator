@@ -49,13 +49,13 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) "Back to main" in the header, and a welcome text on the landing page
+Next: [#161](https://github.com/NarubyRiverlione/pwr-simulator/issues/161) Turbine page prototype
 
 ### M2.7 Landing page and manual
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) "Back to main" in the header, and a welcome text on the landing page | ready-for-agent |  |  | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) |
+| 1 | [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) "Back to main" in the header, and a welcome text on the landing page | ready-for-agent | NarubyRiverlione |  | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) |
 | 2 | [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123) Diagram of the complete plant, without readings | ready-for-agent | NarubyRiverlione | [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) |  |
 
 ### M3.1 Turbine support systems
