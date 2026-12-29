@@ -13,6 +13,7 @@ describe("edge: dilution with all rods in", () => {
     expect(then?.reactivity).toBeLessThan(-1500)
     expect(final.scram).toBeNull()
     expect(final.log.filter((e) => e.kind === "alarm").map((e) => e.text)).toEqual([
+      "Alarm: Cold shutdown margin low",
       "Alarm: Neutron level rising while shut down",
     ])
   })

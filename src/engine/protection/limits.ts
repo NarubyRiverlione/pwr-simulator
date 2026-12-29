@@ -4,7 +4,7 @@
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
- * table either. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
+ * table either, and no gauge shows the cold shutdown margin. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
  * The trips of the feed pumps are here too, with where they end, for feedTrips.ts and the red bands on the level gauges.
  */
@@ -135,6 +135,11 @@ export type LimitId = keyof typeof LIMITS
 
 // The count rate as a multiple of its lowest with all rods in; no gauge shows it, so it is not in LIMITS
 const COUNT_RATE_RISEN: Setpoint = { side: "above", at: 2, inclusive: true, clearsAt: 1.8 } // (A)
+
+// pcm; no gauge shows it, and it is always watched (ADR 0018)
+const COLD_MARGIN_LOW: Setpoint = { side: "below", at: 1000, clearsAt: 1100 } // (A)
+
+export const coldShutdownMarginLow = (margin: number, on: boolean) => holds(COLD_MARGIN_LOW, margin, on)
 
 // Whether the value is past the setpoint, watched or not; null, an infinite period, never is
 export function beyond(id: LimitId, value: number | null, on = false): boolean {

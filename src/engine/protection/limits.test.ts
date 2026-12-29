@@ -42,6 +42,7 @@ const calm: Readings = {
   bypassMaxOpening: 100,
   steamPressure: 76.3,
   bypassSetpoint: 76.3,
+  coldShutdownMargin: 5000,
   rodsIn: false,
   residualHeatRemoval: false,
   allPumpsRunning: true,
@@ -125,7 +126,8 @@ describe("pressure, flow and margin setpoints", () => {
 })
 
 describe("clearing points", () => {
-  type Value = "pressure" | "marginToBoiling" | "flow" | "power" | "countRate" | "deltaT"
+  type Value =
+    "pressure" | "marginToBoiling" | "flow" | "power" | "countRate" | "deltaT" | "coldShutdownMargin"
   // A value past the setpoint, one just short of the clearing point, and the clearing point
   const CASES: [AlarmId, Value, number, number, number][] = [
     ["pressure-low", "pressure", 149.9, 150.9, 151],
@@ -136,6 +138,7 @@ describe("clearing points", () => {
     ["delta-t-high", "deltaT", 33.7, 33.4, 33.35],
     // The lowest count rate is 100, with all rods in
     ["count-rate-rising", "countRate", 200, 181, 180],
+    ["cold-margin-low", "coldShutdownMargin", 999, 1099, 1100],
   ]
 
   const start = (value: Value) => {

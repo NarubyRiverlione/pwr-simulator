@@ -1,0 +1,123 @@
+/* The 1/M plot, which takes the place of the core display on the reactor page. */
+
+/* In the corner of the plate, so that it takes no height from what it swaps */
+.core-plate {
+  position: relative;
+}
+
+.core-plate > .swap {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+}
+
+.core-slot {
+  position: relative;
+}
+
+.core-slot.plotting > .core-display {
+  visibility: hidden;
+}
+
+/* Readouts, chart and buttons side by side, in the room of the core display */
+.plot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 9rem;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.plot .readings {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: center;
+}
+
+.reactor-columns .plot .readings .lcd {
+  min-width: 9rem;
+}
+
+/* Fixed widths, so that the letters and the figures stay in place as the banks move */
+.bank-percents {
+  width: 7rem;
+  margin: 4px auto 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font: 0.75rem monospace;
+}
+
+.bank-percents :is(th, td) {
+  padding: 1px 6px;
+  border: 1px solid #8a8a8a;
+}
+
+.bank-percents th {
+  width: 2rem;
+}
+
+.bank-percents td {
+  text-align: right;
+}
+
+.plot-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Indented: a choice under New plot */
+.plot-controls .plot-axis {
+  margin-left: 12px;
+}
+
+.plot-note {
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* The chart is taken out of the flow, so that its drawn size does not feed back into the room it gets */
+.plot-graph {
+  position: relative;
+}
+
+/* Dark like the core display */
+.plot-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  background: #222;
+  font-family: monospace;
+}
+
+.plot-chart text {
+  fill: #eee;
+  font-size: 11px;
+}
+
+.plot-chart .grid {
+  stroke: #444;
+}
+
+.plot-chart .prediction {
+  stroke: #7ecbff;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.plot-chart .point {
+  fill: #ffd34d;
+  stroke: #222;
+  stroke-width: 2;
+}
+
+/* The point taken last, which Remove last takes away */
+.plot-chart .point.last {
+  fill: #5ee06a;
+}

@@ -57,7 +57,8 @@ header h1 {
 }
 
 /* One above the other, so the second takes no room from the first row */
-.overview-buttons {
+.overview-buttons,
+.side-buttons {
   display: flex;
   flex-direction: column;
   gap: 7px;

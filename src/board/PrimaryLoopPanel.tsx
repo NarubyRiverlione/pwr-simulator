@@ -8,22 +8,19 @@ import { formatFixed, formatPower } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { PressurizerControls, PressurizerReadings } from "./PressurizerSection.tsx"
 import { Reading } from "./Reading.tsx"
-import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 
 export function PrimaryLoopPanel({
   snapshot,
   send,
-  openCard,
-  showCard,
-}: CardState & {
+}: {
   snapshot: Snapshot
   send: (command: Command) => void
 }) {
   return (
     <>
       <div className="wall">
-        <PressurizerReadings snapshot={snapshot} openCard={openCard} showCard={showCard} />
+        <PressurizerReadings snapshot={snapshot} />
         <section aria-label="Coolant" className="plate">
           <h2>Coolant</h2>
           <div className="readings">
@@ -63,7 +60,7 @@ export function PrimaryLoopPanel({
             </fieldset>
           ))}
         </section>
-        <PressurizerControls snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
+        <PressurizerControls snapshot={snapshot} send={send} />
         <section aria-label="Residual heat removal" className="plate">
           <h2>Residual heat removal</h2>
           <div className="readings">

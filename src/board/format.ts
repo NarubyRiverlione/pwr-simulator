@@ -28,12 +28,17 @@ export function formatPower(percent: number): string {
   return `${Math.abs(percent) < 0.001 ? percent.toExponential(1) : twoDigits(percent)} %`
 }
 
-// The reactor power below which it reads as nothing, under the source range block point (A)
-const NO_REACTOR_POWER = 0.00001 // % (A)
+// The power below which the intermediate range reads as nothing, under the source range block point (A)
+const NO_INTERMEDIATE_RANGE = 0.00001 // % (A)
 
 // Never in powers of ten
+export function formatIntermediateRange(percent: number): string {
+  return `${percent < NO_INTERMEDIATE_RANGE ? "0" : twoDigits(percent)} %`
+}
+
+// One decimal: low power is read on the intermediate range
 export function formatReactorPower(percent: number): string {
-  return `${percent < NO_REACTOR_POWER ? "0" : twoDigits(percent)} %`
+  return `${formatFixed(percent, 1)} %`
 }
 
 export function formatCountRate(perSecond: number): string {
@@ -53,6 +58,9 @@ export function formatPeriod(seconds: number | null): string {
 export function formatBoron(ppm: number): string {
   return `${ppm.toFixed(2)} ppm`
 }
+
+// Percent withdrawn of rods: never shows 100 % for rods that are not fully out
+export const formatWithdrawn = (percent: number) => (percent < 100 ? Math.min(99, Math.round(percent)) : 100)
 
 // Rounded down, so that the full amount shows only when it has gone in
 export function formatLitres(litres: number): string {

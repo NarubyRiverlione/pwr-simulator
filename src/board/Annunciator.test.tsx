@@ -88,7 +88,7 @@ describe("Annunciator", () => {
       fireEvent.click(button("All"))
       expect(button("All").getAttribute("aria-expanded")).toBe("true")
       expect(ROWS.map((row) => lamps(row).map(([text]) => text))).toEqual([
-        ["Short period", "Coolant cold", "Power high", "Neutrons rising"],
+        ["Short period", "Coolant cold", "Power high", "Neutrons rising", "Shutdown margin low"],
         ["Pressure low", "Pressure high", "Flow low", "Delta T high", "RHR on"],
         [
           "Bypass near limit",

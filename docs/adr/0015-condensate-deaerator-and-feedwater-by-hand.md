@@ -17,7 +17,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 - The load is the steam flow against that of full load, with a lag of 10 s (A).
 - This gives **swell and shrink**: from 0 to 10 % load the level rises about 7.5 % before any water is added, and a scram from 30 % drops it from 44 to about 27 %.
 - The scale is the narrow range, and the reading stops at 0 and 100 %. Below 0 % there is still water: 38.5 t each without load, while the session ends at 13.75 t ("Steam generators dry").
-- **No feedwater enters at 100 %**, from either path (A). The trip on high level comes with M2.4.
+- **No feedwater enters at 100 %**, from either path (A). The trip on high level comes well before that ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
 
 ## Pumps
 
@@ -29,7 +29,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 
 ## Feedwater valve
 
-- By hand only, with a knob in steps of 0.1 %. Fully open it passes 120 % of full-load flow (A), and never more than the running feed pumps give.
+- By hand only, with a knob in steps of 0.1 %. **Changed in M2.4** ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)): automatic or manual. Fully open it passes 120 % of full-load flow (A), and never more than the running feed pumps give.
 - The flow does not depend on the steam pressure (A).
 - Below about 2 % power the start-up feed pump does the work. Handing over to the feed pumps is a step of the start-up.
 
@@ -72,7 +72,7 @@ A **flooded hotwell** keeps its warning and has no further consequence: no sourc
 | 10 % | 1 on | 1 on | off | 50 %, 105 °C, heating on |
 | 100 % (hidden) | 2 on | 2 on | off | 50 %, 165 °C, heating on |
 
-All start with the level on its program and the flows in balance.
+All start with the level on its program and the flows in balance. **Changed in M2.4** ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)): the start-up feed pump is on STANDBY at 10 % and 100 %, and level control is in automatic.
 
 ## Board
 
@@ -185,6 +185,6 @@ The scenarios that exist need a scripted operator for the level. Many recorded r
 
 ## Consequences
 
-- M2.4 needs control on three elements: level, steam flow and feedwater flow. It also brings the trips, the low level scram, and the start of the start-up feed pump by itself.
+- M2.4 brings level control, the trips, the low level scram, and the start of the start-up feed pump by itself ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
 - The start-up feed pump moves water from the tank to the hotwell. On a long run the hotwell has to reject it, which takes a condensate pump.
 - At low load the bypass limit changes with the warmer feedwater: below about 86 kg/s through the open valve.

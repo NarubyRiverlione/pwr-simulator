@@ -1,21 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { bypassFlow, createBypass } from "../engine/bypass.ts"
-import { COOLING_WATER_FLOW } from "../engine/condenser.ts"
+import { bypassFlow } from "../engine/bypass.ts"
 import { countRateAt, FULL_POWER_MW } from "../engine/core/core.ts"
-import { deaeratorTarget } from "../engine/deaerator.ts"
 import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
-import { flowTarget, PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
-import { PRESETS } from "../engine/presets.ts"
-import { pressureSetpoint } from "../engine/pressureControl.ts"
-import { createPrimaryLoop } from "../engine/primary.ts"
 import { LIMITS } from "../engine/protection/limits.ts"
 import type { Arming, Gauge, Limit } from "../engine/protection/limits.ts"
 import { SCRAMS } from "../engine/protection/scrams.ts"
 import type { Scram } from "../engine/protection/scrams.ts"
-import { residualHeatRemovalPower } from "../engine/rhr.ts"
 import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
 
@@ -25,7 +18,6 @@ const send = vi.fn()
 const STARTUP = "Reference card: startup rate"
 const BORON = "Reference card: boron dosing"
 const BYPASS = "Reference card: bypass limit"
-const HEAT_UP = "Reference card: heat-up"
 const SCRAM_LIMITS = "Reference card: scram and block limits"
 
 // % of full power the bypass takes at this opening, 0 to 1, and steam pressure in bar
@@ -120,14 +112,14 @@ describe("Reference cards", () => {
       .queryAllByRole("button", { name: /^Reference card:/ })
       .map((found) => found.closest("section")?.querySelector("h2")?.textContent)
 
-  it("has a button on the protections, neutrons, boron control, pressure and room on the bypass and vacuum pumps only", () => {
-    expect(subpanels()).toEqual(["Protections", "Neutrons", "Boron control"])
+  it("has a button on the protections, neutrons, history, boron control and room on the bypass only", () => {
+    expect(subpanels()).toEqual(["Protections", "Neutrons", "Power history", "Boron control"])
     goTo("#steam-generation")
     expect(subpanels()).toEqual(["Room on the bypass"])
     goTo("#primary")
-    expect(subpanels()).toEqual(["Pressure"])
+    expect(subpanels()).toEqual([])
     goTo("#secondary")
-    expect(subpanels()).toEqual(["Vacuum pumps"])
+    expect(subpanels()).toEqual([])
     goTo("#primary-overview")
     expect(subpanels()).toEqual([])
     expect(screen.queryByRole("dialog")).toBeNull()
@@ -221,177 +213,6 @@ describe("Reference cards", () => {
 
   it("takes more than a quarter of the heat with a quarter of the bypass opening", () => {
     expect(takes(0.25, 40)).toBeGreaterThan(takes(1, 40) / 4)
-  })
-
-  it("shows the heat-up steps and the reminder, with RHR off standing out", () => {
-    goTo("#primary")
-    fireEvent.click(button(HEAT_UP))
-    const rows = [...(card(HEAT_UP)?.querySelectorAll("tbody tr") ?? [])]
-    expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
-      ["1", "Pressure control on", "Pressure at 25 bar or more"],
-      ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-      ["3", "Cooling water and vacuum on", "Condenser below 150 mbar"],
-      ["4", "Condensate pump, heating on", "Deaerator at 105 °C"],
-      ["5", "RHR off", "Coolant average starts to rise"],
-      ["6", "Start-up feed pump ON", "Steam generator level 33 %"],
-      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
-    ])
-    expect(rows.map((row) => row.className)).toEqual(["", "", "", "", "marked", "", ""])
-    expect(card(HEAT_UP)?.textContent).toContain(
-      "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
-    )
-  })
-
-  it("has the figures of the engine on the heat-up card", () => {
-    // Step 1: a pump starts at 25 bar and not below
-    const start = (pressure: number) =>
-      createPrimaryLoop({ ...PRESETS["cold-shutdown"], pressure }).switchPump(0, true)
-    expect(start(25)).toBeNull()
-    expect(start(24.9)).toContain("below 25 bar")
-    // Step 2
-    expect(flowTarget(PUMP_COUNT) * 100).toBe(100)
-    // Step 3
-    expect(COOLING_WATER_FLOW).toBe(51.5)
-    // Step 4
-    const vacuum = createBypass(0)
-    vacuum.senseCondenser(true, 200)
-    vacuum.senseCondenser(true, 150)
-    expect(vacuum.condenserCause()).toBe("vacuum")
-    vacuum.senseCondenser(true, 149.9)
-    expect(vacuum.condenserCause()).toBeNull()
-    // Step 5: cold shutdown has none running, and without one no feedwater enters
-    const cold = createEngine("cold-shutdown")
-    expect(cold.snapshot().condensatePumps).not.toContain(true)
-    // Step 6: cold shutdown has the heating off, and it holds 105 °C without load
-    expect(cold.snapshot().deaeratorHeating).toBe(false)
-    expect(deaeratorTarget(0)).toBe(105)
-    // Step 8
-    expect(pressureSetpoint(177)).toBe(26)
-    expect(pressureSetpoint(178)).toBeGreaterThan(26)
-    expect(pressureSetpoint(createEngine("hot-standby").snapshot().coolantAverage)).toBe(155)
-    // The reminder
-    expect(residualHeatRemovalPower(1000, 50, 0)).toBe(30)
-    expect(PUMP_COUNT * PUMP_HEAT_MW).toBe(14)
-  })
-
-  it("keeps the coolant cold with RHR on and warms it with RHR off, as the heat-up card says", () => {
-    const engine = createEngine("cold-shutdown")
-    for (let pump = 0; pump < PUMP_COUNT; pump++) engine.send({ type: "switchPump", pump, on: true })
-    const after = (seconds: number) => {
-      for (let i = 0; i < seconds * 10; i++) engine.step()
-      return engine.snapshot().coolantAverage
-    }
-    expect(after(600)).toBeCloseTo(50, 1)
-    engine.send({ type: "switchResidualHeatRemoval", on: false })
-    expect(after(600)).toBeGreaterThan(52)
-  })
-
-  it("draws the heat-up card under the pressurizer lamps, with its button on the pressure", () => {
-    goTo("#primary")
-    fireEvent.click(button(HEAT_UP))
-    const pressurizer = screen.getByRole("region", { name: "Pressurizer" })
-    expect(pressurizer.lastElementChild).toBe(card(HEAT_UP))
-    expect(button(HEAT_UP).closest("section")?.getAttribute("aria-label")).toBe("Pressure")
-    fireEvent.click(button("Close reference card"))
-    expect(card(HEAT_UP)).toBeNull()
-    expect(document.activeElement).toBe(button(HEAT_UP))
-  })
-
-  it.each([
-    ["#primary", "#secondary", "Vacuum pumps"],
-    ["#secondary", "#primary", "Pressure"],
-  ])(
-    "keeps the heat-up card open from %s to %s, and closes it there with the focus on %s",
-    (from, to, plate) => {
-      goTo(from)
-      fireEvent.click(button(HEAT_UP))
-      goTo(to)
-      expect(card(HEAT_UP)).not.toBeNull()
-      expect(expanded(HEAT_UP)).toBe("true")
-      fireEvent.click(button("Close reference card"))
-      expect(card(HEAT_UP)).toBeNull()
-      expect(document.activeElement).toBe(button(HEAT_UP))
-      expect(button(HEAT_UP).closest("section")?.getAttribute("aria-label")).toBe(plate)
-    },
-  )
-
-  it("opens the heat-up card from the vacuum pumps, and keeps it over a preset load", () => {
-    goTo("#secondary")
-    fireEvent.click(button(HEAT_UP))
-    // Over the third column, away from the pumps of the steps
-    expect(screen.getByRole("region", { name: "Deaerator" }).lastElementChild).toBe(card(HEAT_UP))
-    expect(button(HEAT_UP).closest("section")?.getAttribute("aria-label")).toBe("Vacuum pumps")
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
-    expect(card(HEAT_UP)).not.toBeNull()
-  })
-
-  it.each(["#primary-overview", "#secondary-overview", "#steam-generation", "#reactor"])(
-    "hides the heat-up card on %s, and not for good",
-    (page) => {
-      goTo("#primary")
-      fireEvent.click(button(HEAT_UP))
-      goTo(page)
-      expect(screen.queryByRole("dialog")).toBeNull()
-      goTo("#primary")
-      expect(card(HEAT_UP)).not.toBeNull()
-    },
-  )
-
-  // The keys as the operator presses them; jsdom tells of the new hash later, so goTo does it here
-  const press = (key: string) => {
-    fireEvent.keyDown(document.activeElement ?? document.body, { key })
-    goTo(window.location.hash)
-  }
-
-  it("keeps the heat-up card over the pages between with the arrow keys, both ways", () => {
-    goTo("#primary")
-    fireEvent.click(button(HEAT_UP))
-    for (const [key, between, page] of [
-      ["ArrowRight", ["#steam-generation"], "#secondary"],
-      ["ArrowLeft", ["#steam-generation"], "#primary"],
-    ] as const) {
-      for (const other of between) {
-        press(key)
-        expect(window.location.hash).toBe(other)
-        expect(screen.queryByRole("dialog")).toBeNull()
-      }
-      press(key)
-      expect(window.location.hash).toBe(page)
-      expect(card(HEAT_UP)).not.toBeNull()
-    }
-  })
-
-  it.each(["#primary", "#secondary"])(
-    "brings the heat-up card back after Esc to the overview, on %s",
-    (page) => {
-      goTo("#primary")
-      fireEvent.click(button(HEAT_UP))
-      press("Escape")
-      expect(window.location.hash).toBe("#primary-overview")
-      expect(screen.queryByRole("dialog")).toBeNull()
-      goTo(page)
-      expect(card(HEAT_UP)).not.toBeNull()
-      // The card that comes back leaves the focus where it is
-      expect(document.activeElement).toBe(document.body)
-    },
-  )
-
-  it("does not bring the heat-up card back after its close button", () => {
-    goTo("#primary")
-    fireEvent.click(button(HEAT_UP))
-    fireEvent.click(button("Close reference card"))
-    goTo("#secondary")
-    expect(screen.queryByRole("dialog")).toBeNull()
-  })
-
-  it("replaces the hidden heat-up card with a card opened elsewhere", () => {
-    goTo("#primary")
-    fireEvent.click(button(HEAT_UP))
-    goTo("#reactor")
-    fireEvent.click(button(BORON))
-    goTo("#primary")
-    expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("closes with the second click on its button", () => {

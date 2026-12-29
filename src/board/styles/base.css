@@ -72,6 +72,20 @@ button:active:enabled {
   box-shadow: 0 0 0 #6d7072;
 }
 
+/* The controls of the simulator, not of the plant: blue. A selected one is lit like any other button */
+button.game:not([aria-pressed="true"]) {
+  border-color: #163a5f;
+  background: linear-gradient(#4a82bd, #275a8c);
+  color: #fff;
+  box-shadow:
+    0 4px 0 #163a5f,
+    0 5px 6px #0006;
+}
+
+button.game:not([aria-pressed="true"]):active:enabled {
+  box-shadow: 0 0 0 #163a5f;
+}
+
 @keyframes warm-up {
   from {
     filter: brightness(0.75);
@@ -105,11 +119,6 @@ main {
   background: #f4f1e6;
   font: bold 14px / 1.4 monospace;
   text-align: center;
-}
-
-/* The heat-up card reaches that corner on the secondary loop page */
-main:has(.reference-card.heat-up) .page-key {
-  visibility: hidden;
 }
 
 .plate {

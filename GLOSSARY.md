@@ -292,6 +292,20 @@ The preset at working temperature and pressure with all rods in.
 **Power preset**:
 A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The board does not offer 100 % until the turbine is built.
 
+**Xenon**:
+Xenon-135, which fission leaves behind, mostly through iodine, and which takes reactivity. Neutrons burn it away and it decays. Measured in pcm of the reactivity it holds down.
+_Avoid_: Poison (without saying which)
+
+**Iodine**:
+Iodine-135, the store that nearly all xenon comes from, hours later. It takes no reactivity itself, and is measured in pcm of the xenon it will become.
+
+**Power history**:
+The power the reactor ran at before a preset was loaded, and the time since its scram. Iodine, xenon and decay heat follow from it.
+_Avoid_: xenon challenge
+
+**Shutdown margin**:
+How far subcritical the core is, or would be, with all rods in. The cold shutdown margin is for a cold core without xenon; the warning "Cold shutdown margin low" is on when boron leaves too little of it.
+
 ### Board
 
 **Panel**:
@@ -307,6 +321,10 @@ The page with the diagram of the secondary side, from which its panels open.
 **Core display**:
 The part of the reactor panel that shows how far each rod group is withdrawn.
 
+**1/M plot**:
+The operator's chart of an approach to critical, in place of the core display: 1/M, the first count rate divided by the count rate now, against the steps of the control banks or the boron concentration. A line through the last two points to zero says where the core will be critical.
+_Avoid_: Inverse multiplication plot, estimated critical position
+
 **Annunciator**:
 The lamps for alarms and warnings on every page: a row of alarms in the header, and a panel of warnings, a row per system, that opens over the page.
 
@@ -317,6 +335,10 @@ _Avoid_: Dial, slider
 **Reference card**:
 A table the operator can open beside the instruments or controls it is about.
 _Avoid_: Cheatsheet, popup
+
+**Procedure**:
+The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from.
+_Avoid_: Manual, which is a mode of the valves
 
 ### Testing
 

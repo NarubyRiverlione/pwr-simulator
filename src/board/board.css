@@ -3,8 +3,10 @@
 @import "./styles/header.css";
 @import "./styles/session-and-log.css";
 @import "./styles/reference-cards.css";
+@import "./styles/procedure.css";
 @import "./styles/overview.css";
 @import "./styles/reactor.css";
+@import "./styles/plot.css";
 @import "./styles/primary-loop.css";
 @import "./styles/steam-generation.css";
 @import "./styles/secondary-loop.css";

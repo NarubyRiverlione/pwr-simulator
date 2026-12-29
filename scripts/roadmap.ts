@@ -136,13 +136,26 @@ function render(
     return `| [${m.title}](${m.html_url}) | ${status} | ${counts} | ${links(open.map((t) => t.number))} |`
   }
 
-  const ticketRow = (t: Ticket, index: number): string => {
+  // The number is the place in the order over all milestones, not within one table
+  const ticketRow = (t: Ticket): string => {
     const unblocks = tickets
       .filter((other) => other.blockedBy.includes(t.number))
       .map((other) => other.number)
     const assignees = t.assignees.map((a) => a.login).join(", ")
-    return `| ${String(index + 1)} | ${link(t.number)} ${title(t)} | ${t.milestone?.title ?? "—"} | ${statusOf(t)} | ${assignees} | ${links(t.blockedBy)} | ${links(unblocks)} |`
+    return `| ${String(tickets.indexOf(t) + 1)} | ${link(t.number)} ${title(t)} | ${statusOf(t)} | ${assignees} | ${links(t.blockedBy)} | ${links(unblocks)} |`
   }
+
+  const ticketTable = (heading: string, rows: Ticket[]): string[] =>
+    rows.length === 0
+      ? []
+      : [
+          `### ${heading}`,
+          "",
+          "| # | Ticket | Status | Assignee | Waiting on | Unblocks |",
+          "| - | ------ | ------ | -------- | ---------- | -------- |",
+          ...rows.map(ticketRow),
+          "",
+        ]
 
   return [
     "# Roadmap",
@@ -169,14 +182,20 @@ function render(
     }),
     "## Tickets",
     "",
-    "A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number.",
+    "A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.",
     "",
     pick ? `Next: ${link(pick.number)} ${title(pick)}` : "Next: nothing ready.",
     "",
-    "| # | Ticket | Milestone | Status | Assignee | Waiting on | Unblocks |",
-    "| - | ------ | --------- | ------ | -------- | ---------- | -------- |",
-    ...tickets.map(ticketRow),
-    "",
+    ...steps.flatMap((m) =>
+      ticketTable(
+        m.title,
+        tickets.filter((t) => t.milestone?.title === m.title),
+      ),
+    ),
+    ...ticketTable(
+      "No milestone",
+      tickets.filter((t) => t.milestone === null),
+    ),
     "## Needs validation",
     "",
     "Closed tickets the owner still has to check; they block nothing. What to check and the open questions are in [docs/validation.md](docs/validation.md).",

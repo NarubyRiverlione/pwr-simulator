@@ -39,4 +39,5 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "rhr-on": { text: "RHR on", system: "primary" },
   "power-high": { text: "Power high", system: "reactor" },
   "count-rate-rising": { text: "Neutrons rising", system: "reactor" },
+  "cold-margin-low": { text: "Shutdown margin low", system: "reactor" },
 }

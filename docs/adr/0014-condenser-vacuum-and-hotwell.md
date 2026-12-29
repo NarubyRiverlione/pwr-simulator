@@ -2,7 +2,7 @@
 
 **Status: accepted, built in M2.2: the condenser and its temperature and pressure, the four cooling water pumps, the air and the three vacuum pumps, the condenser shut-off on lost cooling water and on condenser pressure, the warning on that pressure, the steam relief valves by hand, the page "Condenser" with a placeholder for the condensate pumps of M2.3, the hotwell and condensate storage tank with makeup and reject and their warnings, the session limit "Steam generators dry", and the feedwater heating with the energy balance of the secondary side.** Changes the bypass and the steam relief valves of [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md), and adds a session limit to [ADR 0007](0007-protections-alarms-and-session-limits.md). Values and sources are in [the research](../research/condenser-and-hotwell.md); (A) marks an assumed value.
 
-Until now the bypass steam left the model and matching feedwater appeared. That automatic feedwater stayed in M2.2, drawing on the hotwell; [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) replaced it by the feedwater valve, set by hand (M2.3). In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
+Until now the bypass steam left the model and matching feedwater appeared. That automatic feedwater stayed in M2.2, drawing on the hotwell; [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) replaced it by the feedwater valve, set by hand (M2.3) or by level control (M2.4, [ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)). In M2.2 the steam condenses, the water collects in the hotwell and the feedwater draws from it. The bypass works only while the condenser does, and the operator has to pull the vacuum before using it.
 
 ## Condenser
 
@@ -23,7 +23,7 @@ Until now the bypass steam left the model and matching feedwater appeared. That 
 
 ## Steam relief valves by hand
 
-One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 bar. **Manual** holds the opening set with a knob like that of the bypass. No shut-off acts on them: without a condenser they are the only way to cool down. The alarm "Steam relief valve open" also comes on when they are opened by hand, as it follows the valve.
+One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 bar. **Manual** holds the opening set with a knob like that of the bypass. The knob is always there; in automatic the engine refuses it ([#138](https://github.com/NarubyRiverlione/pwr-simulator/issues/138)). No shut-off acts on them: without a condenser they are the only way to cool down. The alarm "Steam relief valve open" also comes on when they are opened by hand, as it follows the valve.
 
 ## Hotwell and condensate storage tank
 
@@ -51,7 +51,7 @@ Another one: hotwell water warmer than the steam alone would make the condenser 
 
 ## Session limit
 
-A session ends with **"Steam generators dry"** when they hold less than a quarter (A) of their water at no load. The heat transfer of the model does not know that tubes are uncovered. The low level scram, which comes well before this, is part of M2.4.
+A session ends with **"Steam generators dry"** when they hold less than a quarter (A) of their water at no load. The heat transfer of the model does not know that tubes are uncovered. The low level scram comes well before this ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
 
 ## Warnings
 
@@ -69,7 +69,7 @@ All yellow, in a new row "Condenser" of the warnings panel. All values are (A):
 
 ## Presets
 
-- **Cold shutdown:** the condenser is full of air, and all cooling water and vacuum pumps are off. Pulling the vacuum becomes a step of the start-up and of the heat-up card.
+- **Cold shutdown:** the condenser is full of air, and all cooling water and vacuum pumps are off. Pulling the vacuum becomes a step of the start-up and of the heat-up card, now chapter 1 of the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)).
 - **All others:** four cooling water pumps on, two vacuum pumps on and one on standby, the vacuum steady.
 - All start with the hotwell at its normal level and the tank full.
 
@@ -77,10 +77,10 @@ All yellow, in a new row "Condenser" of the warnings panel. All values are (A):
 
 Chosen by the owner from a throwaway prototype at 1920 and 1280 px (local branch `prototype/condenser-page`).
 
-- **The page "Condenser" has a wall and a desk**, like the primary loop panel, until M2.3 gives it three columns ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). This replaces the three columns of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md).
+- **The page "Condenser" has a wall and a desk**, like the primary loop panel, until M2.3 gives it three columns ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). This replaces the three columns of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). In M2.4 it took the name "Secondary loop", and the page of that name below became "Steam generation".
   - **Wall**, five small plates in one row, each with one reading: condenser pressure, condenser temperature, hotwell level, storage tank and feedwater heating. The two levels and the pressure have a gauge scale; that of the pressure is logarithmic.
   - **Desk**, three plates: the cooling water pumps with their flow; the vacuum pumps with the lamp of the condenser shut-off; the hotwell valves, makeup and reject, with their flows. The last one has a placeholder for the condensate pumps.
-- **The page "Secondary loop" keeps its three columns.** The hand control of the steam relief valves is a plate of its own, "Steam relief valve", at the top of the third column beside the bypass valve: the opening with its scale, Automatic and Manual, and the knob in manual. The turbine placeholders move down.
+- **The page "Secondary loop" keeps its three columns.** The hand control of the steam relief valves is a plate of its own, "Steam relief valve", at the top of the third column beside the bypass valve: the opening with its scale, Automatic and Manual, and the knob, which works in manual. The turbine placeholders move down.
 - **The overview shows the condenser and the hotwell**, not the storage tank, makeup and reject: the page "Condenser" has them. ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) splits the overview in two and puts them on the secondary one.) The warning "Storage tank low" lights the lamp of the hotwell.
 
 ## Names

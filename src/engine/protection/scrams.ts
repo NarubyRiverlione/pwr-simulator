@@ -45,6 +45,8 @@ export type Readings = {
   // bar
   readonly steamPressure: number
   readonly bypassSetpoint: number
+  // pcm the core would be subcritical cold, with all rods in and without xenon, at the present boron
+  readonly coldShutdownMargin: number
   // All rods are fully in
   readonly rodsIn: boolean
   readonly residualHeatRemoval: boolean

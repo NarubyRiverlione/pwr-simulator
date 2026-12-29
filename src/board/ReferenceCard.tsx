@@ -40,7 +40,7 @@ export function CardToggle({ card, openCard, showCard }: CardProps) {
 
 export function CardDialog({ card, openCard, showCard }: CardProps) {
   if (openCard !== card) return null
-  const { title, name, content, note } = CARDS[card]
+  const { title, name, content } = CARDS[card]
 
   const close = () => {
     showCard(null)
@@ -52,7 +52,6 @@ export function CardDialog({ card, openCard, showCard }: CardProps) {
     <dialog open className={`reference-card ${card}`} aria-label={name}>
       <div className="card-title">
         <h3>{title}</h3>
-        {note && <p>{note}</p>}
         <button type="button" aria-label="Close reference card" onClick={close}>
           ✕
         </button>

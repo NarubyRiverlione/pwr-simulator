@@ -4,14 +4,12 @@
  */
 import { CLUSTERS, CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
+import { formatWithdrawn } from "./format.ts"
 
 const SECTIONS = [
   ["Shutdown banks", SHUTDOWN_BANKS, "shutdown-banks"],
   ["Control banks", CONTROL_BANKS, "control-banks"],
 ] as const
-
-// Never shows 100 % for rods that are not fully out
-const shown = (percent: number) => (percent < 100 ? Math.min(99, Math.round(percent)) : 100)
 
 // A rod is a stack of dashes; the pitch matches .rod in styles/reactor.css
 const DASHES = 40
@@ -45,7 +43,7 @@ export function CoreDisplay({ rods, moving, movingOut }: Props) {
                           aria-label={`${name} withdrawn`}
                           aria-valuemin={0}
                           aria-valuemax={100}
-                          aria-valuenow={shown(percent)}
+                          aria-valuenow={formatWithdrawn(percent)}
                         >
                           {Array.from({ length: CLUSTERS[bank][group] as number }, (_, rod) => (
                             <div key={rod} className="rod">
@@ -56,7 +54,7 @@ export function CoreDisplay({ rods, moving, movingOut }: Props) {
                             </div>
                           ))}
                         </div>
-                        <div>{shown(percent)} %</div>
+                        <div>{formatWithdrawn(percent)} %</div>
                       </div>
                     )
                   })}

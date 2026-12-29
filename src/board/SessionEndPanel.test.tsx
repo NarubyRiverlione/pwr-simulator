@@ -56,6 +56,13 @@ describe("end of a session", () => {
     expect(send).toHaveBeenCalledExactlyOnceWith({ type: "loadPreset", preset: "hot-standby" })
   })
 
+  it("keeps the history on a restart", () => {
+    const history = { power: 80, hours: 6 }
+    show({ ...ended, history })
+    fireEvent.click(button("Restart this preset"))
+    expect(send).toHaveBeenCalledExactlyOnceWith({ type: "loadPreset", preset: "hot-standby", history })
+  })
+
   it("offers the other presets to choose from", () => {
     show(ended)
     fireEvent.click(button("Choose another"))

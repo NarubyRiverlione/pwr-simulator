@@ -1,0 +1,106 @@
+/* The procedure panel: floats over the page, so that the page keeps its width; dragged by its title out of the way. */
+
+.plate.procedure {
+  /* Paper, so that the open procedure stands out from the grey plates */
+  background: #f3e9d2;
+  position: fixed;
+  z-index: 20;
+  top: 140px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  width: 24rem;
+  max-height: 70vh;
+  margin: 0;
+  box-shadow: 0 6px 24px #0009;
+  font-size: 0.85rem;
+}
+
+.procedure > h2 {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+/* A laptop screen: narrower, so that it covers less */
+@media (width < 1600px) {
+  .plate.procedure {
+    width: 18.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+.procedure > .close {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+}
+
+.procedure .chapter {
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.procedure h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.procedure h4 {
+  margin: 10px 0 4px;
+  border-bottom: 1px solid #8a8a8a;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.procedure p {
+  margin: 2px 0 0;
+}
+
+.procedure :is(ul, ol) {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.procedure ol {
+  padding: 0;
+  list-style: none;
+}
+
+.procedure li {
+  margin-bottom: 5px;
+}
+
+.procedure label {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.procedure input {
+  margin: 2px 0 0;
+}
+
+.procedure em {
+  display: block;
+  color: #1d4d1d;
+}
+
+.procedure table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+
+.procedure :is(th, td) {
+  padding: 0 4px;
+  border: 1px solid #8a8a8a;
+  text-align: right;
+}
+
+.procedure li.ticked span {
+  color: #666;
+  text-decoration: line-through;
+}

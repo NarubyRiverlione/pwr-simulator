@@ -9,7 +9,7 @@
   z-index: 0;
 }
 
-.plate:has(> .card-toggle, > .reference-card.heat-up, > .reference-card.bypass-limit) {
+.plate:has(> .card-toggle, > .reference-card.bypass-limit) {
   position: relative;
 }
 
@@ -52,6 +52,39 @@
   translate: -50% 0;
 }
 
+/* Left of the 1/M plot and level with its lower edge, over the left column, so that the plot and rod control stay free */
+.reference-card.inverse-m {
+  inset: auto calc(100% + 8px) 0 auto;
+  box-sizing: border-box;
+  width: 17rem;
+}
+
+.reference-card.inverse-m ol {
+  margin: 8px 0 0;
+  padding-left: 1.4rem;
+}
+
+/* The narrowest plate with a "?": its title keeps clear of the button and the plate takes the width */
+.history-readings > h2 {
+  padding-inline: 1.8rem;
+  white-space: nowrap;
+}
+
+/* Above the power history, over the core display, so that boron, its control and rod control stay free */
+.reference-card.xenon {
+  inset: auto 0 calc(100% + 8px) auto;
+  box-sizing: border-box;
+  width: 22rem;
+}
+
+.reference-card.xenon table {
+  width: 100%;
+}
+
+.reference-card.xenon :is(th, td) {
+  padding-block: 0;
+}
+
 /* Left of boron control, level with its lower edge */
 .reference-card.boron-dosing {
   inset: auto calc(100% + 8px) 0 auto;
@@ -85,11 +118,6 @@
 /* The cells wrap where the column of the page is narrow */
 .reference-card.bypass-limit table {
   white-space: normal;
-}
-
-.reference-card tr.marked {
-  background: #ffd84d;
-  font-weight: bold;
 }
 
 .reference-card .card-title {
@@ -139,60 +167,4 @@
   width: 0;
   min-width: 100%;
   margin: 8px 0 0;
-}
-
-/* Below the last lamps of the pressurizer */
-.reference-card.heat-up {
-  inset: auto auto auto -2px;
-  margin-top: 2px;
-  padding: 4px 10px 6px;
-  line-height: 1.25;
-}
-
-/* Low, so that it ends inside a 720 px high window: the note is in the title line and the rows are tight */
-.reference-card.heat-up .card-title {
-  gap: 12px;
-  margin-bottom: 4px;
-}
-
-/* No width of its own: it takes what the table leaves in the title line */
-.reference-card.heat-up p {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-.reference-card.heat-up table {
-  margin: 0;
-}
-
-.reference-card.heat-up :is(th, td) {
-  padding: 1px 4px;
-}
-
-.reference-card.heat-up td:last-child {
-  width: 16rem;
-  white-space: normal;
-}
-
-/* Over the third column of the page "Secondary loop" and no wider, so that the pumps and valves of the other two stay free */
-.plate-columns .reference-card.heat-up {
-  inset: -2px -2px auto auto;
-  box-sizing: border-box;
-  width: calc(100% + 4px);
-  max-width: 34rem;
-  margin: 0;
-}
-
-/* The cells wrap to keep it in that width */
-.plate-columns .reference-card.heat-up table {
-  width: 100%;
-  white-space: normal;
-}
-
-.plate-columns .reference-card.heat-up td:last-child {
-  width: auto;
 }

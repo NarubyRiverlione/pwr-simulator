@@ -1,23 +1,29 @@
 # PWR Simulator
 
-A browser simulator of a pressurised water reactor. It simulates the reactor with its primary loop and steam generators. The rest of the plant, up to the turbine and generator, is being built step by step.
+A browser simulator of a pressurised water reactor. It simulates the reactor with its primary loop and steam generators, and the secondary loop: steam through the bypass to the condenser, and the water back through the deaerator and the feed pumps. The turbine and generator are still to come.
 
 **Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
 
-Status: version 0.3 is live. It works from cold shutdown to full power. New since 0.2: borating and diluting, and a new layout of the reactor panel.
+## Status
 
-On the `dev` branch, not yet live, is milestone M2.1, steam and bypass:
+**Live** is the plant up to milestone M2.2, the condenser and hotwell. It runs from cold shutdown to what the bypass can take, about 44 % of full power. Full power waits for the turbine of epic 3.
 
-- The steam pressure is free: taking more steam cools the coolant, and reactor power follows.
-- A new page "Steam generation" has the bypass valve, in automatic or manual, with a shut-off at low coolant temperature.
-- Steam relief and safety valves limit the steam pressure.
-- The red alarms are always in the header and the warnings in a panel, and reference cards explain the heat-up, the bypass limit and the protections.
-- A scram on overpower delta T is new.
-- The bypass takes about 44 % of full power. Full power and the 100 % power preset wait for the turbine of epic 3, and the electrical output estimate is gone.
+**On the `dev` branch**, not yet live, is version 0.2.6, with M2.3 to M2.6. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
 
-Next is M2.2, the condenser and hotwell. See [ROADMAP.md](ROADMAP.md) for what is left.
+- **The whole path of the water:** condensate pumps, a deaerator with its heating, two feed pumps, a high pressure heater and a feedwater valve. A small start-up feed pump draws from the storage tank.
+- **A real steam generator level**, with swell and shrink.
+- **Level control:** the feedwater valve and the start-up feed pump hold the level by themselves, or the operator takes over by hand.
+- **Protection:** a scram on low steam generator level, and trips of the feed pumps on high steam generator level and low deaerator level. On STANDBY the start-up feed pump starts by itself.
+- **The procedure:** the button "Procedure" opens the operating procedure in a panel that floats over the page and can be dragged aside, a chapter for each preset from cold shutdown to about 30 %, with steps to tick off ([text](docs/plant/procedure.md)).
+- **A power history at the start:** cold shutdown, hot standby and critical start after a random run and scram, shown on the reactor page. Xenon, iodine and decay heat follow from it ([what xenon does](docs/plant/xenon.md)). For a start that can be repeated, add `?xenon=off` (no xenon) or `?xenon=80,6` (80 % power, scram 6 hours ago) to the address, before the `#`.
+- **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
+- **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
 
-Setup: Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test` (unit and board tests; the scenarios are `pnpm test:sim:golden` and `pnpm test:sim:edge`).
+Next is M2.7, the landing page and manual. See [ROADMAP.md](ROADMAP.md) for what is left.
+
+## Setup
+
+Node 24+ and pnpm. `pnpm install`, then `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test` (unit and board tests; the scenarios are `pnpm test:sim:golden` and `pnpm test:sim:edge`).
 
 ## Scenario reports
 
@@ -35,22 +41,30 @@ The reference plant is Sizewell B, with gaps in its public data filled from comp
 
 A milestone is numbered by its epic and its step.
 
-Epic 1, the reactor:
+Epic 1, the reactor (done):
 
 - **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power (100 % waits for epic 3).
 - **M1.2 Boron:** boron concentration in the coolant, borate and dilute.
 
-Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop:
+Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop (M2.1 to M2.6 are done):
 
 - **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and steam relief and safety valves.
 - **M2.2 Condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject.
 - **M2.3 Condensate and feedwater pumps:** pumps and valves operated by hand, a stand-in heater, and a real steam generator level.
-- **M2.4 Control and protection:** automatic level control, level alarms, the low level scram and pump trips.
+- **M2.4 Control and protection:** automatic level control, the low level scram, pump trips, and the start-up feed pump starting by itself.
 - **M2.5 Complete run:** cold shutdown to about 30 % on the bypass and back down.
+- **M2.6 Xenon:** xenon and iodine in the core, and a different history at every start ([what xenon does](docs/plant/xenon.md)).
+- **M2.7 Landing page and manual:** a page that starts a session, with scenarios to try, and a manual on the plant for new players.
 
-Epic 3 is the turbine and generator, with the electrical side as one of its milestones. Full power returns with it. It is split up when epic 2 is nearly done.
+Epic 3, the turbine and generator. Full power returns with it:
 
-After the epics: **Xenon**, the xenon and samarium poisoning of the core, and **Nice to have**, which adds realism but no real step to the plant run.
+- **M3.1 Turbine run-up:** from standstill to rated speed on steam from the reactor, with its trips.
+- **M3.2 Generator and load:** synchronising, load by hand, and the scram on a turbine trip.
+- **M3.3 Extraction steam and full power:** heaters on extraction steam, the reheater, and 100 % power.
+- **M3.4 Electrical supply:** the plant's own use of power, from the grid or the generator.
+- **M3.5 Complete run:** cold shutdown to 100 % and back.
+
+After the epics: **Faults**, equipment that fails, and **Nice to have**, which adds realism but no real step to the plant run.
 
 Later, order not set: cooling down from hot standby to cold shutdown.
 

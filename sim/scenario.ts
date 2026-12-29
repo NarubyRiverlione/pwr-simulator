@@ -11,12 +11,15 @@ import type {
   CommandResult,
   Engine,
   PlaybackSpeed,
+  PowerHistory,
   PresetId,
   Snapshot,
 } from "../src/engine/index.ts"
 
 export type Scenario = {
   readonly preset: PresetId
+  // Loaded with the preset; without one it starts without xenon
+  readonly history?: PowerHistory
   // Plant time to run, in whole seconds
   readonly seconds: number
   // The scripted operator: reads a snapshot once every plant second and may send commands
@@ -157,7 +160,7 @@ function* play(
     loaded ||= command.type === "loadPreset"
     return engine.send(command)
   }
-  send({ type: "loadPreset", preset: scenario.preset })
+  send({ type: "loadPreset", preset: scenario.preset, history: scenario.history })
   let start = engine.snapshot()
   let now = start
   observe(now, 0)

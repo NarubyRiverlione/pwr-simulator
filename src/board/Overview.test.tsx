@@ -85,7 +85,7 @@ describe("primary overview", () => {
   it("shows live values of the plant", () => {
     show(PRIMARY)
     for (const [name, text] of [
-      ["Power", "Power100 %"],
+      ["Power", "Power99.6 %"],
       ["Fuel", "Fuel851 °C"],
       ["Primary pressure", "Pressure155 bar"],
       ["Pressurizer level", "Level25 %"],
@@ -137,7 +137,7 @@ describe("secondary overview", () => {
       ["Steam pressure", "Steam pressure70.0 bar"],
       ["Steam flow", "Steam flow1890 kg/s"],
       ["Steam generator level", "Level100.0 %"],
-      ["Reactor power", "Reactor power100 %"],
+      ["Reactor power", "Reactor power99.6 %"],
       ["Bypass valve", "Bypass valve26 %"],
       ["Condenser pressure", "Pressure25 mbar"],
       ["Hotwell level", "Level50.0 %"],
@@ -281,6 +281,7 @@ describe("both overviews", () => {
     ["coolant-cold", ["Reactor"]],
     ["power-high", ["Reactor"]],
     ["count-rate-rising", ["Reactor"]],
+    ["cold-margin-low", ["Reactor"]],
     ["delta-t-high", ["Reactor"]],
     ["margin-low", ["Reactor"]],
     ["pressurizer-valve-open", ["Pressurizer"]],

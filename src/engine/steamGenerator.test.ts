@@ -1,3 +1,4 @@
+import { steadyIodineXenon } from "./core/xenon.ts"
 import { describe, expect, it } from "vitest"
 import { bypassFlow } from "./bypass.ts"
 import { createEngine } from "./engine.ts"
@@ -94,12 +95,14 @@ describe("hot presets", () => {
   // More flow gives warmer feedwater, which takes less heat: a loop through the pressure that must not swing
   it("settles on a lower setpoint without hunting, the feedwater following the flow", () => {
     const engine = createEngine("power-10")
+    // With the xenon of the power it settles at on the lower setpoint, so that xenon stands still once it is there
+    engine.send({ type: "loadPreset", preset: "power-10", iodineXenon: steadyIodineXenon(0.1256) })
     run(engine, 60)
     engine.send({ type: "setBypassSetpoint", bar: 74 })
-    // The valve set once to the steam flow of the lower setpoint, about 188 kg/s: more fills the steam generators to the trip, less drains them to the scram
+    // The valve set once to the steam flow of the lower setpoint, about 199 kg/s: more fills the steam generators to the trip, less drains them to the scram
     engine.send({ type: "setFeedwaterValveMode", mode: "manual" })
     const { feedwaterValveOpening, feedPumpFlow } = engine.snapshot()
-    const percent = feedwaterValveOpening + ((188 - feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
+    const percent = feedwaterValveOpening + ((199.24 - feedPumpFlow) / FEEDWATER_VALVE_FLOW) * 100
     engine.send({ type: "setFeedwaterValveOpening", percent: Math.round(percent * 10) / 10 })
     let last = engine.snapshot().steamPressure
     let direction = -1

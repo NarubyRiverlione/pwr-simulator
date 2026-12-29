@@ -8,6 +8,7 @@ import { formatPlantTime } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
 import { PresetMenu } from "./PresetMenu.tsx"
+import { PROCEDURE_BUTTON } from "./ProcedurePanel.tsx"
 import { StatusLcd } from "./StatusLcd.tsx"
 
 // The buttons to the overviews; the one shown is lit
@@ -22,9 +23,12 @@ type Props = {
   page: Page
   logOpen: boolean
   toggleLog: () => void
+  procedureOpen: boolean
+  toggleProcedure: () => void
 }
 
-export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
+export function Header(props: Props) {
+  const { snapshot, send, page, logOpen, toggleLog, procedureOpen, toggleProcedure } = props
   return (
     <header>
       <div className="overview-buttons">
@@ -32,6 +36,7 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
           <button
             key={overview}
             type="button"
+            className="game"
             aria-pressed={page === overview}
             onClick={() => goTo(overview)}
           >
@@ -52,7 +57,7 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
             key={speed}
             type="button"
             // Red once pushed: a paused plant must not pass for a running one
-            className={speed === 0 ? "critical" : undefined}
+            className={speed === 0 ? "game critical" : "game"}
             aria-pressed={snapshot.speed === speed}
             onClick={() => send({ type: "setSpeed", speed })}
           >
@@ -61,9 +66,20 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
         ))}
       </fieldset>
       <PresetMenu preset={snapshot.preset} send={send} />
-      <button type="button" aria-expanded={logOpen} onClick={toggleLog}>
-        Event log
-      </button>
+      <div className="side-buttons">
+        <button
+          type="button"
+          className="game"
+          id={PROCEDURE_BUTTON}
+          aria-expanded={procedureOpen}
+          onClick={toggleProcedure}
+        >
+          Procedure
+        </button>
+        <button type="button" className="game" aria-expanded={logOpen} onClick={toggleLog}>
+          Event log
+        </button>
+      </div>
       <button type="button" className="scram" onClick={() => send({ type: "scram" })}>
         SCRAM
       </button>

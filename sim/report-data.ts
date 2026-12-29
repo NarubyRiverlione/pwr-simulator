@@ -52,6 +52,11 @@ export const PANELS: readonly Panel[] = [
   { title: "Reactivity", unit: "pcm", series: [series("reactivity", "Reactivity", (s) => s.reactivity)] },
   { title: "Boron concentration", unit: "ppm", series: [series("boron", "Boron", (s) => s.boron)] },
   {
+    title: "Iodine and xenon",
+    unit: "pcm",
+    series: [series("iodine", "Iodine", (s) => s.iodine), series("xenon", "Xenon", (s) => s.xenon)],
+  },
+  {
     title: "Reactor period",
     unit: "s (log), gaps if negative, infinite or over 1000 s",
     gauge: "period",

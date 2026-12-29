@@ -1,12 +1,14 @@
 /**
- * The core: neutron level, reactivity, reactor period, source range count rate and decay heat. It reads rod positions
- * and temperatures from the plant; the loop takes its heat, from fission and from decay, into the fuel.
+ * The core: neutron level, reactivity, reactor period, source range count rate, decay heat, and iodine and xenon. It
+ * reads rod positions and temperatures from the plant; the loop takes its heat, from fission and from decay, into the fuel.
  */
 import type { PlantState } from "../presets.ts"
 import { createDecayHeat, DECAY_SHARE, longRunLevel } from "./decayHeat.ts"
 import { advance, climb, critical, subcritical } from "./kinetics.ts"
 import { reactivity, rodWorth } from "./reactivity.ts"
 import type { Conditions } from "./reactivity.ts"
+import { decayHeatAfter } from "./powerHistory.ts"
+import { createIodineXenon } from "./xenon.ts"
 
 // Thermal power at full power, MW
 export const FULL_POWER_MW = 3411
@@ -27,6 +29,9 @@ export type CoreSnapshot = {
   readonly power: number
   // Heat from decay in percent of full power, part of what the fuel receives
   readonly decayHeat: number
+  // In pcm of the xenon they are or will become
+  readonly iodine: number
+  readonly xenon: number
   // Source range count rate in counts/s
   readonly countRate: number
   // In pcm
@@ -45,6 +50,9 @@ function cachedRodWorth() {
   }
 }
 
+// What the core reads of the plant; it keeps its xenon itself
+type PlantConditions = Omit<Conditions, "xenon">
+
 // A preset with a neutron level is critical; without one it rests on the source
 export function createCore(initial: PlantState) {
   const worthOf = cachedRodWorth()
@@ -53,23 +61,30 @@ export function createCore(initial: PlantState) {
   let neutrons = level > 0 ? critical(level, pcm * PCM) : subcritical(pcm * PCM)
   // Seconds for the level to change by a factor of e
   let period = level > 0 ? level / climb(level, pcm * PCM) : Number.POSITIVE_INFINITY
-  const decay = createDecayHeat(longRunLevel(initial.decayHeat / 100))
+  // Decay heat some hours after a scram is shared over the groups unlike that of a long run
+  const decay = initial.history
+    ? decayHeatAfter(initial.history)
+    : createDecayHeat(longRunLevel(initial.decayHeat / 100))
+  const poison = createIodineXenon(initial)
 
   return {
     // MW the core produces: after a long run at a level, fission and decay together are that level of full power
     heat: () => {
       return (neutrons.level * (1 - DECAY_SHARE) + decay.heat()) * FULL_POWER_MW
     },
-    step: (conditions: Conditions, seconds: number) => {
-      pcm = reactivity(conditions, worthOf(conditions.rods))
+    step: (conditions: PlantConditions, seconds: number) => {
+      pcm = reactivity({ ...conditions, xenon: poison.xenon() }, worthOf(conditions.rods))
       const before = neutrons.level
       neutrons = advance(neutrons, pcm * PCM, seconds)
       period = seconds / Math.log(neutrons.level / before)
       decay.step(neutrons.level, seconds)
+      poison.step(neutrons.level, seconds)
     },
     snapshot: (): CoreSnapshot => ({
       power: neutrons.level * 100,
       decayHeat: decay.heat() * 100,
+      iodine: poison.iodine(),
+      xenon: poison.xenon(),
       countRate: neutrons.level * COUNTS_AT_FULL_POWER,
       reactivity: pcm,
       period: Math.abs(period) <= STEADY_PERIOD ? period : null,

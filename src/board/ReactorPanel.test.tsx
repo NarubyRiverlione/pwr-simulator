@@ -76,15 +76,15 @@ describe("Reactor panel", () => {
   it.each([
     [
       { power: 100, countRate: 1e10, reactivity: -0.2, period: null },
-      ["100 %", "1.0e+10 counts/s", "0 pcm", "∞"],
+      ["100.0 %", "1.0e+10 counts/s", "0 pcm", "∞"],
     ],
     [
       { power: 3.02e-7, countRate: 30.17, reactivity: -4242, period: -80.4 },
-      ["0 %", "30 counts/s", "-4242 pcm", "-80 s"],
+      ["0.0 %", "30 counts/s", "-4242 pcm", "-80 s"],
     ],
     [
       { power: 0.0012, countRate: 1200, reactivity: 79.5, period: 29.9 },
-      ["0.0012 %", "1200 counts/s", "+80 pcm", "30 s"],
+      ["0.0 %", "1200 counts/s", "+80 pcm", "30 s"],
     ],
   ])("reads power, count rate, reactivity and period %#", (readings, shown) => {
     render(<Board snapshot={{ ...snapshot, ...readings }} send={send} />)

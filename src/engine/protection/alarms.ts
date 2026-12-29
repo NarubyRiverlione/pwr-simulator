@@ -31,6 +31,7 @@ export const ALARMS = [
   { id: "rhr-on", name: "RHR on, no heat-up" },
   { id: "power-high", name: "Power high" },
   { id: "count-rate-rising", name: "Neutron level rising while shut down" },
+  { id: "cold-margin-low", name: "Cold shutdown margin low" },
 ] as const
 
 export type AlarmId = (typeof ALARMS)[number]["id"]

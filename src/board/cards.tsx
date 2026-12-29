@@ -1,14 +1,15 @@
 /**
  * The reference cards of the board. Their figures are fixed text from the pages of docs/plant/: the
- * board calculates no physics (ADR 0001). Each card belongs to the pages that have its button.
+ * board calculates no physics (ADR 0001). Each card belongs to the page that has its button.
  */
 import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
 import type { Page } from "./pages.ts"
+import { XENON_TABLE } from "./procedure.ts"
 
-export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "heat-up" | "scram-limits"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "scram-limits" | "inverse-m" | "xenon"
 
-type Card = { pages: readonly Page[]; title: string; name: string; content: ReactNode; note?: string }
+type Card = { page: Page; title: string; name: string; content: ReactNode }
 
 const STARTUP_RATE = (
   <>
@@ -79,22 +80,6 @@ const BYPASS_LIMIT = (
   </>
 )
 
-const HEAT_UP = (
-  <CardTable
-    head={["Step", "Do", "Check"]}
-    rows={[
-      ["1", "Pressure control on", "Pressure at 25 bar or more"],
-      ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-      ["3", "Cooling water and vacuum on", "Condenser below 150 mbar"],
-      ["4", "Condensate pump, heating on", "Deaerator at 105 °C"],
-      ["5", "RHR off", "Coolant average starts to rise"],
-      ["6", "Start-up feed pump ON", "Steam generator level 33 %"],
-      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
-    ]}
-    marked="5"
-  />
-)
-
 const SCRAM_LIMITS = (
   <>
     <CardTable
@@ -134,34 +119,68 @@ const SCRAM_LIMITS = (
   </>
 )
 
+const INVERSE_M = (
+  <>
+    <p>1/M = count rate of the first point ÷ count rate now. At 0 the core is critical.</p>
+    <ol>
+      <li>Pull the shutdown banks fully out.</li>
+      <li>New plot: against rod steps, or against boron.</li>
+      <li>Wait for the count rate to settle, then Take point.</li>
+      <li>Move the rods or dilute a step, stop, wait, Take point.</li>
+      <li>Predicted critical is where the line through the last two points reaches 0.</li>
+    </ol>
+    <p>Settling takes about 1 minute far from critical and 5 minutes close to it.</p>
+    <p>A point taken too early puts critical further away than it is.</p>
+    <p>
+      The first predictions against rod steps are much too high: the core can go critical far sooner. Take
+      smaller steps as you get close.
+    </p>
+    <p>Above 10 000 counts/s, block "source range high". The plot takes no more points.</p>
+  </>
+)
+
+const XENON = (
+  <>
+    {XENON_TABLE.note.map((text) => (
+      <p key={text}>{text}</p>
+    ))}
+    <CardTable head={XENON_TABLE.head} rows={XENON_TABLE.rows} />
+  </>
+)
+
 export const CARDS: Readonly<Record<CardId, Card>> = {
-  "heat-up": {
-    pages: ["primary", "secondary"],
-    title: "Heat-up",
-    name: "Reference card: heat-up",
-    content: HEAT_UP,
-    note: "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
+  "inverse-m": {
+    page: "reactor",
+    title: "1/M plot",
+    name: "Reference card: 1/M plot",
+    content: INVERSE_M,
+  },
+  xenon: {
+    page: "reactor",
+    title: XENON_TABLE.title,
+    name: "Reference card: xenon after a scram",
+    content: XENON,
   },
   "scram-limits": {
-    pages: ["reactor"],
+    page: "reactor",
     title: "Scram and block limits",
     name: "Reference card: scram and block limits",
     content: SCRAM_LIMITS,
   },
   "startup-rate": {
-    pages: ["reactor"],
+    page: "reactor",
     title: "Startup rate",
     name: "Reference card: startup rate",
     content: STARTUP_RATE,
   },
   "boron-dosing": {
-    pages: ["reactor"],
+    page: "reactor",
     title: "Boron dosing",
     name: "Reference card: boron dosing",
     content: BORON_DOSING,
   },
   "bypass-limit": {
-    pages: ["steam-generation"],
+    page: "steam-generation",
     title: "Bypass limit",
     name: "Reference card: bypass limit",
     content: BYPASS_LIMIT,

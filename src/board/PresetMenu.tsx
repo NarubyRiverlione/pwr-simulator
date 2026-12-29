@@ -42,14 +42,20 @@ export function PresetMenu({ preset, send }: Props) {
 
   return (
     <div className="preset-menu" ref={menu}>
-      <button type="button" ref={toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="game" ref={toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
         Preset: {PRESET_NAMES[preset]} ▾
       </button>
       {open && (
         <fieldset>
           <legend>Preset</legend>
           {OFFERED_PRESETS.map((id) => (
-            <button key={id} type="button" aria-pressed={id === preset} onClick={() => load(id)}>
+            <button
+              key={id}
+              type="button"
+              className="game"
+              aria-pressed={id === preset}
+              onClick={() => load(id)}
+            >
               {PRESET_NAMES[id]}
             </button>
           ))}

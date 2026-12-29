@@ -1,6 +1,7 @@
 /**
  * The reactivity of the core in pcm (ADR 0004, 0005): the excess that follows from the boron concentration (ADR 0010),
- * the worth of the inserted rods, the moderator feedback that follows the concentration and the Doppler feedback. Zero is hot, zero power, all rods out, without the excess.
+ * the worth of the inserted rods, the moderator feedback that follows the concentration, the Doppler feedback and the xenon (ADR 0018). Zero is hot, zero
+ * power, all rods out, without the excess and without xenon.
  * Sources: docs/research/reference-plant.md, docs/research/rod-banks.md.
  */
 import type { Bank, PlantState } from "../presets.ts"
@@ -49,6 +50,8 @@ const WORTHS = [
     groups: groupWorths(bank, (SHUTDOWN_WORTH * clustersOf(bank)) / SHUTDOWN_CLUSTERS),
   })),
 ]
+
+const ALL_RODS_WORTH = WORTHS.flatMap(({ groups }) => groups).reduce((sum, worth) => sum + worth, 0)
 
 // The S-curve: the worth held by rods this fraction inserted
 const inserted = (fraction: number) => fraction - Math.sin(2 * Math.PI * fraction) / (2 * Math.PI)
@@ -134,12 +137,19 @@ const rootKelvin = (celsius: number) => Math.sqrt(celsius + 273.15)
 
 export const doppler = (fuelCelsius: number) => DOPPLER * (rootKelvin(fuelCelsius) - rootKelvin(HOT_CELSIUS))
 
-export type Conditions = Pick<PlantState, "rods" | "coolantAverage" | "fuel" | "boron">
+export type Conditions = Pick<PlantState, "rods" | "coolantAverage" | "fuel" | "boron" | "xenon">
 
 // A caller that keeps the worth of its rods can hand it in
 export function reactivity(
-  { rods, coolantAverage, fuel, boron }: Conditions,
+  { rods, coolantAverage, fuel, boron, xenon }: Conditions,
   worth = rodWorth(rods),
 ): number {
-  return excess(boron) - worth + moderator(coolantAverage, boron) + doppler(fuel)
+  return excess(boron) - worth + moderator(coolantAverage, boron) + doppler(fuel) - xenon
 }
+
+// °C of a cold core, that of the cold shutdown preset
+const COLD_CELSIUS = 50
+
+// pcm the cold core is subcritical with all rods in and without xenon (ADR 0018)
+export const coldShutdownMargin = (boron: number) =>
+  ALL_RODS_WORTH - excess(boron) - moderator(COLD_CELSIUS, boron) - doppler(COLD_CELSIUS)

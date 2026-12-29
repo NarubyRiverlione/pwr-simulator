@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { createBoron, mixingSeconds } from "./boron.ts"
-import { moderator, reactivity } from "./core/reactivity.ts"
+import { coldShutdownMargin, moderator, reactivity } from "./core/reactivity.ts"
 import { createClock } from "./clock.ts"
 import { createEngine, STEP_SECONDS } from "./engine.ts"
 import type { Command, Engine } from "./engine.ts"
@@ -239,5 +239,47 @@ describe("neutron level alarm", () => {
     engine.send({ type: "loadPreset", preset: "hot-standby" })
     run(engine, 1)
     expect(lit(engine)).toBe(false)
+  })
+})
+
+describe("cold shutdown margin warning", () => {
+  const warning = (engine: Engine) => engine.snapshot().alarms.find(({ id }) => id === "cold-margin-low")
+  // Step until the warning changes, and give the boron at that moment
+  const boronWhen = (engine: Engine, state: "new" | "cleared") => {
+    for (let i = 0; i < 4 * 3600 * 10; i++) {
+      engine.step()
+      if (warning(engine)?.state === state) return engine.snapshot().boron
+    }
+    throw new Error(`no ${state} warning`)
+  }
+
+  it.each(["cold-shutdown", "hot-standby", "critical"] as const)(
+    "comes on at about 680 ppm diluting from %s and clears at about 690 ppm",
+    (preset) => {
+      const engine = createEngine(preset)
+      engine.send(dilute(60_000))
+      expect(boronWhen(engine, "new")).toBeCloseTo(682, 0)
+      engine.send({ type: "stopInjection" })
+      engine.send(borate(5000))
+      expect(boronWhen(engine, "cleared")).toBeCloseTo(689, 0)
+    },
+  )
+
+  // 100 % power and a critical start after some histories have less boron than the limit
+  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10"] as const)(
+    "is out at the start of %s",
+    (preset) => {
+      const engine = createEngine(preset)
+      run(engine, 1)
+      expect(warning(engine)).toBeUndefined()
+    },
+  )
+
+  it("takes neither the rods, the coolant temperature nor the xenon into account", () => {
+    const conditions = createEngine("hot-standby").snapshot()
+    const inRods = createEngine("cold-shutdown").snapshot().rods
+    const cold = { rods: inRods, coolantAverage: 50, fuel: 50, xenon: 0 }
+    for (const boron of [600, 682, 825])
+      expect(coldShutdownMargin(boron)).toBeCloseTo(-reactivity({ ...conditions, ...cold, boron }), 9)
   })
 })
