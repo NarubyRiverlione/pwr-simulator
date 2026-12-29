@@ -8,7 +8,7 @@ import {
   START_UP_FEED_MOST,
   STEP_SECONDS,
 } from "../src/engine/index.ts"
-import type { Command, CommandResult, Engine, ScramId, Snapshot } from "../src/engine/index.ts"
+import type { Command, CommandResult, Engine, RodSelection, ScramId, Snapshot } from "../src/engine/index.ts"
 import { saturationPressure, saturationTemperature } from "../src/engine/water/index.ts"
 
 export type Send = (command: Command) => CommandResult
@@ -30,7 +30,7 @@ function lever(snapshot: Snapshot, send: Send, wanted: Lever) {
   } else if (snapshot.lever !== wanted) send({ type: "moveRods", direction: wanted })
 }
 
-function select(snapshot: Snapshot, send: Send, selection: string) {
+function select(snapshot: Snapshot, send: Send, selection: RodSelection) {
   if (snapshot.rodSelection !== selection) send({ type: "selectRods", selection })
 }
 

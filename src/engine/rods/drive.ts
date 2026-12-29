@@ -4,7 +4,7 @@
  * Rods come to rest on whole steps only: a step that has started is finished in the direction of travel, never undone.
  * A tap, a press shorter than 0.3 s, waits until its rods are at rest and then moves them one step, in the order made.
  */
-import type { PlantState } from "../presets.ts"
+import type { Bank, PlantState } from "../presets.ts"
 import { LIMITS } from "../protection/limits.ts"
 import { coldBlocks, shortPeriodBlocks } from "../protection/protection.ts"
 import {
@@ -19,7 +19,7 @@ import {
   TRAVEL,
   UNITS_PER_STEP,
 } from "./banks.ts"
-import type { Positions, RodGroup } from "./banks.ts"
+import type { Positions, RodGroup, RodGroupName } from "./banks.ts"
 import { nextGroup, sequenceBanks } from "./sequence.ts"
 import type { Direction } from "./sequence.ts"
 
@@ -27,7 +27,7 @@ import type { Direction } from "./sequence.ts"
 export const FAST_FACTOR = 10
 
 // "sequence", a bank such as "B" or a rod group such as "B1"
-export type RodSelection = string
+export type RodSelection = "sequence" | Bank | RodGroupName
 
 // Units a dropping rod falls in one engine step: full travel in 2.4 s (A)
 const DROP_SPEED = TRAVEL / 24
@@ -52,7 +52,8 @@ function selected(selection: RodSelection): RodGroup[] {
   return ROD_GROUPS.filter(({ bank, name }) => bank === selection || name === selection)
 }
 
-const isSelection = (selection: string) =>
+// A command can come from outside the type check, so the name is checked at run time as well
+const isSelection = (selection: RodSelection) =>
   selection === "sequence" || Object.keys(CLUSTERS).includes(selection) || selected(selection).length > 0
 
 const nameOf = (selection: RodSelection) => (selection === "sequence" ? "rod sequence" : selection)
@@ -248,20 +249,25 @@ export function createRodDrive(
     return claimed
   }
 
+  // A latched lever lets go, so that the rods never start again on their own. A held one no longer owes its step
+  const stopAtBlock = (held: Held) => {
+    if (latching) disengage()
+    else held.owed = false
+  }
+
+  // A press that may still be a tap waits, unless it owes its one step and its rods are at rest and can move
+  const mustWait = (held: Held, groups: readonly RodGroup[], young: boolean) =>
+    young && !(held.owed && canMove(groups, held.direction) && !groups.some(midStep))
+
   // The lever's share of one engine step, behind the waiting taps. Until the press is too long for a tap, it
   // starts no more than its one step. A latched lever is no tap and runs at once
   const driveLever = (held: Held, plant: RodConditions, claimed: Set<RodGroup>, orders: Orders) => {
     const young = !latching && held.age < TAP_STEPS
     held.age += 1
-    if (blocked(held, plant, orders)) {
-      // A latched lever lets go, so that the rods never start again on their own
-      if (latching) disengage()
-      else held.owed = false
-      return
-    }
+    if (blocked(held, plant, orders)) return stopAtBlock(held)
     const groups = groupsFor(held)
     if (groups.some((group) => claimed.has(group))) return
-    if (young && !(held.owed && canMove(groups, held.direction) && !groups.some(midStep))) return
+    if (mustWait(held, groups, young)) return
     for (const group of groups) orders.set(group, { direction: held.direction, oneStep: young, held })
   }
 

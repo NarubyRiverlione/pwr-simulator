@@ -4,6 +4,7 @@ import { createEngine, STEP_SECONDS } from "../engine.ts"
 import type { Engine } from "../engine.ts"
 import { PRESETS } from "../presets.ts"
 import type { Bank, PresetId } from "../presets.ts"
+import type { RodSelection } from "../rods/drive.ts"
 import { doppler, moderator, reactivity, rodWorth } from "./reactivity.ts"
 
 const run = (engine: Engine, seconds: number) => {
@@ -12,7 +13,7 @@ const run = (engine: Engine, seconds: number) => {
 }
 
 // Holds the lever on a selection for some seconds
-function pull(engine: Engine, selection: string, seconds: number, direction: "in" | "out" = "out") {
+function pull(engine: Engine, selection: RodSelection, seconds: number, direction: "in" | "out" = "out") {
   engine.send({ type: "selectRods", selection })
   engine.send({ type: "moveRods", direction })
   run(engine, seconds)
@@ -78,7 +79,7 @@ describe("core with moving rods", () => {
   it("multiplies the source more as rods come out, and settles", () => {
     const engine = createEngine("hot-standby")
     const start = engine.snapshot()
-    for (const bank of ["SA", "SB"]) {
+    for (const bank of ["SA", "SB"] as const) {
       engine.send({ type: "selectRods", selection: bank })
       engine.send({ type: "moveRods", direction: "out" })
       expect(run(engine, 100).period).toBeGreaterThan(0)

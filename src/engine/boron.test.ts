@@ -214,7 +214,7 @@ describe("neutron level alarm", () => {
     const engine = createEngine("hot-standby")
     run(engine, 1)
     const before = engine.snapshot().countRate
-    for (const bank of ["SA", "SB", "SC", "SD", "SE"]) {
+    for (const bank of ["SA", "SB", "SC", "SD", "SE"] as const) {
       engine.send({ type: "selectRods", selection: bank })
       engine.send({ type: "moveRods", direction: "out" })
       run(engine, 300)

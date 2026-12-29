@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest"
 import { createEngine, ROD_GROUPS, STEP_SECONDS } from "../../src/engine/index.ts"
-import type { Command, PowerHistory, PresetId, Snapshot } from "../../src/engine/index.ts"
+import type { Command, PowerHistory, PresetId, RodSelection, Snapshot } from "../../src/engine/index.ts"
 import { XENON_TABLE } from "../../src/board/procedure.ts"
 
 type Send = (command: Command) => void
@@ -62,7 +62,7 @@ function lever(s: Snapshot, send: Send, wanted: Lever) {
 }
 
 // The board offers the sequence and the groups
-function select(s: Snapshot, send: Send, selection: string) {
+function select(s: Snapshot, send: Send, selection: RodSelection) {
   expect(["sequence", ...ROD_GROUPS.map(({ name }) => name)]).toContain(selection)
   if (s.rodSelection !== selection) send({ type: "selectRods", selection })
 }
@@ -109,7 +109,7 @@ function xenonFigure({ power, hours }: PowerHistory) {
 
 // Chapter 2 as written
 function approach(history?: PowerHistory) {
-  const shutdown = ["SA1", "SA2", "SB1", "SB2", "SC", "SD", "SE"].map((name): Step => {
+  const shutdown = (["SA1", "SA2", "SB1", "SB2", "SC", "SD", "SE"] as const).map((name): Step => {
     const group = ROD_GROUPS.find((found) => found.name === name)
     const out = (s: Snapshot) => !!group && s.rods[group.bank][group.group] === 100
     return {

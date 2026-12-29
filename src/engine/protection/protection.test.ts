@@ -5,6 +5,7 @@ import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
 import type { Command, Engine, PlaybackSpeed } from "../engine.ts"
 import type { PresetId } from "../presets.ts"
+import type { RodSelection } from "../rods/drive.ts"
 import type { ScramId } from "./scrams.ts"
 import { createProtection } from "./protection.ts"
 
@@ -17,7 +18,7 @@ const run = (engine: Engine, seconds: number) => {
   return engine.snapshot()
 }
 
-const pull = (engine: Engine, selection: string) => {
+const pull = (engine: Engine, selection: RodSelection) => {
   engine.send({ type: "selectRods", selection })
   return engine.send({ type: "moveRods", direction: "out" })
 }
@@ -412,7 +413,7 @@ describe("playback", () => {
     const engine = createEngine("cold-shutdown")
     // The period alarm comes on during a step, partway through what the clock owes
     engine.send({ type: "loadPreset", preset: "hot-standby" })
-    for (const bank of ["SA", "SB", "SC", "SD", "SE"]) {
+    for (const bank of ["SA", "SB", "SC", "SD", "SE"] as const) {
       pull(engine, bank)
       run(engine, 300)
     }

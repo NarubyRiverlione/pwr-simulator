@@ -4,10 +4,11 @@ import type { Command, Engine } from "../engine.ts"
 import { PRESETS } from "../presets.ts"
 import type { Bank, PresetId } from "../presets.ts"
 import { createRodDrive } from "./drive.ts"
+import type { RodSelection } from "./drive.ts"
 
 const COLD = "WITHDRAWAL BLOCKED: COOLANT BELOW 288 °C"
 const SHUTDOWN = "CONTROL BANKS BLOCKED: SHUTDOWN BANKS NOT OUT"
-const SHUTDOWN_NAMES = ["SA", "SB", "SC", "SD", "SE"]
+const SHUTDOWN_NAMES = ["SA", "SB", "SC", "SD", "SE"] as const
 
 function engineAt(preset: PresetId = "hot-standby") {
   const engine = createEngine()
@@ -19,7 +20,7 @@ function run(engine: Engine, seconds: number) {
   for (let i = 0; i < Math.round(seconds * 10); i++) engine.step()
 }
 
-function hold(engine: Engine, selection: string, direction: "in" | "out", seconds: number) {
+function hold(engine: Engine, selection: RodSelection, direction: "in" | "out", seconds: number) {
   engine.send({ type: "selectRods", selection })
   const result = engine.send({ type: "moveRods", direction })
   run(engine, seconds)
@@ -79,7 +80,9 @@ describe("selection", () => {
 
   it.each(["E", "SC1", "A3", "toString", ""])("refuses to select '%s'", (selection) => {
     const engine = engineAt()
-    expect(engine.send({ type: "selectRods", selection })).toMatchObject({ ok: false })
+    expect(engine.send({ type: "selectRods", selection: selection as RodSelection })).toMatchObject({
+      ok: false,
+    })
     expect(engine.snapshot().rodSelection).toBeNull()
   })
 
@@ -141,14 +144,17 @@ describe("rod speed", () => {
 })
 
 describe("shutdown banks first", () => {
-  it.each(["sequence", "A", "D2"])("blocks withdrawing %s while a shutdown bank is not out", (selection) => {
-    const engine = engineAt()
-    for (const bank of SHUTDOWN_NAMES.slice(1)) hold(engine, bank, "out", FULL)
-    hold(engine, "SA1", "out", FULL)
-    expect(hold(engine, selection, "out", 60)).toEqual({ ok: false, reason: SHUTDOWN })
-    expectControl(engine, [0, 0, 0, 0])
-    expect(engine.snapshot().status).toEqual([SHUTDOWN])
-  })
+  it.each(["sequence", "A", "D2"] as const)(
+    "blocks withdrawing %s while a shutdown bank is not out",
+    (selection) => {
+      const engine = engineAt()
+      for (const bank of SHUTDOWN_NAMES.slice(1)) hold(engine, bank, "out", FULL)
+      hold(engine, "SA1", "out", FULL)
+      expect(hold(engine, selection, "out", 60)).toEqual({ ok: false, reason: SHUTDOWN })
+      expectControl(engine, [0, 0, 0, 0])
+      expect(engine.snapshot().status).toEqual([SHUTDOWN])
+    },
+  )
 
   it("never blocks insertion", () => {
     const engine = shutdownOut()
@@ -175,7 +181,7 @@ describe("shutdown banks first", () => {
 })
 
 describe("cold coolant", () => {
-  it.each(["SA", "SC", "sequence", "B1"])("blocks withdrawing %s", (selection) => {
+  it.each(["SA", "SC", "sequence", "B1"] as const)("blocks withdrawing %s", (selection) => {
     const engine = engineAt("cold-shutdown")
     expect(hold(engine, selection, "out", 60)).toEqual({ ok: false, reason: COLD })
     expect(engine.snapshot().rods.SA).toEqual([0, 0])
@@ -272,7 +278,7 @@ describe("next group advice", () => {
 })
 
 describe("moving groups", () => {
-  function moveFor(engine: Engine, selection: string, direction: "in" | "out", seconds: number) {
+  function moveFor(engine: Engine, selection: RodSelection, direction: "in" | "out", seconds: number) {
     engine.send({ type: "selectRods", selection })
     engine.send({ type: "moveRods", direction })
     run(engine, seconds)
@@ -336,7 +342,7 @@ describe("rod speed", () => {
 })
 
 describe("latching lever", () => {
-  function latched(selection: string, direction: "in" | "out", engine = engineAt()) {
+  function latched(selection: RodSelection, direction: "in" | "out", engine = engineAt()) {
     engine.send({ type: "setRodLatch", on: true })
     engine.send({ type: "selectRods", selection })
     engine.send({ type: "moveRods", direction })
@@ -520,7 +526,7 @@ describe("whole steps", () => {
   const at = (engine: Engine, bank: Bank, group = 0) =>
     ((engine.snapshot().rods[bank][group] as number) / 100) * 228
 
-  function press(engine: Engine, selection: string, direction: "in" | "out" = "out") {
+  function press(engine: Engine, selection: RodSelection, direction: "in" | "out" = "out") {
     engine.send({ type: "selectRods", selection })
     return engine.send({ type: "moveRods", direction })
   }
@@ -543,7 +549,7 @@ describe("whole steps", () => {
 
   it.each([false, true])("is where rods come to rest after letting go, fast: %s", (fast) => {
     // Let go after every number of engine steps that a rod step can take
-    for (const selection of ["sequence", "A", "B1", "SA", "SE"])
+    for (const selection of ["sequence", "A", "B1", "SA", "SE"] as const)
       for (const direction of ["in", "out"] as const)
         for (let steps = 1; steps <= 14; steps++) {
           const engine = ready(fast)
@@ -556,7 +562,7 @@ describe("whole steps", () => {
   })
 
   it.each([0, 0.1, 0.5])("moves exactly one step on a tap of %s s, both ways", (seconds) => {
-    for (const selection of ["SA", "D2"]) {
+    for (const selection of ["SA", "D2"] as const) {
       const engine = selection === "SA" ? engineAt() : shutdownOut()
       hold(engine, selection, "out", seconds)
       run(engine, 3)
@@ -692,7 +698,7 @@ describe("taps", () => {
     return result
   }
 
-  function selecting(selection: string, fast = false, engine = engineAt()) {
+  function selecting(selection: RodSelection, fast = false, engine = engineAt()) {
     engine.send({ type: "setRodSpeed", fast })
     engine.send({ type: "selectRods", selection })
     return engine
@@ -793,7 +799,7 @@ describe("taps", () => {
     expect(at(engine, "SA")).toBeCloseTo(1, 9)
   })
 
-  it.each(["SB", "A", "sequence"])("moves SA on its tap although %s is selected next", (next) => {
+  it.each(["SB", "A", "sequence"] as const)("moves SA on its tap although %s is selected next", (next) => {
     const engine = selecting("SA")
     tap(engine)
     engine.send({ type: "selectRods", selection: next })
