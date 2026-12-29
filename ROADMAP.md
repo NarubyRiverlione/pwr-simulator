@@ -49,7 +49,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown
+Next: [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps
 
 ### M2.7 Landing page and manual
 
@@ -77,8 +77,8 @@ Next: [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warni
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | ready-for-agent |  |  |  |
-| 2 | [#147](https://github.com/NarubyRiverlione/pwr-simulator/issues/147) Reference cards "Bypass limit" and "Boron dosing" are too tall at 1280 × 720 | ready-for-agent |  |  |  |
+| 1 | [#113](https://github.com/NarubyRiverlione/pwr-simulator/issues/113) Warning "RHR on, no heat-up" only when the fourth pump starts, not in a cooldown | ready-for-agent | NarubyRiverlione |  |  |
+| 2 | [#147](https://github.com/NarubyRiverlione/pwr-simulator/issues/147) Reference cards "Bypass limit" and "Boron dosing" are too tall at 1280 × 720 | ready-for-agent | NarubyRiverlione |  |  |
 | 10 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | needs-triage |  |  |  |
 | 11 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | needs-triage |  |  |  |
 | 12 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | needs-triage |  |  |  |
