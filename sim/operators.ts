@@ -560,3 +560,62 @@ export const loseFeedPump =
       send({ type: "switchFeedPump", pump: 0, on: false })
     }
   }
+
+// Percent bank C is pulled to before the dilution: about its place in a critical core without xenon
+const XENON_START_C = 31
+// Litres of boric acid in one go once the rods are further in than that
+const BORATE_BATCH = 300
+// ppm the boron is brought back to after a shutdown, as the procedure says, and the seconds waited before
+export const SHUTDOWN_BORON = 825
+export const BORATE_AFTER = 1800
+// More than either injection takes; the operator stops it
+const PLENTY_OF_WATER = 300_000
+const PLENTY_OF_ACID = 30_000
+
+const logged = ({ log }: Snapshot, start: string) => log.some((entry) => entry.text.startsWith(start))
+
+// Shutdown banks out, bank C to its place, then dilutes until just above critical
+const diluteAgainstXenon: Operate = (snapshot, send) => {
+  if (logged(snapshot, "Diluting started")) {
+    if (snapshot.reactivity > 30) send({ type: "stopInjection" })
+    return
+  }
+  const bank = SHUTDOWN.find((name) => snapshot.rods[name].some((percent) => percent < 100))
+  select(snapshot, send, bank ?? "sequence")
+  if (bank !== undefined || (snapshot.rods.C[0] as number) < XENON_START_C)
+    return lever(snapshot, send, "out")
+  lever(snapshot, send, null)
+  if (snapshot.moving.length === 0) send({ type: "startInjection", kind: "dilute", litres: PLENTY_OF_WATER })
+}
+
+// Raises to the held power and borates a little whenever the rods have had to go further in than they started
+const holdAgainstXenon: Operate = (snapshot, send) => {
+  raise(snapshot, send)
+  const rodsFarIn = (snapshot.rods.C[0] as number) < XENON_START_C
+  if (snapshot.power > RAISED_POWER - 5 && snapshot.injection === null && rodsFarIn)
+    send({ type: "startInjection", kind: "borate", litres: BORATE_BATCH })
+}
+
+// Scrams, and later borates back
+const shutDownAndBorate =
+  (shutAt: number): Operate =>
+  (snapshot, send) => {
+    const since = Math.round(snapshot.plantTime) - shutAt
+    if (since === 0) {
+      send({ type: "stopInjection" })
+      send({ type: "scram" })
+    } else if (since === BORATE_AFTER)
+      send({ type: "startInjection", kind: "borate", litres: PLENTY_OF_ACID })
+    else if (since > BORATE_AFTER && snapshot.boron >= SHUTDOWN_BORON) send({ type: "stopInjection" })
+  }
+
+// Goes critical against xenon by dilution, raises and holds the power while the xenon decays, and at the given time
+// shuts down and borates
+export const againstXenon =
+  (shutAt: number): Operate =>
+  (snapshot, send) => {
+    if (Math.round(snapshot.plantTime) >= shutAt) return shutDownAndBorate(shutAt)(snapshot, send)
+    block(snapshot, send, ["source-range"])
+    if (logged(snapshot, "Diluting stopped")) holdAgainstXenon(snapshot, send)
+    else diluteAgainstXenon(snapshot, send)
+  }

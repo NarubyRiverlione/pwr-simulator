@@ -6,6 +6,7 @@
  */
 import {
   leaveValveOpen,
+  againstXenon,
   approach,
   approachByDilution,
   coolDown,
@@ -78,6 +79,13 @@ export const PAST_BYPASS_SECONDS = 6000
 // Plant time at which the only feed pump is lost, at about 30 %, and how long the run then goes on
 export const FEED_PUMP_LOST_AT = HOUR
 const FEED_PUMP_LOST_FOR = 2 * HOUR
+
+// Critical against the xenon peak after about seven and a half hours; shut down with the xenon about halved
+export const XENON_SHUT_AT = 15 * HOUR
+// Half an hour shut down, then the borating of about an hour and a half
+export const XENON_SECONDS = XENON_SHUT_AT + 2.5 * HOUR
+// The shorter run that compares the playback speeds: nearly no xenon, so that the dilution is short
+export const XENON_SHORT_SHUT_AT = 1.5 * HOUR
 
 // About 10 % comes after some twenty minutes, and is then held
 export const HAND_OVER_SECONDS = HOUR / 2
@@ -153,6 +161,19 @@ export const SCENARIOS = {
     preset: "hot-standby",
     seconds: SHORT_START_UP_SECONDS,
     operate: withFeedPump(startUp),
+  }),
+  "xenon-peak": named("xenon-peak", "Edge: critical against the xenon peak, held, shut down and borated", {
+    preset: "hot-standby",
+    history: { power: 100, hours: 8 },
+    seconds: XENON_SECONDS,
+    operate: withFeedPump(againstXenon(XENON_SHUT_AT)),
+    compareSpeeds: false,
+  }),
+  "xenon-peak-short": named("xenon-peak-short", "Edge: the xenon peak operator with nearly no xenon", {
+    preset: "hot-standby",
+    history: { power: 30, hours: 72 },
+    seconds: XENON_SHORT_SHUT_AT + 2400,
+    operate: withFeedPump(againstXenon(XENON_SHORT_SHUT_AT)),
   }),
   "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
     preset: "power-10",
