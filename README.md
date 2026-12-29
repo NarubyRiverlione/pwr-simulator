@@ -16,11 +16,12 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 - **Protection:** a scram on low steam generator level, and trips of the feed pumps on high steam generator level and low deaerator level. On STANDBY the start-up feed pump starts by itself.
 - **The procedure:** the button "Procedure" opens the operating procedure in a panel that floats over the page and can be dragged aside, a chapter for each preset from cold shutdown to about 30 %, with steps to tick off ([text](docs/plant/procedure.md)).
 - **A landing page:** the app opens on it. Pick the preset and the history ("Surprise me", "Choose" or "No xenon") and press "Start". "New session…" in the preset menu comes back to it.
+- **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)).
 - **A power history at the start:** cold shutdown, hot standby and critical start after a random run and scram (or the one chosen), shown on the reactor page. Xenon, iodine and decay heat follow from it ([what xenon does](docs/plant/xenon.md)). For a start that can be repeated, add `?xenon=off` (no xenon) or `?xenon=80,6` (80 % power, scram 6 hours ago) to the address, before the `#`.
 - **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
 
-Next is the rest of M2.7: exercises to try and the manual. See [ROADMAP.md](ROADMAP.md) for what is left.
+Next is the rest of M2.7: exercises to try and the plant guide. See [ROADMAP.md](ROADMAP.md) for what is left.
 
 ## Setup
 
@@ -55,7 +56,7 @@ Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-
 - **M2.4 Control and protection:** automatic level control, the low level scram, pump trips, and the start-up feed pump starting by itself.
 - **M2.5 Complete run:** cold shutdown to about 30 % on the bypass and back down.
 - **M2.6 Xenon:** xenon and iodine in the core, and a different history at every start ([what xenon does](docs/plant/xenon.md)).
-- **M2.7 Landing page and manual:** a page that starts a session, with exercises to try, and a manual on the plant for new players.
+- **M2.7 Landing page and plant guide:** a page that starts a session, with exercises to try, and a plant guide for new players.
 
 Epic 3, the turbine and generator. Full power returns with it:
 

@@ -1,7 +1,7 @@
 /**
  * The landing page (ADR 0018): the preset and the history that a session starts with, and "Start", beside the exercises that
- * fill in that choice (#150). The choice is plain data held outside, so it stays when the page is left. "Back" is there
- * with a session.
+ * fill in that choice (#150). The choice is plain data held outside, so it stays when the page is left. "Plant guide" opens
+ * the guide. "Back" is there with a session.
  * Its controls are the simulator's and not the plant's.
  */
 import { chosenHistory, HISTORY_KINDS, hoursRange, POWER_RANGE } from "../drawStart.ts"
@@ -112,9 +112,9 @@ function Exercises({ choice, onChoice }: ChoiceProps) {
   )
 }
 
-type Props = ChoiceProps & { onStart: () => void; onBack?: () => void }
+type Props = ChoiceProps & { onStart: () => void; onGuide: () => void; onBack?: () => void }
 
-export function LandingPage({ choice, onChoice, onStart, onBack }: Props) {
+export function LandingPage({ choice, onChoice, onStart, onGuide, onBack }: Props) {
   return (
     <main className="landing">
       <div className="plate session">
@@ -143,6 +143,9 @@ export function LandingPage({ choice, onChoice, onStart, onBack }: Props) {
               Back
             </button>
           )}
+          <button type="button" className="game" onClick={onGuide}>
+            Plant guide
+          </button>
           <button type="button" className="game start" onClick={onStart}>
             Start
           </button>

@@ -204,6 +204,7 @@ describe("Landing page", () => {
       "Surprise me",
       "Choose",
       "No xenon",
+      "Plant guide",
       "Start",
       "First start-up",
       "At the xenon peak",
@@ -330,6 +331,44 @@ describe("Landing page", () => {
     expect(clock()).toBe("00:00:20")
     fireEvent.keyDown(window, { key: "ArrowRight" })
     expect(window.location.hash).toBe("#primary")
+  })
+
+  it("opens the plant guide, and Back returns with the choices kept and the address leading where it did", () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    window.location.hash = "#reactor"
+    open()
+    click("Hot standby")
+    click("Choose")
+    choose("Hours since scram", "20")
+    click("Plant guide")
+    expect(page()).toBe("Plant guide")
+    expect(button("Start")).toBeNull()
+    for (const key of ["ArrowRight", "PageDown", "3", "Escape"]) fireEvent.keyDown(window, { key })
+    click("4. What surprises a new operator")
+    expect(window.location.hash).toBe("#reactor")
+    click("Back")
+    expect(button("Hot standby")?.getAttribute("aria-pressed")).toBe("true")
+    click("Start")
+    expect(page()).toBe("Reactor")
+    expect(read("Hours since scram")).toBe("20 h")
+  })
+
+  it("leaves a paused session unchanged under the plant guide", () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    window.location.hash = "#reactor"
+    open()
+    click("Start")
+    click("10×")
+    pass(1000)
+    newSession()
+    click("Plant guide")
+    for (const key of ["ArrowRight", "PageUp", "1", "Escape"]) fireEvent.keyDown(window, { key })
+    pass(60_000)
+    click("Back")
+    click("Back")
+    expect(window.location.hash).toBe("#reactor")
+    expect(clock()).toBe("00:00:10")
+    expect(screen.getByRole("button", { name: "10×" }).getAttribute("aria-pressed")).toBe("true")
   })
 
   it("replaces the session on Start, keeping the choice made before", () => {

@@ -29,6 +29,7 @@ Added with [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149),
 - `?xenon=` stays. "Surprise me" follows it; it does not fill in the "Choose" fields, as it takes values outside their ranges.
 - Without a session, the address of a page shows the landing page, and "Start" opens that page. The board's keys do nothing there.
 - The preset menu keeps its draw and gets "New session…", which pauses the plant. "Back" returns to the session as it was; only "Start" replaces it.
+- "Plant guide" opens the text for new players ([#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151)) as a full page, with a list of its chapters and "Back". As with the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)), the text is written in one place, `docs/plant/guide.md`, and shown as it stands. The header gets no button.
 
 ## Board
 
