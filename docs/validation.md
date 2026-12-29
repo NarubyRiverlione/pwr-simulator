@@ -204,6 +204,17 @@ Good to know:
 - This operator dilutes until the reactor is just above critical and does not use the table of the procedure. It ends at about the same boron.
 - No recorded run and no test limit changed. CRAP above 6 (`runScenario` 10, `play` 9, `check` 9) is in `sim/scenario.ts`.
 
+### #70 Rod drive: split driveLever
+
+- On the page "Reactor", pick the rod sequence, a bank and a rod group, and tap, hold and latch the lever. All of it should work as before.
+
+Good to know:
+
+- `driveLever` went from a CRAP score of 10 to 6; what is split off scores 4 and 2.
+- A wrong name for a selection, such as "B3" or "SC1", is now a type error, and still refused at run time.
+- SC, SD and SE are listed by hand in `src/engine/rods/banks.ts` as the banks with a single group. A change of `CLUSTERS` has to follow there.
+- In the tests only types changed. No recorded run changed.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
