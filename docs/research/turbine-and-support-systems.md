@@ -9,7 +9,7 @@ Tags are those of [reference-plant.md](reference-plant.md): SZB, SNP, W4, DER, A
 - **Machine:** Sizewell B has two 3000 rpm turbine generators of about 630 MW. One machine of twice the size is proposed (A).
 - **Heat balance:** a complete public one at full power exists for GEN [H1]. It gives the pressures, the reheat and the extraction points. Its final feedwater is 227 °C, as ours.
 - **Model:** add entropy to the water module and give each turbine section an efficiency. Pressures between the stages are in proportion to the flow.
-- **Support systems for M3.1:** lube oil, turning gear and gland steam. Control oil goes with the lube oil. Drains, warming and generator cooling are left out.
+- **Support systems for M3.1:** lube oil, turning gear and gland steam. Control oil is taken together with the lube oil. Drains, warming and generator cooling are left out.
 
 ## 1. The machine
 
@@ -80,14 +80,14 @@ The start-up order of [C1, modules 9 to 12]:
 6. Control oil for the valves. Some plants use the lube oil.
 7. Run up. The turning gear lets go by itself as the speed rises. The gear motor, jacking oil and auxiliary oil pump stop at their speeds, as the pump on the shaft takes over.
 
-After a trip the order turns round: the oil pumps start again as the speed falls, the turning gear takes the rotor at standstill, and it stays on until the metal is below 100 to 150 °C, up to two days. Gland steam goes off only after the vacuum is broken, and before the turning gear stops [C1, module 12].
+After a trip the order turns round: the oil pumps start again as the speed falls, the turning gear takes the rotor at standstill, and it stays on until the metal is below 100 to 150 °C, up to two days. Gland steam goes off only after the vacuum is broken, and before the turning gear stops [C1, module 12]. The Westinghouse manual agrees: a tripped turbine still gets gland steam, as the vacuum is there [N1].
 
 | System | In M3.1? | The operator's step | What happens without it |
 |---|---|---|---|
 | Lube oil, with jacking oil | **yes** | start the pump | no turning gear; turbine trip in M3.2 |
 | Turning gear | **yes** | engage before sealing | rotor bends, no run-up |
 | Gland steam | **yes** | open after the turning gear | air leaks in, vacuum falls |
-| Control oil | with lube oil (A) | none of its own | valves shut |
+| Control and trip oil | with lube oil (A) | none of its own | valves shut |
 | Steam drains and warming | no | | mostly waiting; water in the turbine is a fault |
 | Generator hydrogen, seal oil, stator water | no | | no new decision for the operator |
 | Shaft eccentricity and vibration | in M3.2 as readings | | gives the turning gear its visible effect |
@@ -95,7 +95,29 @@ After a trip the order turns round: the oil pumps start again as the speed falls
 - **Gland steam changes [ADR 0014](../adr/0014-condenser-vacuum-and-hotwell.md)**, which counts the glands as sealed until epic 3. Open glands become a larger air leak (A).
 - **Waiting:** the turning gear can run while the plant heats up, which takes hours already. So it need not add waiting, and no time has to be shortened.
 - **Presets:** hot standby and the power presets need the turbine on turning gear and sealed, or the vacuum of a running plant is lost at the start.
-- **Values:** [C1] gives no oil pressures. M3.1 research has to find them or mark them (A).
+- **No auxiliary boiler** is in our plant. A real one seals the glands with it from cold, and with main steam once the plant is hot [N1]. Without it, sealing waits for steam from the steam generators. M3.1 research has to fit that to the vacuum from cold of ADR 0014.
+- **Control oil** is in a real Westinghouse plant a fluid of its own for the valves, with a separate trip oil fed from the lube oil system [N1]. Folding both into the lube oil is a simplification.
+
+### Values of the Westinghouse plant
+
+All W4, from [N1], pressures as gauge unless marked. It runs at 1800 rpm, so the speeds are to be scaled or marked (A).
+
+| Quantity | Value |
+|---|---|
+| Bearing oil from the motor pump | 14 to 18 psig (1.0 to 1.2 bar) |
+| Motor pump starts by itself at | 11 to 12 psig (0.76 to 0.83 bar) |
+| Emergency DC pump starts at | 10 to 11 psig (0.69 to 0.76 bar) |
+| Pump on the shaft takes over | above 90 % of rated speed |
+| Lift (jacking) oil | 1200 to 1500 psig (83 to 103 bar), off above about 600 rpm |
+| Turning gear needs | bearing oil 3 to 5 psig (0.2 to 0.34 bar), lift oil 850 psig (59 bar) |
+| Turning gear speed | about 1.5 rpm |
+| Turning gear starts | by itself below 1.5 rpm; refused above 100 rpm |
+| Seal steam header | 140 psig (9.7 bar), from at least 185 psig (12.8 bar) of steam |
+| Seal steam at the glands | 16 psia (1.1 bar absolute) |
+| Gland condenser | 14.6 psia, held by fans |
+| High pressure glands seal themselves | above about 40 % load |
+
+Trips by the trip oil: low lube oil pressure, low vacuum, thrust bearing wear, overspeed and a solenoid. This section gives no setpoints.
 
 ## 5. Found for M3.2
 
@@ -112,10 +134,8 @@ After a trip the order turns round: the oil pumps start again as the speed falls
 
 ## Sources
 
-The NRC training manual on the Westinghouse turbine [N1] would be the better source for section 4. `nrc.gov` refused both fetches on 29 December 2026, so it was not read.
-
 - **H1** Sargent & Lundy for Idaho National Laboratory, *Heat Balance Model Analysis and Equipment Assessment for 30% Thermal Extraction from a Nuclear Power Plant*, SL-017758, 2023. Only its baseline case is used here: <https://lwrs.inl.gov/content/uploads/11/2024/08/HeatBalanceModelAnalysis.pdf>
 - **C1** CANTEACH, course 234, *Turbine and Auxiliaries*, modules 1, 5, 7 and 9 to 12: <https://canteach.candu.org/Content%20Library/20042401.pdf> (module *n* is `200424nn.pdf`)
 - **T1** *Sizewell B reference design*, record at OSTI: <https://www.osti.gov/etdeweb/biblio/6196826>
 - **T2** J. A. Hesketh and J. Muscroft, *Steam turbine generators for Sizewell 'B' nuclear power station*, 1990: <https://journals.sagepub.com/doi/abs/10.1243/PIME_PROC_1990_204_025_02>
-- **N1** NRC, Westinghouse Technology Systems Manual §7.3, not read: <https://www.nrc.gov/docs/ML1122/ML11223A247.pdf>
+- **N1** NRC, Westinghouse Technology Systems Manual §7.3, *Westinghouse Turbine and Auxiliaries*, rev 0703, downloaded by the owner: <https://www.nrc.gov/docs/ML1122/ML11223A247.pdf>
