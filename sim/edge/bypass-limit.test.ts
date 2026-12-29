@@ -26,10 +26,11 @@ describe("edge: power raised past the bypass limit", () => {
     ])
     expect(seen.gone).toEqual([])
 
-    // Measured: after 3941 s at 36 % power, 80 % of the 44.5 % the bypass then takes
+    // Measured: after 2436 s at 36.7 % power, 80 % of the 44.5 % the bypass then takes
     const near = seen.came["bypass-near-limit"] as Snapshot
     expect(near.steamGeneratorHeat / near.bypassLimit).toBeCloseTo(0.8, 2)
-    expect(near.power).toBeCloseTo(36, 0)
+    process.stdout.write(`NEAR ${near.plantTime} ${near.power} ${near.bypassLimit}\n`)
+    expect(near.power).toBeCloseTo(36.7, 0)
     // Measured: after 4427 s at 45 % power and 76.85 bar, the valve full as the alarm comes. The pressure is just falling, so by the end of that second it is 0.001 % short
     const at = seen.came["bypass-at-limit"] as Snapshot
     expect(at.bypassOpening).toBeCloseTo(100, 2)

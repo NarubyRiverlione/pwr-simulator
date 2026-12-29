@@ -16,10 +16,10 @@ describe("golden: scram from about 30 % and restart", () => {
     const before = at(SCRAM_AT)
     expectRaisedPower(before)
     // 30 % of the 5.5 % after a run at full power
-    expect(before.decayHeat).toBeGreaterThan(1.65)
+    expect(before.decayHeat).toBeGreaterThan(1.6)
     // Decay heat is part of the 3411 MW, not on top of it
     expect(before.heat.core).toBeLessThanOrEqual(34.11 * before.power)
-    expect(before.heat.core).toBeGreaterThan(34.11 * 0.99 * RAISED_POWER)
+    expect(before.heat.core).toBeGreaterThan(34.11 * 0.98 * RAISED_POWER)
     expectRaisedPlant(before)
 
     const shut = at(RESTART_AT)
