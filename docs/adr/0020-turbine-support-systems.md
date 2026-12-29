@@ -1,0 +1,44 @@
+# Turbine support systems: oil, turning gear and gland steam
+
+**Status: accepted, not built yet.** Decided by the owner on 29 December 2026, for M3.1 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Changes [ADR 0014](0014-condenser-vacuum-and-hotwell.md), which counts the turbine glands as sealed and lets the vacuum be pulled from cold; it stays in force until this is built. Values and sources are in [the research](../research/turbine-support-systems.md); (A) marks an assumed value.
+
+The turbine needs oil on its bearings, a rotor that turns slowly and sealed shaft ends before it can roll. M3.1 gives the operator those three systems. The control and trip oil of the valves comes with the lube oil and has no control of its own.
+
+## Controls and interlocks
+
+The interlocks are enforced by the plant, as protections: a start that is not allowed is refused with the reason, and a protection puts the switch back to OFF or SHUT, where it stays until the operator acts.
+
+| System | Operator | Refused | Stopped by |
+|---|---|---|---|
+| Lube oil pump | OFF, ON | | |
+| Jacking oil pump | OFF, ON | without the lube oil pump (A) | the lube oil pump stopping (A) |
+| Turning gear | OFF, ON | without lube and jacking oil pressure; above 100 rpm (A) | loss of either oil pressure |
+| Gland steam valve | SHUT, OPEN | on a stopped rotor; without a condensate pump | the rotor stopping (A) |
+
+- The turning gear cannot be stopped while gland steam is open (A). It turns the rotor at 5 rpm (A).
+- With these no order of switching leaves hot seal steam on a stopped rotor. So there is **no rotor bow and no minimum time on turning gear**.
+- **No standby and no emergency oil pumps** in M3.1. A standby position comes in M3.2, when the rotor can coast down. There is no DC pump.
+- The jacking oil pump stopping by itself above 600 rpm, and the turning gear letting go, come in M3.2.
+
+## Gland steam and the vacuum
+
+- **Seals are fed from main steam only**, without an auxiliary supply. They seal with the valve open and the steam generators at **8 bar** (A) or more, about 170 °C, below the temperature at which residual heat removal can take over.
+- **Open glands leak 1.5 kg/s of air** (A), sealed glands the 0.02 kg/s of ADR 0014. With three vacuum pumps the condenser then stays near 326 mbar, so the bypass stays shut.
+- From cold shutdown the step of pulling the vacuum moves from the start of the heat-up to after gland steam. The recorded runs with a heat-up are recorded anew, with the owner's approval.
+- Shutting the gland steam is the vacuum breaker.
+- The seal steam is left out of the water and heat balance.
+
+## Warnings
+
+Yellow, in a new row "Turbine". All (A).
+
+| Warning | Comes on |
+|---|---|
+| Lube oil pressure low | below 0.8 bar, clears at 0.9 bar, while the rotor turns |
+| Turning gear tripped | a protection stopped it |
+| Gland seal lost | gland steam shut by itself, or open with too little steam, while the condenser is below 500 mbar |
+
+## Board and presets
+
+- **A new page "Turbine"** with the columns Oil, Shaft and Seals, on key 7. The placeholders "Turbine speed" and "Turbine valve" move to it from "Steam generation", and the turbine on the secondary overview opens it.
+- **Cold shutdown** starts with both oil pumps and the turning gear off, the gland steam shut and the rotor stopped. **Every other preset** starts ready to roll: oil pumps and turning gear on, gland steam open.

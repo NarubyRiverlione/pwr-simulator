@@ -48,7 +48,7 @@ Run-up, synchronising, load and trips, with the bypass taking over when the turb
 
 **By hand, unless it protects.** Running up, synchronising and loading are done by the operator. Only the speed control of the turbine and what must act within seconds are automatic. The owner found the plant of epic 2 too much sitting and waiting. For the same reason there is **no automatic rod control**: a real plant has it, but here it would take away the main work of the operator.
 
-- **M3.1, turbine support systems:** what the turbine needs before it can roll, lube oil, turning gear and gland steam, with the control oil of the valves folded into the lube oil ([research](../research/turbine-and-support-systems.md)). A system is in only when it gives the operator a step or a trip.
+- **M3.1, turbine support systems:** what the turbine needs before it can roll, lube oil, turning gear and gland steam, with the control oil of the valves folded into the lube oil ([ADR 0020](0020-turbine-support-systems.md)). A system is in only when it gives the operator a step or a trip.
   _Done when_ the turbine is ready to roll: on turning gear, with oil and sealed shaft ends.
 - **M3.2, turbine run-up:** main steam isolation valves, the turbine valve, a high and a low pressure turbine on wet steam, speed control. Sizewell B has two turbine generators; the model has one, and gives each turbine section an efficiency, which needs entropy from the water module (decided on 29 December 2026). Trips by hand, on overspeed and on low vacuum.
   _Done when_ the turbine goes from standstill to its rated speed on steam from the reactor and holds it, and a trip hands the steam back to the bypass.

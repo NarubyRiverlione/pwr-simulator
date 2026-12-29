@@ -199,6 +199,8 @@ The presets with a chosen or random history start as their preset does. From M3.
 
 ## Choices for the owner
 
+All ten decided as recommended on 29 December 2026: [ADR 0020](../adr/0020-turbine-support-systems.md).
+
 1. **Sealing from cold?** Recommended: main steam only, without an auxiliary supply. It moves the vacuum step of ADR 0014 and re-records the runs with a heat-up.
 2. **From which steam pressure do the seals work?** Recommended: 8 bar (A), below residual heat removal. The Westinghouse header needs 12.8 bar, which leaves a gap on the way down.
 3. **Air leak with open glands?** Recommended: 1.5 kg/s (A). With 1.0 kg/s the bypass is still shut, but lost seals would not trip the turbine in M3.2.
