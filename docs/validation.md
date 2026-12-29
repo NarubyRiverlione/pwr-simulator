@@ -133,6 +133,21 @@ Good to know:
 - The test waits 10 minutes per point and gets 499.2 predicted for critical at 499.4 steps. Points taken quickly predict later than the real position.
 - CRAP above 6: `Board` 11, `ReactorPanel` 9.
 
+### #143 Iodine and xenon in the core
+
+- The graph "Iodine and xenon" in a scenario report, for example `pnpm sim raise-power`.
+
+Good to know:
+
+- Engine against published: steady at 10 / 30 / 50 / 100 % 950 / 1878 / 2332 / 2850 pcm against 940 / 1900 / 2400 / 2850; peaks after a trip from 100 / 80 / 50 % 5148 / 4348 / 3095 pcm against 5030 / 4250 / 3040.
+- The peak from 50 % comes after 6.4 h. The source gives 8 to 9 h without saying from which power.
+- The power presets start with less boron: 10 ppm at 1 %, 80 ppm at 10 %, 250 ppm at 100 %. That 100 % holds steady is not tested, as it is parked until epic 3.
+- Recorded anew with the approval of the owner: `feed-hand-over`, `feed-pump-lost`, `raise-on-level-control`, `raise-power`, `scram-restart`, `start-up` and `steam-by-hand`.
+- Test expectations changed with the approval of the owner: before the scram in `scram-restart` the decay heat is above 1.6 % (was 1.65) and the core heat at least 98 % (was 99) of that at 30 % power, as xenon pulls the power down in the hold; in `bypass-limit` the first warning comes at 36.7 % power (was 36).
+- The unit test on a lower bypass setpoint starts with the xenon of the power it settles at, and with 199.24 kg/s of feedwater instead of 188. Its limits are the same.
+- With the feedwater valve in manual at power, burning xenon slowly raises the power and can drain the steam generators to the low level scram, seen about 50 minutes after lowering the bypass setpoint.
+- CRAP above 6: `feedCommand` 12, from before this ticket.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
