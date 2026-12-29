@@ -69,7 +69,7 @@ All yellow, in a new row "Condenser" of the warnings panel. All values are (A):
 
 ## Presets
 
-- **Cold shutdown:** the condenser is full of air, and all cooling water and vacuum pumps are off. Pulling the vacuum becomes a step of the start-up and of the heat-up card.
+- **Cold shutdown:** the condenser is full of air, and all cooling water and vacuum pumps are off. Pulling the vacuum becomes a step of the start-up and of the heat-up card, now chapter 1 of the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)).
 - **All others:** four cooling water pumps on, two vacuum pumps on and one on standby, the vacuum steady.
 - All start with the hotwell at its normal level and the tank full.
 

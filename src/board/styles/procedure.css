@@ -1,0 +1,122 @@
+/* The procedure panel: a column beside the page, which gets narrower, so that it covers no control. */
+
+.workspace.docked {
+  display: flex;
+  align-items: flex-start;
+}
+
+.workspace.docked > main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Stays in view as the page scrolls, and scrolls by itself. The height leaves room for the header above it */
+.plate.procedure {
+  position: sticky;
+  z-index: 2;
+  top: 8px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 24rem;
+  max-height: calc(100vh - 150px);
+  margin: 8px 12px 12px 0;
+  font-size: 0.85rem;
+}
+
+/* A laptop screen: as narrow as leaves the pages their columns */
+@media (width < 1600px) {
+  .plate.procedure {
+    width: 18.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+.procedure > .close {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+}
+
+.procedure .chapter {
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.procedure h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.procedure h4 {
+  margin: 10px 0 4px;
+  border-bottom: 1px solid #8a8a8a;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.procedure p {
+  margin: 2px 0 0;
+}
+
+.procedure :is(ul, ol) {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.procedure ol {
+  padding: 0;
+  list-style: none;
+}
+
+.procedure li {
+  margin-bottom: 5px;
+}
+
+.procedure label {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.procedure input {
+  margin: 2px 0 0;
+}
+
+.procedure em {
+  display: block;
+  color: #1d4d1d;
+}
+
+.procedure li.ticked span {
+  color: #666;
+  text-decoration: line-through;
+}
+
+/* A narrower page: the note under a valve wraps, with room for two lines so that the knob does not move */
+.docked .plate-columns .note {
+  min-height: 2lh;
+  white-space: normal;
+}
+
+/* The reactor page keeps rod control beside the readings: the middle column gives way, and the core display wraps */
+@media (width < 1600px) {
+  .docked .reactor-columns {
+    flex-wrap: nowrap;
+  }
+
+  .docked .side-column.left {
+    flex: none;
+  }
+
+  .docked .side-column.right {
+    flex: none;
+    width: 19rem;
+  }
+
+  .docked .middle-column {
+    min-width: 0;
+  }
+}

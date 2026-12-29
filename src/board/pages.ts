@@ -56,8 +56,9 @@ function subscribe(changed: () => void) {
   return () => window.removeEventListener("hashchange", changed)
 }
 
-// Arrows, digits and Escape in an input are for what is typed there
-const isTyped = ({ target }: KeyboardEvent) => target instanceof HTMLInputElement
+// Arrows, digits and Escape in an input are for what is typed there. A tick box takes none of them
+const isTyped = ({ target }: KeyboardEvent) =>
+  target instanceof HTMLInputElement && target.type !== "checkbox"
 
 // The page from the address; arrow keys and Page Up/Down move between pages, a digit opens its page, Esc the primary overview
 export function usePage(): Page {

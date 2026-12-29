@@ -76,7 +76,7 @@ The page "Feedwater" went before these controls were built ([ADR 0015](0015-cond
 - **Scales:** red below 11.5 % and above 69 % for the steam generator level, red below 10 % for the deaerator level.
 - **Secondary overview:** the start-up feed pump shows standby as the vacuum pumps do, and the feed pumps get a lamp for the trip.
 - **The reference card with the scrams** gets the new one.
-- **The reference card "Heat-up" gets seven steps instead of eight:** step 6 becomes "Start-up feed pump ON", after which level control holds 33 %, and step 8, "Start-up flow = steam flow", goes.
+- **The reference card "Heat-up" gets seven steps instead of eight:** step 6 becomes "Start-up feed pump ON", after which level control holds 33 %, and step 8, "Start-up flow = steam flow", goes. The card has since made way for the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)).
 
 ## Names
 

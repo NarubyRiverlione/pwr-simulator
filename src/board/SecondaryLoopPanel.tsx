@@ -2,15 +2,13 @@
  * The secondary loop panel (ADR 0015): a column per vessel, in three rows whose plates have the same height. The
  * condenser, hotwell and deaerator; the vacuum pumps with the lamp of the condenser shut-off, the makeup and reject
  * valves and the feedwater heating; and the cooling water, condensate and feed pumps. The deaerator fills the first two
- * rows with the feedwater plate, and the reference card opens over them.
+ * rows with the feedwater plate.
  */
 import type { Command, Snapshot, ValveSwitch } from "../engine/index.ts"
 import { formatFixed } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { PumpRows } from "./PumpRows.tsx"
 import { Reading } from "./Reading.tsx"
-import { CardDialog, CardToggle } from "./ReferenceCard.tsx"
-import type { CardState } from "./ReferenceCard.tsx"
 import { Scale } from "./Scale.tsx"
 
 const POSITIONS = ["off", "standby", "on"] as const
@@ -54,9 +52,7 @@ function ValveRow({
 export function SecondaryLoopPanel({
   snapshot,
   send,
-  openCard,
-  showCard,
-}: CardState & {
+}: {
   snapshot: Snapshot
   send: (command: Command) => void
 }) {
@@ -78,7 +74,6 @@ export function SecondaryLoopPanel({
         </section>
         <section aria-label="Vacuum pumps" className="plate">
           <h2>Vacuum pumps</h2>
-          <CardToggle card="heat-up" openCard={openCard} showCard={showCard} />
           {snapshot.vacuumPumps.map((running, pump) => (
             <div key={pump} role="group" aria-label={`Pump ${pump + 1}`} className="controls pump-row">
               <span>Pump {pump + 1}</span>
@@ -189,7 +184,6 @@ export function SecondaryLoopPanel({
                 </button>
               ))}
             </div>
-            <CardDialog card="heat-up" openCard={openCard} showCard={showCard} />
           </section>
           <section aria-label="Feedwater" className="plate">
             <h2>Feedwater</h2>

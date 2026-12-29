@@ -1,14 +1,14 @@
 /**
  * The reference cards of the board. Their figures are fixed text from the pages of docs/plant/: the
- * board calculates no physics (ADR 0001). Each card belongs to the pages that have its button.
+ * board calculates no physics (ADR 0001). Each card belongs to the page that has its button.
  */
 import type { ReactNode } from "react"
 import { CardTable } from "./CardTable.tsx"
 import type { Page } from "./pages.ts"
 
-export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "heat-up" | "scram-limits"
+export type CardId = "startup-rate" | "boron-dosing" | "bypass-limit" | "scram-limits"
 
-type Card = { pages: readonly Page[]; title: string; name: string; content: ReactNode; note?: string }
+type Card = { page: Page; title: string; name: string; content: ReactNode }
 
 const STARTUP_RATE = (
   <>
@@ -79,22 +79,6 @@ const BYPASS_LIMIT = (
   </>
 )
 
-const HEAT_UP = (
-  <CardTable
-    head={["Step", "Do", "Check"]}
-    rows={[
-      ["1", "Pressure control on", "Pressure at 25 bar or more"],
-      ["2", "Start the four coolant pumps", "Coolant flow rises to 100 %"],
-      ["3", "Cooling water and vacuum on", "Condenser below 150 mbar"],
-      ["4", "Condensate pump, heating on", "Deaerator at 105 °C"],
-      ["5", "RHR off", "Coolant average starts to rise"],
-      ["6", "Start-up feed pump ON", "Steam generator level 33 %"],
-      ["7", "Wait", "Pressure stays at 26 bar up to 177 °C, then rises with the coolant to 155 bar"],
-    ]}
-    marked="5"
-  />
-)
-
 const SCRAM_LIMITS = (
   <>
     <CardTable
@@ -135,33 +119,26 @@ const SCRAM_LIMITS = (
 )
 
 export const CARDS: Readonly<Record<CardId, Card>> = {
-  "heat-up": {
-    pages: ["primary", "secondary"],
-    title: "Heat-up",
-    name: "Reference card: heat-up",
-    content: HEAT_UP,
-    note: "With RHR on, the plant does not heat up: RHR takes out up to 30 MW, the four pumps add only 14 MW.",
-  },
   "scram-limits": {
-    pages: ["reactor"],
+    page: "reactor",
     title: "Scram and block limits",
     name: "Reference card: scram and block limits",
     content: SCRAM_LIMITS,
   },
   "startup-rate": {
-    pages: ["reactor"],
+    page: "reactor",
     title: "Startup rate",
     name: "Reference card: startup rate",
     content: STARTUP_RATE,
   },
   "boron-dosing": {
-    pages: ["reactor"],
+    page: "reactor",
     title: "Boron dosing",
     name: "Reference card: boron dosing",
     content: BORON_DOSING,
   },
   "bypass-limit": {
-    pages: ["steam-generation"],
+    page: "steam-generation",
     title: "Bypass limit",
     name: "Reference card: bypass limit",
     content: BYPASS_LIMIT,

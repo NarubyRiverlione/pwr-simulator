@@ -107,11 +107,6 @@ main {
   text-align: center;
 }
 
-/* The heat-up card reaches that corner on the secondary loop page */
-main:has(.reference-card.heat-up) .page-key {
-  visibility: hidden;
-}
-
 .plate {
   box-sizing: border-box;
   min-width: 0;

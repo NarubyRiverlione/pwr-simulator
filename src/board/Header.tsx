@@ -8,6 +8,7 @@ import { formatPlantTime } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
 import { PresetMenu } from "./PresetMenu.tsx"
+import { PROCEDURE_BUTTON } from "./ProcedurePanel.tsx"
 import { StatusLcd } from "./StatusLcd.tsx"
 
 // The buttons to the overviews; the one shown is lit
@@ -22,9 +23,12 @@ type Props = {
   page: Page
   logOpen: boolean
   toggleLog: () => void
+  procedureOpen: boolean
+  toggleProcedure: () => void
 }
 
-export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
+export function Header(props: Props) {
+  const { snapshot, send, page, logOpen, toggleLog, procedureOpen, toggleProcedure } = props
   return (
     <header>
       <div className="overview-buttons">
@@ -61,9 +65,14 @@ export function Header({ snapshot, send, page, logOpen, toggleLog }: Props) {
         ))}
       </fieldset>
       <PresetMenu preset={snapshot.preset} send={send} />
-      <button type="button" aria-expanded={logOpen} onClick={toggleLog}>
-        Event log
-      </button>
+      <div className="side-buttons">
+        <button type="button" id={PROCEDURE_BUTTON} aria-expanded={procedureOpen} onClick={toggleProcedure}>
+          Procedure
+        </button>
+        <button type="button" aria-expanded={logOpen} onClick={toggleLog}>
+          Event log
+        </button>
+      </div>
       <button type="button" className="scram" onClick={() => send({ type: "scram" })}>
         SCRAM
       </button>

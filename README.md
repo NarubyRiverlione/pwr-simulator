@@ -14,6 +14,7 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 - **A real steam generator level**, with swell and shrink.
 - **Level control:** the feedwater valve and the start-up feed pump hold the level by themselves, or the operator takes over by hand.
 - **Protection:** a scram on low steam generator level, and trips of the feed pumps on high steam generator level and low deaerator level. On STANDBY the start-up feed pump starts by itself.
+- **The procedure:** the button "Procedure" opens the operating procedure beside the page, a chapter for each preset from cold shutdown to about 30 %, with steps to tick off ([text](docs/plant/procedure.md)).
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
 
 Next is M2.5, the complete run. See [ROADMAP.md](ROADMAP.md) for what is left.

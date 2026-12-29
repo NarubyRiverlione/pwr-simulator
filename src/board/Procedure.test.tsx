@@ -1,0 +1,233 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { act } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import text from "../../docs/plant/procedure.md?raw"
+import { BYPASS_SETPOINT, createBypass } from "../engine/bypass.ts"
+import { countRateAt } from "../engine/core/core.ts"
+import { deaeratorTarget } from "../engine/deaerator.ts"
+import { createEngine, PRESET_NAMES, ROD_GROUPS, START_UP_FEED_MOST } from "../engine/index.ts"
+import { PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
+import { PRESETS } from "../engine/presets.ts"
+import { pressureSetpoint } from "../engine/pressureControl.ts"
+import { createPrimaryLoop } from "../engine/primary.ts"
+import { LIMITS, steamGeneratorLevelHigh } from "../engine/protection/limits.ts"
+import { SCRAMS } from "../engine/protection/scrams.ts"
+import { residualHeatRemovalPower } from "../engine/rhr.ts"
+import { Board } from "./Board.tsx"
+import { CHAPTER_PRESETS, CHAPTERS } from "./procedure.ts"
+
+const send = vi.fn()
+const snapshot = createEngine().snapshot()
+
+const chapterText = (number: number) => {
+  const chapter = CHAPTERS[number - 1]
+  return JSON.stringify(chapter)
+}
+
+const contains = (number: number, figures: readonly string[]) => {
+  for (const figure of figures) expect(chapterText(number)).toContain(figure)
+}
+
+const scramOf = (limit: string) => SCRAMS.find((scram) => scram.limit === limit)
+
+describe("the text of the procedure", () => {
+  it("has five chapters, each with start, steps, watch and end", () => {
+    expect(CHAPTERS.map(({ title }) => title)).toEqual([
+      "Heat-up",
+      "Approach to critical",
+      "To 1 % power",
+      "To 10 % power",
+      "To about 30 % on the bypass",
+    ])
+    for (const [index, chapter] of CHAPTERS.entries()) {
+      for (const part of [chapter.start, chapter.steps, chapter.watch, chapter.end])
+        expect(part.length).toBeGreaterThan(0)
+      expect(chapter.start[0]).toBe(`Preset: ${PRESET_NAMES[CHAPTER_PRESETS[index] as "critical"]}.`)
+      expect(chapter.summary).toMatch(/^From .+ to .+\.$/)
+    }
+  })
+
+  it("loses no step of the file", () => {
+    const written = text.split(/\r?\n/).filter((line) => /^\d+\. /.test(line))
+    expect(CHAPTERS.flatMap(({ steps }) => steps)).toHaveLength(written.length)
+  })
+
+  it("has the figures of the engine in the heat-up", () => {
+    const start = (pressure: number) =>
+      createPrimaryLoop({ ...PRESETS["cold-shutdown"], pressure }).switchPump(0, true)
+    expect(start(25)).toBeNull()
+    expect(start(24.9)).toContain("below 25 bar")
+    const vacuum = createBypass(0)
+    vacuum.senseCondenser(true, 200)
+    vacuum.senseCondenser(true, 150)
+    expect(vacuum.condenserCause()).toBe("vacuum")
+    vacuum.senseCondenser(true, 149.9)
+    expect(vacuum.condenserCause()).toBeNull()
+    expect(deaeratorTarget(0)).toBe(105)
+    expect(pressureSetpoint(177)).toBe(26)
+    expect(pressureSetpoint(178)).toBeGreaterThan(26)
+    const hot = createEngine("hot-standby").snapshot()
+    expect(pressureSetpoint(hot.coolantAverage)).toBe(155)
+    expect(residualHeatRemovalPower(1000, 50, 0)).toBe(30)
+    expect(PUMP_COUNT * PUMP_HEAT_MW).toBe(14)
+    contains(1, [
+      "25 bar or more",
+      "below 150 mbar",
+      "reaches 105 °C",
+      "26 bar up to a coolant average of 177 °C",
+      "to 155 bar",
+      "up to 30 MW, the four pumps add only 14 MW",
+      `below ${LIMITS.coolantCold.at} °C`,
+      `about ${hot.coolantAverage.toFixed(0)} °C`,
+      `Steam pressure ${BYPASS_SETPOINT.toFixed(0)} bar`,
+      `holds at ${hot.steamGeneratorLevel.toFixed(0)} %`,
+    ])
+  })
+
+  it("has the groups, limits and rod positions of the engine in the approach", () => {
+    const shutdown = ROD_GROUPS.filter(({ bank }) => bank.startsWith("S"))
+    contains(2, [
+      shutdown.map(({ bank, name }) => (name === bank ? name : `${bank} ${name.slice(-1)}`)).join(", "),
+      `${LIMITS.coolantCold.at} °C or more`,
+      `below ${LIMITS.periodShort.at} s`,
+      `Below ${LIMITS.periodScram.at} s`,
+      "at 10 000 counts/s",
+      "scrams at 100 000 counts/s",
+    ])
+    expect(countRateAt(scramOf("sourceRangeScram")?.blockAbovePower ?? 1e-4)).toBeCloseTo(10_000, 0)
+    const critical = createEngine("critical").snapshot()
+    contains(2, [
+      `bank B about ${critical.rods.B[0]?.toFixed(0)} %`,
+      `bank C about ${Math.floor(critical.rods.C[0] as number)} %`,
+      `power about ${critical.power.toFixed(4)} %`,
+    ])
+  })
+
+  it.each([
+    [3, "critical", "power-1"],
+    [4, "power-1", "power-10"],
+  ] as const)("ends chapter %i where the next preset starts", (number, from, to) => {
+    const next = createEngine(to).snapshot()
+    expect(CHAPTER_PRESETS[number - 1]).toBe(from)
+    contains(number, [
+      `Reactor power ${next.power.toFixed(0)} %`,
+      `coolant average about ${next.coolantAverage.toFixed(0)} °C`,
+    ])
+  })
+
+  it("has the trips and limits of the engine while raising power", () => {
+    const at10 = createEngine("power-10").snapshot()
+    contains(3, ["Steam flow about 17 kg/s"])
+    expect(Math.abs(createEngine("power-1").snapshot().steamFlow - 17)).toBeLessThan(1)
+    contains(4, ["At 25 %", "Above 10 %"])
+    contains(5, [
+      "scrams at 25 %",
+      "back to 10 %",
+      `about ${at10.bypassLimit.toFixed(0)} %`,
+      `only ${START_UP_FEED_MOST} kg/s`,
+    ])
+    expect(steamGeneratorLevelHigh(61, false)).toBe(true)
+    for (const id of ["intermediate-range", "power-range-low"])
+      expect(SCRAMS.find((scram) => scram.id === id)?.blockAbovePower).toBe(10)
+  })
+})
+
+const button = (name: string) => screen.getByRole("button", { name })
+const panel = () => screen.queryByRole("region", { name: "Procedure" })
+const ticks = () => within(panel() as HTMLElement).queryAllByRole<HTMLInputElement>("checkbox")
+const ticked = () => ticks().filter((box) => box.checked).length
+const title = () => within(panel() as HTMLElement).getByRole("heading", { level: 3 }).textContent
+
+const goTo = (hash: string) =>
+  act(() => {
+    window.location.hash = hash
+    window.dispatchEvent(new HashChangeEvent("hashchange"))
+  })
+
+const load = (preset: string) => {
+  fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }))
+  fireEvent.click(screen.getByRole("button", { name: preset }))
+}
+
+describe("the procedure on the board", () => {
+  beforeEach(() => {
+    window.location.hash = "#reactor"
+    send.mockClear()
+    render(<Board snapshot={snapshot} send={send} />)
+  })
+  afterEach(cleanup)
+
+  it("opens and closes with its button, and by its close button", () => {
+    expect(panel()).toBeNull()
+    fireEvent.click(button("Procedure"))
+    expect(title()).toBe("1. Heat-up")
+    fireEvent.click(button("Procedure"))
+    expect(panel()).toBeNull()
+    fireEvent.click(button("Procedure"))
+    fireEvent.click(button("Close procedure"))
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(button("Procedure"))
+  })
+
+  it("shows the parts of a chapter as the file writes them", () => {
+    fireEvent.click(button("Procedure"))
+    const shown = panel()?.textContent
+    const heatUp = CHAPTERS[0]
+    for (const heading of ["Start", "Steps", "Watch", "End"]) expect(shown).toContain(heading)
+    for (const line of [...(heatUp?.start ?? []), ...(heatUp?.watch ?? []), ...(heatUp?.end ?? [])])
+      expect(shown).toContain(line)
+    for (const { page, action, check } of heatUp?.steps ?? [])
+      expect(shown).toContain(`${page}: ${action} → ${check}`)
+  })
+
+  it("keeps its chapter and ticks over the pages", () => {
+    fireEvent.click(button("Procedure"))
+    fireEvent.click(button("Chapter 4: To 10 % power"))
+    fireEvent.click(ticks()[1] as HTMLInputElement)
+    for (const hash of ["#primary", "#secondary", "#steam-generation", "#primary-overview"]) {
+      goTo(hash)
+      expect(title()).toBe("4. To 10 % power")
+      expect(ticked()).toBe(1)
+    }
+    // Also closed and opened again, and after another chapter
+    fireEvent.click(button("Close procedure"))
+    fireEvent.click(button("Procedure"))
+    fireEvent.click(button("Chapter 1: Heat-up"))
+    expect(ticked()).toBe(0)
+    fireEvent.click(button("Chapter 4: To 10 % power"))
+    expect(ticked()).toBe(1)
+    fireEvent.click(ticks()[1] as HTMLInputElement)
+    expect(ticked()).toBe(0)
+  })
+
+  it.each([
+    ["Cold shutdown", "1. Heat-up"],
+    ["Hot standby", "2. Approach to critical"],
+    ["Critical", "3. To 1 % power"],
+    ["1 % power", "4. To 10 % power"],
+    ["10 % power", "5. To about 30 % on the bypass"],
+  ])("opens the chapter of %s with nothing ticked when it is loaded", (preset, chapter) => {
+    fireEvent.click(button("Procedure"))
+    fireEvent.click(ticks()[0] as HTMLInputElement)
+    load(preset)
+    expect(title()).toBe(chapter)
+    expect(ticked()).toBe(0)
+    fireEvent.click(button("Chapter 1: Heat-up"))
+    expect(ticked()).toBe(0)
+  })
+
+  it("does not open by itself at a preset load", () => {
+    load("Critical")
+    expect(panel()).toBeNull()
+    fireEvent.click(button("Procedure"))
+    expect(title()).toBe("3. To 1 % power")
+  })
+
+  it("leaves the page keys working with a tick box in focus", () => {
+    fireEvent.click(button("Procedure"))
+    const box = ticks()[0] as HTMLInputElement
+    box.focus()
+    fireEvent.keyDown(box, { key: "4" })
+    expect(window.location.hash).toBe("#primary")
+  })
+})
