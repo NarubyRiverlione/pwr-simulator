@@ -163,6 +163,18 @@ Good to know:
 - No recorded run and no test limit changed.
 - CRAP above 6: `ReactorPanel` 12, `feedCommand` 12, `createPrimaryLoop` 10, `fixedHistory` 8, `protectFeedwater` 7 and `step` 7.
 
+### #145 Warning "Cold shutdown margin low"
+
+- The tile "Shutdown margin low" in the reactor row of the annunciator; hover shows the full name.
+
+Good to know:
+
+- It comes on at 682 ppm and clears at 689 ppm. It looks at the boron only, and takes the cold core at 50 °C.
+- With the approval of the owner the criterion "no preset raises it" excepts two starts: 100 % power (574 ppm), and Critical after about 35 % of the possible histories.
+- Diluting with all rods in, it comes at 681.8 ppm, 36 minutes before "Neutron level rising while shut down" at 647.7 ppm. The edge scenario `dilution-rods-in` expects it, with the approval of the owner.
+- `README.md` lists no warnings, so it did not change. No recorded run changed.
+- CRAP above 6: `feedCommand` 12, from before this ticket.
+
 ## Not tested yet
 
 - The board in daily use: it has component tests, and a short look in headless Chromium for #28 and #30. The layout of the reactor panel is done: the owner finished it on 25 December 2026, for 1920px and 1280px wide.
