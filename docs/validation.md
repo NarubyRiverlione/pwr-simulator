@@ -16,14 +16,12 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q123.1** Both lines of residual heat removal go to the reactor. In a real plant it draws from the hot leg. Keep it simple, or draw it from the hot leg? Proposal: keep, as on the primary overview.
 - **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
 - **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
-- **Q161.1** In bar absolute the gland steam pressure reads 1.10 when sealed and 1.01 when open, which is hard to tell apart. Show it in mbar above the atmosphere, about 100 and 0? Proposal: yes. To answer before #164.
-- **Q161.2** The prototype adds the turbine speed, a warning lamp, both oil pumps and the gland steam valve with its line to the secondary overview. Good? Proposal: yes. To answer before #162.
 
 ## To check per ticket
 
 ### #161 Turbine page prototype
 
-- Layout A was chosen on 30 December 2026 and is in [ADR 0020](adr/0020-turbine-support-systems.md). Only Q161.1 and Q161.2 are left.
+- Layout A was chosen on 30 December 2026 and is in [ADR 0020](adr/0020-turbine-support-systems.md). So are your answers on the unit of the gland steam pressure and on what the secondary overview shows.
 
 Good to know:
 
