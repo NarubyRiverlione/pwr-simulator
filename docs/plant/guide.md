@@ -74,6 +74,8 @@ These are spring valves, the last protection of the steam side against too much 
 
 ### Turbine
 
+#### Turbine
+
 The **turbine valve** lets steam into the turbine. You do not work it: you press RESET on the page Turbine and pick a speed, and the **speed control** moves the valve. Without the valve, the steam would have no way to the turbine.
 
 The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 22 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest.

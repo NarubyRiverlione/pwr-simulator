@@ -106,6 +106,12 @@
   fill: #9fb4c8;
 }
 
+.plant .shaft {
+  fill: none;
+  stroke: #555;
+  stroke-width: 6;
+}
+
 .plant .ghost * {
   fill: #cdcdcd;
   stroke: #8d8d8d;

@@ -57,7 +57,7 @@ function Part({
 }
 
 // What the guide tells of under another heading, and so has nothing to choose
-type Unheading = "Deaerator valve" | "Makeup" | "Reject"
+type Unheading = "Main steam isolation valves" | "Deaerator valve" | "Makeup" | "Reject"
 
 function Unheaded({ name, children }: { name: Unheading; children: ReactNode }) {
   return <g data-unheaded={name}>{children}</g>
@@ -74,31 +74,39 @@ function Arrow({ x, y, to }: { x: number; y: number; to: keyof typeof TURNS }) {
   )
 }
 
-// The turbine side, greyed out under one "Not installed yet"
-function TurbineSide() {
+// What the turbine still lacks, greyed out: the separator and reheater beside the steam between the turbines, and the
+// generator with the grid
+function NotInstalled() {
   return (
-    <g className="absent" role="group" aria-label="Turbine side, not installed yet">
-      <rect className="frame" x={850} y={-12} width={584} height={236} rx={10} />
-      <text className="notyet" x={1424} y={214}>
-        Not installed yet
-      </text>
-      <path className="pipe absent" d="M798 70 H1015 M1085 85 V150 M1120 150 V70 H1150 M1190 90 V245" />
-      <path className="pipe absent" d="M1085 58 H1150 M1220 70 H1248 M1360 70 H1385" />
-      <path className="body" d="M899 70 l-18 -13 v26 l36 -26 v26 Z" />
-      <Label x={899} y={104} lines={["Isolation", "valve"]} />
-      <path className="body" d="M975 70 l-18 -13 v26 l36 -26 v26 Z" />
-      <Label x={975} y={104} lines={["Turbine", "valve"]} />
-      <path className="body" d="M1015 58 L1095 42 V98 L1015 82 Z" />
-      <Label x={1055} y={16} lines={["High pressure", "turbine"]} />
-      <path className="body" d="M1150 60 L1185 51 L1220 42 V98 L1185 89 L1150 80 Z" />
-      <Label x={1192} y={16} lines={["Low pressure", "turbine"]} />
+    <g className="absent" role="group" aria-label="Not installed yet">
+      <path className="pipe absent" d="M1080 120 V150 M1140 120 V150" />
       <rect className="body" x={1032} y={142} width={140} height={46} rx={8} />
-      <Label x={1062} y={208} lines={["Separator and reheater"]} />
+      <Label x={1072} y={208} lines={["Separator and reheater,", "not installed yet"]} />
+      <rect className="frame" x={1236} y={28} width={198} height={134} rx={10} />
+      <path className="pipe absent" d="M1220 70 H1248 M1360 70 H1385" />
       <rect className="body" x={1248} y={42} width={112} height={56} rx={24} />
       <Label x={1304} y={76} lines={["Generator"]} />
       <path className="body" d="M1385 52 L1412 70 L1385 88 Z" />
       <Label x={1398} y={112} lines={["Grid"]} />
+      <text className="notyet" x={1424} y={148}>
+        Not installed yet
+      </text>
     </g>
+  )
+}
+
+// The turbine valve and both turbines, which have one text in the guide
+function TurbineSide() {
+  return (
+    <Part name="Turbine">
+      <path className="shaft" d="M1085 58 H1160" />
+      <Valve x={920} y={70} open={false} />
+      <Label x={920} y={104} lines={["Turbine", "valve"]} />
+      <path className="body" d="M1015 58 L1095 42 V98 L1015 82 Z" />
+      <Label x={1055} y={16} lines={["High pressure", "turbine"]} />
+      <path className="body" d="M1150 60 L1185 51 L1220 42 V98 L1185 89 L1150 80 Z" />
+      <Label x={1192} y={16} lines={["Low pressure", "turbine"]} />
+    </Part>
   )
 }
 
@@ -109,10 +117,12 @@ function Pipes() {
       {/* Primary water */}
       <Flow of="hot" d="M140 372 H332 M230 372 V290" />
       <Flow of="cold" d="M332 486 H140 M50 500 V545 M120 500 V545" />
-      {/* Steam: the relief and safety valves branch off before the bypass, to the air */}
-      <Flow of="steam" d="M390 160 V70 H800" />
+      {/* Steam: the relief and safety valves branch off to the air before the isolation valves, the bypass after them */}
+      <Flow of="steam" d="M390 160 V70 H1020" />
       <Flow of="steam" d="M556 70 V5 M606 70 V5" />
-      <Flow of="steam" d="M800 63 V290 H992" />
+      <Flow of="steam" d="M800 70 V290 H992" />
+      {/* Through the high and the low pressure turbine to the condenser */}
+      <Flow of="steam" d="M1060 85 V120 H1162 V75 M1190 90 V250" />
       {/* Condensate and feedwater, and the water of the storage tank */}
       <Flow of="feed" d="M1140 400 V412" />
       <Flow of="feed" d="M1090 430 H450" />
@@ -130,6 +140,9 @@ function Pipes() {
       <Arrow x={160} y={486} to="left" />
       <Arrow x={470} y={70} to="right" />
       <Arrow x={800} y={175} to="down" />
+      <Arrow x={860} y={70} to="right" />
+      <Arrow x={1110} y={120} to="right" />
+      <Arrow x={1190} y={175} to="down" />
       <Arrow x={556} y={11} to="up" />
       <Arrow x={606} y={11} to="up" />
       <Arrow x={965} y={430} to="left" />
@@ -207,6 +220,10 @@ function SteamValves() {
         <Valve x={606} y={41} open={false} upright />
         <Label x={626} y={46} lines={["Steam safety valves"]} className="name start" />
       </Part>
+      <Unheaded name="Main steam isolation valves">
+        <Valve x={700} y={70} open={false} />
+        <Label x={700} y={105} lines={["Isolation valves"]} />
+      </Unheaded>
       <Part name="Bypass valve">
         <Valve x={800} y={262} open={false} upright />
         <Label x={862} y={258} lines={["Bypass", "valve"]} />
@@ -320,10 +337,11 @@ export function PlantDiagram({ onOpen, marked }: Props) {
   return (
     <Chosen value={{ onOpen, marked }}>
       <svg className="mimic plant" viewBox="0 -14 1440 626" role="group" aria-label="Plant diagram">
-        <TurbineSide />
+        <NotInstalled />
         <Pipes />
         <PrimaryLoop />
         <SteamValves />
+        <TurbineSide />
         <CondenserSide />
         <FeedwaterSide />
         <Legend />

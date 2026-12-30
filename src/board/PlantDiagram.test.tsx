@@ -25,7 +25,7 @@ describe("the plant diagram", () => {
   it("names what it draws without a heading, so that no part is left out unseen", () => {
     const container = draw()
     const unheaded = drawn(container, "data-unheaded")
-    expect(unheaded.sort()).toEqual(["Deaerator valve", "Makeup", "Reject"])
+    expect(unheaded.sort()).toEqual(["Deaerator valve", "Main steam isolation valves", "Makeup", "Reject"])
     for (const name of unheaded) expect(components()).not.toContain(guideId(name ?? ""))
     // Every name belongs to a component, to one of those, to what is not installed, or says there are four loops
     const loose = [...container.querySelectorAll("text.name")].filter(
@@ -53,15 +53,19 @@ describe("the plant diagram", () => {
     for (const part of focusable) expect(part.getAttribute("aria-label")).toBeTruthy()
   })
 
-  it("greys out the turbine side, which cannot be chosen", () => {
+  it("draws the turbine valve and both turbines as one part, and greys out only what is not built", () => {
     const onOpen = vi.fn()
     draw(onOpen)
-    const turbine = screen.getByRole("group", { name: "Turbine side, not installed yet" })
-    for (const name of ["Isolation", "Turbine", "High pressure", "Separator", "Generator", "Grid"])
-      expect(turbine.textContent).toContain(name)
-    expect(turbine.textContent).toContain("Not installed yet")
-    expect(turbine.querySelector("[tabindex], [data-guide]")).toBeNull()
+    const absent = screen.getByRole("group", { name: "Not installed yet" })
+    for (const name of ["Separator", "Generator", "Grid"]) expect(absent.textContent).toContain(name)
+    for (const name of ["Isolation", "valve", "pressure"]) expect(absent.textContent).not.toContain(name)
+    expect(absent.querySelector("[tabindex], [data-guide]")).toBeNull()
     fireEvent.click(screen.getByText("Generator"))
     expect(onOpen).not.toHaveBeenCalled()
+
+    const turbine = screen.getByRole("button", { name: "Turbine" })
+    for (const name of ["High pressure", "Low pressure", "valve"]) expect(turbine.textContent).toContain(name)
+    fireEvent.click(screen.getByText("Low pressure"))
+    expect(onOpen.mock.calls).toEqual([["turbine"]])
   })
 })

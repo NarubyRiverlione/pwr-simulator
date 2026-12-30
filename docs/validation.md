@@ -40,6 +40,16 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #188 Plant diagram: the turbine side is built
+
+- The diagram on the landing page and in the plant guide, at 1920 and 1280 px: the isolation valves, the turbine valve, both turbines and their steam are drawn as built. The separator and reheater, the generator and the grid stay grey with "Not installed yet".
+- A click on the turbine valve or a turbine opens "Turbine" in the plant guide.
+
+Good to know:
+
+- The turbine valve and both turbines are one part to click, as the guide has one text for them. That text now has a heading of its own, with "Back to the diagram".
+- The isolation valves moved: they are now before the branch to the bypass, as in the plant (ADR 0021). They cannot be clicked, as the guide has no heading for them.
+
 ### #182 Prototype: the page "Generator"
 
 - Nothing left to check: the layout is chosen, and ADR 0022 has it. #183 to #185 build it.
