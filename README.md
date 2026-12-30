@@ -8,13 +8,14 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 
 **Live** is the plant up to milestone M2.2, the condenser and hotwell. It runs from cold shutdown to what the bypass can take, about 44 % of full power. Full power waits for the turbine of epic 3.
 
-**On the `dev` branch**, not yet live, is version 0.2.6, with M2.3 to M2.6. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
+**On the `dev` branch**, not yet live, is version 0.2.6, with M2.3 to M2.6, and M3.1 built. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
 
 - **The whole path of the water:** condensate pumps, a deaerator with its heating, two feed pumps, a high pressure heater and a feedwater valve. A small start-up feed pump draws from the storage tank.
 - **A real steam generator level**, with swell and shrink.
 - **Level control:** the feedwater valve and the start-up feed pump hold the level by themselves, or the operator takes over by hand.
 - **Protection:** a scram on low steam generator level, and trips of the feed pumps on high steam generator level and low deaerator level. On STANDBY the start-up feed pump starts by itself.
-- **The procedure:** the button "Procedure" opens the operating procedure in a panel that floats over the page and can be dragged aside, a chapter for each preset from cold shutdown to about 30 %, with steps to tick off ([text](docs/plant/procedure.md)).
+- **The procedure:** the button "Procedure" opens the operating procedure in a panel that floats over the page and can be dragged aside, a chapter for each preset from cold shutdown to about 30 % and one for the cool down from hot standby, with steps to tick off ([text](docs/plant/procedure.md)).
+- **Turbine support systems:** lube oil and jacking oil, turning gear and gland steam on the page "Turbine", with their interlocks and warnings. Without sealed glands there is no vacuum.
 - **A landing page:** the app opens on it. Pick the preset and the history ("Surprise me", "Choose" or "No xenon") and press "Start". "Back to main" in the header comes back to it.
 - **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)). The **plant diagram**, on that page and in the guide, draws the complete plant without readings; a click on a component opens its text.
 - **A power history at the start:** cold shutdown, hot standby and critical start after a random run and scram (or the one chosen), shown on the reactor page. Xenon, iodine and decay heat follow from it ([what xenon does](docs/plant/xenon.md)). For a start that can be repeated, add `?xenon=off` (no xenon) or `?xenon=80,6` (80 % power, scram 6 hours ago) to the address, before the `#`.
@@ -68,8 +69,6 @@ Epic 3, the turbine and generator. Full power returns with it:
 - **M3.6 Complete run:** cold shutdown to 100 % and back.
 
 After the epics: **Faults**, equipment that fails, and **Nice to have**, which adds realism but no real step to the plant run.
-
-Later, order not set: cooling down from hot standby to cold shutdown.
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms
 - [docs/adr/](docs/adr/): decisions

@@ -59,6 +59,12 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
     expect(final.coolantAverage).toBeCloseTo(291.8, 1)
     expect(final.pressure).toBeCloseTo(155, 0)
     expect(final.steamPressure).toBeCloseTo(76, 0)
+    // The turbine is ready to roll (ADR 0012, M3.1): on turning gear, with oil, sealed and with vacuum
+    expect([final.turningGear, final.rotorSpeed]).toEqual([true, 5])
+    expect([final.lubeOilPressure, final.jackingOilPressure]).toEqual([1.1, 90])
+    expect([final.glandSteam, final.glandSteamPressure]).toEqual([true, 100])
+    expect(final.condenserPressure).toBeLessThan(150)
+    expect(final.condenserShutOff).toBe(false)
     // 14 MW of pump heat over the 2.72 MJ/kg from the 12 °C water of the start-up feed pump to steam
     expect(final.steamFlow).toBeCloseTo(5.1, 0)
     expect(final.heat).toMatchObject({ pumps: 14, residualHeatRemoval: 0 })

@@ -10,7 +10,8 @@ The reference cards gave only parts of how to run the plant: the heat-up in seve
 - **Each chapter** has a start, numbered steps, what to watch and an end. It starts from a preset that can be loaded.
 - **Steps are ticked by the operator.** The board does not tick them: it would have to judge the plant. The ticks are forgotten at a preset load, which also shows the chapter of that preset.
 - **The reference card "Heat-up" is gone**, as chapter 1 covers it. The other reference cards stay.
-- **Power down and cool down, after a scram, and a chapter to 100 %** come later.
+- **Cool down** is chapter 6, from hot standby to cold shutdown, added with the turbine support systems ([#165](https://github.com/NarubyRiverlione/pwr-simulator/issues/165)). It starts from the preset hot standby, as chapter 2 does; a preset load shows chapter 2.
+- **Power down, after a scram, and a chapter to 100 %** come later.
 
 ## Proof
 

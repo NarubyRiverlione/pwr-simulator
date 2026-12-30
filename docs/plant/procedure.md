@@ -1,6 +1,6 @@
 # Procedure
 
-The operating procedure of the plant, from cold shutdown to about 30 % of full power on the bypass (ADR 0019). The board opens it with the button "Procedure" and shows the chapters below as they are written here, so a change of this file changes the board.
+The operating procedure of the plant, from cold shutdown to about 30 % of full power on the bypass, and from hot standby back to cold shutdown (ADR 0019). The board opens it with the button "Procedure" and shows the chapters below as they are written here, so a change of this file changes the board.
 
 Each chapter has the four parts Start, Steps, Watch and End, and chapter 2 a table of xenon. A step reads: its number, the page, what to do, an arrow and the reading that shows it worked.
 
@@ -196,6 +196,46 @@ From 10 % power to about 30 %, the most without a turbine.
 
 - Reactor power about 30 %, coolant average about 298 °C.
 - Steam flow about 490 kg/s on one feed pump.
+
+## 6. Cool down
+
+From Hot standby to Cold shutdown.
+
+### Start
+
+- Preset: Hot standby.
+- All rods in and "Boron concentration" 825 ppm: after diluting, borate first.
+- The four coolant pumps running, pressure control on, the start-up feed pump ON in Automatic.
+- The cooling water pumps running, the turbine on turning gear with the gland steam open and the condenser under vacuum.
+
+### Steps
+
+1. **Steam generation:** Press "Low temperature override", then every 10 minutes lower the bypass setpoint by a tenth, from 76 bar to 69, 62, 56 and so on, down to 9 bar. → Coolant average falls below 177 °C and primary pressure below 30 bar, in about 3.5 hours.
+2. **Primary loop:** Press "RHR on". → The residual heat removal is in service.
+3. **Steam generation:** Press "Low temperature override" again, to switch it off. → The bypass shuts: the condenser is no longer needed.
+4. **Secondary loop:** Switch the three vacuum pumps OFF. → All three lamps are off and the condenser pressure starts to rise.
+5. **Turbine:** Press gland steam SHUT. → Gland steam pressure 0 mbar, and air comes in through the glands.
+6. **Turbine:** Switch the turning gear OFF. → Rotor speed falls to 0 rpm, in half a minute.
+7. **Turbine:** Switch the jacking oil pump OFF, then the lube oil pump OFF. → Jacking oil pressure and lube oil pressure fall to 0 bar.
+8. **Primary loop:** Stop three of the coolant pumps. → Less pump heat, so RHR cools faster.
+9. **Primary loop:** Wait, at a high playback speed, until the coolant average reads 60 °C, then stop the last pump. → Coolant average settles at 50 °C. About 4 hours from step 2.
+
+### Watch
+
+- "Pressurizer pressure low" comes on as the pressure follows the coolant down: that is expected.
+- "Bypass near its limit" or "Steam generator level low": you cool too fast for the decay heat, wait longer before the next setpoint.
+- Do steps 3 to 5 right after step 2. RHR cools the steam generators too, and below 8 bar of steam, about 15 minutes later, the glands no longer seal: "Gland seal lost".
+- The turning gear does not stop while the gland steam is open.
+- Stop the oil pumps only when the rotor stands, or "Lube oil pressure low" comes on.
+- After a recent scram the decay heat slows RHR: the last step can take half a day.
+- A new alarm or warning brings the playback speed back to 1×.
+
+### End
+
+- Coolant average 50 °C, primary pressure about 26 bar.
+- Residual heat removal in service, the four coolant pumps off.
+- The turning gear and the oil pumps off, the gland steam shut and no vacuum.
+- All rods in. The rest of the secondary side may run on; the Cold shutdown preset has it off.
 
 ## In the simulator
 

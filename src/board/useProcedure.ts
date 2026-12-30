@@ -9,10 +9,10 @@ import { CHAPTER_PRESETS } from "./procedure.ts"
 // The top left corner of the panel in the window, in pixels
 export type Place = { left: number; top: number }
 
-// The last chapter for a preset that none starts from, such as full power
+// The first chapter that starts from a preset, and the one to the highest power for a preset that none starts from
 function chapterOf(preset: PresetId): number {
   const found = (CHAPTER_PRESETS as readonly PresetId[]).indexOf(preset)
-  return found < 0 ? CHAPTER_PRESETS.length - 1 : found
+  return found < 0 ? CHAPTER_PRESETS.indexOf("power-10") : found
 }
 
 export function useProcedure(preset: PresetId) {

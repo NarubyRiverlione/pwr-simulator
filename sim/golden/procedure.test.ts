@@ -169,6 +169,81 @@ function approach(history?: PowerHistory) {
   return follow("hot-standby", steps, history ? still : levelled, (history ? 24 : 4) * HOUR, history)
 }
 
+// Chapter 6 as written
+function coolDown(history?: PowerHistory) {
+  // Seconds since the override was pressed: a new setpoint every ten minutes
+  let seconds = 0
+  const turbineStopped = (s: Snapshot) =>
+    !s.turningGear && !s.lubeOilPump && !s.jackingOilPump && !s.glandSteam
+  const steps: readonly Step[] = [
+    {
+      act: (s, send) => {
+        if (!s.bypassOverride) send({ type: "switchBypassOverride", on: true })
+        if (seconds++ % 600 === 0 && s.bypassSetpoint > 9)
+          send({ type: "setBypassSetpoint", bar: Math.max(9, Math.round(s.bypassSetpoint * 0.9)) })
+      },
+      shows: (s) => s.coolantAverage < 177 && s.pressure < 30,
+    },
+    {
+      act: (s, send) => {
+        if (!s.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: true })
+      },
+      shows: (s) => s.residualHeatRemoval,
+    },
+    {
+      act: (s, send) => {
+        if (s.bypassOverride) send({ type: "switchBypassOverride", on: false })
+      },
+      shows: (s) => !s.bypassOverride && s.bypassOpening === 0,
+    },
+    {
+      act: (s, send) => {
+        for (const [pump, position] of s.vacuumSwitches.entries())
+          if (position !== "off") send({ type: "switchVacuumPump", pump, position: "off" })
+      },
+      shows: (s) => s.vacuumSwitches.every((position) => position === "off"),
+    },
+    {
+      act: (s, send) => {
+        if (s.glandSteam) send({ type: "switchGlandSteam", open: false })
+      },
+      shows: (s) => s.glandSteamPressure === 0,
+    },
+    {
+      act: (s, send) => {
+        if (s.turningGear) send({ type: "switchTurningGear", on: false })
+      },
+      shows: (s) => s.rotorSpeed === 0,
+    },
+    {
+      act: (s, send) => {
+        if (s.jackingOilPump) send({ type: "switchJackingOilPump", on: false })
+        if (s.lubeOilPump) send({ type: "switchLubeOilPump", on: false })
+      },
+      shows: (s) => s.jackingOilPressure === 0 && s.lubeOilPressure === 0,
+    },
+    {
+      act: (s, send) => {
+        const running = s.pumps.lastIndexOf(true)
+        if (s.pumps.filter(Boolean).length > 1) send({ type: "switchPump", pump: running, on: false })
+      },
+      shows: (s) => s.pumps.filter(Boolean).length === 1,
+    },
+    {
+      act: (s, send) => {
+        const running = s.pumps.indexOf(true)
+        if (running >= 0 && s.coolantAverage <= 60) send({ type: "switchPump", pump: running, on: false })
+      },
+      shows: (s) => !s.pumps.includes(true) && Math.round(s.coolantAverage) === 50,
+    },
+  ]
+  const done = (s: Snapshot) => Math.round(s.coolantAverage) === 50 && turbineStopped(s)
+  const run = follow("hot-standby", steps, done, 24 * HOUR, history)
+  const [onBypass = 0, rhr = 0, , , glands = 0, , , , cold = 0] = run.shown
+  // Plant hours of step 1 and of steps 2 to 9, and minutes from RHR to the shut glands
+  return { ...run, cooling: onBypass / HOUR, onRhr: (cold - rhr) / HOUR, unsealed: (glands - rhr) / 60 }
+}
+
 describe("golden: the procedure, chapter by chapter as written", () => {
   it("1. heats up from cold shutdown to hot standby", { timeout: 600_000 }, () => {
     const steps: readonly Step[] = [
@@ -381,5 +456,31 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(Math.abs(final.bypassOpening - 65)).toBeLessThan(3)
     expect(Math.abs(final.bypassRoom - 15)).toBeLessThan(2)
     expect(final.feedPumps).toEqual([true, false])
+  })
+
+  it("6. cools down from hot standby to cold shutdown", { timeout: 300_000 }, () => {
+    const { final, troubles, cooling, onRhr } = coolDown()
+    // The one alarm the chapter says to expect
+    expect(troubles).toEqual(["Alarm: Pressurizer pressure low"])
+    expect(Math.abs(cooling - 3.5)).toBeLessThan(0.5)
+    expect(Math.abs(onRhr - 4)).toBeLessThan(1)
+    expect(Math.round(final.coolantAverage)).toBe(50)
+    expect(Math.abs(final.pressure - 26)).toBeLessThan(1)
+    expect(final.residualHeatRemoval).toBe(true)
+    expect(final.pumps).toEqual([false, false, false, false])
+    expect(final.vacuumSwitches).toEqual(["off", "off", "off"])
+    expect(Object.values(final.rods).every((groups) => all(groups, 0))).toBe(true)
+  })
+
+  it("6. cools down two hours after a scram from full power", { timeout: 600_000 }, () => {
+    const { final, troubles, onRhr } = coolDown({ power: 100, hours: 2 })
+    // What the chapter says to expect of decay heat, and no warning of the turbine
+    expect([...new Set(troubles)]).toEqual([
+      "Alarm: Pressurizer pressure low",
+      "Alarm: Bypass near its limit",
+    ])
+    expect(onRhr).toBeGreaterThan(8)
+    expect(onRhr).toBeLessThan(14)
+    expect(Math.round(final.coolantAverage)).toBe(50)
   })
 })
