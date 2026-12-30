@@ -41,8 +41,32 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q173.7** Opening the generator breaker by hand at load? Proposal: refused above 10 % load, so no overspeed control is needed.
 - **Q173.8** Scram on a turbine trip above 50 % reactor power, and no other new turbine trips? Proposal: yes.
 - **Q173.9** Procedure chapter 5, to about 30 % on the bypass? Proposal: replace it by a chapter "Turbine and load"; the golden run on the bypass stays.
+- **Q174.1** Feed heating (M3.4): one low pressure heater, the deaerator and one high pressure heater on extraction steam, drains to the deaerator, no drain pumps? Proposal: yes.
+- **Q174.2** The reheater as one switch, with a rise of 10 minutes? Proposal: yes. A real one takes an hour.
+- **Q174.3** The deaerator heating at low load stays from outside, up to 105 °C? Proposal: yes. The alternative, main steam, moves that step later in the heat-up.
+- **Q174.4** One TEMPERATURE mode of the bypass, chosen by the operator, that opens by itself and needs no arming? Proposal: yes.
+- **Q174.5** The limit of the bypass on low steam generator level, which ADR 0012 puts in M3.4? Proposal: move it to "Nice to have", as it changes nothing that shows.
+- **Q174.6** A scram on steam flow above feedwater flow by 756 kg/s with the level below 25.5 %, without knowing whether Sizewell B has it? Proposal: yes.
+- **Q174.7** The start-up feed pump from 30 to 60 kg/s (A)? Proposal: yes. 30 is enough after a scram from full power, but the level is then off the scale for 2 hours.
+- **Q174.8** "A large load drop" in "Done when" is a step from 100 to 50 %? Proposal: yes, the design value of a real plant.
+- **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
+- **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
+- **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
 
 ## To check per ticket
+
+### #174 Research M3.4: extraction steam and full power
+
+- [The research](research/extraction-steam-and-full-power.md) and the eleven questions Q174.1 to Q174.11 above. An ADR with your answers comes before the tickets; section 14 proposes seven.
+- Two criteria are not ticked, as no source was found: a heat balance of Sizewell B, and whether it scrams on steam flow above feedwater flow. The balance is closed against a generic four-loop plant instead. The paper of Hesketh and Muscroft (1990), named under Gaps, may help.
+
+Good to know:
+
+- The load drops and the lost feed come from a throwaway copy of the engine with a simplified turbine: they are to be run again on the built one.
+- With the bypass in TEMPERATURE mode a turbine trip from part load was not tried. Ticket 3 has to.
+- M3.4 changes what M3.3 builds: 100 % load becomes 1743 kg/s of steam to the turbine instead of 1908, and the electrical output falls.
+- Two of the tickets, the new scram and the larger start-up feed pump, need no turbine and could go first.
+- Manual 19.0 warms the reheaters with auxiliary steam during the heat-up. Neither this research nor the one for M3.2 takes that step.
 
 ### #173 Research M3.3: generator and load
 
