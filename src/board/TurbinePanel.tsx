@@ -13,11 +13,11 @@ import { Scale } from "./Scale.tsx"
 
 type PanelProps = { snapshot: Snapshot; send: (command: Command) => void }
 
-// A pump, the turning gear or a valve with its lamp and switch
+// A pump, the turning gear or a valve with its switch, and its lamp where it has one
 function OnOffSwitch({
   name,
   kind = "Pump",
-  state = ["Running", "Off"],
+  lamp = ["Running", "Off"],
   labels = ["OFF", "ON"],
   switched,
   running = switched,
@@ -25,8 +25,8 @@ function OnOffSwitch({
 }: {
   name: string
   kind?: string
-  // What the lamp reads when running and when not
-  state?: [string, string]
+  // What the lamp reads when running and when not; null where the lit button says it all
+  lamp?: [string, string] | null
   // What the two buttons read, off and on
   labels?: [string, string]
   // Where the switch is, and what the lamp shows where that can differ
@@ -36,7 +36,7 @@ function OnOffSwitch({
 }) {
   return (
     <div role="group" aria-label={kind} className="controls pump-row">
-      <Lamp name={`${name} lamp`} lit={running} state={state} />
+      {lamp && <Lamp name={`${name} lamp`} lit={running} state={lamp} />}
       {[false, true].map((on) => (
         <button key={String(on)} type="button" aria-pressed={switched === on} onClick={() => switchTo(on)}>
           {labels[on ? 1 : 0]}
@@ -88,7 +88,7 @@ function SupportSystems({ snapshot, send }: PanelProps) {
         <OnOffSwitch
           name="Turning gear"
           kind="Gear"
-          state={["Turning", "Off"]}
+          lamp={["Engaged", "Disengaged"]}
           switched={snapshot.turningGear}
           running={snapshot.turningGearEngaged}
           switchTo={(on) => send({ type: "switchTurningGear", on })}
@@ -99,7 +99,7 @@ function SupportSystems({ snapshot, send }: PanelProps) {
         <OnOffSwitch
           name="Gland steam"
           kind="Valve"
-          state={["Open", "Shut"]}
+          lamp={null}
           labels={["SHUT", "OPEN"]}
           switched={snapshot.glandSteam}
           switchTo={(open) => send({ type: "switchGlandSteam", open })}

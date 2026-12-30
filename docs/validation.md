@@ -66,7 +66,7 @@ Good to know:
 
 - The page "Turbine" in layout B during a run-up, at 1920 and 1280 px: from "10 % power" press RESET, then 3000. It takes 10 minutes of plant time.
 - The turbine valve reads 1.0 % at 3000 rpm from 10 % power, and 1.1 % at a lower steam pressure. ADR 0021 says about 1.1 %.
-- The lamp of the turning gear reads "Off" above 5 rpm while its button stays ON, and it engages again when the rotor comes to rest.
+- The lamp of the turning gear reads "Disengaged" above 5 rpm while its button stays ON, and "Engaged" again when the rotor comes to rest.
 
 Good to know:
 

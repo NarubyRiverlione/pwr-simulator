@@ -1,11 +1,11 @@
 /**
  * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
  * hotwell through the deaerator, the feed pumps, the high pressure heater and the feedwater valve, the start-up feed pump from the storage tank, the
- * turbines, which open their page, and greyed out what epic 3 still brings.
+ * turbine valve and the turbines, which open their page, and greyed out what epic 3 still brings.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
-import { formatReactorPower, formatTurbineSpeed } from "./format.ts"
+import { formatFixed, formatReactorPower, formatTurbineSpeed } from "./format.ts"
 import { Diagram, Name, PartLamp, PartLink, Pump, Valve, Value } from "./overviewParts.tsx"
 
 // A part of epic 3: greyed out, with its name and that it is not there, and nothing to open
@@ -59,7 +59,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       {/* The steam relief and safety valves branch off before the bypass, to the atmosphere */}
       <path className="pipe steam" d="M230 100 V20 H310 M230 60 H310" />
       <path className="pipe steam" d="M600 100 V290 H1020" />
-      <path className="pipe absent" d="M850 125 H880 V180 M985 180 V125 H1000 M1065 110 V250" />
+      <path className="pipe steam" d="M850 125 H880 V180 M985 180 V125 H1000 M1065 110 V250" />
       <path className="pipe absent shaft" d="M850 100 H1000 M1130 100 H1170 M1310 100 H1360" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1100 340 V390" />
@@ -107,9 +107,12 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         <Valve x={480} y={100} open={isolationOpen} />
         <Name x={480} y={132} lines={["Isolation valve"]} />
       </PartLink>
-      <Absent name="Turbine valve" x={695} y={132}>
-        <path className="body" d="M695 100 l-18 -13 v26 l36 -26 v26 Z" />
-      </Absent>
+      <PartLink page="turbine" name={`Turbine valve: ${state(snapshot.turbineValveOpening > 0)}`}>
+        <Valve x={695} y={100} open={snapshot.turbineValveOpening > 0} />
+      </PartLink>
+      <Value x={637.5} y={135} name="Turbine valve">
+        {`${formatFixed(snapshot.turbineValveOpening, 1)} %`}
+      </Value>
       <PartLink page="turbine" name="High pressure turbine">
         <path className="body" d="M760 80 L850 60 V140 L760 120 Z" />
         <Name x={805} y={18} lines={["High pressure", "turbine"]} />

@@ -29,3 +29,8 @@
 .turbine-run-up .controls + .readings {
   margin-top: 8px;
 }
+
+/* So the buttons stay put, whether the lamp reads Engaged or Disengaged */
+.turbine-support [aria-label="Turning gear"] .lamp {
+  min-width: 6.4em;
+}

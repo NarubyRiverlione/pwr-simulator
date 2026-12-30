@@ -138,34 +138,38 @@ test("each pressure stands under its own switch", async ({ page }) => {
   }
 })
 
-test("the turbine speed on the secondary overview lies over no name, value or pipe", async ({ page }) => {
-  await open(page, "secondary-overview", "Hot standby")
-  const speed = page.getByRole("group", { name: "Turbine speed", exact: true })
-  const hits = await speed.evaluate((value) => {
-    const own = value.getBoundingClientRect()
-    const over = (x: number, y: number) => x > own.left && x < own.right && y > own.top && y < own.bottom
-    const svg = value.closest("svg") as SVGSVGElement
-    const texts = [...svg.querySelectorAll("text, .value rect, rect.body, circle, path.body")]
-      .filter((part) => !value.contains(part))
-      .filter((part) => {
-        const box = part.getBoundingClientRect()
-        return box.right > own.left && own.right > box.left && box.bottom > own.top && own.bottom > box.top
+for (const name of ["Turbine speed", "Turbine valve"]) {
+  test(`the ${name.toLowerCase()} on the secondary overview lies over no name, value or pipe`, async ({
+    page,
+  }) => {
+    await open(page, "secondary-overview", "Hot standby")
+    const reading = page.getByRole("group", { name, exact: true })
+    const hits = await reading.evaluate((value) => {
+      const own = value.getBoundingClientRect()
+      const over = (x: number, y: number) => x > own.left && x < own.right && y > own.top && y < own.bottom
+      const svg = value.closest("svg") as SVGSVGElement
+      const texts = [...svg.querySelectorAll("text, .value rect, rect.body, circle, path.body")]
+        .filter((part) => !value.contains(part))
+        .filter((part) => {
+          const box = part.getBoundingClientRect()
+          return box.right > own.left && own.right > box.left && box.bottom > own.top && own.bottom > box.top
+        })
+        .map((part) => part.textContent || part.tagName)
+      // A pipe is a line, so its own box says little: walk along it
+      const pipes = [...svg.querySelectorAll<SVGPathElement>("path.pipe")].filter((pipe) => {
+        const to = pipe.getScreenCTM() as DOMMatrix
+        const length = pipe.getTotalLength()
+        for (let at = 0; at <= length; at += 2) {
+          const point = pipe.getPointAtLength(at).matrixTransform(to)
+          if (over(point.x, point.y)) return true
+        }
+        return false
       })
-      .map((part) => part.textContent || part.tagName)
-    // A pipe is a line, so its own box says little: walk along it
-    const pipes = [...svg.querySelectorAll<SVGPathElement>("path.pipe")].filter((pipe) => {
-      const to = pipe.getScreenCTM() as DOMMatrix
-      const length = pipe.getTotalLength()
-      for (let at = 0; at <= length; at += 2) {
-        const point = pipe.getPointAtLength(at).matrixTransform(to)
-        if (over(point.x, point.y)) return true
-      }
-      return false
+      return [...texts, ...pipes.map((pipe) => pipe.getAttribute("d"))]
     })
-    return [...texts, ...pipes.map((pipe) => pipe.getAttribute("d"))]
+    expect(hits).toEqual([])
   })
-  expect(hits).toEqual([])
-})
+}
 
 test("the turbine warnings are whole in the window", async ({ page }) => {
   await open(page, "turbine")

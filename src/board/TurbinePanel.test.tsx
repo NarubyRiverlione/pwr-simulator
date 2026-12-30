@@ -38,7 +38,7 @@ describe("turbine panel", () => {
   it("reads the turbine speed and the turning gear", () => {
     show()
     expect(plate("Turbine speed").getByLabelText("Turbine speed").textContent).toBe("5 rpm")
-    expect(text("Turning gear lamp")).toBe("Turning")
+    expect(text("Turning gear lamp")).toBe("Engaged")
     expect(pressed("Turning gear")).toEqual([
       ["OFF", "false"],
       ["ON", "true"],
@@ -47,7 +47,7 @@ describe("turbine panel", () => {
 
   it("shows the switch of the turning gear on its buttons and what the gear does on its lamp", () => {
     show({ turningGear: true, turningGearEngaged: false, rotorSpeed: 1500.02 })
-    expect(text("Turning gear lamp")).toBe("Off")
+    expect(text("Turning gear lamp")).toBe("Disengaged")
     expect(pressed("Turning gear")).toEqual([
       ["OFF", "false"],
       ["ON", "true"],
@@ -154,7 +154,7 @@ describe("turbine panel", () => {
 
   it("reads the gland steam, its valve and its pressure", () => {
     show()
-    expect(text("Gland steam lamp")).toBe("Open")
+    expect(screen.queryByLabelText("Gland steam lamp")).toBeNull()
     expect(text("Gland steam pressure")).toBe("100 mbar")
     expect(pressed("Gland steam")).toEqual([
       ["SHUT", "false"],
@@ -163,7 +163,10 @@ describe("turbine panel", () => {
     expect(screen.getByRole("img", { name: "glandSteamPressure scale" })).toBeTruthy()
     cleanup()
     show({ glandSteam: false, glandSteamPressure: 0 })
-    expect(text("Gland steam lamp")).toBe("Shut")
+    expect(pressed("Gland steam")).toEqual([
+      ["SHUT", "true"],
+      ["OPEN", "false"],
+    ])
     expect(text("Gland steam pressure")).toBe("0 mbar")
   })
 
