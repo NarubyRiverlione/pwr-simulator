@@ -57,7 +57,7 @@ A trip shuts the turbine valve at once, clears the chosen speed and stays until 
 | Jacking oil pump | needs lube oil pressure, 0.3 bar (A), instead of the lube oil pump. Stops above 600 rpm with its switch left ON, and starts again below it |
 | Turning gear | lets go above 5 rpm with its switch left ON and engages again when the rotor comes to rest. Without oil it trips only while engaged, or when it has to engage |
 
-**Coasting down without lube oil costs only the warning "Lube oil pressure low".** In reality it destroys the bearings. This is a known gap: bearing damage and a DC emergency pump come with the faults.
+**Coasting down without lube oil costs only the warning "Lube oil pressure low" while the rotor turns** (owner, 30 December 2026). Once it stands still without oil, the turning gear trips, the gland steam shuts by itself, and with the seals open the vacuum is lost, each with its warning. In reality coasting down without oil destroys the bearings. This is a known gap: bearing damage and a DC emergency pump come with the faults.
 
 ## Board and procedure
 
