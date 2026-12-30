@@ -80,6 +80,7 @@ describe("turbine panel", () => {
 
   it("picks a speed, without its unit on the buttons", () => {
     show({ turbineTripped: false, turbineSpeedSetting: 1500 })
+    expect(plate("Turbine speed").getByRole("group", { name: "Run up to" })).toBeTruthy()
     expect(pressed("Turbine speed")).toEqual([
       ["500", "false"],
       ["1500", "true"],

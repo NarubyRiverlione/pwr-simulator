@@ -157,7 +157,8 @@ function RunUp({ snapshot, send }: PanelProps) {
         <div className="readings stacked">
           <Reading name="Turbine speed" value={formatTurbineSpeed(snapshot.rotorSpeed)} />
         </div>
-        <div role="group" aria-label="Speed" className="controls">
+        <div role="group" aria-labelledby="run-up-to" className="controls">
+          <span id="run-up-to">Run up to</span>
           {TURBINE_SPEEDS.map((speed) => (
             <button
               key={speed}
