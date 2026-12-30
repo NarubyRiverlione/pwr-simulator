@@ -21,6 +21,17 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #169 Turbine oil pumps and turning gear run up and down
+
+- From "Cold shutdown", start both oil pumps and then the turning gear: do the times feel right? Lube oil 5 s up and 10 s down, jacking oil 3 s both ways, the rotor 10 s up (all A).
+- The turning gear is refused in the first 2 s or so after both pumps start.
+
+Good to know:
+
+- Stopping either oil pump trips the turning gear about 1 s later, and the log always names the jacking oil, which is lost first. "Lube oil low" lights about 3 s after the lube oil pump stops.
+- The condensate and feed pumps still start and stop at once, as ADR 0015 has it.
+- No recorded run changed. No method has a CRAP score above 6.
+
 ### #163 Turning gear
 
 - The page "Turbine": the turbine speed, the switch of the turning gear, and the limit of 60 bar on the scale of the jacking oil pressure.
