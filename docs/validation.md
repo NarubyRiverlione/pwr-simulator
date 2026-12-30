@@ -46,6 +46,17 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #171 Status LCD: a fourth message pushes the page down
+
+- The header at 1920 and 1280 px with four messages: SCRAM in "Cold shutdown", then turning gear ON. The page does not move.
+- Two columns only from 1850 px wide; the ticket did not give a width. Between 1600 and 1850 px there is now one column with smaller letters.
+- The letters of the LCD are smaller below 1850 px (0.65 rem; it was 0.7 rem below 1600 px), and the first header row has slightly tighter gaps below 1600 px.
+
+Good to know:
+
+- At most four messages can stand at once: the refusal, the joined withdrawal block, the control banks and the bypass.
+- At 1280 px all three withdrawal causes together take two lines, and the last message is then reached by scrolling in the LCD. The longest refusal, of a feed pump with two causes, can wrap too. The refusal stays readable.
+
 ### #177 Entropy and the two turbine sections
 
 - Nothing on the board. The computed figures match the published ones: 801, 727 and 641 kJ/kg at 30, 85 and 254 mbar without the separator, and both sections of the published balance.
