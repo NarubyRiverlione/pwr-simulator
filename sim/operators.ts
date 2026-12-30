@@ -276,6 +276,12 @@ const startTurningGear: Operate = (snapshot, send) => {
 // bar in the steam generators from which the operator opens the gland steam: where the seals work
 const SEAL_FROM = 8
 
+// The main steam isolation valves, which the cold shutdown preset has shut: without them the glands get no steam and
+// the bypass passes nothing
+const openIsolationValves: Operate = (snapshot, send) => {
+  if (!snapshot.isolationValves) send({ type: "switchIsolationValves", open: true })
+}
+
 // Turns the rotor and seals its glands once there is steam for it. Without that the vacuum pumps reach about 300 mbar
 const sealGlands: Operate = (snapshot, send) => {
   startTurningGear(snapshot, send)
@@ -285,6 +291,7 @@ const sealGlands: Operate = (snapshot, send) => {
 
 // Gets the condenser ready and heats up. All of the condenser at once, so that the heat-up itself does not start later
 export const heatUp: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
   startVacuumPumps(snapshot, send)
   startCondensatePump(snapshot, send)
@@ -296,6 +303,7 @@ export const heatUp: Operate = (snapshot, send) => {
 
 // The operator who forgets the vacuum
 export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
   startCondensatePump(snapshot, send)
   startDeaeratorHeating(snapshot, send)
@@ -305,6 +313,7 @@ export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
 
 // The operator who forgets the start-up feed pump
 export const heatUpWithoutFeed: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
   startVacuumPumps(snapshot, send)
   startCondensatePump(snapshot, send)
@@ -316,6 +325,7 @@ export const heatUpWithoutFeed: Operate = (snapshot, send) => {
 // Makes the condenser ready from cold: heats up until the glands can be sealed, then starts the vacuum pumps. Residual
 // heat removal comes out before the reactor coolant pumps, so that nothing warns
 export const pullVacuum: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
   startCondensatePump(snapshot, send)
   startStartUpFeedPump(snapshot, send)

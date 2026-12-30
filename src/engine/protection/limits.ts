@@ -313,6 +313,8 @@ type BypassValve = {
   // Percent, both
   readonly bypassOpening: number
   readonly bypassMaxOpening: number
+  // Percent of full power
+  readonly bypassLimit: number
   // bar, both
   readonly steamPressure: number
   readonly bypassSetpoint: number
@@ -321,8 +323,9 @@ type BypassValve = {
 // Whether the fully open valve leaves the pressure above the setpoint. Watched only with the full range allowed: not
 // shut off, and not held by the override to a part of it, where this is how a cooldown goes
 export function bypassAtItsLimit(valve: BypassValve, on: boolean): boolean {
-  const { bypassOpening, bypassMaxOpening, steamPressure, bypassSetpoint } = valve
-  if (bypassMaxOpening < 100 || steamPressure <= bypassSetpoint) return false
+  const { bypassOpening, bypassMaxOpening, bypassLimit, steamPressure, bypassSetpoint } = valve
+  // A limit of 0 with the full range allowed: the isolation valves are not open
+  if (bypassMaxOpening < 100 || bypassLimit <= 0 || steamPressure <= bypassSetpoint) return false
   return holds(BYPASS_AT, (bypassOpening / bypassMaxOpening) * 100, on)
 }
 

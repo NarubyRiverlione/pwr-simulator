@@ -53,6 +53,12 @@ for (const [address, columns] of [
   })
 }
 
+test("steam generation, with its isolation valves, does not scroll", async ({ page }) => {
+  await open(page, "steam-generation")
+  const down = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+  expect(down).toBeLessThanOrEqual(0)
+})
+
 test("the steam relief valve plate is at the top of the fourth column, with its knob in manual", async ({
   page,
 }) => {

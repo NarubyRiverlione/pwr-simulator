@@ -84,7 +84,7 @@ Four pumps send sea water through the tubes of the condenser. The sea water take
 
 #### Vacuum pumps
 
-A little air always leaks into the condenser. Three electric pumps take it out. Without them the condenser fills with air, its pressure rises and the bypass valve shuts. The shaft of the turbine must also be sealed with **gland steam**, on the page Turbine, or so much air leaks in that they cannot make a good vacuum. With sealed glands and from a condenser full of air, they need about an hour to make a good vacuum. A pump switched to STANDBY waits, and starts by itself when the condenser pressure reaches 133 mbar.
+A little air always leaks into the condenser. Three electric pumps take it out. Without them the condenser fills with air, its pressure rises and the bypass valve shuts. The shaft of the turbine must also be sealed with **gland steam**, on the page Turbine, or so much air leaks in that they cannot make a good vacuum. With sealed glands and from a condenser full of air, they need about an hour to make a good vacuum. The gland steam and the bypass valve get their steam only with the **main steam isolation valves** open, on the page Steam generation; in a cold plant they are shut. A pump switched to STANDBY waits, and starts by itself when the condenser pressure reaches 133 mbar.
 
 #### Hotwell
 

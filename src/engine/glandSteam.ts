@@ -1,10 +1,11 @@
 /**
  * The gland steam of the turbine (ADR 0020): a valve that lets main steam seal the shaft ends. The glands are sealed
- * with the valve open and enough steam pressure; else they are open and leak air into the condenser. The pressure is a
+ * with the valve open and enough steam pressure behind the main steam isolation valves;
+ * else they are open and leak air into the condenser. The pressure is a
  * reading and no calculation. A stopped rotor shuts the valve, a protection, and it stays shut until it is opened.
  */
 
-// bar absolute in the steam generators from which the seals work
+// bar absolute of the steam that reaches the valve from which the seals work
 const SEALS_FROM = 8 // (A)
 // mbar above the atmosphere at sealed glands
 const GLAND_PRESSURE = 100 // (A)
@@ -34,7 +35,7 @@ export function createGlandSteam(
   let open = start.glandSteam
   // The valve shut by itself, and has not been opened since
   let shutByItself = false
-  // bar absolute of the steam generators
+  // bar absolute of the steam that reaches the valve
   const sealed = (steamPressure: number) => open && steamPressure >= SEALS_FROM
   return {
     // Answers with a refusal reason, or null when accepted

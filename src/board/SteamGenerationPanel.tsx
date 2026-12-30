@@ -1,5 +1,5 @@
 /**
- * The steam generation panel (ADR 0015) in four columns: steam and the steam generators with their level, marked with the
+ * The steam generation panel (ADR 0015) in four columns: steam, with the switch of the main steam isolation valves, and the steam generators with their level, marked with the
  * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, its flow automatic or manual, each with its knob, which works in manual; the bypass valve with the room on
  * the bypass; and the steam relief valve.
  */
@@ -22,6 +22,34 @@ const POSITIONS = ["off", "standby", "on"] as const
 // Change per second with the knob turned fully: of the start-up flow in kg/s and of the valve in percent (A)
 const FLOW_RATE = 5 // (A)
 const VALVE_RATE = 2 // (A)
+
+// The one switch of the four main steam isolation valves, with a lamp that also tells of their travel
+function IsolationValves({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
+  const { isolationValves: open, isolationValveOpening: opening } = snapshot
+  const shut = opening > 0 ? "Isolation valves shutting" : "Isolation valves shut"
+  return (
+    <div role="group" aria-label="Isolation valves" className="controls pump-row">
+      <Lamp
+        name="Isolation valves lamp"
+        lit={opening === 100}
+        state={["Isolation valves open", open ? "Isolation valves opening" : shut]}
+      />
+      {/* Together on the next line, where the lamp leaves no room beside it */}
+      <span className="pair">
+        {[false, true].map((next) => (
+          <button
+            key={String(next)}
+            type="button"
+            aria-pressed={open === next}
+            onClick={() => send({ type: "switchIsolationValves", open: next })}
+          >
+            {next ? "OPEN" : "SHUT"}
+          </button>
+        ))}
+      </span>
+    </div>
+  )
+}
 
 export function SteamGenerationPanel({
   snapshot,
@@ -55,6 +83,7 @@ export function SteamGenerationPanel({
             </Reading>
             <Reading name="Steam flow" value={`${snapshot.steamFlow.toFixed(0)} kg/s`} />
           </div>
+          <IsolationValves snapshot={snapshot} send={send} />
           <div className="controls">
             <Lamp
               name="Steam relief valve lamp"

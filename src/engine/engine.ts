@@ -79,6 +79,8 @@ export type Command =
   | { readonly type: "switchJackingOilPump"; readonly on: boolean }
   | { readonly type: "switchTurningGear"; readonly on: boolean }
   | { readonly type: "switchGlandSteam"; readonly open: boolean }
+  // The four main steam isolation valves, on one switch
+  | { readonly type: "switchIsolationValves"; readonly open: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -272,7 +274,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     lubeOilPressure: oil.readout().lubeOilPressure,
     rotorSpeed: gear.readout().rotorSpeed,
     turningGearTripped: gear.tripped(),
-    glandSealLost: glands.lost(primary.steamPressure()),
+    glandSealLost: glands.lost(primary.steamPressureBehindIsolation()),
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
@@ -380,6 +382,11 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     const changed = primary.controlling() !== on
     primary.switchPressureControl(on)
     return switched(null, changed, `Pressure control ${on ? "on" : "off"}`)
+  }
+
+  const switchIsolationValves = (open: boolean): CommandResult => {
+    primary.switchIsolationValves(open)
+    return OK
   }
 
   // Each group of commands answers its own and leaves the others, as undefined, to the next
@@ -573,6 +580,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         return answer(oil.switchJackingOilPump(command.on))
       case "switchTurningGear":
         return answer(gear.switch(command.on))
+      case "switchIsolationValves":
+        return noted(switchIsolationValves(command.open))
       case "switchGlandSteam":
         return answer(glands.switch(command.open, glandNeeds()))
       default:
@@ -611,7 +620,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       if (end !== null) return
       steps += 1
       rods.step(rodConditions())
-      primary.step(STEP_SECONDS, core.heat(), glands.sealed(primary.steamPressure()))
+      primary.step(STEP_SECONDS, core.heat(), glands.sealed(primary.steamPressureBehindIsolation()))
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
       core.step(coreConditions(), STEP_SECONDS)
@@ -635,7 +644,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         ...boronNow,
         ...oil.readout(),
         ...gear.readout(),
-        ...glands.readout(primary.steamPressure()),
+        ...glands.readout(primary.steamPressureBehindIsolation()),
         turbineOilZones: TURBINE_OIL_ZONES,
         ...protection.snapshot(readings()),
         ...own,

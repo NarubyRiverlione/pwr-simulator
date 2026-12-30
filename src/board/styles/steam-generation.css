@@ -21,3 +21,27 @@
 [aria-label="Steam relief valve"] .controls {
   margin-top: 10px;
 }
+
+/* Closer in the first column, so that the page with the isolation valves does not scroll at 720 px */
+[aria-label="Steam"] .readings.stacked,
+[aria-label="Steam generators"] .readings {
+  row-gap: 4px;
+}
+
+[aria-label="Steam generators"] .readings + .readings {
+  margin-top: 8px;
+}
+
+[aria-label="Steam"] .controls + .controls {
+  margin-top: 0;
+}
+
+[aria-label="Isolation valves"] {
+  margin-bottom: 0;
+  row-gap: 4px;
+}
+
+[aria-label="Isolation valves"] .pair {
+  display: flex;
+  gap: 5px;
+}

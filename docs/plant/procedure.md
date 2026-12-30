@@ -22,14 +22,16 @@ From Cold shutdown to Hot standby.
 5. **Steam generation:** Switch the start-up feed pump ON and leave its flow in Automatic. → Steam generator level holds at 33 %.
 6. **Turbine:** Switch the lube oil pump ON, then the jacking oil pump ON. → Lube oil pressure 1.1 bar and jacking oil pressure 90 bar, in a few seconds.
 7. **Turbine:** Switch the turning gear ON. → Rotor speed reaches 5 rpm.
-8. **Turbine:** Wait, at a high playback speed, until "Steam pressure" on the page Steam generation reads 8 bar, at a coolant average of about 170 °C, then press gland steam OPEN. → Gland steam pressure 100 mbar. About 7 hours of plant time from step 3.
-9. **Secondary loop:** Switch the three vacuum pumps ON. → Condenser pressure falls below 150 mbar, in about an hour.
-10. **Primary loop:** Wait, at a high playback speed. → Primary pressure stays at 26 bar up to a coolant average of 177 °C, then rises with it to 155 bar. About 15 hours of plant time from step 3.
+8. **Steam generation:** Press the isolation valves OPEN. → The lamp reads "Isolation valves open", after 5 seconds.
+9. **Turbine:** Wait, at a high playback speed, until "Steam pressure" on the page Steam generation reads 8 bar, at a coolant average of about 170 °C, then press gland steam OPEN. → Gland steam pressure 100 mbar. About 7 hours of plant time from step 3.
+10. **Secondary loop:** Switch the three vacuum pumps ON. → Condenser pressure falls below 150 mbar, in about an hour.
+11. **Primary loop:** Wait, at a high playback speed. → Primary pressure stays at 26 bar up to a coolant average of 177 °C, then rises with it to 155 bar. About 15 hours of plant time from step 3.
 
 ### Watch
 
 - "RHR on, no heat-up" comes on with the fourth pump running and RHR in service: RHR takes out up to 30 MW, the four pumps add only 14 MW. That is why RHR goes off in step 2, before the pumps.
 - A coolant pump does not start below 25 bar: switch pressure control on and wait.
+- Gland steam and the bypass get their steam through the main steam isolation valves: shut, there is no seal and no vacuum.
 - Gland steam comes before the vacuum pumps: with open glands so much air leaks in that they only reach about 300 mbar.
 - "Condenser pressure high": check that gland steam is OPEN and switch the vacuum pumps ON. Without vacuum or cooling water the bypass stays shut and the steam leaves through the steam relief valves.
 - "Steam generator level low": the start-up feed pump is off, or its flow is in Manual.
@@ -41,6 +43,7 @@ From Cold shutdown to Hot standby.
 - Coolant average about 292 °C, primary pressure 155 bar.
 - Steam pressure 76 bar, held by the bypass valve in automatic.
 - Steam generator level 33 %, the start-up feed pump ON in Automatic.
+- The main steam isolation valves open.
 - The turbine on turning gear at 5 rpm, the gland steam open and the condenser under vacuum.
 - All rods in.
 
@@ -206,6 +209,7 @@ From Hot standby to Cold shutdown.
 - Preset: Hot standby.
 - All rods in and "Boron concentration" 825 ppm: after diluting, borate first.
 - The four coolant pumps running, pressure control on, the start-up feed pump ON in Automatic.
+- The main steam isolation valves open.
 - The cooling water pumps running, the turbine on turning gear with the gland steam open and the condenser under vacuum.
 
 ### Steps
@@ -215,10 +219,11 @@ From Hot standby to Cold shutdown.
 3. **Steam generation:** Press "Low temperature override" again, to switch it off. → The bypass shuts: the condenser is no longer needed.
 4. **Secondary loop:** Switch the three vacuum pumps OFF. → All three lamps are off and the condenser pressure starts to rise.
 5. **Turbine:** Press gland steam SHUT. → Gland steam pressure 0 mbar, and air comes in through the glands.
-6. **Turbine:** Switch the turning gear OFF. → Rotor speed falls to 0 rpm, in half a minute.
-7. **Turbine:** Switch the jacking oil pump OFF, then the lube oil pump OFF. → Jacking oil pressure and lube oil pressure fall to 0 bar.
-8. **Primary loop:** Stop three of the coolant pumps. → Less pump heat, so RHR cools faster.
-9. **Primary loop:** Wait, at a high playback speed, until the coolant average reads 60 °C, then stop the last pump. → Coolant average settles at 50 °C. About 4 hours from step 2.
+6. **Steam generation:** Press the isolation valves SHUT. → The lamp reads "Isolation valves shut", after 5 seconds.
+7. **Turbine:** Switch the turning gear OFF. → Rotor speed falls to 0 rpm, in half a minute.
+8. **Turbine:** Switch the jacking oil pump OFF, then the lube oil pump OFF. → Jacking oil pressure and lube oil pressure fall to 0 bar.
+9. **Primary loop:** Stop three of the coolant pumps. → Less pump heat, so RHR cools faster.
+10. **Primary loop:** Wait, at a high playback speed, until the coolant average reads 60 °C, then stop the last pump. → Coolant average settles at 50 °C. About 4 hours from step 2.
 
 ### Watch
 
@@ -234,7 +239,7 @@ From Hot standby to Cold shutdown.
 
 - Coolant average 50 °C, primary pressure about 26 bar.
 - Residual heat removal in service, the four coolant pumps off.
-- The turning gear and the oil pumps off, the gland steam shut and no vacuum.
+- The turning gear and the oil pumps off, the gland steam and the isolation valves shut and no vacuum.
 - All rods in. The rest of the secondary side may run on; the Cold shutdown preset has it off.
 
 ## In the simulator

@@ -24,6 +24,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
   const reliefOpen = snapshot.steamReliefValveOpening > 0
   const safetyOpen = snapshot.steamSafetyValvesOpen > 0
   const bypassOpen = snapshot.bypassOpening > 0
+  const isolationOpen = snapshot.isolationValveOpening > 0
   const hotwellValves = [
     {
       name: "Reject",
@@ -102,9 +103,10 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         </text>
       </PartLink>
 
-      <Absent name="Isolation valve" x={480} y={132}>
-        <path className="body" d="M480 100 l-18 -13 v26 l36 -26 v26 Z" />
-      </Absent>
+      <PartLink page="steam-generation" name={`Isolation valve: ${state(isolationOpen)}`}>
+        <Valve x={480} y={100} open={isolationOpen} />
+        <Name x={480} y={132} lines={["Isolation valve"]} />
+      </PartLink>
       <Absent name="Turbine valve" x={695} y={132}>
         <path className="body" d="M695 100 l-18 -13 v26 l36 -26 v26 Z" />
       </Absent>

@@ -211,6 +211,12 @@ function coolDown(history?: PowerHistory) {
     },
     {
       act: (s, send) => {
+        if (s.isolationValves) send({ type: "switchIsolationValves", open: false })
+      },
+      shows: (s) => s.isolationValveOpening === 0,
+    },
+    {
+      act: (s, send) => {
         if (s.turningGear) send({ type: "switchTurningGear", on: false })
       },
       shows: (s) => s.rotorSpeed === 0,
@@ -239,8 +245,8 @@ function coolDown(history?: PowerHistory) {
   ]
   const done = (s: Snapshot) => Math.round(s.coolantAverage) === 50 && turbineStopped(s)
   const run = follow("hot-standby", steps, done, 24 * HOUR, history)
-  const [onBypass = 0, rhr = 0, , , glands = 0, , , , cold = 0] = run.shown
-  // Plant hours of step 1 and of steps 2 to 9, and minutes from RHR to the shut glands
+  const [onBypass = 0, rhr = 0, , , glands = 0, , , , , cold = 0] = run.shown
+  // Plant hours of step 1 and of steps 2 to 10, and minutes from RHR to the shut glands
   return { ...run, cooling: onBypass / HOUR, onRhr: (cold - rhr) / HOUR, unsealed: (glands - rhr) / 60 }
 }
 
@@ -296,6 +302,12 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       },
       {
         act: (s, send) => {
+          if (!s.isolationValves) send({ type: "switchIsolationValves", open: true })
+        },
+        shows: (s) => s.isolationValveOpening === 100,
+      },
+      {
+        act: (s, send) => {
           if (!s.glandSteam && s.steamPressure >= 8) send({ type: "switchGlandSteam", open: true })
         },
         shows: (s) => s.glandSteamPressure === 100,
@@ -317,7 +329,7 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     )
     // The deaerator in about 16 minutes, the glands after about 7 hours, the vacuum in about an hour from there, and
     // about 15 hours from the pumps to the end
-    const [, , pumps = 0, deaerator = 0, , , , glands = 0, vacuum = 0, standby = 0] = shown
+    const [, , pumps = 0, deaerator = 0, , , , , glands = 0, vacuum = 0, standby = 0] = shown
     expect((deaerator - pumps) / 60).toBeLessThan(20)
     expect((glands - pumps) / HOUR).toBeGreaterThan(6.5)
     expect((glands - pumps) / HOUR).toBeLessThan(7.5)

@@ -1,6 +1,6 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the trips of the feed pumps, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the main steam isolation valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the trips of the feed pumps, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
@@ -27,6 +27,8 @@ import type { FeedPumpsReadout } from "./feedPumps.ts"
 import { createFeedwaterValve, FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 import type { FeedwaterValveMode, FeedwaterValveReadout } from "./feedwaterValve.ts"
 import { createHotwell, TANK_TEMPERATURE, WATER_HEAT } from "./hotwell.ts"
+import { createIsolationValves } from "./isolationValves.ts"
+import type { IsolationValvesReadout } from "./isolationValves.ts"
 import type { HotwellReadout, HotwellValve, ValveSwitch } from "./hotwell.ts"
 import { createLevelControl } from "./levelControl.ts"
 import {
@@ -87,6 +89,7 @@ export type PrimaryReadout = Pick<
   FeedwaterValveReadout &
   StartUpFeedReadout &
   SteamValvesReadout &
+  IsolationValvesReadout &
   Pick<PlantState, "pressureControl"> & {
     // MW at the last step: the deaerator and the high pressure heater together
     readonly feedwaterHeating: number
@@ -216,11 +219,14 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const needed = wanted / BYPASS_RATED_FLOW
   const bypass = createBypass(boiling < start.coolantAverage ? needed : 0, record)
   bypass.sense(start.coolantAverage)
-  const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
+  const isolationValves = createIsolationValves(start.isolationValves, record)
+  // kg/s through the bypass: the isolation valves before it pass their part
+  const bypassSteam = (pressure: number) => isolationValves.opening() * bypassFlow(bypass.opening(), pressure)
+  const leaving = bypassSteam(atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, leaving, smallPumpFeeds)
   // The bypass valve takes no heat out of the steam
   const toCondenser = (pressure: number) => ({
-    flow: bypassFlow(bypass.opening(), pressure),
+    flow: bypassSteam(pressure),
     enthalpy: atPressure(pressure).steamEnthalpy,
   })
   const condenser = createCondenser(start.coolingWaterPumps, toCondenser(atTemperature(boiling).pressure), {
@@ -341,7 +347,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     const arriving =
       steamGeneratorConductance(loop.flow) * (coolantAverage(loop) - steamGenerator.temperature())
     const steamGeneratorHeat = (arriving / FULL_POWER_MW) * 100
-    const bypassLimit = (takes / 1000 / FULL_POWER_MW) * 100
+    // Nothing unless the isolation valves are fully open: while they travel there is no limit to warn of
+    const bypassLimit = isolationValves.opening() === 1 ? (takes / 1000 / FULL_POWER_MW) * 100 : 0
     return {
       bypassOpening: bypass.opening() * 100,
       bypassMode: bypass.mode(),
@@ -376,11 +383,13 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       loop = state
       const inSteam = steamGenerator.pressure()
       bypass.sense(coolantAverage(loop))
-      bypass.step(inSteam, dt)
+      isolationValves.step(dt)
+      // With the isolation valves switched shut the bypass keeps its opening
+      bypass.step(inSteam, dt, !isolationValves.switchedOpen())
       condenser.step(toCondenser(inSteam), dt, hotwell.temperature(), sealed)
       senseCondenser()
       // The bypass steam goes into the hotwell, that of the relief and safety valves is lost
-      const bypassed = bypassFlow(bypass.opening(), inSteam)
+      const bypassed = bypassSteam(inSteam)
       const released = steamValves.step(inSteam)
       const condensed = bypassed * dt
       // The condensate pumps pass what the hotwell holds, the deaerator valve first and reject with the rest. The
@@ -543,6 +552,10 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     switchSteamReliefMode: (mode: SteamReliefMode) => steamValves.setMode(mode, steamGenerator.pressure()),
     setSteamReliefOpening: steamValves.setOpening,
     releaseSteamReliefKnob: steamValves.release,
+    switchIsolationValves: isolationValves.switch,
+    isolationValvesSwitchedOpen: isolationValves.switchedOpen,
+    // bar behind the isolation valves, for the gland steam: none with them fully shut
+    steamPressureBehindIsolation: () => (isolationValves.opening() > 0 ? steamGenerator.pressure() : 0),
     // Why the bypass is shut off, for the status
     bypassBlocks: (): string[] => {
       const cause = bypass.condenserCause()
@@ -592,6 +605,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         feedPumpsTripped: feedTrips.warning(),
         ...feedwaterValve.readout(),
         ...steamValves.readout(),
+        ...isolationValves.readout(),
         feedwaterHeating: heating,
         feedwaterTemperature: feedTemperature,
         secondaryEnergy: secondary,

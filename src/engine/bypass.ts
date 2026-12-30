@@ -5,6 +5,7 @@
  * rated flow, in proportion to the absolute steam pressure. A cold coolant shuts the valve off; the override then allows
  * a quarter of its capacity. A condenser without cooling water or without a vacuum shuts it off too, which the override
  * does not lift (ADR 0014). Each sets the most it may open, which holds the controller and the opening by hand alike.
+ * Behind shut main steam isolation valves the controller holds the opening it has (ADR 0021).
  */
 import { createKnobLog } from "./knobLog.ts"
 
@@ -66,8 +67,9 @@ export type Bypass = {
   readonly condenserCause: () => CondenserCause | null
   // Takes whether any cooling water pump runs, and the condenser pressure in mbar
   readonly senseCondenser: (cooled: boolean, pressure: number) => void
-  // Moves the valve for one step at this steam pressure in bar
-  readonly step: (pressure: number, dt: number) => void
+  // Moves the valve for one step at this steam pressure in bar. Isolated from the steam, the controller holds the
+  // opening; the shut-offs still shut it
+  readonly step: (pressure: number, dt: number, isolated?: boolean) => void
 }
 
 const REFUSED_FOR: Readonly<Record<CondenserCause, string>> = {
@@ -140,6 +142,9 @@ export function createBypass(start: number, record: (text: string) => void = () 
     return Math.min(within(asked), most)
   }
 
+  const askedByController = (pressure: number, dt: number, isolated: boolean) =>
+    isolated ? Math.min(opening, most) : control(pressure, dt)
+
   return {
     mode: () => mode,
     setpoint: setpointNow,
@@ -200,8 +205,8 @@ export function createBypass(start: number, record: (text: string) => void = () 
       noVacuum = pressure >= CONDENSER_SHUT_OFF || (noVacuum && pressure >= VACUUM_BACK)
       limit()
     },
-    step: (pressure, dt) => {
-      const asked = mode === "automatic" ? control(pressure, dt) : demand
+    step: (pressure, dt, isolated = false) => {
+      const asked = mode === "automatic" ? askedByController(pressure, dt, isolated) : demand
       const travel = dt / TRAVEL_TIME
       opening += Math.min(Math.max(asked - opening, -travel), travel)
     },

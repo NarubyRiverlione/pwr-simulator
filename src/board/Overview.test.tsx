@@ -161,7 +161,7 @@ describe("secondary overview", () => {
     expect(value("Turbine speed")).toBe("Turbine speed5 rpm")
   })
 
-  it.each(["Isolation valve", "Turbine valve", "Separator and reheater", "Generator", "Grid"])(
+  it.each(["Turbine valve", "Separator and reheater", "Generator", "Grid"])(
     "greys out the part %s, not installed yet",
     (name) => {
       show(SECONDARY)
@@ -171,6 +171,18 @@ describe("secondary overview", () => {
       expect(screen.queryByRole("link", { name })).toBeNull()
     },
   )
+
+  it.each([
+    ["shut", 0],
+    ["open", 40],
+    ["open", 100],
+  ])("shows the isolation valve %s at %i %, and opens steam generation from it", (state, opening) => {
+    show(SECONDARY, { isolationValveOpening: opening })
+    const link = screen.getByRole("link", { name: `Isolation valve: ${state}` })
+    expect(link.getAttribute("href")).toBe("#steam-generation")
+    expect(link.querySelector(".valve")?.classList.contains("open")).toBe(state === "open")
+    expect(link.textContent).toBe("Isolation valve")
+  })
 
   it.each(["High pressure turbine", "Low pressure turbine"])("opens the turbine page from the %s", (name) => {
     show(SECONDARY)

@@ -24,7 +24,7 @@ The interlocks are enforced by the plant, as protections: a start that is not al
 
 ## Gland steam and the vacuum
 
-- **Seals are fed from main steam only**, without an auxiliary supply. They seal with the valve open and the steam generators at **8 bar** (A) or more, about 170 °C, below the temperature at which residual heat removal can take over.
+- **Seals are fed from main steam only**, without an auxiliary supply. They seal with the valve open and the steam generators at **8 bar** (A) or more, about 170 °C, below the temperature at which residual heat removal can take over. Since [ADR 0021](0021-turbine-run-up.md) the steam also has to pass the main steam isolation valves.
 - **Open glands leak 1.5 kg/s of air** (A), sealed glands the 0.02 kg/s of ADR 0014. With three vacuum pumps the condenser then stays near 326 mbar, so the bypass stays shut.
 - From cold shutdown the step of pulling the vacuum moves from the start of the heat-up to after gland steam. The recorded runs with a heat-up are recorded anew, with the owner's approval.
 - Shutting the gland steam is the vacuum breaker.
@@ -47,4 +47,4 @@ Yellow, in a new row "Turbine". All (A).
 - The bypass limit card on "Steam generation", which opened over the turbine placeholders, opens in the free room under the steam relief valve.
 - **The secondary overview shows the turbine speed and a lamp for the "Turbine" warnings**, not the oil pumps or the gland steam valve (owner, 30 December 2026).
 - **The gland steam pressure reads in mbar above the atmosphere**, about 100 when sealed and 0 when open (owner, 30 December 2026): in bar absolute, 1.10 and 1.01 are hard to tell apart.
-- **Cold shutdown** starts with both oil pumps and the turning gear off, the gland steam shut and the rotor stopped. **Every other preset** starts ready to roll: oil pumps and turning gear on, gland steam open.
+- **Cold shutdown** starts with both oil pumps and the turning gear off, the gland steam and, since [ADR 0021](0021-turbine-run-up.md), the main steam isolation valves shut and the rotor stopped. **Every other preset** starts ready to roll: oil pumps and turning gear on, gland steam open.

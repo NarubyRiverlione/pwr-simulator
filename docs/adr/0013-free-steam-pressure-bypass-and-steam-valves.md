@@ -49,7 +49,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 
 - **Four valve groups:** rejected. They add controls but no behaviour, apart from the limit of the override.
 - **No steam volume:** simpler, and at first recommended. Rejected because M2.1 rewrites this calculation anyway.
-- **A main steam isolation valve:** put off to epic 3, where [ADR 0021](0021-turbine-run-up.md) brings it. In M2.1 the bypass is all there is behind it and never sticks, so it would only do what closing the bypass does.
+- **A main steam isolation valve:** put off to epic 3; [ADR 0021](0021-turbine-run-up.md) has since brought the four main steam isolation valves, between the relief and safety valves and the bypass. In M2.1 the bypass is all there is behind it and never sticks, so it would only do what closing the bypass does.
 - **A knob that stays where it is turned**, as in steamboiler: rejected. Forgotten, it runs the setpoint to its end.
 - **A single bar of heat against all valves, or a strip on the reactor page:** tried in a prototype. The usual layout with separate plates won, as it matches the other panels.
 

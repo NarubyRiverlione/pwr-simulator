@@ -47,7 +47,7 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the main steam isolation valves and the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
 **Steam generator level**:
 How full the steam generators are, in percent of the narrow range.
@@ -63,6 +63,10 @@ How warm the water is that the feed pumps send into the steam generators: the mo
 
 **Feedwater heating**:
 The heat of the deaerator heating and the high pressure heater together, in MW.
+
+**Main steam isolation valves**:
+The four valves in the steam lines, on one switch, OPEN or SHUT. The steam relief and safety valves are before them; the bypass valve, the turbine and the gland steam after them. The board reads them as "Isolation valves".
+_Avoid_: MSIV
 
 **Bypass valve**:
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
@@ -176,14 +180,14 @@ The main steam that seals the shaft ends of the turbine, let in by the gland ste
 _Avoid_: Seal steam (for the system)
 
 **Glands**:
-The places where the shaft leaves the casings of the turbine. They are sealed with the gland steam valve open and the steam generators at 8 bar or more, and else open, where air leaks into the condenser.
+The places where the shaft leaves the casings of the turbine. They are sealed with the gland steam valve open, the main steam isolation valves not shut and the steam generators at 8 bar or more, and else open, where air leaks into the condenser.
 _Avoid_: Seals (without saying which)
 
 **Room on the bypass**:
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 
 **Bypass limit**:
-The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power. The room left is the bypass limit less the heat to the steam generators.
+The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power; nothing unless the main steam isolation valves are open. The room left is the bypass limit less the heat to the steam generators.
 
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
