@@ -16,8 +16,20 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q123.1** Both lines of residual heat removal go to the reactor. In a real plant it draws from the hot leg. Keep it simple, or draw it from the hot leg? Proposal: keep, as on the primary overview.
 - **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
 - **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
+- **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
 
 ## To check per ticket
+
+### #162 Lube oil and jacking oil, with the page Turbine
+
+- The page "Turbine" (key 7): the look, the switches, and the scales of the lube oil pressure (0 to 2 bar) and the jacking oil pressure (0 to 150 bar).
+- The secondary overview: the lamp for the "Turbine" warnings, at the top right of the low pressure turbine. Is that a good place?
+- "Steam generation" at 1280 px: the bypass limit card opens under the steam relief valve now.
+
+Good to know:
+
+- "Turbine speed" on the page is still "Not installed yet", and "Lube oil pressure low" cannot light, until #163 turns the rotor.
+- No recorded run changed. No method has a CRAP score above 6.
 
 ### #161 Turbine page prototype
 
