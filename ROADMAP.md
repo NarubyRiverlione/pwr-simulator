@@ -133,6 +133,5 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#165](https://github.com/NarubyRiverlione/pwr-simulator/issues/165) Procedure and run from cold with the turbine support systems | M3.1 Turbine support systems |
 | [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) "Back to main" in the header, and a welcome text on the landing page | M2.7 Landing page and plant guide |
 | [#169](https://github.com/NarubyRiverlione/pwr-simulator/issues/169) Turbine oil pumps and turning gear run up and down instead of at once | M3.1 Turbine support systems |
-| [#170](https://github.com/NarubyRiverlione/pwr-simulator/issues/170) Research M3.2: turbine run-up | M3.2 Turbine run-up |
 | [#173](https://github.com/NarubyRiverlione/pwr-simulator/issues/173) Research M3.3: generator and load | M3.3 Generator and load |
 | [#174](https://github.com/NarubyRiverlione/pwr-simulator/issues/174) Research M3.4: extraction steam and full power | M3.4 Extraction steam and full power |

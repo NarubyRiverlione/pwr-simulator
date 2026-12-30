@@ -98,18 +98,6 @@ Good to know:
 - The air leak now stops at the atmosphere also with a vacuum pump running.
 - No method has a CRAP score above 6.
 
-### #170 Research M3.2: turbine run-up
-
-- [The research](research/turbine-run-up.md). Its eight questions are answered in [ADR 0021](adr/0021-turbine-run-up.md), and the tickets are #175 to #181.
-
-Good to know:
-
-- The gland steam branches off after the isolation valves in a Westinghouse plant. The research for M3.1 said before them. #164 needs no change until the valves exist.
-- The model does not raise the condenser pressure when steam arrives without cooling water. So the turbine gets a trip on the cooling water pumps.
-- Until the separator of M3.4 the exhaust of the turbine is about 24 % water, which no real machine takes at full load.
-- The board layout was not tried in a browser. The column Shaft gets four plates, so 1280 px is the first thing to try.
-- No critical speeds of a comparable turbine were found, and the figures of the Westinghouse manual were not seen.
-
 ### #169 Turbine oil pumps and turning gear run up and down
 
 - From "Cold shutdown", start both oil pumps and then the turning gear: do the times feel right? Lube oil 5 s up and 10 s down, jacking oil 3 s both ways, the rotor 10 s up (all A).
