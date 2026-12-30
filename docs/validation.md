@@ -32,8 +32,29 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 6 says it is expected.
 - **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
 - **Q165.3** After chapter 6 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
+- **Q173.1** How much of synchronising (M3.3)? Proposal: trim the speed to 3001 to 3003 rpm and press CLOSE; a check relay closes the breaker at 12 o'clock or says why not. No damage from a bad closure.
+- **Q173.2** Voltage, excitation, reactive power and generator cooling? Proposal: all left out. The alternative is one voltage knob to match before CLOSE.
+- **Q173.3** Load rates? Proposal: 1, 3 or 5 %/min, chosen by the operator, without a fuel or metal limit. A real limit on new fuel would cost 8 to 10 hours.
+- **Q173.4** Highest load in M3.3? Proposal: 60 %, about 65 % reactor power, as a chosen limit. The alternative is no limit, up to 100 %.
+- **Q173.5** Reference temperature and its warning? Proposal: 291.7 to 309 °C with the load, a warning beyond 2.8 K, only while the bypass is shut.
+- **Q173.6** Without extraction steam the electrical output reads about 11 % too high at full load. Proposal: show it as computed until M3.4, no correction factor.
+- **Q173.7** Opening the generator breaker by hand at load? Proposal: refused above 10 % load, so no overspeed control is needed.
+- **Q173.8** Scram on a turbine trip above 50 % reactor power, and no other new turbine trips? Proposal: yes.
+- **Q173.9** Procedure chapter 5, to about 30 % on the bypass? Proposal: replace it by a chapter "Turbine and load"; the golden run on the bypass stays.
 
 ## To check per ticket
+
+### #173 Research M3.3: generator and load
+
+- [The research](research/generator-and-load.md) and the nine questions Q173.1 to Q173.9 above. An ADR with your answers comes before the tickets; section 9 proposes five.
+
+Good to know:
+
+- Results marked HACK come from a throwaway copy of the engine with a simplified turbine, not from code that will be built.
+- The layout of the new page "Generator" was not tried in a browser: a prototype at 1920 and 1280 px comes before the tickets.
+- It assumes the recommended answers to Q170.1 to Q170.8; section 11 says what another answer changes.
+- Nothing in the manual sections it read contradicts the research on M3.2. Section 7.3 was read only in part.
+- The manual asks for at least an hour on turning gear before the turbine rolls; ADR 0020 has no such time.
 
 ### #165 Procedure and run from cold with the turbine support systems
 
