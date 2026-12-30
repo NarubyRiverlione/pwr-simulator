@@ -29,8 +29,23 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
 - **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
+- **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 6 says it is expected.
+- **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
+- **Q165.3** After chapter 6 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
 
 ## To check per ticket
+
+### #165 Procedure and run from cold with the turbine support systems
+
+- The procedure, chapter 6 "Cool down", followed on the board from "Hot standby": 9 steps, about 7.5 hours of plant time without decay heat.
+- Loading "Hot standby" shows chapter 2, although chapter 6 starts from it too.
+
+Good to know:
+
+- The end state of M3.1 is shown by the golden run `heat-up`, with added expectations instead of a new run: turning gear at 5 rpm, both oil pressures, sealed and under vacuum.
+- Two new golden tests follow chapter 6 as written, one of them two hours after a scram from full power. The residual heat removal then takes about 12 hours instead of 4, and "Bypass near its limit" comes on.
+- No engine change and no recorded run changed.
+- No method has a CRAP score above 6.
 
 ### #164 Gland steam and the air leak of open glands
 
