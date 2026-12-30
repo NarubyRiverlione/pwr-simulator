@@ -39,7 +39,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
-- **Q156.1** The longest engine tests moved from the unit tests to `sim/golden/long`. The golden runs are run before every push to `dev`, but not on GitHub, where `main` runs the unit tests only. Let the edge workflow run `sim/golden/long` too, so that `test` moves only when they pass? Proposal: yes.
 
 ## To check per ticket
 
@@ -51,7 +50,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 Good to know:
 
 - On the slowest machine `pnpm test` failed three times out of three in 210 to 243 s, and now passes three times in 103 s. `pull-vacuum` takes 34 s of its 60, was 56 to 73.
-- 21 long tests moved, with the same checks and limits. The golden runs take about 50 s longer there, 186 s in all.
+- 21 long tests moved, with the same checks and limits. On GitHub they run beside the edge scenarios, and `test` moves only when both pass (decided by the owner). The golden runs take about 50 s longer there, 186 s in all.
 - `pull-vacuum` and the whole xenon run go after the other golden runs, by themselves.
 - The longest unit tests take 9 to 10 s there, so there is little room under the limit of about 10 s in the ticket.
 

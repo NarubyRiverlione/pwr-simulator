@@ -1,4 +1,4 @@
-# Gate between dev and test: `test` is the last commit of `dev` that passed the edge scenarios
+# Gate between dev and test: `test` is the last commit of `dev` that passed the edge scenarios and the long engine runs
 name: Edge scenarios
 
 # Never on pull requests: this repo is public, and a job here may write to it
@@ -16,8 +16,18 @@ concurrency:
 
 jobs:
   edge:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Beside each other; `promote` waits for both
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Edge scenarios
+            script: test:sim:edge
+          - name: Long engine runs
+            script: test:sim:long
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -48,9 +58,9 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: pnpm install --frozen-lockfile
 
-      - name: Edge scenarios
+      - name: Run the tests
         if: steps.changes.outputs.code == 'true'
-        run: pnpm test:sim:edge
+        run: pnpm ${{ matrix.script }}
 
   # Apart from the job above, so that no installed package or test sees the token that can write
   promote:

@@ -20,6 +20,7 @@
     "test:unit": "vitest run --project unit",
     "test:ui": "vitest run --project ui",
     "test:sim:golden": "vitest run --project golden --project golden-alone",
+    "test:sim:long": "vitest run --project golden --project golden-alone sim/golden/long",
     "test:sim:edge": "vitest run --project edge",
     "test:e2e": "playwright test",
     "sim": "tsx sim/run.ts",
