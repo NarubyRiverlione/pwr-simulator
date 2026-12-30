@@ -20,7 +20,7 @@ From Cold shutdown to Hot standby.
 3. **Primary loop:** Start the four coolant pumps. → Coolant flow rises to 100 % and the coolant average starts to rise.
 4. **Secondary loop:** Switch the four cooling water pumps ON, then condensate pump 1 ON and the deaerator heating ON. → Deaerator temperature reaches 105 °C, in about 16 minutes.
 5. **Steam generation:** Switch the start-up feed pump ON and leave its flow in Automatic. → Steam generator level holds at 33 %.
-6. **Turbine:** Switch the lube oil pump ON, then the jacking oil pump ON. → Lube oil pressure 1.1 bar and jacking oil pressure 90 bar, in a few seconds.
+6. **Turbine:** Switch the lube oil pump ON and, once its pressure is up, the jacking oil pump ON. → Lube oil pressure 1.1 bar and jacking oil pressure 90 bar, in a few seconds.
 7. **Turbine:** Switch the turning gear ON. → Turbine speed reaches 5 rpm.
 8. **Steam generation:** Press the isolation valves OPEN. → The lamp reads "Isolation valves open", after 5 seconds.
 9. **Turbine:** Wait, at a high playback speed, until "Steam pressure" on the page Steam generation reads 8 bar, at a coolant average of about 170 °C, then press gland steam OPEN. → Gland steam pressure 100 mbar. About 7 hours of plant time from step 3.

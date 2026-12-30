@@ -8,10 +8,17 @@ import { glandSealLost } from "./protection/limits.ts"
 
 const glands = (open: boolean) => ({ type: "switchGlandSteam", open }) as const
 const gear = (on: boolean) => ({ type: "switchTurningGear", on }) as const
-const lube = (on: boolean) => ({ type: "switchLubeOilPump", on }) as const
+const lube = (on: boolean) => ({ type: "switchLubeOilPump", position: on ? "on" : "off" }) as const
 
 const run = (engine: Engine, seconds: number) => {
   for (let step = 0; step < Math.round(seconds / STEP_SECONDS); step++) engine.step()
+}
+// Both oil pumps and their pressures, the jacking oil pump once the lube oil pressure lets it
+const oilUp = (engine: Engine) => {
+  engine.send(lube(true))
+  run(engine, 2)
+  engine.send({ type: "switchJackingOilPump", on: true })
+  run(engine, 3)
 }
 const seals = (engine: Engine) => {
   const { glandSteam, glandSteamPressure } = engine.snapshot()
@@ -31,9 +38,7 @@ const SHUT = { glandSteam: false, glandSteamPressure: 0 }
 // Cold shutdown with the rotor on turning gear, and a condensate pump unless left out
 const turning = (condensatePump = true) => {
   const engine = createEngine()
-  engine.send(lube(true))
-  engine.send({ type: "switchJackingOilPump", on: true })
-  run(engine, 3)
+  oilUp(engine)
   engine.send(gear(true))
   run(engine, 1)
   if (condensatePump) engine.send({ type: "switchCondensatePump", pump: 0, on: true })
@@ -97,15 +102,13 @@ describe("the gland steam valve", () => {
   it("is shut by the rotor standing, not by the trip of the gear, and stays shut", () => {
     const engine = createEngine("hot-standby")
     engine.send(lube(false))
-    run(engine, 29)
+    run(engine, 35)
     expect(engine.snapshot().turningGear).toBe(false)
     expect(seals(engine)).toEqual(SEALED)
     run(engine, 3)
     expect(seals(engine)).toEqual(SHUT)
     expect(actions(engine).slice(-1)).toEqual(["Gland steam shut: rotor stopped"])
-    engine.send(lube(true))
-    engine.send({ type: "switchJackingOilPump", on: true })
-    run(engine, 3)
+    oilUp(engine)
     engine.send(gear(true))
     run(engine, 1)
     run(engine, 60)
@@ -166,9 +169,7 @@ describe("the warning Gland seal lost", () => {
     engine.send(glands(false))
     run(engine, 1)
     expect(alarm(engine)).toBe("acknowledged")
-    engine.send(lube(true))
-    engine.send({ type: "switchJackingOilPump", on: true })
-    run(engine, 3)
+    oilUp(engine)
     engine.send(gear(true))
     run(engine, 1)
     engine.send(glands(true))

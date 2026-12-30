@@ -54,7 +54,7 @@ A trip shuts the turbine valve at once, clears the chosen speed and stays until 
 |---|---|
 | Lube oil pump | OFF, STANDBY, ON. STANDBY starts it below 0.8 bar (A); started so, it does not stop by itself (A) |
 | Shaft oil pump | new, on the rotor, without a control: gives 1.1 bar from 2700 rpm |
-| Jacking oil pump | needs lube oil pressure instead of the lube oil pump. Stops above 600 rpm with its switch left ON, and starts again below it |
+| Jacking oil pump | needs lube oil pressure, 0.3 bar (A), instead of the lube oil pump. Stops above 600 rpm with its switch left ON, and starts again below it |
 | Turning gear | lets go above 5 rpm with its switch left ON and engages again when the rotor comes to rest. Without oil it trips only while engaged, or when it has to engage |
 
 **Coasting down without lube oil costs only the warning "Lube oil pressure low".** In reality it destroys the bearings. This is a known gap: bearing damage and a DC emergency pump come with the faults.

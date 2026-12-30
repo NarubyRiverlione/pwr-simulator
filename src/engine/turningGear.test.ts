@@ -7,11 +7,17 @@ import { turningGearRefusal } from "./turningGear.ts"
 
 const gear = (on: boolean) => ({ type: "switchTurningGear", on }) as const
 const shutGlands = { type: "switchGlandSteam", open: false } as const
-const lube = (on: boolean) => ({ type: "switchLubeOilPump", on }) as const
+const lube = (on: boolean) => ({ type: "switchLubeOilPump", position: on ? "on" : "off" }) as const
 const jacking = (on: boolean) => ({ type: "switchJackingOilPump", on }) as const
 
 const run = (engine: Engine, seconds: number) => {
   for (let step = 0; step < Math.round(seconds / STEP_SECONDS); step++) engine.step()
+}
+// Both oil pumps, the jacking oil pump once the lube oil pressure lets it
+const oilUp = (engine: Engine) => {
+  engine.send(lube(true))
+  run(engine, 2)
+  engine.send(jacking(true))
 }
 const shaft = (engine: Engine) => {
   const { turningGear, rotorSpeed } = engine.snapshot()
@@ -43,8 +49,7 @@ describe("the turning gear", () => {
 
   it("turns the rotor at 5 rpm once switched on with both oil pumps, and logs it once", () => {
     const engine = createEngine()
-    engine.send(lube(true))
-    engine.send(jacking(true))
+    oilUp(engine)
     run(engine, 5)
     expect(engine.send(gear(true))).toEqual({ ok: true })
     expect(engine.send(gear(true))).toEqual({ ok: true })
@@ -78,8 +83,7 @@ describe("the turning gear", () => {
 
   it("is refused until the oil is up to pressure", () => {
     const engine = createEngine()
-    engine.send(lube(true))
-    engine.send(jacking(true))
+    oilUp(engine)
     run(engine, 1)
     expect(engine.send(gear(true)).ok).toBe(false)
     run(engine, 1.2)
@@ -97,18 +101,18 @@ describe("the turning gear", () => {
   })
 
   it.each([
-    ["lube oil pump", lube(false)],
-    ["jacking oil pump", jacking(false)],
-  ])("is stopped once the jacking oil is below 60 bar after the %s stops, and stays off", (_, command) => {
+    ["jacking oil pump", jacking(false), 0.8, "jacking oil pressure too low"],
+    // The bearings are below 0.3 bar after 7.3 s, and the jacking oil pump stops with the gear
+    ["lube oil pump", lube(false), 7, "lube oil pressure too low"],
+  ])("is stopped once its oil is too low after the %s stops, and stays off", (_, command, for_, why) => {
     const engine = createEngine("hot-standby")
     engine.send(command)
-    run(engine, 0.8)
+    run(engine, for_)
     expect(shaft(engine)).toEqual(TURNING)
     run(engine, 0.4)
     expect(shaft(engine).turningGear).toBe(false)
-    expect(actions(engine).slice(-1)).toEqual(["Turning gear stopped: jacking oil pressure too low"])
-    engine.send(lube(true))
-    engine.send(jacking(true))
+    expect(actions(engine).slice(-1)).toEqual([`Turning gear stopped: ${why}`])
+    oilUp(engine)
     run(engine, 60)
     expect(shaft(engine)).toEqual(STANDING)
   })
@@ -172,7 +176,7 @@ describe("the warning on the lube oil pressure with a turning rotor", () => {
     run(engine, 1)
     expect(alarm(engine, "lube-oil-low")).toBe("new")
     engine.send({ type: "acknowledge" })
-    run(engine, 28)
+    run(engine, 34)
     expect(alarm(engine, "lube-oil-low")).toBe("acknowledged")
     run(engine, 2)
     expect(alarm(engine, "lube-oil-low")).toBeUndefined()

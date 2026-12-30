@@ -174,7 +174,7 @@ function coolDown(history?: PowerHistory) {
   // Seconds since the override was pressed: a new setpoint every ten minutes
   let seconds = 0
   const turbineStopped = (s: Snapshot) =>
-    !s.turningGear && !s.lubeOilPump && !s.jackingOilPump && !s.glandSteam
+    !s.turningGear && s.lubeOilSwitch === "off" && !s.jackingOilPump && !s.glandSteam
   const steps: readonly Step[] = [
     {
       act: (s, send) => {
@@ -224,7 +224,7 @@ function coolDown(history?: PowerHistory) {
     {
       act: (s, send) => {
         if (s.jackingOilPump) send({ type: "switchJackingOilPump", on: false })
-        if (s.lubeOilPump) send({ type: "switchLubeOilPump", on: false })
+        if (s.lubeOilSwitch !== "off") send({ type: "switchLubeOilPump", position: "off" })
       },
       shows: (s) => s.jackingOilPressure === 0 && s.lubeOilPressure === 0,
     },
@@ -289,8 +289,9 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       },
       {
         act: (s, send) => {
-          if (!s.lubeOilPump) send({ type: "switchLubeOilPump", on: true })
-          if (!s.jackingOilPump) send({ type: "switchJackingOilPump", on: true })
+          if (!s.lubeOilPump) send({ type: "switchLubeOilPump", position: "on" })
+          // The jacking oil pump needs lube oil pressure first
+          if (!s.jackingOilPump && s.lubeOilPressure >= 0.3) send({ type: "switchJackingOilPump", on: true })
         },
         shows: (s) => s.lubeOilPressure >= 1.1 && s.jackingOilPressure >= 90,
       },

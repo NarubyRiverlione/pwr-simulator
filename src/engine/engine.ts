@@ -30,7 +30,7 @@ import type { RotorEnergy } from "./rotor.ts"
 import { createSpeedControl } from "./speedControl.ts"
 import type { SpeedControlReadout, TurbineSetting } from "./speedControl.ts"
 import { createTurbineOil } from "./turbineOil.ts"
-import type { TurbineOilReadout } from "./turbineOil.ts"
+import type { LubeOilSwitch, TurbineOilReadout } from "./turbineOil.ts"
 import { createTurningGear, GEAR_SPEED } from "./turningGear.ts"
 import type { TurningGearReadout } from "./turningGear.ts"
 import type { ScramId, Readings } from "./protection/scrams.ts"
@@ -80,7 +80,7 @@ export type Command =
   | { readonly type: "setFeedwaterValveOpening"; readonly percent: number; readonly held?: boolean }
   | { readonly type: "releaseFeedwaterKnob" }
   | { readonly type: "setFeedwaterValveMode"; readonly mode: FeedwaterValveMode }
-  | { readonly type: "switchLubeOilPump"; readonly on: boolean }
+  | { readonly type: "switchLubeOilPump"; readonly position: LubeOilSwitch }
   | { readonly type: "switchJackingOilPump"; readonly on: boolean }
   | { readonly type: "switchTurningGear"; readonly on: boolean }
   | { readonly type: "switchGlandSteam"; readonly open: boolean }
@@ -612,7 +612,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   const turbineCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "switchLubeOilPump":
-        return answer(oil.switchLubeOilPump(command.on))
+        return answer(oil.switchLubeOilPump(command.position))
       case "switchJackingOilPump":
         return answer(oil.switchJackingOilPump(command.on))
       case "switchTurningGear":
@@ -679,7 +679,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
       core.step(coreConditions(), STEP_SECONDS)
-      oil.step(STEP_SECONDS)
+      oil.step(STEP_SECONDS, rotor.speed())
       gear.protect()
       gear.step(STEP_SECONDS, control.power())
       glands.protect(rotor.speed())

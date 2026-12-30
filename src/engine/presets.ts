@@ -15,6 +15,7 @@ import { flowTarget, fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
 import type { StartUpFeedSwitch } from "./startUpFeedPump.ts"
+import type { LubeOilSwitch } from "./turbineOil.ts"
 import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure } from "./saturation.ts"
 import { steamGeneratorConductance } from "./steamGenerator.ts"
@@ -66,7 +67,7 @@ export type PlantState = {
   readonly startUpFeedSwitch: StartUpFeedSwitch
   readonly residualHeatRemoval: boolean
   // The oil pumps of the turbine
-  readonly lubeOilPump: boolean
+  readonly lubeOilSwitch: LubeOilSwitch
   readonly jackingOilPump: boolean
   readonly turningGear: boolean
   // Whether the gland steam valve is open
@@ -129,7 +130,7 @@ const HOT = {
   feedPumps: [false, false],
   startUpFeedSwitch: "on" as const,
   residualHeatRemoval: false,
-  lubeOilPump: true,
+  lubeOilSwitch: "on" as const,
   jackingOilPump: true,
   turningGear: true,
   glandSteam: true,
@@ -173,7 +174,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     feedPumps: [false, false],
     startUpFeedSwitch: "off",
     residualHeatRemoval: true,
-    lubeOilPump: false,
+    lubeOilSwitch: "off",
     jackingOilPump: false,
     turningGear: false,
     glandSteam: false,

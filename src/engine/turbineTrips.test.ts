@@ -9,7 +9,7 @@ const trip = { type: "tripTurbine" } as const
 const test = { type: "setTurbineSpeed", speed: "overspeed" } as const
 const to = (speed: 500 | 1500 | 3000) => ({ type: "setTurbineSpeed", speed }) as const
 const isolation = (open: boolean) => ({ type: "switchIsolationValves", open }) as const
-const lube = (on: boolean) => ({ type: "switchLubeOilPump", on }) as const
+const lube = (on: boolean) => ({ type: "switchLubeOilPump", position: on ? "on" : "off" }) as const
 const stopCooling = [0, 1, 2, 3].map((pump): Command => ({ type: "switchCoolingWaterPump", pump, on: false }))
 
 const run = (engine: Engine, seconds: number) => {

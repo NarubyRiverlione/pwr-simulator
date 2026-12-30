@@ -127,12 +127,41 @@ describe("turbine panel", () => {
     expect(text("Condenser pressure")).toBe("25 mbar")
     expect(pressed("Lube oil pump")).toEqual([
       ["OFF", "false"],
+      ["STANDBY", "false"],
+      ["ON", "true"],
+    ])
+  })
+
+  it.each([
+    [false, "Off"],
+    [true, "Running"],
+  ])("keeps the lube oil pump on STANDBY on its button, running %s", (lubeOilPump, reads) => {
+    show({ lubeOilSwitch: "standby", lubeOilPump })
+    expect(text("Lube oil pump lamp")).toBe(reads)
+    expect(pressed("Lube oil pump")).toEqual([
+      ["OFF", "false"],
+      ["STANDBY", "true"],
+      ["ON", "false"],
+    ])
+  })
+
+  it("shows the switch of the jacking oil pump on its buttons and what the pump does on its lamp", () => {
+    show({ jackingOilPump: true, jackingOilPumpRunning: false })
+    expect(text("Jacking oil pump lamp")).toBe("Off")
+    expect(pressed("Jacking oil pump")).toEqual([
+      ["OFF", "false"],
       ["ON", "true"],
     ])
   })
 
   it("reads stopped pumps", () => {
-    show({ lubeOilPump: false, jackingOilPump: false, lubeOilPressure: 0, jackingOilPressure: 0 })
+    show({
+      lubeOilPump: false,
+      jackingOilPump: false,
+      jackingOilPumpRunning: false,
+      lubeOilPressure: 0,
+      jackingOilPressure: 0,
+    })
     expect(text("Lube oil pump lamp")).toBe("Off")
     expect(text("Lube oil pressure")).toBe("0.0 bar")
     expect(text("Jacking oil pressure")).toBe("0 bar")
@@ -184,12 +213,16 @@ describe("turbine panel", () => {
     show()
     for (const [name, label] of [
       ["Lube oil pump", "OFF"],
+      ["Lube oil pump", "STANDBY"],
+      ["Lube oil pump", "ON"],
       ["Jacking oil pump", "ON"],
       ["Turning gear", "OFF"],
     ] as const)
       fireEvent.click(plate(name).getByRole("button", { name: label }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
-      { type: "switchLubeOilPump", on: false },
+      { type: "switchLubeOilPump", position: "off" },
+      { type: "switchLubeOilPump", position: "standby" },
+      { type: "switchLubeOilPump", position: "on" },
       { type: "switchJackingOilPump", on: true },
       { type: "switchTurningGear", on: false },
     ])

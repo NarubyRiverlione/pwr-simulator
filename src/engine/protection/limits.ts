@@ -283,6 +283,11 @@ export type TurbineOilZone = {
 const GEAR_LUBE_OIL: Setpoint = { side: "below", at: 0.3 } // (A)
 const GEAR_JACKING_OIL: Setpoint = { side: "below", at: 60 } // (A)
 
+// bar on the bearings that the jacking oil pump needs
+const PUMP_LUBE_OIL: Setpoint = { side: "below", at: 0.3 } // (A)
+
+export const jackingOilLacksLubeOil = (lubeOilPressure: number) => past(PUMP_LUBE_OIL, lubeOilPressure)
+
 // Which oil the turning gear lacks, or null when it has both
 export function turningGearOilMissing(oil: {
   readonly lubeOilPressure: number

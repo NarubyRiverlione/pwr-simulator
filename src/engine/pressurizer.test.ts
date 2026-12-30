@@ -168,7 +168,9 @@ describe("pressurizer in the plant", () => {
     engine.send({ type: "switchCondensatePump", pump: 0, on: true })
     engine.send({ type: "switchResidualHeatRemoval", on: false })
     engine.send({ type: "switchIsolationValves", open: true })
-    engine.send({ type: "switchLubeOilPump", on: true })
+    engine.send({ type: "switchLubeOilPump", position: "on" })
+    // The jacking oil pump once the lube oil is up to pressure
+    for (let step = 0; step < 20; step++) engine.step()
     engine.send({ type: "switchJackingOilPump", on: true })
     // The gear once the oil is up to pressure
     for (let step = 0; step < 50; step++) engine.step()

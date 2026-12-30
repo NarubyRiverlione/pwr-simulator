@@ -10,6 +10,7 @@ import {
   shutGlandSteam,
   shutIsolationValves,
   testOverspeed,
+  tripWithoutLubeOilPump,
   AT_SPEED,
   leaveValveOpen,
   againstXenon,
@@ -425,6 +426,11 @@ export const SCENARIOS = {
     seconds: AT_SPEED + 600,
     operate: atSpeed(scramByHand),
   }),
+  "coast-down-without-oil": named(
+    "coast-down-without-oil",
+    "Edge: the lube oil pump off at 3000 rpm, then a trip",
+    { preset: "power-10", seconds: AT_SPEED + 2 * HOUR, operate: atSpeed(tripWithoutLubeOilPump) },
+  ),
 } satisfies Record<string, NamedScenario>
 
 export type ScenarioName = keyof typeof SCENARIOS

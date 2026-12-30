@@ -267,8 +267,10 @@ const GEAR_JACKING_OIL = 60
 
 // The oil pumps and, once their pressure is up, the turning gear, so that the rotor turns (ADR 0020)
 const startTurningGear: Operate = (snapshot, send) => {
-  if (!snapshot.lubeOilPump) send({ type: "switchLubeOilPump", on: true })
-  if (!snapshot.jackingOilPump) send({ type: "switchJackingOilPump", on: true })
+  if (!snapshot.lubeOilPump) send({ type: "switchLubeOilPump", position: "on" })
+  // The jacking oil pump needs lube oil pressure
+  const bearingsOiled = snapshot.lubeOilPressure >= GEAR_LUBE_OIL / 3
+  if (!snapshot.jackingOilPump && bearingsOiled) send({ type: "switchJackingOilPump", on: true })
   const oiled = snapshot.lubeOilPressure >= GEAR_LUBE_OIL && snapshot.jackingOilPressure >= GEAR_JACKING_OIL
   if (!snapshot.turningGear && oiled) send({ type: "switchTurningGear", on: true })
 }
@@ -747,6 +749,11 @@ export const shutGlandSteam: Operate = (_snapshot, send) => {
 
 export const shutIsolationValves: Operate = (_snapshot, send) => {
   send({ type: "switchIsolationValves", open: false })
+}
+
+export const tripWithoutLubeOilPump: Operate = (_snapshot, send) => {
+  send({ type: "switchLubeOilPump", position: "off" })
+  send({ type: "tripTurbine" })
 }
 
 export const scramByHand: Operate = (_snapshot, send) => {

@@ -124,6 +124,27 @@ for (const preset of [undefined, "Hot standby"]) {
   })
 }
 
+test("the lamp and the three buttons of the lube oil pump stand on one line in its plate", async ({
+  page,
+}) => {
+  await open(page, "turbine", "Hot standby")
+  const plate = page.getByRole("region", { name: "Lube oil pump", exact: true })
+  const parts = await Promise.all(
+    [
+      plate.getByLabel("Lube oil pump lamp"),
+      ...["OFF", "STANDBY", "ON"].map((name) => plate.getByRole("button", { name, exact: true })),
+    ].map(box),
+  )
+  const middles = parts.map(({ y, height }) => y + height / 2)
+  expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(3)
+  for (const [i, next] of parts.slice(1).entries())
+    expect(next.x).toBeGreaterThanOrEqual((parts[i]?.x ?? 0) + (parts[i]?.width ?? 0) - 1)
+  const own = await box(plate)
+  const last = parts.at(-1)
+  expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(own.x + own.width)
+  expect(parts[0]?.x).toBeGreaterThanOrEqual(own.x)
+})
+
 test("each pressure stands under its own switch", async ({ page }) => {
   await open(page, "turbine", "Hot standby")
   for (const [name, button] of [

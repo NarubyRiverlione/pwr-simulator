@@ -13,7 +13,51 @@ import { Scale } from "./Scale.tsx"
 
 type PanelProps = { snapshot: Snapshot; send: (command: Command) => void }
 
-// A pump, the turning gear or a valve with its switch, and its lamp where it has one
+// A lamp where there is one, and a button for each position of a switch, the one it is in pressed
+function PositionSwitch<Position extends string | boolean>({
+  name,
+  kind,
+  lamp,
+  positions,
+  switched,
+  running,
+  switchTo,
+}: {
+  name: string
+  kind: string
+  // What the lamp reads when running and when not; null where the lit button says it all
+  lamp: [string, string] | null
+  // Each position with what its button reads
+  positions: readonly (readonly [Position, string])[]
+  // Where the switch is, and what the lamp shows where that can differ
+  switched: Position
+  running: boolean
+  switchTo: (position: Position) => void
+}) {
+  return (
+    <div role="group" aria-label={kind} className="controls pump-row">
+      {lamp && <Lamp name={`${name} lamp`} lit={running} state={lamp} />}
+      {positions.map(([position, label]) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={switched === position}
+          onClick={() => switchTo(position)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+const LUBE_OIL_POSITIONS = [
+  ["off", "OFF"],
+  ["standby", "STANDBY"],
+  ["on", "ON"],
+] as const
+
+// A pump, the turning gear or a valve with a switch of two positions
 function OnOffSwitch({
   name,
   kind = "Pump",
@@ -25,24 +69,27 @@ function OnOffSwitch({
 }: {
   name: string
   kind?: string
-  // What the lamp reads when running and when not; null where the lit button says it all
   lamp?: [string, string] | null
   // What the two buttons read, off and on
   labels?: [string, string]
-  // Where the switch is, and what the lamp shows where that can differ
   switched: boolean
   running?: boolean
   switchTo: (on: boolean) => void
 }) {
+  const positions = [
+    [false, labels[0]],
+    [true, labels[1]],
+  ] as const
   return (
-    <div role="group" aria-label={kind} className="controls pump-row">
-      {lamp && <Lamp name={`${name} lamp`} lit={running} state={lamp} />}
-      {[false, true].map((on) => (
-        <button key={String(on)} type="button" aria-pressed={switched === on} onClick={() => switchTo(on)}>
-          {labels[on ? 1 : 0]}
-        </button>
-      ))}
-    </div>
+    <PositionSwitch
+      name={name}
+      kind={kind}
+      lamp={lamp}
+      positions={positions}
+      switched={switched}
+      running={running}
+      switchTo={switchTo}
+    />
   )
 }
 
@@ -51,10 +98,14 @@ function SupportSystems({ snapshot, send }: PanelProps) {
     <div className="turbine-support">
       <section aria-label="Lube oil pump" className="plate">
         <h2>Lube oil pump</h2>
-        <OnOffSwitch
+        <PositionSwitch
           name="Lube oil pump"
-          switched={snapshot.lubeOilPump}
-          switchTo={(on) => send({ type: "switchLubeOilPump", on })}
+          kind="Pump"
+          lamp={["Running", "Off"]}
+          positions={LUBE_OIL_POSITIONS}
+          switched={snapshot.lubeOilSwitch}
+          running={snapshot.lubeOilPump}
+          switchTo={(position) => send({ type: "switchLubeOilPump", position })}
         />
         <div className="readings stacked">
           <Reading name="Lube oil pressure" value={`${snapshot.lubeOilPressure.toFixed(1)} bar`}>
@@ -71,6 +122,7 @@ function SupportSystems({ snapshot, send }: PanelProps) {
         <OnOffSwitch
           name="Jacking oil pump"
           switched={snapshot.jackingOilPump}
+          running={snapshot.jackingOilPumpRunning}
           switchTo={(on) => send({ type: "switchJackingOilPump", on })}
         />
         <div className="readings stacked">

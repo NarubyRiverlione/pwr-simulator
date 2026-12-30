@@ -182,8 +182,12 @@ The turbine going from the turning gear to 3000 rpm on steam.
 The rotor slowing down to rest without steam.
 
 **Lube oil pump**:
-The pump that sends oil to the bearings of the turbine. The control and trip oil of the turbine valves comes with it. Its pressure, the lube oil pressure, is read in bar above the atmosphere.
+The motor pump that sends oil to the bearings of the turbine, switched off, standby or on: on standby it starts by itself when the pressure falls, and then runs until the operator switches it. The control and trip oil of the turbine valves comes with it. The lube oil pressure that it shares with the shaft oil pump is read in bar above the atmosphere.
 _Avoid_: Oil pump (without saying which)
+
+**Shaft oil pump**:
+The pump on the rotor that gives the lube oil pressure at speed, without a control of its own.
+_Avoid_: Main oil pump
 
 **Turbine speed**:
 How fast the rotor turns, in rpm.
@@ -193,7 +197,7 @@ The motor that turns the rotor slowly, at 5 rpm, so that it does not sag while t
 _Avoid_: Barring gear
 
 **Jacking oil pump**:
-The pump whose oil at high pressure lifts the rotor off its bearings at low speed. It needs the lube oil pump.
+The pump whose oil at high pressure lifts the rotor off its bearings at low speed. It needs lube oil pressure, stops above 600 rpm with its switch left on and starts again below it.
 _Avoid_: Lift pump, lift oil pump
 
 **Gland steam**:
