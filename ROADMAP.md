@@ -49,7 +49,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183) Generator breaker, turbine load and electrical output
+Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron
 
 ### M2.7 Landing page and plant guide
 
@@ -61,7 +61,7 @@ Next: [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183) Gener
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183) Generator breaker, turbine load and electrical output | ready-for-agent |  |  | [#184](https://github.com/NarubyRiverlione/pwr-simulator/issues/184) [#185](https://github.com/NarubyRiverlione/pwr-simulator/issues/185) [#186](https://github.com/NarubyRiverlione/pwr-simulator/issues/186) |
+| 1 | [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183) Generator breaker, turbine load and electrical output | ready-for-agent | NarubyRiverlione |  | [#184](https://github.com/NarubyRiverlione/pwr-simulator/issues/184) [#185](https://github.com/NarubyRiverlione/pwr-simulator/issues/185) [#186](https://github.com/NarubyRiverlione/pwr-simulator/issues/186) |
 | 2 | [#184](https://github.com/NarubyRiverlione/pwr-simulator/issues/184) Synchronising: speed trim, synchroscope and check relay | ready-for-agent |  | [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183) | [#187](https://github.com/NarubyRiverlione/pwr-simulator/issues/187) |
 | 3 | [#185](https://github.com/NarubyRiverlione/pwr-simulator/issues/185) Reference temperature and the warning Coolant off programme | ready-for-agent |  | [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183) | [#187](https://github.com/NarubyRiverlione/pwr-simulator/issues/187) |
 | 4 | [#186](https://github.com/NarubyRiverlione/pwr-simulator/issues/186) Scram on a turbine trip above 50 % | ready-for-agent |  | [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183) | [#187](https://github.com/NarubyRiverlione/pwr-simulator/issues/187) |
