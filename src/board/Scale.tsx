@@ -14,10 +14,11 @@ import type {
   Limit,
   SteamGeneratorZone,
   SteamPressureZone,
+  TurbineOilZone,
 } from "../engine/index.ts"
 import { TANK_VOLUME } from "../engine/index.ts"
 
-// Gauges of the secondary side, which no protection watches
+// Gauges of the secondary side and the turbine, which no scram watches
 type SteamGauge =
   | "bypassHeat"
   | "steamPressure"
@@ -27,6 +28,9 @@ type SteamGauge =
   | "hotwellLevel"
   | "storageTank"
   | "deaeratorLevel"
+  | "lubeOilPressure"
+  | "jackingOilPressure"
+  | "glandSteamPressure"
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
@@ -42,8 +46,14 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   hotwellLevel: { min: 0, max: 100 },
   storageTank: { min: 0, max: TANK_VOLUME },
   deaeratorLevel: { min: 0, max: 100 },
+  // bar (A)
+  lubeOilPressure: { min: 0, max: 2 }, // (A)
+  jackingOilPressure: { min: 0, max: 150 }, // (A)
+  // mbar above the atmosphere (A)
+  glandSteamPressure: { min: 0, max: 200 }, // (A)
   power: { min: 0, max: 120 },
-  // Reactor power over decades, down to the shutdown level (A)
+  // Reactor power over decades, down to the shutdown level (A). The LCD reads it in amps, which are linear in power,
+  // so the logarithmic scale has the same places in amps
   intermediateRange: { min: 1e-6, max: 120, log: true },
   countRate: { min: 1, max: 1e6, log: true },
   coolantAverage: { min: 0, max: 360 },
@@ -71,12 +81,19 @@ type Props = {
     | CondenserPressureZone
     | CondensateZone
     | SteamGeneratorZone
+    | TurbineOilZone
   )[]
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up
   limit?: number
   // Where the value belongs now, such as a programmed level
   mark?: number
+}
+
+// A period that is infinite, negative or zero sits at the long end
+function needleAt(gauge: Gauge | SteamGauge, value: number | null, max: number) {
+  if (value === null || (gauge === "period" && value <= 0)) return max
+  return value
 }
 
 export function Scale({ gauge, value, limits, off, limit: most, mark }: Props) {
@@ -87,7 +104,7 @@ export function Scale({ gauge, value, limits, off, limit: most, mark }: Props) {
   // Percent along the scale, kept on it
   const at = (x: number) =>
     Math.min(Math.max(((along(Math.max(x, min)) - along(min)) / (along(max) - along(min))) * 100, 0), 100)
-  const needle = value === null || (gauge === "period" && value <= 0) ? max : value
+  const needle = needleAt(gauge, value, max)
   // Scram bands are drawn last, over the others
   const bands = limits
     .filter((limit) => limit.gauge === gauge)

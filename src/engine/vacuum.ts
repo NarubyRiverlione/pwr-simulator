@@ -1,6 +1,6 @@
 /**
- * The air in the condenser and the three vacuum pumps that take it out (ADR 0014). Air is a mass that leaks in at a small
- * rate, up to the atmosphere. A running pump removes a volume of what is in the condenser, so the pull-down slows by
+ * The air in the condenser and the three vacuum pumps that take it out (ADR 0014). Air is a mass that leaks in at a
+ * rate that depends on whether the turbine glands are sealed (ADR 0020), up to the atmosphere. A running pump removes a volume of what is in the condenser, so the pull-down slows by
  * itself; none pulls the condenser pressure below the vapour pressure of its seal water. A pump on standby starts on a
  * rising pressure and then runs until the operator switches it, so its switch and whether it runs are two things. A step
  * of any length is the exact solution over it, so long steps stay stable.
@@ -13,8 +13,9 @@ export const ATMOSPHERE = 1013.25
 export const STANDBY_START = 133
 // m³ of steam space (A)
 export const AIR_VOLUME = 7000 // (A)
-// kg/s of air that leaks in (A)
+// kg/s of air that leaks in, past sealed glands and past open ones (A)
 export const AIR_LEAK = 0.02 // (A)
+export const OPEN_GLAND_LEAK = 1.5 // (A)
 // °C of the seal water, a few degrees above the sea; its heating is left out (A)
 export const SEAL_WATER_TEMPERATURE = 17 // (A)
 // s for all pumps to bring the air down by a factor of e, from 76 minutes to 68 mbar at a sister plant
@@ -54,33 +55,41 @@ export function createVacuum(
   const running = () => switches.map((position, pump) => position === "on" || started[pump] === true)
   const count = () => running().filter(Boolean).length
   const sealPressure = saturationPressure(SEAL_WATER_TEMPERATURE) * 1000
-  const balance = () => (AIR_LEAK * AIR_VOLUME) / (count() * PUMP_FLOW)
+  const balance = (leak: number) => (leak * AIR_VOLUME) / (count() * PUMP_FLOW)
   const atStart = () => {
     if (!start) return 0
     if (count() === 0) return airMass(ATMOSPHERE - steam, temperature)
-    return Math.max(balance(), airMass(sealPressure - steam, temperature))
+    return Math.max(balance(AIR_LEAK), airMass(sealPressure - steam, temperature))
   }
   let mass = atStart()
 
-  const pumped = (dt: number, side: SteamSide) => {
-    const leaked = mass + AIR_LEAK * dt
+  const pumped = (dt: number, side: SteamSide, leak: number) => {
+    const leaked = mass + leak * dt
     // The leak stops at the atmosphere
-    if (count() === 0)
-      return Math.max(mass, Math.min(leaked, airMass(ATMOSPHERE - side.steam, side.temperature)))
+    const full = Math.max(mass, airMass(ATMOSPHERE - side.steam, side.temperature))
+    if (count() === 0) return Math.max(mass, Math.min(leaked, full))
     const rate = (count() * PUMP_FLOW) / AIR_VOLUME
-    const left = balance() + (mass - balance()) * Math.exp(-rate * dt)
-    return Math.max(left, Math.min(leaked, airMass(sealPressure - side.steam, side.temperature)))
+    const left = balance(leak) + (mass - balance(leak)) * Math.exp(-rate * dt)
+    return Math.max(
+      Math.min(left, full),
+      Math.min(leaked, airMass(sealPressure - side.steam, side.temperature)),
+    )
+  }
+
+  // Starts the pumps on standby once the condenser pressure has risen this far
+  const startStandby = (side: SteamSide) => {
+    if (side.steam + airPressure(mass, side.temperature) < STANDBY_START) return
+    for (const [pump, position] of switches.entries()) {
+      if (position !== "standby" || started[pump]) continue
+      started[pump] = true
+      record?.(`Vacuum pump ${pump + 1} started from standby`)
+    }
   }
 
   return {
-    step: (dt: number, side: SteamSide) => {
-      mass = pumped(dt, side)
-      if (side.steam + airPressure(mass, side.temperature) < STANDBY_START) return
-      for (const [pump, position] of switches.entries()) {
-        if (position !== "standby" || started[pump]) continue
-        started[pump] = true
-        record?.(`Vacuum pump ${pump + 1} started from standby`)
-      }
+    step: (dt: number, side: SteamSide, sealed = true) => {
+      mass = pumped(dt, side, sealed ? AIR_LEAK : OPEN_GLAND_LEAK)
+      startStandby(side)
     },
     switchPump: (pump: number, position: VacuumSwitch): string | null => {
       if (!isPump(pump)) return `No vacuum pump ${pump + 1}`

@@ -47,7 +47,7 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the main steam isolation valves and the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
 **Steam generator level**:
 How full the steam generators are, in percent of the narrow range.
@@ -63,6 +63,10 @@ How warm the water is that the feed pumps send into the steam generators: the mo
 
 **Feedwater heating**:
 The heat of the deaerator heating and the high pressure heater together, in MW.
+
+**Main steam isolation valves**:
+The four valves in the steam lines, on one switch, OPEN or SHUT. The steam relief and safety valves are before them; the bypass valve, the turbine and the gland steam after them. The board reads them as "Isolation valves".
+_Avoid_: MSIV
 
 **Bypass valve**:
 The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
@@ -153,11 +157,62 @@ _Avoid_: Relief valve (without saying which), PORV
 The valve that opens when the pressurizer relief valve cannot hold the primary pressure.
 _Avoid_: Safety valve (without saying which)
 
+**Rotor**:
+The shaft of the turbine with its blades, which turns in its bearings.
+
+**Turbine valve**:
+The one valve that lets steam into the turbine, after the main steam isolation valves. It stands for the stop, throttle and governor valves, and only the speed control moves it.
+_Avoid_: Throttle, governor valve
+
+**Speed control**:
+What moves the turbine valve to take the turbine to the speed the operator picks, and to hold it there.
+_Avoid_: Governor
+
+**Turbine trip**:
+The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET.
+_Avoid_: Scram, which is the reactor's
+
+**Overspeed**:
+The turbine turning faster than the 3000 rpm it is built to run at; at 3300 rpm a protection trips it. The overspeed test ramps it there on purpose, to see that the trip works.
+
+**Run-up**:
+The turbine going from the turning gear to 3000 rpm on steam.
+
+**Coast-down**:
+The rotor slowing down to rest without steam.
+
+**Lube oil pump**:
+The motor pump that sends oil to the bearings of the turbine, switched off, standby or on: on standby it starts by itself when the pressure falls, and then runs until the operator switches it. The control and trip oil of the turbine valves comes with it. The lube oil pressure that it shares with the shaft oil pump is read in bar above the atmosphere.
+_Avoid_: Oil pump (without saying which)
+
+**Shaft oil pump**:
+The pump on the rotor that gives the lube oil pressure at speed, without a control of its own.
+_Avoid_: Main oil pump
+
+**Turbine speed**:
+How fast the rotor turns, in rpm.
+
+**Turning gear**:
+The motor that turns the rotor slowly, at 5 rpm, so that it does not sag while the turbine is warm or waits to roll. It lets go when steam turns the rotor faster and engages again when the rotor comes to rest. It needs lube oil and jacking oil, and a protection stops it without them.
+_Avoid_: Barring gear
+
+**Jacking oil pump**:
+The pump whose oil at high pressure lifts the rotor off its bearings at low speed. It needs lube oil pressure, stops above 600 rpm with its switch left on and starts again below it.
+_Avoid_: Lift pump, lift oil pump
+
+**Gland steam**:
+The main steam that seals the shaft ends of the turbine, let in by the gland steam valve. Its pressure, the gland steam pressure, is read in mbar above the atmosphere.
+_Avoid_: Seal steam (for the system)
+
+**Glands**:
+The places where the shaft leaves the casings of the turbine. They are sealed with the gland steam valve open, the main steam isolation valves not shut and the steam generators at 8 bar or more, and else open, where air leaks into the condenser.
+_Avoid_: Seals (without saying which)
+
 **Room on the bypass**:
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 
 **Bypass limit**:
-The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power. The room left is the bypass limit less the heat to the steam generators.
+The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power; nothing unless the main steam isolation valves are open. The room left is the bypass limit less the heat to the steam generators.
 
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
@@ -193,7 +248,7 @@ The reading of reactor power over its decades, between the source range and full
 A condition under which rods can be inserted but not withdrawn.
 
 **Alarm**:
-A red call on the annunciator, for what is as serious as a scram, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
+A red call on the annunciator, for a scram, a turbine trip or what is as serious, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
 
 **Warning**:
 A yellow call on the annunciator, less serious than an alarm, which the operator has to acknowledge.
@@ -219,6 +274,13 @@ The time-stamped record of what happened in a session.
 
 **Session**:
 One run of the plant, from a preset until the operator leaves or a physical limit is exceeded.
+
+**Landing page**:
+The page the simulator opens on, where a session is started with a preset and a history. It is not a page of the board.
+
+**Exercise**:
+A ready-made start on the landing page for the operator to try: a preset and a history, with what happened, the goal and the chapter of the procedure to open. Nothing checks the goal.
+_Avoid_: Scenario, which is a scripted run without a screen; challenge, mission
 
 **Critical**:
 The chain reaction sustains itself at a steady power.
@@ -332,18 +394,26 @@ The lamps for alarms and warnings on every page: a row of alarms in the header, 
 A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, the faster the value changes, in real seconds, and it springs back to HOLD when let go.
 _Avoid_: Dial, slider
 
+**Plant diagram**:
+The drawing of the complete plant without readings, on the landing page and in the plant guide. It shows how the parts fit together, and a part of it opens its text in the guide. It is not a page of the board and shows nothing of the state of the plant.
+_Avoid_: Overview, which is a page with readings; mimic
+
+**Plant guide**:
+The text that explains the plant to a new player: how a PWR works, the reactor, each component and what surprises a new operator. The steps to run the plant are in the procedure.
+_Avoid_: Manual, which is a mode of the valves
+
 **Reference card**:
 A table the operator can open beside the instruments or controls it is about.
 _Avoid_: Cheatsheet, popup
 
 **Procedure**:
-The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from.
+The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from, one for the run-up of the turbine, and one for the cool down from hot standby to cold shutdown.
 _Avoid_: Manual, which is a mode of the valves
 
 ### Testing
 
 **Scenario**:
-A scripted run of the plant without a screen, with checks on what happens.
+A scripted run of the plant without a screen, with checks on what happens. What the operator can try on the board is an exercise.
 
 **Golden path**:
 The scenarios of normal operation, from cold shutdown to about 30 % of full power and back to a scram. It reaches full power again once the turbine is built.

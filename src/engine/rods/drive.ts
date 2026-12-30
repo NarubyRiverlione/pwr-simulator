@@ -4,7 +4,7 @@
  * Rods come to rest on whole steps only: a step that has started is finished in the direction of travel, never undone.
  * A tap, a press shorter than 0.3 s, waits until its rods are at rest and then moves them one step, in the order made.
  */
-import type { PlantState } from "../presets.ts"
+import type { Bank, PlantState } from "../presets.ts"
 import { LIMITS } from "../protection/limits.ts"
 import { coldBlocks, shortPeriodBlocks } from "../protection/protection.ts"
 import {
@@ -19,7 +19,7 @@ import {
   TRAVEL,
   UNITS_PER_STEP,
 } from "./banks.ts"
-import type { Positions, RodGroup } from "./banks.ts"
+import type { Positions, RodGroup, RodGroupName } from "./banks.ts"
 import { nextGroup, sequenceBanks } from "./sequence.ts"
 import type { Direction } from "./sequence.ts"
 
@@ -27,7 +27,7 @@ import type { Direction } from "./sequence.ts"
 export const FAST_FACTOR = 10
 
 // "sequence", a bank such as "B" or a rod group such as "B1"
-export type RodSelection = string
+export type RodSelection = "sequence" | Bank | RodGroupName
 
 // Units a dropping rod falls in one engine step: full travel in 2.4 s (A)
 const DROP_SPEED = TRAVEL / 24
@@ -35,10 +35,11 @@ const DROP_SPEED = TRAVEL / 24
 // A press let go within fewer engine steps than this is a tap: 0.3 s of plant time (A)
 const TAP_STEPS = 3
 
-export const COLD_BLOCK = `WITHDRAWAL BLOCKED: COOLANT BELOW ${LIMITS.coolantCold.at} °C`
+const STOPPED = "WITHDRAWAL BLOCKED: "
+export const COLD_BLOCK = `${STOPPED}COOLANT BELOW ${LIMITS.coolantCold.at} °C`
 export const SHUTDOWN_BLOCK = "CONTROL BANKS BLOCKED: SHUTDOWN BANKS NOT OUT"
-export const PERIOD_BLOCK = "WITHDRAWAL BLOCKED: PERIOD SHORT"
-export const SCRAM_BLOCK = "WITHDRAWAL BLOCKED: SCRAM NOT RESET"
+export const PERIOD_BLOCK = `${STOPPED}PERIOD SHORT`
+export const SCRAM_BLOCK = `${STOPPED}SCRAM NOT RESET`
 export const NOTHING_SELECTED = "NO RODS SELECTED"
 
 type Result = { readonly ok: true } | { readonly ok: false; readonly reason: string }
@@ -47,12 +48,27 @@ const OK: Result = { ok: true }
 
 const refuse = (reason: string): Result => ({ ok: false, reason })
 
+// The status messages: the refusal first, then the blocks that stop every rod as one message, then the others.
+// A refusal that one of the blocks already says is not shown a second time
+export function statusMessages(refusal: string | null, stopping: string[], others: string[]): string[] {
+  const causes = stopping.map((text) => text.slice(STOPPED.length))
+  const joined = causes.length === 0 ? [] : [`${STOPPED}${causes.join(", ")}`]
+  const first = refusal === null || stopping.includes(refusal) ? [] : [refusal]
+  return [...new Set([...first, ...joined, ...others])]
+}
+
+// The end of the step that rods between two are on their way through, going in this direction
+const stepEnd = (units: number, sign: number) => {
+  return (sign > 0 ? Math.ceil : Math.floor)(units / UNITS_PER_STEP) * UNITS_PER_STEP
+}
+
 // The groups a single bank or group selection stands for; none for the sequence or an unknown name
 function selected(selection: RodSelection): RodGroup[] {
   return ROD_GROUPS.filter(({ bank, name }) => bank === selection || name === selection)
 }
 
-const isSelection = (selection: string) =>
+// A command can come from outside the type check, so the name is checked at run time as well
+const isSelection = (selection: RodSelection) =>
   selection === "sequence" || Object.keys(CLUSTERS).includes(selection) || selected(selection).length > 0
 
 const nameOf = (selection: RodSelection) => (selection === "sequence" ? "rod sequence" : selection)
@@ -194,8 +210,7 @@ export function createRodDrive(
   const finish = (group: RodGroup) => {
     const from = positions[group.bank][group.group] as number
     const sign = heading.get(group.name) as number
-    const round = sign > 0 ? Math.ceil : Math.floor
-    const end = round(from / UNITS_PER_STEP) * UNITS_PER_STEP
+    const end = stepEnd(from, sign)
     moveTo(group, from + sign * Math.min(speedOf(group), Math.abs(end - from)))
   }
 
@@ -214,8 +229,7 @@ export function createRodDrive(
     const to = Math.min(TRAVEL, Math.max(0, from + sign * distance))
     moveTo(group, to)
     if (!started) return to !== from
-    const round = sign > 0 ? Math.ceil : Math.floor
-    return (to - round(from / UNITS_PER_STEP) * UNITS_PER_STEP) * sign > 0
+    return (to - stepEnd(from, sign)) * sign > 0
   }
 
   const groupsFor = ({ direction, selection }: Press) =>
@@ -248,33 +262,42 @@ export function createRodDrive(
     return claimed
   }
 
+  // A latched lever lets go, so that the rods never start again on their own. A held one no longer owes its step
+  const stopAtBlock = (held: Held) => {
+    if (latching) disengage()
+    else held.owed = false
+  }
+
+  // A press that may still be a tap waits, unless it owes its one step and its rods are at rest and can move
+  const mustWait = (held: Held, groups: readonly RodGroup[], young: boolean) =>
+    young && !(held.owed && canMove(groups, held.direction) && !groups.some(midStep))
+
   // The lever's share of one engine step, behind the waiting taps. Until the press is too long for a tap, it
   // starts no more than its one step. A latched lever is no tap and runs at once
   const driveLever = (held: Held, plant: RodConditions, claimed: Set<RodGroup>, orders: Orders) => {
     const young = !latching && held.age < TAP_STEPS
     held.age += 1
-    if (blocked(held, plant, orders)) {
-      // A latched lever lets go, so that the rods never start again on their own
-      if (latching) disengage()
-      else held.owed = false
-      return
-    }
+    if (blocked(held, plant, orders)) return stopAtBlock(held)
     const groups = groupsFor(held)
     if (groups.some((group) => claimed.has(group))) return
-    if (young && !(held.owed && canMove(groups, held.direction) && !groups.some(midStep))) return
+    if (mustWait(held, groups, young)) return
     for (const group of groups) orders.set(group, { direction: held.direction, oneStep: young, held })
+  }
+
+  // A driven group moves on, any other between two steps finishes its step
+  const advanceGroup = (group: RodGroup, order: Order | undefined) => {
+    if (order === undefined) {
+      if (midStep(group)) finish(group)
+      return
+    }
+    // A step the lever has started is the one its press owed
+    if (driveGroup(group, order) && order.held !== undefined) order.held.owed = false
   }
 
   // The driven rods move on, and any other rods between two steps finish theirs
   const advance = (orders: Orders) => {
     moving = []
-    for (const group of ROD_GROUPS) {
-      const order = orders.get(group)
-      if (order !== undefined) {
-        // A step the lever has started is the one its press owed
-        if (driveGroup(group, order) && order.held !== undefined) order.held.owed = false
-      } else if (midStep(group)) finish(group)
-    }
+    for (const group of ROD_GROUPS) advanceGroup(group, orders.get(group))
     if (moving.length > 0) percent = toPercent(positions)
   }
 
@@ -289,19 +312,23 @@ export function createRodDrive(
     if (latching && engaged && moving.length === 0) disengage()
   }
 
+  // Whether the lever is there already; scrammed rods are already on their way in
+  const nothingToPush = (direction: Direction) => lever?.direction === direction || interlocks.scrammed()
+
   // Puts the lever in a direction, unless a withdrawal block refuses it
   const hold = (direction: Direction, rodSelection: RodSelection, plant: RodConditions): Result => {
     pull = direction === "out" ? "held" : null
     const reason = direction === "out" ? block(rodSelection, plant) : undefined
     if (reason !== undefined) return refuse(reason)
-    // Scrammed rods are already on their way in
-    if (lever?.direction === direction || interlocks.scrammed()) return OK
+    if (nothingToPush(direction)) return OK
     // A lever pushed straight across has been let go on the way
     spring()
     lever = { direction, selection: rodSelection, age: 0, owed: !latching }
     record(`Rods ${direction}: ${nameOf(rodSelection)}`)
     return OK
   }
+
+  const pressesLatchedAgain = (direction: Direction) => latching && lever?.direction === direction
 
   return {
     select: (next: RodSelection): Result => {
@@ -328,7 +355,7 @@ export function createRodDrive(
       if (direction !== "in" && direction !== "out") return refuse(`No lever direction ${direction}`)
       if (selection === null) return refuse(NOTHING_SELECTED)
       // Pressing a latched lever again stops the rods
-      if (latching && lever?.direction === direction) return stop()
+      if (pressesLatchedAgain(direction)) return stop()
       return hold(direction, selection, plant)
     },
     // Letting go of a latched lever leaves it where it is
@@ -347,11 +374,12 @@ export function createRodDrive(
       moving = []
       drop()
     },
-    // The withdrawal blocks that stand now, whatever is selected
-    blocks: (plant: RodConditions): string[] => [
-      ...general(plant, interlocks.shortPeriodShown()),
-      ...(shutdownBanksOut(positions) ? [] : [SHUTDOWN_BLOCK]),
-    ],
+    // The withdrawal blocks that stand now, whatever is selected, with the last refusal and the blocks of others
+    status: (plant: RodConditions, refusal: string | null, others: string[]): string[] =>
+      statusMessages(refusal, general(plant, interlocks.shortPeriodShown()), [
+        ...(shutdownBanksOut(positions) ? [] : [SHUTDOWN_BLOCK]),
+        ...others,
+      ]),
     // Rebuilt only when rods move, as every step asks for it
     positions: () => percent,
     snapshot: (): RodSnapshot => ({

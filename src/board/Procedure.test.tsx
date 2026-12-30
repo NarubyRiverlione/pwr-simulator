@@ -1,11 +1,17 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import text from "../../docs/plant/procedure.md?raw"
 import { BYPASS_SETPOINT, createBypass } from "../engine/bypass.ts"
 import { countRateAt } from "../engine/core/core.ts"
 import { deaeratorTarget } from "../engine/deaerator.ts"
-import { createEngine, PRESET_NAMES, ROD_GROUPS, START_UP_FEED_MOST } from "../engine/index.ts"
+import {
+  createEngine,
+  PRESET_NAMES,
+  ROD_GROUPS,
+  START_UP_FEED_MOST,
+  TURBINE_SPEEDS,
+} from "../engine/index.ts"
 import { PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
 import { PRESETS } from "../engine/presets.ts"
 import { pressureSetpoint } from "../engine/pressureControl.ts"
@@ -14,7 +20,10 @@ import { LIMITS, steamGeneratorLevelHigh } from "../engine/protection/limits.ts"
 import { SCRAMS } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalPower } from "../engine/rhr.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
+import { formatIntermediateRange } from "./format.ts"
 import { CHAPTER_PRESETS, CHAPTERS, XENON_TABLE } from "./procedure.ts"
+import { useProcedure } from "./useProcedure.ts"
 
 const send = vi.fn()
 const snapshot = createEngine().snapshot()
@@ -31,13 +40,15 @@ const contains = (number: number, figures: readonly string[]) => {
 const scramOf = (limit: string) => SCRAMS.find((scram) => scram.limit === limit)
 
 describe("the text of the procedure", () => {
-  it("has five chapters, each with start, steps, watch and end", () => {
+  it("has seven chapters, each with start, steps, watch and end", () => {
     expect(CHAPTERS.map(({ title }) => title)).toEqual([
       "Heat-up",
       "Approach to critical",
       "To 1 % power",
       "To 10 % power",
       "To about 30 % on the bypass",
+      "Turbine run-up",
+      "Cool down",
     ])
     for (const [index, chapter] of CHAPTERS.entries()) {
       for (const part of [chapter.start, chapter.steps, chapter.watch, chapter.end])
@@ -70,7 +81,14 @@ describe("the text of the procedure", () => {
     expect(pressureSetpoint(hot.coolantAverage)).toBe(155)
     expect(residualHeatRemovalPower(1000, 50, 0)).toBe(30)
     expect(PUMP_COUNT * PUMP_HEAT_MW).toBe(14)
+    const turbine = createEngine("hot-standby").snapshot()
     contains(1, [
+      `Lube oil pressure ${turbine.lubeOilPressure} bar`,
+      `jacking oil pressure ${turbine.jackingOilPressure} bar`,
+      `reaches ${turbine.rotorSpeed} rpm`,
+      "reads 8 bar",
+      `Gland steam pressure ${turbine.glandSteamPressure} mbar`,
+      "about 300 mbar",
       "25 bar or more",
       "below 150 mbar",
       "reaches 105 °C",
@@ -82,6 +100,37 @@ describe("the text of the procedure", () => {
       `Steam pressure ${BYPASS_SETPOINT.toFixed(0)} bar`,
       `holds at ${hot.steamGeneratorLevel.toFixed(0)} %`,
     ])
+  })
+
+  it("has the figures of the engine in the cool down", () => {
+    const hot = createEngine("hot-standby").snapshot()
+    const cold = createEngine("cold-shutdown").snapshot()
+    contains(7, [
+      `from ${BYPASS_SETPOINT.toFixed(0)} bar to 69, 62, 56`,
+      "below 177 °C and primary pressure below 30 bar",
+      "below 8 bar of steam",
+      `${hot.boron.toFixed(0)} ppm`,
+      `settles at ${cold.coolantAverage.toFixed(0)} °C`,
+      `primary pressure about ${cold.pressure.toFixed(0)} bar`,
+    ])
+  })
+
+  it("has the figures of the engine in the turbine run-up", () => {
+    const at10 = createEngine("power-10").snapshot()
+    contains(6, [
+      `Lube oil pressure ${at10.lubeOilPressure} bar`,
+      `jacking oil pressure ${at10.jackingOilPressure} bar`,
+      `turbine speed ${at10.rotorSpeed} rpm`,
+      `gland steam pressure ${at10.glandSteamPressure} mbar`,
+      `condenser pressure about ${at10.condenserPressure.toFixed(0)} mbar`,
+      `Bypass opening about ${at10.bypassOpening.toFixed(0)} %`,
+      `steam pressure ${at10.steamPressure.toFixed(0)} bar`,
+      `coolant average about ${at10.coolantAverage.toFixed(0)} °C`,
+      ...TURBINE_SPEEDS.map((speed) => `Press ${speed}`),
+      "below 5 rpm",
+      "at 3300 rpm",
+    ])
+    expect(at10).toMatchObject({ turbineTripped: true, turbineTripCause: null, isolationValves: true })
   })
 
   it("has the groups, limits and rod positions of the engine in the approach", () => {
@@ -99,7 +148,7 @@ describe("the text of the procedure", () => {
     contains(2, [
       `bank B about ${critical.rods.B[0]?.toFixed(0)} %`,
       `bank C about ${Math.floor(critical.rods.C[0] as number)} %`,
-      `Intermediate range about ${critical.power.toFixed(4)} %`,
+      `Intermediate range about ${formatIntermediateRange(critical.power)}`,
     ])
   })
 
@@ -167,9 +216,10 @@ describe("the text of the procedure", () => {
     const at10 = createEngine("power-10").snapshot()
     contains(3, ["Steam flow about 17 kg/s"])
     expect(Math.abs(createEngine("power-1").snapshot().steamFlow - 17)).toBeLessThan(1)
-    contains(4, ["At 25 %", "Above 10 %"])
+    contains(3, [0.9, 1.1].map(formatIntermediateRange))
+    contains(4, [`At 25 % power, ${formatIntermediateRange(25)}`, "Above 10 %"])
     contains(5, [
-      "scrams at 25 %",
+      `scrams at 25 % power, ${formatIntermediateRange(25)}`,
       "back to 10 %",
       `about ${at10.bypassLimit.toFixed(0)} %`,
       `only ${START_UP_FEED_MOST} kg/s`,
@@ -192,16 +242,15 @@ const goTo = (hash: string) =>
     window.dispatchEvent(new HashChangeEvent("hashchange"))
   })
 
-const load = (preset: string) => {
-  fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }))
-  fireEvent.click(screen.getByRole("button", { name: preset }))
-}
+let show: (next: typeof snapshot) => void
+const load = (preset: string) => loadOnBoard(show, snapshot, preset)
 
 describe("the procedure on the board", () => {
   beforeEach(() => {
     window.location.hash = "#reactor"
     send.mockClear()
-    render(<Board snapshot={snapshot} send={send} />)
+    const view = render(<Board snapshot={snapshot} send={send} />)
+    show = (next) => view.rerender(<Board snapshot={next} send={send} />)
   })
   afterEach(cleanup)
 
@@ -292,6 +341,11 @@ describe("the procedure on the board", () => {
     expect(panel()).toBeNull()
     fireEvent.click(button("Procedure"))
     expect(title()).toBe("3. To 1 % power")
+  })
+
+  it("shows the chapter up to the highest power for a preset that none starts from", () => {
+    const { result } = renderHook(() => useProcedure("power-100"))
+    expect(CHAPTERS[result.current.chapter]?.title).toBe("To about 30 % on the bypass")
   })
 
   it("leaves the page keys working with a tick box in focus", () => {

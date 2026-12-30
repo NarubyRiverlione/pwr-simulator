@@ -1,0 +1,145 @@
+# Plant guide
+
+This guide is for a new player. It tells what the parts of the plant are and why they behave as they do. The steps to run the plant are in the **procedure**, which you open with the button "Procedure".
+
+## 1. How a PWR works
+
+A PWR is a **pressurised water reactor**. It is a nuclear plant that makes heat in its fuel and takes that heat away with water. The water is kept at a high pressure, so that it does not boil, even when it is very hot.
+
+The fuel sits in the **core**, inside a strong steel vessel. In the core, atoms of uranium split. Each split gives heat. At full power the core of this plant gives 3411 **MW** of heat. MW means megawatt, a measure of how much heat is made each second.
+
+The **primary loop** is the first loop. It is a closed circuit of pipes. Its water is called the **coolant**. Four **reactor coolant pumps** push the coolant through the core, where it warms up. Then it goes to the **steam generators**, where it gives its heat away, and back to the core. One large vessel on this loop, the **pressurizer**, sets the pressure. At working temperature that pressure is 155 **bar**. One bar is about the pressure of the air around you.
+
+The **secondary side** is the second loop. In the steam generators, the hot coolant flows through many thin tubes. The water outside the tubes takes the heat and boils into **steam**. The steam leaves the steam generators. Later it is cooled and becomes water again. That water is pumped back to the steam generators, and it is then called **feedwater**.
+
+The two loops are kept apart. Only heat goes through the walls of the tubes, not water. The coolant passes through the core and becomes radioactive. Because the loops do not mix, that stays in the primary loop, and the steam and the machines of the secondary side stay clean.
+
+In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a generator to make electricity. In this simulator the turbine runs up to speed, but the generator is still to come, so almost all the steam goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
+
+So the heat goes one way: from the fuel to the coolant, from the coolant to the steam, and from the steam to the sea water that cools the condenser. Your work is to keep that chain whole. The heat that the core makes must always have somewhere to go.
+
+## 2. The reactor
+
+The **fuel** is uranium. When a uranium atom splits, it gives heat and a few **neutrons**. A neutron is a very small particle. It can hit another uranium atom and split that one too. This is the **chain reaction**.
+
+The reactor is **critical** when the chain reaction keeps itself going at a steady power. Each split then leads to one new split on average. It is **subcritical** when the chain reaction dies out, and **supercritical** when it grows.
+
+**Reactivity** says how far the reactor is from critical. It is zero when critical, positive when power rises and negative when power falls. Its unit is the **pcm**, one hundred-thousandth. Small values matter: at about +40 pcm the power climbs slowly. The **reactor period** says how fast it climbs: it is the time in which power grows about 2.7 times. A short period is a fast rise.
+
+You steer the chain reaction with two things that catch neutrons.
+
+**Control rods** are long rods that slide into the core. Rods in the core mean less reactivity. They move in groups, and the groups form **banks**. The **shutdown banks** are pulled fully out before a start and then stay out. The **control banks** are what you move to steer. A **scram** drops all rods into the core at once and stops the chain reaction. The plant does this by itself when something is wrong, and you can do it with the SCRAM button.
+
+**Boron** is a substance dissolved in the coolant. Its amount is the **boron concentration**, in **ppm**, parts per million. More boron means less reactivity. To **borate** is to add boron. To **dilute** is to add pure water, which lowers the boron. Boron acts slowly and on the whole core. Rods act fast.
+
+When the reactor is shut down, a **neutron source** still gives a few neutrons, so the instruments have something to show. The **neutron level** is how many neutrons are in the core. At a low level you read it as a **count rate**, how many neutrons a detector counts each second. At a higher level you read it as **reactor power**, in percent of full power.
+
+A scram does not stop all heat. The split atoms left in the fuel keep giving **decay heat**, a few percent of full power at first, then less and less. It must still be taken away.
+
+## 3. The components
+
+Here are the parts of the plant, what each one does, and what goes wrong without it. A valve or a pump in **automatic** is worked by the plant. In **manual** you work it yourself.
+
+### Primary
+
+#### Reactor coolant pumps
+
+Four pumps push the coolant round the primary loop. Their heat, 3.5 MW each, also warms the cold plant during a **heat-up**. A pump does not start below 25 bar. With all pumps off, only a weak flow remains, about 4 percent. This flow is called **natural circulation**: warm water rises and cold water sinks. Above 10 percent power, a flow below 90 percent causes a scram.
+
+#### Pressurizer
+
+The pressurizer is a tall vessel with water below and a **steam bubble** above. **Pressure control** works it. Electric **heaters** boil water to raise the pressure. A **spray** of colder water lowers it. If the pressure still gets too high, the **pressurizer relief valve** opens, and after it the **pressurizer safety valve**. Without good pressure the coolant could boil in the core, or the pipes could be overloaded. Both are guarded by a scram.
+
+#### Steam generators
+
+There are four steam generators, shown as one. They move the heat from the coolant to the water of the secondary side. The **steam generator level** says how full they are, in percent. Too little water is dangerous. Below 11.5 percent the reactor scrams. If they boil nearly dry, the **session**, your run of the plant, ends. Too much water stops the feed of new water.
+
+#### Residual heat removal
+
+This system, **RHR** for short, cools a shut-down reactor at low pressure. It holds the coolant at 50 °C (degrees Celsius) and takes out up to 30 MW. You can switch it on only below 30 bar and 177 °C. Without it, decay heat warms a cold plant. With it on, the pumps cannot heat the plant up, so switch it off before a heat-up.
+
+### Steam
+
+#### Bypass valve
+
+This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. It can take about 44 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
+
+#### Steam relief valves
+
+These valves let steam out into the air, the **atmosphere**. They are used when the bypass valve cannot take the steam. In automatic they start to open at 78.6 bar. In manual you set the opening, for example to cool the plant down without the condenser. The water that leaves this way is lost. Without them, the pressure rises on to the safety valves.
+
+#### Steam safety valves
+
+These are spring valves, the last protection of the steam side against too much pressure. They open by themselves, in five steps, from 82.7 bar. They close only when the pressure is well below that again. You cannot control them or switch them off. Without them, too much pressure could break pipes. Their steam is lost, so an open safety valve also costs water.
+
+### Turbine
+
+The **turbine valve** lets steam into the turbine. You do not work it: you press RESET on the page Turbine and pick a speed, and the **speed control** moves the valve. Without the valve, the steam would have no way to the turbine.
+
+The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 22 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest.
+
+### Condenser
+
+#### Condenser
+
+In the condenser, steam from the bypass valve flows over cold tubes and turns into water, called **condensate**. Sea water flows inside the tubes. The **condenser pressure** is far below the pressure of the air, so we call this a **vacuum**. It is measured in **mbar**, a thousandth of a bar. From 169 mbar the bypass valve shuts. Without the condenser, the steam and its water would be lost.
+
+#### Cooling water pumps
+
+Four pumps send sea water through the tubes of the condenser. The sea water takes the heat of the steam away. With fewer pumps running, the condenser gets warmer and its pressure rises. With no pump running, nothing turns back into water, and the bypass valve shuts. The steam relief valves must then take the steam. Start these pumps early in a heat-up.
+
+#### Vacuum pumps
+
+A little air always leaks into the condenser. Three electric pumps take it out. Without them the condenser fills with air, its pressure rises and the bypass valve shuts. The shaft of the turbine must also be sealed with **gland steam**, on the page Turbine, or so much air leaks in that they cannot make a good vacuum. With sealed glands and from a condenser full of air, they need about an hour to make a good vacuum. The gland steam and the bypass valve get their steam only with the **main steam isolation valves** open, on the page Steam generation; in a cold plant they are shut. A pump switched to STANDBY waits, and starts by itself when the condenser pressure reaches 133 mbar.
+
+#### Hotwell
+
+The hotwell is the bottom of the condenser, where the condensate collects. The condensate pumps draw from it. Its level is kept by two valves. **Makeup** adds water from the storage tank when the level is low. **Reject** sends water back to the tank when it is high. If the hotwell runs empty, the condensate pumps get no water.
+
+#### Condensate storage tank
+
+This large tank holds clean, cold water for the secondary side. The board calls it "Storage tank". It fills up the hotwell through makeup and it supplies the start-up feed pump. Steam that escapes to the atmosphere is paid for from this tank. It is large, but not endless. Without its water, nothing replaces what is lost.
+
+### Feedwater
+
+#### Condensate pumps
+
+Three pumps send water from the hotwell to the deaerator. One pump is enough at low power, two are needed at full load. The **load** is how much steam the plant takes, compared with full power. Without a running condensate pump, the deaerator gets no water. It slowly empties, the feed pumps stop, and the hotwell fills.
+
+#### Deaerator
+
+The deaerator is a heated tank between the condensate pumps and the feed pumps. You switch its **heating** on, and it holds 105 °C at low load, and more at high load. The **deaerator valve** lets condensate in and keeps the level by itself. Below 10 percent level, the feed pumps stop to protect themselves. A real deaerator also removes air from the water.
+
+#### High pressure heater
+
+This heater warms the feedwater after the feed pumps, just before the steam generators. The more steam leaves, the warmer the water, up to 227 °C. In a real plant its heat comes from steam. Here the heat is simply added. It works by itself, a little behind. It has no switch. Without it, colder water would enter the steam generators, and more heat would go into warming it.
+
+#### Feed pumps
+
+Two large pumps send water from the deaerator to the steam generators. One pump can give about two thirds of the full power flow. At power, without them the steam generator level falls, and at last the reactor scrams. A **pump trip** is a stop by protection. The feed pumps trip when the steam generator level is too high or the deaerator level too low.
+
+#### Start-up feed pump
+
+This small electric pump feeds the steam generators from the storage tank, with at most 30 kg/s (kilograms of water each second). You use it at very low power. Its switch is OFF, STANDBY or ON. On STANDBY it starts by itself when the feedwater is lost. Without it, the level falls during a heat-up. It is too small for high power.
+
+#### Feedwater valve
+
+This valve sets how much water from the feed pumps goes into the steam generators. In automatic, **level control** moves it: it looks at the steam flow and the level, and asks for the right amount of water. In manual, you must match the steam flow yourself. With too little water the level falls. With too much, it rises until the feed pumps trip.
+
+## 4. What surprises a new operator
+
+**Xenon.** The split atoms in the fuel make **xenon**, a gas that catches neutrons very well. So it takes reactivity away. You cannot add or remove it, and the board has no gauge for it. Most of it comes from **iodine**, which is also left by splitting and changes into xenon hours later. Some presets start with a different xenon each time.
+
+After a scram, xenon first rises for some hours and then slowly goes away over a few days. A restart on the same day needs less boron or rods further out. Later the reactivity comes back by itself. A shut-down reactor that you diluted for xenon can then come close to critical.
+
+**Temperature feedback.** Temperature changes reactivity. Hotter fuel always takes reactivity away. This is **Doppler**. The coolant temperature also counts, through the **moderator coefficient**. The moderator is the water that slows neutrons down, so that they split atoms better.
+
+In a hot plant, warmer coolant takes reactivity away. This helps you: if you pull rods a little, the power rises, the plant warms, and the power settles again. If more steam is taken, the coolant cools and the power rises, with no rod moved. In a cold plant with much boron, it can be the opposite. This is why rods cannot be pulled out below 288 °C.
+
+**The 1/M plot.** Near critical, the count rate takes longer to settle and climbs higher. The **1/M plot** uses this. 1/M is the first count rate divided by the count rate now. It starts at 1 and would be 0 at critical. The board draws a line through the last two points to zero. It shows where the core will be critical.
+
+The first points are often far off. The core can go critical much sooner than they say. Wait until the count rate has settled before you take a point.
+
+**Shrink and swell.** The steam generators hold water full of steam bubbles. When you take more steam, the pressure drops a little, the bubbles grow, and the level **rises**. This is **swell**. When you take less steam, or after a scram, the level **falls**. This is **shrink**.
+
+After a swell, do not cut the water: more steam leaves, so more water must come in. Level control follows the steam flow, so it is not fooled. In manual, feed about as much water as the steam that leaves.

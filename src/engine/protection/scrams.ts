@@ -55,6 +55,15 @@ export type Readings = {
   readonly condenserPressure: number
   // Whether the low temperature shut-off leaves the bypass free to open
   readonly bypassWarmEnough: boolean
+  // bar on the bearings of the turbine, and rpm of its rotor
+  readonly lubeOilPressure: number
+  readonly rotorSpeed: number
+  // A protection stopped the turning gear and it has not been switched on since
+  readonly turningGearTripped: boolean
+  // The gland steam shut by itself, or is open with too little steam
+  readonly glandSealLost: boolean
+  // The first cause while a protection has the turbine tripped, otherwise null
+  readonly turbineTrip: string | null
 }
 
 export type ScramId =

@@ -1,0 +1,42 @@
+/* The turbine page: the support systems in a row, and below them the plates of the run-up. */
+
+.turbine-support,
+.turbine-run-up {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+
+/* The first plate is wider: its switch has three buttons */
+.turbine-support {
+  grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+
+.turbine-run-up {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Narrower LCDs and closer buttons, so that five plates stand side by side at 1280 px */
+.turbine-support .readings .lcd {
+  min-width: 8.2rem;
+}
+
+/* Less air at the sides, so that "Disengaged" and its buttons still fit beside the wider plate */
+.turbine-support .plate:has(.pump-row) {
+  padding-inline: 8px;
+}
+
+.turbine-support .pump-row {
+  gap: 5px;
+}
+
+/* Air between the trip buttons and the first cause */
+.turbine-run-up .controls + .readings {
+  margin-top: 8px;
+}
+
+/* So the buttons stay put, whether the lamp reads Engaged or Disengaged */
+.turbine-support [aria-label="Turning gear"] .lamp {
+  min-width: 6.4em;
+}

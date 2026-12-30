@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ALARMS, createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 
 const base = createEngine().snapshot()
 const send = vi.fn()
@@ -17,6 +18,7 @@ const ROWS = [
   "Primary loop warnings",
   "Steam generation warnings",
   "Secondary loop warnings",
+  "Turbine warnings",
 ]
 const panelOpen = () => screen.queryByRole("list", { name: "Reactor warnings" }) !== null
 const tile = (name: RegExp) => screen.getByRole("listitem", { name })
@@ -49,10 +51,9 @@ class FakeAudio {
 }
 
 const red = (...states: string[]) =>
-  ["Scram", "Boiling margin low", "Pressurizer valve open", "Steam safety open"].map((text, index) => [
-    text,
-    states[index] ?? "off",
-  ])
+  ["Scram", "Turbine trip", "Boiling margin low", "Pressurizer valve open", "Steam safety open"].map(
+    (text, index) => [text, states[index] ?? "off"],
+  )
 
 describe("Annunciator", () => {
   beforeEach(() => {
@@ -106,6 +107,7 @@ describe("Annunciator", () => {
           "Deaerator high",
           "Feed pumps tripped",
         ],
+        ["Lube oil low", "Gear tripped", "Seal lost"],
       ])
       expect(lamps("Alarms")).toEqual(red())
       fireEvent.click(button("All"))
@@ -114,14 +116,18 @@ describe("Annunciator", () => {
   )
 
   it("keeps the panel open on another page, on loading a preset and on a click elsewhere", () => {
-    render(board())
+    const { rerender } = render(board())
     fireEvent.click(button("All"))
     fireEvent.click(document.body)
     window.location.hash = "#primary"
     fireEvent(window, new Event("hashchange"))
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Primary loop")
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(button("Hot standby"))
+    // A preset is loaded from the end of a session, which closes the panel: opened again there
+    const show = (next: Snapshot) => {
+      rerender(board(next))
+      if (next.end) fireEvent.click(button("All"))
+    }
+    loadOnBoard(show, base, "Hot standby")
     expect(sent()).toEqual([{ type: "loadPreset", preset: "hot-standby" }])
     expect(panelOpen()).toBe(true)
   })
@@ -169,7 +175,7 @@ describe("Annunciator", () => {
       }),
     )
     fireEvent.click(button("All"))
-    expect(lamps("Alarms")).toEqual(red("new", "cleared", "off", "acknowledged"))
+    expect(lamps("Alarms")).toEqual(red("new", "off", "cleared", "off", "acknowledged"))
     expect(lamps("Primary loop warnings")).toEqual([
       ["Pressure low", "off"],
       ["Pressure high", "off"],

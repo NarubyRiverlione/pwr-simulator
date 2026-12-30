@@ -6,14 +6,17 @@
   margin-top: 4px;
 }
 
-/* An overview is as high as the window; the diagram takes what the header leaves */
-#root:has(.overview) {
+/*
+ * An overview is as high as the window; the diagram takes what the header leaves. Not for the landing page and the guide,
+ * behind which the board of a paused session stays, hidden
+ */
+#root:has(.overview):not(:has(> .landing, > .guide)) {
   display: flex;
   flex-direction: column;
   height: 100vh;
 }
 
-#root:has(.overview) main {
+#root:has(.overview):not(:has(> .landing, > .guide)) main {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -147,6 +150,16 @@
 
 .part-lamp.acknowledged {
   fill: var(--lamp);
+}
+
+.state-lamp .bulb {
+  fill: #666;
+  stroke: #333;
+}
+
+.state-lamp.lit .bulb {
+  fill: var(--lamp);
+  filter: drop-shadow(0 0 4px var(--lamp));
 }
 
 .part-lamp.critical:not(.off) {

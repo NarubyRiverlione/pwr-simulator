@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { coolBelowShutOff } from "../../sim/operators.ts"
 import { BYPASS_SETPOINT, bypassFlow } from "./bypass.ts"
 import { COOLING_WATER_FLOW, createCondenser, SEA_TEMPERATURE } from "./condenser.ts"
 import { createEngine } from "./engine.ts"
@@ -127,9 +128,6 @@ const stopCooling = (engine: Engine) => {
   for (let pump = 0; pump < 4; pump++) engine.send({ type: "switchCoolingWaterPump", pump, on: false })
 }
 const startCooling = (engine: Engine) => engine.send({ type: "switchCoolingWaterPump", pump: 2, on: true })
-const startVacuum = (engine: Engine) => {
-  for (let pump = 0; pump < 3; pump++) engine.send({ type: "switchVacuumPump", pump, position: "on" })
-}
 
 describe("condenser shut-off", () => {
   const REFUSED = "Bypass opening refused: shut off, condenser not cooled"
@@ -180,11 +178,12 @@ describe("condenser shut-off", () => {
       ok: false,
       reason: "Bypass opening refused: shut off, no vacuum",
     })
-    startVacuum(engine)
-    run(engine, 3600)
-    expect(engine.snapshot()).toMatchObject({ bypassMaxOpening: 25, condenserShutOff: false })
-    engine.send({ type: "switchBypassOverride", on: false })
-    expect(engine.snapshot().status).toContain("BYPASS SHUT OFF: COOLANT COLD")
+    // With a vacuum, which a cold plant has only with its glands still sealed, the override gives its quarter
+    const cooled = coolBelowShutOff()
+    cooled.send({ type: "switchBypassOverride", on: true })
+    expect(cooled.snapshot()).toMatchObject({ bypassMaxOpening: 25, condenserShutOff: false })
+    cooled.send({ type: "switchBypassOverride", on: false })
+    expect(cooled.snapshot().status).toContain("BYPASS SHUT OFF: COOLANT COLD")
   })
 
   it("warns of a high pressure only while the low temperature shut-off leaves the bypass free", () => {

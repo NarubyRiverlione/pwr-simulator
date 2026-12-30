@@ -46,14 +46,19 @@ export const isControlBank = (bank: Bank) => (CONTROL_BANKS as readonly Bank[]).
 // Position of each group of each bank, in units withdrawn
 export type Positions = Record<Bank, number[]>
 
-export type RodGroup = { readonly bank: Bank; readonly group: number; readonly name: string }
+// SC, SD and SE have no numbered group: their one group goes by the name of the bank
+type SingleGroupBank = "SC" | "SD" | "SE"
+
+export type RodGroupName = `${Exclude<Bank, SingleGroupBank>}${1 | 2}` | SingleGroupBank
+
+export type RodGroup = { readonly bank: Bank; readonly group: number; readonly name: RodGroupName }
 
 // Every rod group: a bank with one group goes by the name of the bank
 export const ROD_GROUPS: readonly RodGroup[] = [...SHUTDOWN_BANKS, ...CONTROL_BANKS].flatMap((bank) =>
   CLUSTERS[bank].map((_, group) => ({
     bank,
     group,
-    name: CLUSTERS[bank].length === 1 ? bank : `${bank}${group + 1}`,
+    name: (CLUSTERS[bank].length === 1 ? bank : `${bank}${group + 1}`) as RodGroupName,
   })),
 )
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 
 const base = createEngine("hot-standby").snapshot()
 const send = vi.fn()
@@ -165,7 +166,7 @@ describe("1/M plot", () => {
   })
 
   it("keeps points and view across pages, and loses them on a preset load", () => {
-    const { take } = open(at(10))
+    const { set, take } = open(at(10))
     press("Show plot")
     take(at(10))
     for (const page of ["#primary", "#reactor"]) {
@@ -174,9 +175,8 @@ describe("1/M plot", () => {
     }
     expect(titles()).toHaveLength(1)
 
-    fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }))
-    press("Hot standby")
-    expect(send).toHaveBeenCalledWith({ type: "loadPreset", preset: "hot-standby" })
+    loadOnBoard(set, at(10), "Critical")
+    expect(send).toHaveBeenCalledWith({ type: "loadPreset", preset: "critical" })
     expect(screen.getByLabelText("Core display")).toBeDefined()
     press("Show plot")
     expect(titles()).toEqual([])

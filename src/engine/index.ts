@@ -11,6 +11,7 @@ export type { PowerHistory } from "./core/powerHistory.ts"
 export { PRESET_NAMES, takesHistory } from "./presets.ts"
 export type { Bank, PresetId, Start } from "./presets.ts"
 export { formatLimitValue, SESSION_LIMITS } from "./sessionEnd.ts"
+export { TURBINE_SPEEDS } from "./speedControl.ts"
 export { START_UP_FEED_MOST } from "./startUpFeedPump.ts"
 export { STEAM_RELIEF_OPENS } from "./steamValves.ts"
 export type { SteamPressureZone } from "./steamValves.ts"
@@ -22,6 +23,7 @@ export type {
   CondensateZone,
   CondenserPressureZone,
   SteamGeneratorZone,
+  TurbineOilZone,
   Gauge,
   Limit,
 } from "./protection/limits.ts"

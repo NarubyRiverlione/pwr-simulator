@@ -5,6 +5,7 @@ import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
 import type { Command, Engine, PlaybackSpeed } from "../engine.ts"
 import type { PresetId } from "../presets.ts"
+import type { RodSelection } from "../rods/drive.ts"
 import type { ScramId } from "./scrams.ts"
 import { createProtection } from "./protection.ts"
 
@@ -17,7 +18,7 @@ const run = (engine: Engine, seconds: number) => {
   return engine.snapshot()
 }
 
-const pull = (engine: Engine, selection: string) => {
+const pull = (engine: Engine, selection: RodSelection) => {
   engine.send({ type: "selectRods", selection })
   return engine.send({ type: "moveRods", direction: "out" })
 }
@@ -63,6 +64,11 @@ const calmReadings = {
   allPumpsRunning: true,
   condenserPressure: 20,
   bypassWarmEnough: true,
+  lubeOilPressure: 1.1,
+  rotorSpeed: 0,
+  turningGearTripped: false,
+  glandSealLost: false,
+  turbineTrip: null,
 }
 
 describe("manual scram and reset", () => {
@@ -91,7 +97,8 @@ describe("manual scram and reset", () => {
     expect(engine.send({ type: "moveRods", direction: "in" })).toEqual({ ok: true })
     expect(engine.snapshot().lever).toBeNull()
     expect(pull(engine, "SA")).toEqual({ ok: false, reason: SCRAMMED })
-    expect(engine.snapshot().status).toContain(SCRAMMED)
+    // Cold as well, so the two causes are one message
+    expect(engine.snapshot().status).toContain("WITHDRAWAL BLOCKED: SCRAM NOT RESET, COOLANT BELOW 288 °C")
   })
 
   it("resets once all rods are in, and only then", () => {
@@ -412,7 +419,7 @@ describe("playback", () => {
     const engine = createEngine("cold-shutdown")
     // The period alarm comes on during a step, partway through what the clock owes
     engine.send({ type: "loadPreset", preset: "hot-standby" })
-    for (const bank of ["SA", "SB", "SC", "SD", "SE"]) {
+    for (const bank of ["SA", "SB", "SC", "SD", "SE"] as const) {
       pull(engine, bank)
       run(engine, 300)
     }
@@ -505,5 +512,58 @@ describe("RHR on, no heat-up", () => {
     expect(alarm(engine, "rhr-on")).toBe("cleared")
     engine.send({ type: "acknowledge" })
     expect(alarm(engine, "rhr-on")).toBeUndefined()
+  })
+
+  const switchRhr = (engine: Engine, on: boolean) => {
+    engine.send({ type: "switchResidualHeatRemoval", on })
+    return run(engine, 0.1)
+  }
+  // RHR out before the pumps, so that nothing is raised on the way
+  const pumpsRunningRhrOut = () => {
+    const engine = createEngine("cold-shutdown")
+    switchRhr(engine, false)
+    startPumps(engine, [0, 1, 2, 3])
+    return engine
+  }
+
+  // Also what a heat-up sees when RHR is switched back on by mistake: accepted in #113
+  it("is not raised by RHR taken into service with four pumps running", () => {
+    const engine = pumpsRunningRhrOut()
+    expect(switchRhr(engine, true).residualHeatRemoval).toBe(true)
+    expect(run(engine, 60).alarms).toEqual([])
+    expect(texts(engine)).not.toContain(WARNING)
+  })
+
+  // As while paused
+  it("counts the order of the two actions with no step between them", () => {
+    const engine = createEngine("cold-shutdown")
+    engine.send({ type: "switchResidualHeatRemoval", on: false })
+    for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on: true })
+    engine.send({ type: "switchResidualHeatRemoval", on: true })
+    expect(run(engine, 0.1).alarms).toEqual([])
+  })
+
+  // Accepted in #113
+  it("comes on when a pump is stopped and started again in a cooldown on RHR", () => {
+    const engine = pumpsRunningRhrOut()
+    switchRhr(engine, true)
+    engine.send({ type: "switchPump", pump: 1, on: false })
+    expect(run(engine, 0.1).alarms).toEqual([])
+    startPumps(engine, [1])
+    expect(alarm(engine, "rhr-on")).toBe("new")
+  })
+
+  it.each(["cold-shutdown", "hot-standby"] as const)("is not raised by loading %s", (preset) => {
+    const engine = createEngine("cold-shutdown")
+    startPumps(engine, [0, 1, 2, 3])
+    engine.send({ type: "loadPreset", preset })
+    expect(run(engine, 1).alarms).toEqual([])
+  })
+
+  it("judges the order from the loaded preset, not from what was before", () => {
+    const engine = createEngine("hot-standby")
+    engine.send({ type: "loadPreset", preset: "cold-shutdown" })
+    startPumps(engine, [0, 1, 2, 3])
+    expect(alarm(engine, "rhr-on")).toBe("new")
   })
 })

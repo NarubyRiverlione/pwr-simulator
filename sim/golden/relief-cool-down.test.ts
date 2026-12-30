@@ -93,16 +93,10 @@ describe("golden: cool down on the steam relief valves without a condenser", () 
       { id: "pressure-low", state: "new" },
       // Shut at the handover
       { id: "steam-relief-open", state: "cleared" },
-      // Taken into service with all four pumps running
-      { id: "rhr-on", state: "new" },
     ])
     expect(
       final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram").map(({ text }) => text),
-    ).toEqual([
-      "Alarm: Steam relief valve open",
-      "Alarm: Pressurizer pressure low",
-      "Alarm: RHR on, no heat-up",
-    ])
+    ).toEqual(["Alarm: Steam relief valve open", "Alarm: Pressurizer pressure low"])
 
     const file = new URL("relief-cool-down.json", import.meta.url)
     const differences = compareRecorded(file, samples, {

@@ -15,6 +15,7 @@ import { flowTarget, fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
 import type { StartUpFeedSwitch } from "./startUpFeedPump.ts"
+import type { LubeOilSwitch } from "./turbineOil.ts"
 import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure } from "./saturation.ts"
 import { steamGeneratorConductance } from "./steamGenerator.ts"
@@ -65,6 +66,14 @@ export type PlantState = {
   readonly feedPumps: readonly boolean[]
   readonly startUpFeedSwitch: StartUpFeedSwitch
   readonly residualHeatRemoval: boolean
+  // The oil pumps of the turbine
+  readonly lubeOilSwitch: LubeOilSwitch
+  readonly jackingOilPump: boolean
+  readonly turningGear: boolean
+  // Whether the gland steam valve is open
+  readonly glandSteam: boolean
+  // Whether the main steam isolation valves are open
+  readonly isolationValves: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
   readonly energy: { readonly added: number; readonly removed: number; readonly stored: number }
@@ -121,6 +130,11 @@ const HOT = {
   feedPumps: [false, false],
   startUpFeedSwitch: "on" as const,
   residualHeatRemoval: false,
+  lubeOilSwitch: "on" as const,
+  jackingOilPump: true,
+  turningGear: true,
+  glandSteam: true,
+  isolationValves: true,
 }
 
 // The state with the boron that makes it critical: its rods stand on whole steps, so a fraction of a ppm makes up the rest
@@ -160,6 +174,11 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     feedPumps: [false, false],
     startUpFeedSwitch: "off",
     residualHeatRemoval: true,
+    lubeOilSwitch: "off",
+    jackingOilPump: false,
+    turningGear: false,
+    glandSteam: false,
+    isolationValves: false,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
   // Bank C is solved for zero reactivity

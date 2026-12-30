@@ -68,6 +68,24 @@ export function PartLamp({ part, name, x, y, alarms }: PartLampProps) {
   )
 }
 
+type StateLampProps = { name: string; x: number; y: number; lit: boolean; state: [string, string] }
+
+// The lamp with words of the panels, under its name: a state of the plant, not an alarm
+export function StateLamp({ name, x, y, lit, state }: StateLampProps) {
+  const reads = state[lit ? 0 : 1]
+  return (
+    <g className={lit ? "state-lamp lit" : "state-lamp"} role="status" aria-label={`${name} lamp`}>
+      <text className="label" x={x} y={y - 5}>
+        {name}
+      </text>
+      <circle className="bulb" cx={x + 8} cy={y + 9} r={7} />
+      <text className="name start" x={x + 20} y={y + 14}>
+        {reads}
+      </text>
+    </g>
+  )
+}
+
 export function PartLink({ page, name, children }: { page: Page; name: string; children: ReactNode }) {
   return (
     <a className="part" href={`#${page}`} aria-label={name}>
@@ -82,16 +100,19 @@ export function Name({
   y,
   lines,
   className = "name",
+  gap = 16,
 }: {
   x: number
   y: number
   lines: string[]
   className?: string
+  // From one line to the next
+  gap?: number
 }) {
   return (
     <>
       {lines.map((line, index) => (
-        <text key={line} className={className} x={x} y={y + index * 16}>
+        <text key={line} className={className} x={x} y={y + index * gap}>
           {line}
         </text>
       ))}

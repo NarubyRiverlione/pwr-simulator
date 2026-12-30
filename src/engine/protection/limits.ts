@@ -3,6 +3,8 @@
  * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
+ * The warning on the lube oil pressure is not either: it is watched only while the rotor turns. Nor is that on the gland
+ * seals, which no gauge shows.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
  * table either, and no gauge shows the cold shutdown margin. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
@@ -254,6 +256,54 @@ export const CONDENSATE_ZONES: readonly CondensateZone[] = [
   { gauge: "deaeratorLevel", level: "scram", side: DEAERATOR_TRIP.side, at: DEAERATOR_TRIP.at },
 ]
 
+// bar on the bearings of the turbine
+const LUBE_OIL_LOW: Setpoint = { side: "below", at: 0.8, clearsAt: 0.9 } // (A)
+
+// Whether the lube oil pressure is low; watched only while the rotor turns
+export function lubeOilPressureLow(pressure: number, rotorSpeed: number, on: boolean): boolean {
+  return rotorSpeed > 0 && holds(LUBE_OIL_LOW, pressure, on)
+}
+
+// mbar in the condenser below which lost gland seals are warned of
+const SEALS_WATCHED: Setpoint = { side: "below", at: 500 } // (A)
+
+// Whether the gland seals are warned of as lost; watched only while there is a vacuum to lose
+export const glandSealLost = (lost: boolean, condenserPressure: number) =>
+  lost && past(SEALS_WATCHED, condenserPressure)
+
+export type TurbineOilZone = {
+  readonly gauge: "lubeOilPressure" | "jackingOilPressure"
+  readonly level: "alarm"
+  readonly side: Limit["side"]
+  // bar
+  readonly at: number
+}
+
+// bar on the bearings and of the lift oil that the turning gear needs
+const GEAR_LUBE_OIL: Setpoint = { side: "below", at: 0.3 } // (A)
+const GEAR_JACKING_OIL: Setpoint = { side: "below", at: 60 } // (A)
+
+// bar on the bearings that the jacking oil pump needs
+const PUMP_LUBE_OIL: Setpoint = { side: "below", at: 0.3 } // (A)
+
+export const jackingOilLacksLubeOil = (lubeOilPressure: number) => past(PUMP_LUBE_OIL, lubeOilPressure)
+
+// Which oil the turning gear lacks, or null when it has both
+export function turningGearOilMissing(oil: {
+  readonly lubeOilPressure: number
+  readonly jackingOilPressure: number
+}): string | null {
+  if (past(GEAR_LUBE_OIL, oil.lubeOilPressure)) return "lube oil pressure too low"
+  if (past(GEAR_JACKING_OIL, oil.jackingOilPressure)) return "jacking oil pressure too low"
+  return null
+}
+
+// The yellow zones of the oil pressure gauges: the warning on the lube oil and what the turning gear needs of the lift oil
+export const TURBINE_OIL_ZONES: readonly TurbineOilZone[] = [
+  { gauge: "lubeOilPressure", level: "alarm", side: LUBE_OIL_LOW.side, at: LUBE_OIL_LOW.at },
+  { gauge: "jackingOilPressure", level: "alarm", side: GEAR_JACKING_OIL.side, at: GEAR_JACKING_OIL.at },
+]
+
 // The heat to the steam generators in percent of what the bypass can take now
 const BYPASS_NEAR: Setpoint = { side: "above", at: 80, inclusive: true, clearsAt: 78 } // (A)
 // The opening in percent, and what rounding may leave a fully open valve short of it
@@ -268,6 +318,8 @@ type BypassValve = {
   // Percent, both
   readonly bypassOpening: number
   readonly bypassMaxOpening: number
+  // Percent of full power
+  readonly bypassLimit: number
   // bar, both
   readonly steamPressure: number
   readonly bypassSetpoint: number
@@ -276,8 +328,9 @@ type BypassValve = {
 // Whether the fully open valve leaves the pressure above the setpoint. Watched only with the full range allowed: not
 // shut off, and not held by the override to a part of it, where this is how a cooldown goes
 export function bypassAtItsLimit(valve: BypassValve, on: boolean): boolean {
-  const { bypassOpening, bypassMaxOpening, steamPressure, bypassSetpoint } = valve
-  if (bypassMaxOpening < 100 || steamPressure <= bypassSetpoint) return false
+  const { bypassOpening, bypassMaxOpening, bypassLimit, steamPressure, bypassSetpoint } = valve
+  // A limit of 0 with the full range allowed: the isolation valves are not open
+  if (bypassMaxOpening < 100 || bypassLimit <= 0 || steamPressure <= bypassSetpoint) return false
   return holds(BYPASS_AT, (bypassOpening / bypassMaxOpening) * 100, on)
 }
 

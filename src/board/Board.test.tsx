@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
 
 const snapshot: Snapshot = {
   ...createEngine().snapshot(),
@@ -30,14 +31,14 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#secondary-overview", "#reactor", "#primary", "#steam-generation", "#secondary"])(
+  it.each(["", "#secondary-overview", "#reactor", "#primary", "#steam-generation", "#secondary", "#turbine"])(
     "has the header on page '%s'",
     (address) => {
       window.location.hash = address
       render(<Board snapshot={snapshot} send={send} />)
       expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
       expect(button("10×").getAttribute("aria-pressed")).toBe("true")
-      expect(button("Preset: Cold shutdown ▾").getAttribute("aria-expanded")).toBe("false")
+      expect(button("Back to main")).toBeTruthy()
       expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
       expect(button("Primary")).toBeTruthy()
       // The commit depends on where the tests run, the version on the milestones
@@ -48,17 +49,23 @@ describe("Board", () => {
   )
 
   it("sends playback speed and preset commands", () => {
-    render(<Board snapshot={snapshot} send={send} />)
+    const view = render(<Board snapshot={snapshot} send={send} />)
     for (const name of ["Pause", "1×", "10×", "60×", "300×"]) fireEvent.click(button(name))
-    for (const name of ["Hot standby", "Critical"]) {
-      fireEvent.click(button("Preset: Cold shutdown ▾"))
-      fireEvent.click(button(name))
-    }
+    const show = (next: Snapshot) => view.rerender(<Board snapshot={next} send={send} />)
+    for (const name of ["Hot standby", "Critical"]) loadOnBoard(show, snapshot, name)
     expect(send.mock.calls.map(([command]) => command)).toEqual([
       ...[0, 1, 10, 60, 300].map((speed) => ({ type: "setSpeed", speed })),
       { type: "loadPreset", preset: "hot-standby" },
       { type: "loadPreset", preset: "critical" },
     ])
+  })
+
+  it("asks for the landing page with Back to main, and sends the plant nothing", () => {
+    const back = vi.fn()
+    render(<Board snapshot={snapshot} send={send} onBackToMain={back} />)
+    fireEvent.click(button("Back to main"))
+    expect(back).toHaveBeenCalledOnce()
+    expect(send).not.toHaveBeenCalled()
   })
 
   it("opens and closes the event log, closed by default", () => {
@@ -84,8 +91,8 @@ describe("Board", () => {
   it.each([
     ["ArrowRight", "#secondary-overview"],
     ["PageDown", "#secondary-overview"],
-    ["ArrowLeft", "#secondary"],
-    ["PageUp", "#secondary"],
+    ["ArrowLeft", "#turbine"],
+    ["PageUp", "#turbine"],
   ])("moves with %s from the primary overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)
@@ -95,7 +102,7 @@ describe("Board", () => {
   it("passes every page in order with the arrow keys", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     const titles = []
-    for (let page = 0; page < 6; page++) {
+    for (let page = 0; page < 7; page++) {
       titles.push(heading())
       await press("ArrowRight")
     }
@@ -106,6 +113,7 @@ describe("Board", () => {
       "Primary loop",
       "Steam generation",
       "Secondary loop",
+      "Turbine",
     ])
     expect(heading()).toBe("Primary overview")
   })
@@ -139,22 +147,6 @@ describe("Board", () => {
     expect(heading()).toBe("Primary overview")
   })
 
-  it("only closes the preset menu with Esc, and goes to the overview with the next one", async () => {
-    window.location.hash = "#primary"
-    render(<Board snapshot={snapshot} send={send} />)
-    const toggle = screen.getByRole("button", { name: /^Preset:/ })
-    fireEvent.click(toggle)
-    const inMenu = screen.getByRole("group", { name: "Preset" }).querySelector("button") as HTMLElement
-    inMenu.focus()
-    fireEvent.keyDown(inMenu, { key: "Escape" })
-    await settle()
-    expect(screen.queryByRole("group", { name: "Preset" })).toBeNull()
-    expect(document.activeElement).toBe(toggle)
-    expect(window.location.hash).toBe("#primary")
-    await press("Escape")
-    expect(heading()).toBe("Primary overview")
-  })
-
   it.each([
     ["1", "Digit1", "Primary overview", "1"],
     ["&", "Digit1", "Primary overview", "1"],
@@ -163,6 +155,7 @@ describe("Board", () => {
     ["4", "Digit4", "Primary loop", "4"],
     ["5", "Digit5", "Steam generation", "5"],
     ["6", "Digit6", "Secondary loop", "6"],
+    ["7", "Digit7", "Turbine", "7"],
   ])("opens with the key %s (%s) the page %s, marked %s", async (key, code, title, mark) => {
     window.location.hash = "#nowhere"
     render(<Board snapshot={snapshot} send={send} />)

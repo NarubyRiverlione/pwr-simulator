@@ -9,12 +9,13 @@ import type { Page } from "./pages.ts"
 export type System = Exclude<Page, "primary-overview" | "secondary-overview">
 
 // The rows of the warnings panel, top to bottom
-export const SYSTEMS: readonly System[] = ["reactor", "primary", "steam-generation", "secondary"]
+export const SYSTEMS: readonly System[] = ["reactor", "primary", "steam-generation", "secondary", "turbine"]
 
 type Tile = { readonly text: string; readonly system: System }
 
 export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   scram: { text: "Scram", system: "reactor" },
+  "turbine-trip": { text: "Turbine trip", system: "turbine" },
   "short-period": { text: "Short period", system: "reactor" },
   "coolant-cold": { text: "Coolant cold", system: "reactor" },
   "margin-low": { text: "Boiling margin low", system: "primary" },
@@ -40,4 +41,7 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "power-high": { text: "Power high", system: "reactor" },
   "count-rate-rising": { text: "Neutrons rising", system: "reactor" },
   "cold-margin-low": { text: "Shutdown margin low", system: "reactor" },
+  "lube-oil-low": { text: "Lube oil low", system: "turbine" },
+  "turning-gear-tripped": { text: "Gear tripped", system: "turbine" },
+  "gland-seal-lost": { text: "Seal lost", system: "turbine" },
 }

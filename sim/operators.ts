@@ -7,8 +7,9 @@ import {
   FEEDWATER_VALVE_FLOW,
   START_UP_FEED_MOST,
   STEP_SECONDS,
+  createEngine,
 } from "../src/engine/index.ts"
-import type { Command, CommandResult, Engine, ScramId, Snapshot } from "../src/engine/index.ts"
+import type { Command, CommandResult, Engine, RodSelection, ScramId, Snapshot } from "../src/engine/index.ts"
 import { saturationPressure, saturationTemperature } from "../src/engine/water/index.ts"
 
 export type Send = (command: Command) => CommandResult
@@ -30,7 +31,7 @@ function lever(snapshot: Snapshot, send: Send, wanted: Lever) {
   } else if (snapshot.lever !== wanted) send({ type: "moveRods", direction: wanted })
 }
 
-function select(snapshot: Snapshot, send: Send, selection: string) {
+function select(snapshot: Snapshot, send: Send, selection: RodSelection) {
   if (snapshot.rodSelection !== selection) send({ type: "selectRods", selection })
 }
 
@@ -172,6 +173,27 @@ export function runHolding(engine: Engine, seconds: number): Snapshot {
   return engine.snapshot()
 }
 
+// °C of the coolant a plant is cooled to by hand, well below the low temperature shut-off
+const COOLED_TO = 286
+
+// A plant with a cold coolant, for tests: hot standby cooled on the steam relief valves, so that the glands stay sealed
+// and the vacuum stands, with nothing left lit
+export function coolBelowShutOff(): Engine {
+  const engine = createEngine("hot-standby")
+  const run = (seconds: number) => {
+    for (let step = 0; step < seconds / STEP_SECONDS; step++) engine.step()
+  }
+  engine.send({ type: "setSteamReliefMode", mode: "manual" })
+  engine.send({ type: "setSteamReliefOpening", percent: 5 })
+  while (engine.snapshot().coolantAverage > COOLED_TO) run(10)
+  engine.send({ type: "setSteamReliefOpening", percent: 0 })
+  engine.send({ type: "setSteamReliefMode", mode: "automatic" })
+  // Long enough for the pressures to settle
+  run(600)
+  engine.send({ type: "acknowledge" })
+  return engine
+}
+
 // An operator who does this and holds the level of the steam generators beside it
 export const holding =
   (operate?: Operate): Operate =>
@@ -238,11 +260,44 @@ const warmUp: Operate = (snapshot, send) => {
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
 }
 
+// bar of lube oil and of lift oil from which the operator starts the turning gear. The gear needs less lube oil, but
+// below this the turning rotor is warned of
+const GEAR_LUBE_OIL = 0.9
+const GEAR_JACKING_OIL = 60
+
+// The oil pumps and, once their pressure is up, the turning gear, so that the rotor turns (ADR 0020)
+const startTurningGear: Operate = (snapshot, send) => {
+  if (!snapshot.lubeOilPump) send({ type: "switchLubeOilPump", position: "on" })
+  // The jacking oil pump needs lube oil pressure
+  const bearingsOiled = snapshot.lubeOilPressure >= GEAR_LUBE_OIL / 3
+  if (!snapshot.jackingOilPump && bearingsOiled) send({ type: "switchJackingOilPump", on: true })
+  const oiled = snapshot.lubeOilPressure >= GEAR_LUBE_OIL && snapshot.jackingOilPressure >= GEAR_JACKING_OIL
+  if (!snapshot.turningGear && oiled) send({ type: "switchTurningGear", on: true })
+}
+
+// bar in the steam generators from which the operator opens the gland steam: where the seals work
+const SEAL_FROM = 8
+
+// The main steam isolation valves, which the cold shutdown preset has shut: without them the glands get no steam and
+// the bypass passes nothing
+const openIsolationValves: Operate = (snapshot, send) => {
+  if (!snapshot.isolationValves) send({ type: "switchIsolationValves", open: true })
+}
+
+// Turns the rotor and seals its glands once there is steam for it. Without that the vacuum pumps reach about 300 mbar
+const sealGlands: Operate = (snapshot, send) => {
+  startTurningGear(snapshot, send)
+  const ready = snapshot.rotorSpeed > 0 && snapshot.steamPressure >= SEAL_FROM
+  if (!snapshot.glandSteam && ready) send({ type: "switchGlandSteam", open: true })
+}
+
 // Gets the condenser ready and heats up. All of the condenser at once, so that the heat-up itself does not start later
 export const heatUp: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
   startVacuumPumps(snapshot, send)
   startCondensatePump(snapshot, send)
+  sealGlands(snapshot, send)
   startDeaeratorHeating(snapshot, send)
   startStartUpFeedPump(snapshot, send)
   warmUp(snapshot, send)
@@ -250,6 +305,7 @@ export const heatUp: Operate = (snapshot, send) => {
 
 // The operator who forgets the vacuum
 export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
   startCondensatePump(snapshot, send)
   startDeaeratorHeating(snapshot, send)
@@ -259,17 +315,26 @@ export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
 
 // The operator who forgets the start-up feed pump
 export const heatUpWithoutFeed: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
   startVacuumPumps(snapshot, send)
   startCondensatePump(snapshot, send)
+  sealGlands(snapshot, send)
   startDeaeratorHeating(snapshot, send)
   warmUp(snapshot, send)
 }
 
-// Makes the condenser ready from cold and only watches
+// Makes the condenser ready from cold: heats up until the glands can be sealed, then starts the vacuum pumps. Residual
+// heat removal comes out before the reactor coolant pumps, so that nothing warns
 export const pullVacuum: Operate = (snapshot, send) => {
+  openIsolationValves(snapshot, send)
   startCoolingWater(snapshot, send)
-  startVacuumPumps(snapshot, send)
+  startCondensatePump(snapshot, send)
+  startStartUpFeedPump(snapshot, send)
+  sealGlands(snapshot, send)
+  if (snapshot.glandSteam) startVacuumPumps(snapshot, send)
+  if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
+  else warmUp(snapshot, send)
 }
 
 // bar the pressure has arrived at once the heat-up is over
@@ -411,10 +476,23 @@ const COOL_STEP_END = 4
 // bar: the lowest setpoint
 const LOWEST_SETPOINT = BYPASS_SETPOINT_RANGE[0]
 
+// bar in the steam generators below which the operator breaks the vacuum on the way down, just before the seals are lost
+const BREAK_AT = 8.5
+
+// Once residual heat removal has taken over, the condenser is no longer needed: vacuum pumps off, then the gland steam
+// shut, so that the air comes in. The override goes too, with which a high condenser pressure would still be warned of
+const breakVacuum: Operate = (snapshot, send) => {
+  if (!snapshot.glandSteam || snapshot.steamPressure >= BREAK_AT || snapshot.bypassOpening > 0) return
+  for (const [pump, position] of snapshot.vacuumSwitches.entries())
+    if (position !== "off") send({ type: "switchVacuumPump", pump, position: "off" })
+  if (snapshot.bypassOverride) send({ type: "switchBypassOverride", on: false })
+  send({ type: "switchGlandSteam", open: false })
+}
+
 // Cools down from hot standby: switches the override on, lowers the setpoint step by step, and takes residual heat
 // removal in service as soon as it is no longer blocked, after which the bypass is left alone
 export const coolDown: Operate = (snapshot, send) => {
-  if (snapshot.residualHeatRemoval) return
+  if (snapshot.residualHeatRemoval) return breakVacuum(snapshot, send)
   if (!snapshot.residualHeatRemovalBlocked) {
     send({ type: "switchResidualHeatRemoval", on: true })
     return
@@ -439,7 +517,7 @@ const RELIEF_FIRST_OPENING = 3
 const RELIEF_COOL_FLOW = 14
 const RELIEF_FLOW_PER_KELVIN = 1
 
-const stopCoolingWater: Operate = (snapshot, send) => {
+export const stopCoolingWater: Operate = (snapshot, send) => {
   for (const pump of snapshot.coolingWaterPumps.keys())
     send({ type: "switchCoolingWaterPump", pump, on: false })
 }
@@ -462,6 +540,7 @@ const trimRelief: Operate = (snapshot, send) => {
 export const coolDownOnRelief: Operate = (snapshot, send) => {
   if (Math.round(snapshot.plantTime) === BY_HAND_AT) stopCoolingWater(snapshot, send)
   if (snapshot.residualHeatRemoval) {
+    breakVacuum(snapshot, send)
     if (snapshot.steamReliefValveOpening > 0) send({ type: "setSteamReliefOpening", percent: 0 })
   } else if (!snapshot.residualHeatRemovalBlocked) send({ type: "switchResidualHeatRemoval", on: true })
   else trimRelief(snapshot, send)
@@ -619,3 +698,91 @@ export const againstXenon =
     if (logged(snapshot, "Diluting stopped")) holdAgainstXenon(snapshot, send)
     else diluteAgainstXenon(snapshot, send)
   }
+
+// Percent power the exercise "Critical at the peak" is held at
+export const PEAK_POWER = 1
+// Percent bank C is left below which the operator borates, so that the rods come back out
+export const PEAK_C_LOW = 20
+
+// pcm the operator aims for: +40 to climb, less when nearly there, 0 on power and -10 above it
+function onOnePercent({ power }: Snapshot) {
+  if (power < 0.9 * PEAK_POWER) return 40
+  if (power < 0.95 * PEAK_POWER) return 10
+  return power > 1.05 * PEAK_POWER ? -10 : 0
+}
+
+// Raises to 1 % and holds it with the rods while the xenon falls, borating a little when they have gone far in. Level
+// control does the feedwater, through the start-up feed pump
+export const holdOnePercent: Operate = (snapshot, send) => {
+  select(snapshot, send, "sequence")
+  const target = onOnePercent(snapshot)
+  if (snapshot.reactivity < target - 5 && !rising(snapshot)) lever(snapshot, send, "out")
+  else lever(snapshot, send, snapshot.reactivity > target + 5 ? "in" : null)
+  if ((snapshot.rods.C[0] as number) < PEAK_C_LOW && snapshot.injection === null)
+    send({ type: "startInjection", kind: "borate", litres: BORATE_BATCH })
+}
+
+// Plant time at which the run-up has long been over: 10 minutes to 3000 rpm and 5 held there
+export const AT_SPEED = 900
+
+const stepIn: Operate = (_snapshot, send) => {
+  send({ type: "resetTurbine" })
+  send({ type: "setTurbineSpeed", speed: 3000 })
+}
+
+// Resets the turbine, runs it up to 3000 rpm, does this once it is there and then only watches
+export const atSpeed =
+  (then: Operate): Operate =>
+  (snapshot, send) => {
+    const time = Math.round(snapshot.plantTime)
+    if (time === 0) stepIn(snapshot, send)
+    else if (time === AT_SPEED) then(snapshot, send)
+  }
+
+// rpm off a stop at which the operator goes on to the next
+const AT_STOP = 1
+
+// Resets, then picks 500, 1500 and 3000 rpm, each once the rotor is at the one before, and holds the last
+export const runUp: Operate = (snapshot, send) => {
+  if (snapshot.turbineTripped) send({ type: "resetTurbine" })
+  const { turbineSpeedSetting: setting, rotorSpeed } = snapshot
+  const reached = (speed: number) => rotorSpeed > speed - AT_STOP
+  if (setting === null) send({ type: "setTurbineSpeed", speed: 500 })
+  else if (setting === 500 && reached(500)) send({ type: "setTurbineSpeed", speed: 1500 })
+  else if (setting === 1500 && reached(1500)) send({ type: "setTurbineSpeed", speed: 3000 })
+}
+
+// At speed: the lube oil pump to standby, and a minute later a trip by hand. Then it only watches
+export const tripAtSpeed: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  if (time === 0) stepIn(snapshot, send)
+  else if (time === AT_SPEED - 60) send({ type: "switchLubeOilPump", position: "standby" })
+  else if (time === AT_SPEED) send({ type: "tripTurbine" })
+}
+
+// Runs up to 3000 rpm and, once there, tries to pull a shutdown bank
+export const runUpAndWithdraw = atSpeed((_snapshot, send) => {
+  send({ type: "selectRods", selection: "SA1" })
+  send({ type: "moveRods", direction: "out" })
+})
+
+export const testOverspeed: Operate = (_snapshot, send) => {
+  send({ type: "setTurbineSpeed", speed: "overspeed" })
+}
+
+export const shutGlandSteam: Operate = (_snapshot, send) => {
+  send({ type: "switchGlandSteam", open: false })
+}
+
+export const shutIsolationValves: Operate = (_snapshot, send) => {
+  send({ type: "switchIsolationValves", open: false })
+}
+
+export const tripWithoutLubeOilPump: Operate = (_snapshot, send) => {
+  send({ type: "switchLubeOilPump", position: "off" })
+  send({ type: "tripTurbine" })
+}
+
+export const scramByHand: Operate = (_snapshot, send) => {
+  send({ type: "scram" })
+}

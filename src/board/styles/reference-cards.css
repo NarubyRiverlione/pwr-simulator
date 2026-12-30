@@ -9,7 +9,8 @@
   z-index: 0;
 }
 
-.plate:has(> .card-toggle, > .reference-card.bypass-limit) {
+.plate:has(> .card-toggle),
+.card-room {
   position: relative;
 }
 
@@ -90,9 +91,9 @@
   inset: auto calc(100% + 8px) 0 auto;
 }
 
-/* Over the turbine placeholders, so it moves with the height of the relief valve plate above them */
+/* Under the steam relief valve, so it moves with the height of that plate */
 .reference-card.bypass-limit {
-  inset: -8px auto auto -2px;
+  inset: 0 auto auto -2px;
   box-sizing: border-box;
   width: calc(100% + 4px);
   max-width: 27rem;
@@ -167,4 +168,24 @@
   width: 0;
   min-width: 100%;
   margin: 8px 0 0;
+}
+
+/* A 720 px high window: the two cards that would run past it are raised or made more compact */
+@media (max-height: 800px) {
+  /* Raised above the lower edge of boron control, which is itself below the window */
+  .reference-card.boron-dosing {
+    bottom: 44px;
+  }
+
+  /* A little wider, into the margin of the page, and with less space between the lines */
+  .reference-card.bypass-limit {
+    top: -10px;
+    width: calc(100% + 12px);
+    padding: 2px 8px 3px;
+    line-height: 1.1;
+  }
+
+  .reference-card.bypass-limit p {
+    margin-top: 1px;
+  }
 }

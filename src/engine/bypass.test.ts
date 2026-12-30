@@ -132,6 +132,13 @@ describe("bypass switch to automatic", () => {
     expect(hold(above, BYPASS_SETPOINT - 1, 5)).toBeLessThan(0.25)
   })
 
+  it("takes the integral back to the most it may open once the valve is at the top", () => {
+    const bypass = fromManual(100, 70)
+    // Above the setpoint and fully open already: what the switch left above 1 is over
+    expect(hold(bypass, BYPASS_SETPOINT + 1, 1)).toBe(1)
+    expect(hold(bypass, BYPASS_SETPOINT - 1, 5)).toBeCloseTo(1 - 0.145, 2)
+  })
+
   it("leaves nothing of the switch once the setpoint is changed", () => {
     const bypass = fromManual(50, 40)
     bypass.setSetpoint(40)

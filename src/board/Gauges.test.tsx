@@ -134,12 +134,12 @@ describe("gauges", () => {
     // Each decade takes the same length
     expect(at(1e-2) - at(1e-3)).toBeCloseTo(at(10) - at(1))
     expect(at(100)).toBeLessThan(100)
-    expect(screen.getByLabelText("Intermediate range").textContent).toBe("100 %")
+    expect(screen.getByLabelText("Intermediate range").textContent).toBe("1.0e-3 A")
   })
 
   it.each([
-    [8e-7, "0 %"],
-    [0.000078, "0.000078 %"],
+    [8e-7, "0 A"],
+    [0.0004, "4.0e-9 A"],
   ])("writes a power of %s as %s on the intermediate range only", (power, text) => {
     show("#reactor", { power })
     expect(screen.getByLabelText("Intermediate range").textContent).toBe(text)

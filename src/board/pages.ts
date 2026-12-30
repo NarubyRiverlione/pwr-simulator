@@ -10,6 +10,7 @@ export const PAGES = [
   "primary",
   "steam-generation",
   "secondary",
+  "turbine",
 ] as const
 
 export type Page = (typeof PAGES)[number]
@@ -21,6 +22,7 @@ export const PAGE_NAMES: Readonly<Record<Page, string>> = {
   primary: "Primary loop",
   "steam-generation": "Steam generation",
   secondary: "Secondary loop",
+  turbine: "Turbine",
 }
 
 const PAGE_STEPS: Readonly<Record<string, number>> = {
@@ -60,12 +62,14 @@ function subscribe(changed: () => void) {
 const isTyped = ({ target }: KeyboardEvent) =>
   target instanceof HTMLInputElement && target.type !== "checkbox"
 
+// A prevented key has been used already, such as an arrow on a focused knob
+const isForElsewhere = (event: KeyboardEvent) => event.defaultPrevented || isModified(event) || isTyped(event)
+
 // The page from the address; arrow keys and Page Up/Down move between pages, a digit opens its page, Esc the primary overview
 export function usePage(): Page {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // A prevented key has been used already, such as Escape on an open menu
-      if (event.defaultPrevented || isModified(event) || isTyped(event)) return
+      if (isForElsewhere(event)) return
       const step = PAGE_STEPS[event.key]
       const numbered = pageOfDigit(event)
       if (step !== undefined) {

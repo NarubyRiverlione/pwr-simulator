@@ -7,6 +7,7 @@ export const VALVE_ALARM = "pressurizer-valve-open"
 
 export const ALARMS = [
   { id: "scram", name: "Scram" },
+  { id: "turbine-trip", name: "Turbine trip" },
   { id: "short-period", name: "Short period, withdrawal blocked" },
   { id: "coolant-cold", name: "Coolant cold, withdrawal blocked" },
   { id: "margin-low", name: "Margin to boiling low" },
@@ -32,6 +33,9 @@ export const ALARMS = [
   { id: "power-high", name: "Power high" },
   { id: "count-rate-rising", name: "Neutron level rising while shut down" },
   { id: "cold-margin-low", name: "Cold shutdown margin low" },
+  { id: "lube-oil-low", name: "Lube oil pressure low" },
+  { id: "turning-gear-tripped", name: "Turning gear tripped" },
+  { id: "gland-seal-lost", name: "Gland seal lost" },
 ] as const
 
 export type AlarmId = (typeof ALARMS)[number]["id"]

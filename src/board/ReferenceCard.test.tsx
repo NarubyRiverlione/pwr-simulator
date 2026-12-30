@@ -11,9 +11,12 @@ import { SCRAMS } from "../engine/protection/scrams.ts"
 import type { Scram } from "../engine/protection/scrams.ts"
 import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
+import { loadOnBoard } from "./loadOnBoard.ts"
+import { formatIntermediateRange } from "./format.ts"
 
 const snapshot = createEngine().snapshot()
 const send = vi.fn()
+let show: (next: typeof snapshot) => void
 
 const STARTUP = "Reference card: startup rate"
 const BORON = "Reference card: boron dosing"
@@ -61,7 +64,11 @@ const armedAbove = ({ limit }: Scram) => {
 
 const limitText = ({ limit }: Scram) => {
   const { gauge, side, at, inclusive }: Limit & { inclusive?: boolean } = LIMITS[limit]
-  const value = `${figure(at)} ${UNITS[gauge]}`
+  // The intermediate range setpoint is in amps, with the power beside it
+  const value =
+    gauge === "intermediateRange"
+      ? `${formatIntermediateRange(at)} (${figure(at)} % power)`
+      : `${figure(at)} ${UNITS[gauge]}`
   return inclusive && side === "above" ? `${value} or more` : `${side} ${value}`
 }
 
@@ -81,7 +88,8 @@ const blockText = ({ limit, blockAbovePower: power }: Scram) => {
     .map((n) => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(Number(n)))
     .join("")
   const counts = LIMITS[limit].gauge === "countRate" ? ` (${figure(countRateAt(power))} counts/s)` : ""
-  return `above ${digit} × 10⁻${superscript} % power${counts}`
+  // Below the power range it is read on the intermediate range
+  return `above ${formatIntermediateRange(power)}, ${digit} × 10⁻${superscript} % power${counts}`
 }
 
 const tableRows = (name: string, table: number) =>
@@ -103,7 +111,8 @@ describe("Reference cards", () => {
   beforeEach(() => {
     window.location.hash = "#reactor"
     send.mockClear()
-    render(<Board snapshot={snapshot} send={send} />)
+    const view = render(<Board snapshot={snapshot} send={send} />)
+    show = (next) => view.rerender(<Board snapshot={next} send={send} />)
   })
   afterEach(cleanup)
 
@@ -159,7 +168,7 @@ describe("Reference cards", () => {
       "1 decade/minabout 26 sabout +175 pcmcommon hard limit",
       "aim for about +50 to +100 pcm",
       "below 30 s blocks rod withdrawal and below 15 s scrams",
-      "above 1 × 10⁻⁴ % power (10 000 counts/s). It scrams at 100 000 counts/s",
+      "above 1.0e-9 A on the intermediate range, 1 × 10⁻⁴ % power (10 000 counts/s). It scrams at 100 000 counts/s",
     ])
       expect(text).toContain(figure)
   })
@@ -259,10 +268,11 @@ describe("Reference cards", () => {
     },
   )
 
-  it("draws the bypass card over the turbine placeholders, with its button on the room on the bypass", () => {
+  it("draws the bypass card under the steam relief valve, with its button on the room on the bypass", () => {
     goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
-    expect(screen.getByRole("region", { name: "Turbine speed" }).lastElementChild).toBe(card(BYPASS))
+    const room = screen.getByRole("region", { name: "Steam relief valve" }).nextElementSibling
+    expect(room?.firstElementChild).toBe(card(BYPASS))
     expect(button(BYPASS).closest("section")?.getAttribute("aria-label")).toBe("Room on the bypass")
     fireEvent.click(button("Close reference card"))
     expect(card(BYPASS)).toBeNull()
@@ -292,15 +302,13 @@ describe("Reference cards", () => {
   it("keeps the bypass card open when a preset is loaded", () => {
     goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
+    loadOnBoard(show, snapshot, "10 % power")
     expect(card(BYPASS)).not.toBeNull()
   })
 
   it("stays open when a preset is loaded", () => {
     fireEvent.click(button(BORON))
-    fireEvent.click(button("Preset: Cold shutdown ▾"))
-    fireEvent.click(screen.getByRole("button", { name: "10 % power" }))
+    loadOnBoard(show, snapshot, "10 % power")
     expect(card(BORON)).not.toBeNull()
   })
 })

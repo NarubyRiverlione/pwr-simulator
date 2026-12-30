@@ -1,6 +1,6 @@
 /**
  * The primary loop as the engine uses it: the pumps, residual heat removal and pressure control the operator switches,
- * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the condenser behind the bypass, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the trips of the feed pumps, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
+ * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the main steam isolation valves, the turbine behind them, the condenser behind the bypass and the turbine, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the trips of the feed pumps, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
  * accepted.
  */
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
@@ -27,6 +27,8 @@ import type { FeedPumpsReadout } from "./feedPumps.ts"
 import { createFeedwaterValve, FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 import type { FeedwaterValveMode, FeedwaterValveReadout } from "./feedwaterValve.ts"
 import { createHotwell, TANK_TEMPERATURE, WATER_HEAT } from "./hotwell.ts"
+import { createIsolationValves } from "./isolationValves.ts"
+import type { IsolationValvesReadout } from "./isolationValves.ts"
 import type { HotwellReadout, HotwellValve, ValveSwitch } from "./hotwell.ts"
 import { createLevelControl } from "./levelControl.ts"
 import {
@@ -63,6 +65,8 @@ import type {
   CondenserPressureZone,
   SteamGeneratorZone,
 } from "./protection/limits.ts"
+import { NO_TURBINE_STEAM } from "./speedControl.ts"
+import type { TurbineInlet, TurbineSteam } from "./speedControl.ts"
 import { createSteamValves } from "./steamValves.ts"
 import type { SteamReliefMode, SteamValvesReadout } from "./steamValves.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "./rhr.ts"
@@ -87,6 +91,7 @@ export type PrimaryReadout = Pick<
   FeedwaterValveReadout &
   StartUpFeedReadout &
   SteamValvesReadout &
+  IsolationValvesReadout &
   Pick<PlantState, "pressureControl"> & {
     // MW at the last step: the deaerator and the high pressure heater together
     readonly feedwaterHeating: number
@@ -114,7 +119,7 @@ export type PrimaryReadout = Pick<
   }
 
 // MJ of the secondary side since the preset was loaded. In: from the primary loop, from the feedwater heating, with
-// the makeup water and with the water of the start-up feed pump. Out: to the cooling water, with the reject water, with the steam to the atmosphere and, not taken,
+// the makeup water and with the water of the start-up feed pump. Out: as work to the shaft of the turbine, to the cooling water, with the reject water, with the steam to the atmosphere and, not taken,
 // with the steam that reaches a condenser without cooling water, while the bypass shuts. Stored: in the steam
 // generators, the hotwell and the deaerator
 export type SecondaryEnergy = {
@@ -122,6 +127,7 @@ export type SecondaryEnergy = {
   readonly feedwaterHeating: number
   readonly makeup: number
   readonly startUpFeed: number
+  readonly turbine: number
   readonly coolingWater: number
   readonly reject: number
   readonly atmosphere: number
@@ -134,6 +140,7 @@ const NO_SECONDARY_ENERGY: SecondaryEnergy = {
   feedwaterHeating: 0,
   makeup: 0,
   startUpFeed: 0,
+  turbine: 0,
   coolingWater: 0,
   reject: 0,
   atmosphere: 0,
@@ -182,15 +189,26 @@ function isPump(pump: number): boolean {
   return Number.isInteger(pump) && pump >= 0 && pump < PUMP_COUNT
 }
 
+// MW the core gives at rest. After a scram the decay heat is all it gives; else the preset has been at the level that
+// left its decay heat
+const coreAtRest = (start: PlantState) => {
+  return (start.history ? start.decayHeat / 100 : longRunLevel(start.decayHeat / 100)) * FULL_POWER_MW
+}
+
+// kg/s the path that runs gives at rest: the small pump all that is wanted, else the valve where a feed pump runs
+const feedAtRest = (start: PlantState, wanted: number) => {
+  if (start.startUpFeedSwitch === "on") return { bySmallPump: wanted, byValve: 0 }
+  const byValve = start.feedPumps.includes(true) ? Math.min(wanted, FULL_LOAD_STEAM) : 0
+  return { bySmallPump: 0, byValve }
+}
+
 export function createPrimaryLoop(start: PlantState, record?: (text: string) => void) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
   let residualHeatRemoval = start.residualHeatRemoval
   const smallPumpFeeds = start.startUpFeedSwitch === "on"
   // At rest the steam generator is as warm as the coolant, or held at the bypass setpoint with the heat arriving
-  // After a scram the decay heat is all the core gives; else the preset has been at the level that left its decay heat
-  const fromCore =
-    (start.history ? start.decayHeat / 100 : longRunLevel(start.decayHeat / 100)) * FULL_POWER_MW
+  const fromCore = coreAtRest(start)
   const held = atPressure(BYPASS_SETPOINT)
   const boiling = Math.min(start.coolantAverage, held.temperature)
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
@@ -205,13 +223,19 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   const needed = wanted / BYPASS_RATED_FLOW
   const bypass = createBypass(boiling < start.coolantAverage ? needed : 0, record)
   bypass.sense(start.coolantAverage)
-  const leaving = bypassFlow(bypass.opening(), atTemperature(boiling).pressure)
+  const isolationValves = createIsolationValves(start.isolationValves, record)
+  // kg/s through the bypass: the isolation valves before it pass their part
+  const bypassSteam = (pressure: number) => isolationValves.opening() * bypassFlow(bypass.opening(), pressure)
+  const leaving = bypassSteam(atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, leaving, smallPumpFeeds)
-  // The bypass valve takes no heat out of the steam
-  const toCondenser = (pressure: number) => ({
-    flow: bypassFlow(bypass.opening(), pressure),
-    enthalpy: atPressure(pressure).steamEnthalpy,
-  })
+  // The bypass valve takes no heat out of the steam; the turbine takes its work out of it, and the two mix
+  const toCondenser = (pressure: number, drawn: TurbineSteam = NO_TURBINE_STEAM) => {
+    const bypassed = bypassSteam(pressure)
+    const { steamEnthalpy } = atPressure(pressure)
+    if (drawn.flow === 0) return { flow: bypassed, enthalpy: steamEnthalpy }
+    const flow = bypassed + drawn.flow
+    return { flow, enthalpy: steamEnthalpy - (drawn.flow * drawn.drop) / flow }
+  }
   const condenser = createCondenser(start.coolingWaterPumps, toCondenser(atTemperature(boiling).pressure), {
     switches: start.vacuumSwitches,
     record,
@@ -229,8 +253,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   // At rest the path that runs gives the steam that the heat arriving makes, off the steps of its knob, so that the flows
   // are in balance. That is what leaves, but at full load, where the bypass alone cannot take it: there the valve gives the
   // steam of full load, which is what the condensate pumps of that preset pass
-  const bySmallPump = smallPumpFeeds ? wanted : 0
-  const byValve = !smallPumpFeeds && start.feedPumps.includes(true) ? Math.min(wanted, FULL_LOAD_STEAM) : 0
+  const { bySmallPump, byValve } = feedAtRest(start, wanted)
   const startUpFeedPump = createStartUpFeedPump(start.startUpFeedSwitch, record, bySmallPump)
   const feedwaterValve = createFeedwaterValve((byValve / FEEDWATER_VALVE_FLOW) * 100, record)
   let startUpFeedFlow = bySmallPump
@@ -285,6 +308,21 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     return reason
   }
 
+  const stopMainFeed = () => {
+    for (const pump of feedPumps.readout().feedPumps.keys()) feedPumps.switchPump(pump, false)
+    feedwaterValve.shut()
+  }
+
+  // kg/s level control can have of the valve in automatic, with these kg/s the deaerator has
+  const automaticValveRoom = (fed: number) =>
+    feedwaterValve.mode() === "automatic" ? Math.min(FEEDWATER_VALVE_FLOW, feedPumps.capacity(), fed) : 0
+
+  // kg/s level control can have of the start-up feed pump in automatic
+  const automaticPumpRoom = (dt: number) =>
+    startUpFeedPump.mode() === "automatic" && startUpFeedPump.running()
+      ? Math.min(START_UP_FEED_MOST, hotwell.stock(dt))
+      : 0
+
   // Stops what a trip stops, a tripped feed pump until the operator starts it, and starts the pump that stands by
   const protectFeedwater = () => {
     const feeding = feedPumps.capacity() > 0
@@ -292,10 +330,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       { steamGenerator: steamGenerator.level(), deaerator: deaerator.level() },
       { feed: feeding, startUp: startUpFeedPump.running() },
     )
-    if (came.high || came.low) {
-      for (const pump of feedPumps.readout().feedPumps.keys()) feedPumps.switchPump(pump, false)
-      feedwaterValve.shut()
-    }
+    if (came.high || came.low) stopMainFeed()
     if (came.high) startUpFeedPump.trip()
     const automatic = startUpFeedPump.watch({
       levelLow: beyond("levelLowScram", steamGenerator.level()),
@@ -319,7 +354,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     const arriving =
       steamGeneratorConductance(loop.flow) * (coolantAverage(loop) - steamGenerator.temperature())
     const steamGeneratorHeat = (arriving / FULL_POWER_MW) * 100
-    const bypassLimit = (takes / 1000 / FULL_POWER_MW) * 100
+    // Nothing unless the isolation valves are fully open: while they travel there is no limit to warn of
+    const bypassLimit = isolationValves.opening() === 1 ? (takes / 1000 / FULL_POWER_MW) * 100 : 0
     return {
       bypassOpening: bypass.opening() * 100,
       bypassMode: bypass.mode(),
@@ -337,8 +373,14 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   }
 
   return {
-    // Takes the MW the core produces
-    step: (dt: number, core: number) => {
+    // Takes the MW the core produces, whether the turbine glands are sealed against air, and what the turbine draws of
+    // the steam at its valve
+    step: (
+      dt: number,
+      core: number,
+      sealed = true,
+      turbine: (inlet: TurbineInlet) => TurbineSteam = () => NO_TURBINE_STEAM,
+    ) => {
       const pressure = pressurizer.pressure()
       const coolant = coolantAverage(loop)
       const pumpHeat = running() * PUMP_HEAT_MW
@@ -354,13 +396,20 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       loop = state
       const inSteam = steamGenerator.pressure()
       bypass.sense(coolantAverage(loop))
-      bypass.step(inSteam, dt)
-      condenser.step(toCondenser(inSteam), dt, hotwell.temperature())
+      isolationValves.step(dt)
+      // With the isolation valves switched shut the bypass keeps its opening
+      bypass.step(inSteam, dt, !isolationValves.switchedOpen())
+      const drawn = turbine({
+        pressure: inSteam,
+        condenserPressure: condenser.pressure(),
+        isolation: isolationValves.opening(),
+      })
+      condenser.step(toCondenser(inSteam, drawn), dt, hotwell.temperature(), sealed)
       senseCondenser()
-      // The bypass steam goes into the hotwell, that of the relief and safety valves is lost
-      const bypassed = bypassFlow(bypass.opening(), inSteam)
+      // The steam of the bypass and the turbine goes into the hotwell, that of the relief and safety valves is lost
+      const dumped = bypassSteam(inSteam) + drawn.flow
       const released = steamValves.step(inSteam)
-      const condensed = bypassed * dt
+      const condensed = dumped * dt
       // The condensate pumps pass what the hotwell holds, the deaerator valve first and reject with the rest. The
       // feed pumps draw on the deaerator, and the start-up feed pump on the storage tank
       const capacity = condensatePumps.capacity()
@@ -371,19 +420,13 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const fed = deaerator.available(source, dt)
       const byHandBeside = startUpFeedPump.mode() === "manual" ? held : 0
       const least = byHandBeside + (feedwaterValve.mode() === "manual" ? mainFlow(fed) : 0)
-      const valveRoom =
-        feedwaterValve.mode() === "automatic" ? Math.min(FEEDWATER_VALVE_FLOW, feedPumps.capacity(), fed) : 0
-      const pumpRoom =
-        startUpFeedPump.mode() === "automatic" && startUpFeedPump.running()
-          ? Math.min(START_UP_FEED_MOST, hotwell.stock(dt))
-          : 0
       const asked = levelControl.step(
         {
-          steam: bypassed + released,
+          steam: dumped + released,
           level: steamGenerator.level(),
           programmed: steamGenerator.programmed(),
           least,
-          most: least + valveRoom + pumpRoom,
+          most: least + automaticValveRoom(fed) + automaticPumpRoom(dt),
         },
         dt,
       )
@@ -391,12 +434,12 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const main = mainFlow(fed)
       startUpFeedPump.step(asked - main)
       const beside = Math.min(startUpFeedPump.demand(), hotwell.stock(dt))
-      heater.step(bypassed + released, dt)
+      heater.step(dumped + released, dt)
       feedTemperature = heater.outlet(deaerator.temperature())
       const enthalpy = tabledFeedwaterEnthalpy(feedTemperature)
       const steamed = steamGenerator.step(
         heat.steamGenerator,
-        bypassed + released,
+        dumped + released,
         dt,
         { flow: main, enthalpy },
         { flow: beside, enthalpy: startUpEnthalpy },
@@ -428,6 +471,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         feedwaterHeating: secondary.feedwaterHeating + heating * dt,
         makeup: secondary.makeup + carried.makeup,
         startUpFeed: secondary.startUpFeed + carried.startUpFeed,
+        turbine: secondary.turbine + (drawn.flow * drawn.drop * dt) / 1000,
         coolingWater: secondary.coolingWater + condensing.coolingWater * dt,
         reject: secondary.reject + carried.reject,
         atmosphere: secondary.atmosphere + (released * dt * atPressure(inSteam).steamEnthalpy) / 1000,
@@ -471,6 +515,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       return reason
     },
     coolingWaterPumpRunning: condenser.running,
+    cooled: condenser.cooled,
     switchCondensatePump: condensatePumps.switchPump,
     condensatePumpRunning: condensatePumps.running,
     switchFeedPump: (pump: number, on: boolean): string | null => {
@@ -527,6 +572,10 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     switchSteamReliefMode: (mode: SteamReliefMode) => steamValves.setMode(mode, steamGenerator.pressure()),
     setSteamReliefOpening: steamValves.setOpening,
     releaseSteamReliefKnob: steamValves.release,
+    switchIsolationValves: isolationValves.switch,
+    isolationValvesSwitchedOpen: isolationValves.switchedOpen,
+    // bar behind the isolation valves, for the gland steam: none with them fully shut
+    steamPressureBehindIsolation: () => (isolationValves.opening() > 0 ? steamGenerator.pressure() : 0),
     // Why the bypass is shut off, for the status
     bypassBlocks: (): string[] => {
       const cause = bypass.condenserCause()
@@ -576,6 +625,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
         feedPumpsTripped: feedTrips.warning(),
         ...feedwaterValve.readout(),
         ...steamValves.readout(),
+        ...isolationValves.readout(),
         feedwaterHeating: heating,
         feedwaterTemperature: feedTemperature,
         secondaryEnergy: secondary,

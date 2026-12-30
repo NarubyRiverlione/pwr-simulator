@@ -22,6 +22,26 @@ import { useWideScreen } from "./useWideScreen.ts"
 
 type Props = CardState & { snapshot: Snapshot; send: (command: Command) => void; plot: PlotState }
 
+type CoreProps = CardState & { snapshot: Snapshot; plot: PlotState; moving: Snapshot["moving"] }
+
+// The core display, or the 1/M plot in its place
+function CorePlate({ snapshot, plot, moving, openCard, showCard }: CoreProps) {
+  return (
+    <div className="plate core-plate">
+      <h2>{plot.shown ? "1/M plot" : "Core display"}</h2>
+      {plot.shown && <ReferenceCard card="inverse-m" openCard={openCard} showCard={showCard} />}
+      <button type="button" className="game swap" onClick={() => plot.show(!plot.shown)}>
+        {plot.shown ? "Show core" : "Show plot"}
+      </button>
+      {/* The plot lies over the hidden core display, so that the plate keeps its size */}
+      <div className={plot.shown ? "core-slot plotting" : "core-slot"}>
+        <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
+        {plot.shown && <PlotView {...snapshot} plot={plot} />}
+      </div>
+    </div>
+  )
+}
+
 export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props) {
   // A paused plant moves nothing
   const moving = snapshot.speed === 0 ? [] : snapshot.moving
@@ -33,23 +53,16 @@ export function ReactorPanel({ snapshot, send, openCard, showCard, plot }: Props
     <div className={wide ? "reactor-columns wide" : "reactor-columns"}>
       <div className="side-column left">
         <Protections {...snapshot} send={send} openCard={openCard} showCard={showCard} />
-        {!wide && boron}
-        {!wide && coolant}
+        {!wide && (
+          <>
+            {boron}
+            {coolant}
+          </>
+        )}
       </div>
       <div className="middle-column">
         <NeutronReadings {...snapshot} openCard={openCard} showCard={showCard} />
-        <div className="plate core-plate">
-          <h2>{plot.shown ? "1/M plot" : "Core display"}</h2>
-          {plot.shown && <ReferenceCard card="inverse-m" openCard={openCard} showCard={showCard} />}
-          <button type="button" className="game swap" onClick={() => plot.show(!plot.shown)}>
-            {plot.shown ? "Show core" : "Show plot"}
-          </button>
-          {/* The plot lies over the hidden core display, so that the plate keeps its size */}
-          <div className={plot.shown ? "core-slot plotting" : "core-slot"}>
-            <CoreDisplay rods={snapshot.rods} moving={moving} movingOut={snapshot.movingOut} />
-            {plot.shown && <PlotView {...snapshot} plot={plot} />}
-          </div>
-        </div>
+        <CorePlate snapshot={snapshot} plot={plot} moving={moving} openCard={openCard} showCard={showCard} />
         {!wide && history}
       </div>
       {wide && (

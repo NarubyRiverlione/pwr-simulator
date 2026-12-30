@@ -38,8 +38,6 @@ describe("golden: cool down with the override", () => {
     expect(final.alarms).toEqual([
       { id: "pressure-low", state: "new" },
       { id: "bypass-near-limit", state: "cleared" },
-      // Taken into service with all four pumps running
-      { id: "rhr-on", state: "new" },
     ])
     expect(
       final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram").map(({ text }) => text),
@@ -49,7 +47,6 @@ describe("golden: cool down with the override", () => {
       "Alarm: Bypass near its limit",
       // No "Bypass at its limit", though each setpoint step leaves the pressure above the setpoint: the quarter is no limit
       // to warn of
-      "Alarm: RHR on, no heat-up",
     ])
 
     const file = new URL("cool-down.json", import.meta.url)

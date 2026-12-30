@@ -50,7 +50,15 @@ const LAMPS = {
     "Residual heat removal",
     ...STEAM_GENERATORS,
   ],
-  [SECONDARY]: ["Steam generators", "Bypass valve", "Condenser", "Hotwell", "Deaerator", "Feed pumps"],
+  [SECONDARY]: [
+    "Steam generators",
+    "Bypass valve",
+    "Turbine",
+    "Condenser",
+    "Hotwell",
+    "Deaerator",
+    "Feed pumps",
+  ],
 }
 
 const show = (page: string, overrides: Partial<Snapshot> = {}) => {
@@ -148,20 +156,69 @@ describe("secondary overview", () => {
       expect(value(name)).toBe(text)
   })
 
+  it("reads the turbine speed", () => {
+    show(SECONDARY, { rotorSpeed: 5 })
+    expect(value("Turbine speed")).toBe("Turbine speed5 rpm")
+  })
+
+  it.each(["Separator and reheater", "Generator", "Grid"])(
+    "greys out the part %s, not installed yet",
+    (name) => {
+      show(SECONDARY)
+      const part = screen.getByRole("group", { name })
+      expect(part.classList).toContain("absent")
+      expect(within(part).getByText("Not installed yet")).toBeTruthy()
+      expect(screen.queryByRole("link", { name })).toBeNull()
+    },
+  )
+
   it.each([
-    "Isolation valve",
-    "Turbine valve",
-    "High pressure turbine",
-    "Separator and reheater",
-    "Low pressure turbine",
-    "Generator",
-    "Grid",
-  ])("greys out the part %s, not installed yet", (name) => {
+    ["shut", 0],
+    ["open", 40],
+    ["open", 100],
+  ])("shows the isolation valve %s at %i %, and opens steam generation from it", (state, opening) => {
+    show(SECONDARY, { isolationValveOpening: opening })
+    const link = screen.getByRole("link", { name: `Isolation valve: ${state}` })
+    expect(link.getAttribute("href")).toBe("#steam-generation")
+    expect(link.querySelector(".valve")?.classList.contains("open")).toBe(state === "open")
+    expect(link.textContent).toBe("Isolation valve")
+  })
+
+  it.each([
+    ["shut", 0, "0.0 %"],
+    ["open", 1.08, "1.1 %"],
+    ["open", 100, "100.0 %"],
+  ])("shows the turbine valve %s at %f %, and opens the turbine page from it", (state, opening, reads) => {
+    show(SECONDARY, { turbineValveOpening: opening })
+    const link = screen.getByRole("link", { name: `Turbine valve: ${state}` })
+    expect(link.getAttribute("href")).toBe("#turbine")
+    expect(link.querySelector(".valve")?.classList.contains("open")).toBe(state === "open")
+    expect(value("Turbine valve")).toBe(`Turbine valve${reads}`)
+  })
+
+  it.each([
+    [true, "Tripped"],
+    [false, "Reset"],
+  ])("shows the turbine trip on its lamp, tripped %s", (turbineTripped, reads) => {
+    show(SECONDARY, { turbineTripped })
+    const lamp = screen.getByRole("status", { name: "Turbine trip lamp" })
+    expect(lamp.textContent).toBe(`Turbine trip${reads}`)
+    expect(lamp.classList.contains("lit")).toBe(turbineTripped)
+  })
+
+  it.each(["High pressure turbine", "Low pressure turbine"])("opens the turbine page from the %s", (name) => {
     show(SECONDARY)
-    const part = screen.getByRole("group", { name })
-    expect(part.classList).toContain("absent")
-    expect(within(part).getByText("Not installed yet")).toBeTruthy()
-    expect(screen.queryByRole("link", { name })).toBeNull()
+    const link = screen.getByRole("link", { name })
+    expect(link.getAttribute("href")).toBe("#turbine")
+    expect(link.textContent).not.toContain("Not installed yet")
+  })
+
+  it.each([
+    ["off", []],
+    ["new", [{ id: "lube-oil-low", state: "new" }]],
+  ] as const)("shows the turbine warnings on one lamp: %s", (state, alarms) => {
+    show(SECONDARY, { alarms })
+    expect(screen.getByRole("img", { name: `Turbine alarm: ${state}` })).toBeTruthy()
   })
 
   it("has the feed pumps, the start-up feed pump and the feedwater valve with its flow and opening", () => {

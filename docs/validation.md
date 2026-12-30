@@ -8,11 +8,249 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018, those of #170 in ADR 0021, those of #173 and Q181.2 in ADR 0022, and Q181.1 is [#188](https://github.com/NarubyRiverlione/pwr-simulator/issues/188). Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
+- **Q157.1** The ticket calls 1e-10 A the block point of the source range (P-6). In the engine it is 1 × 10⁻⁴ % power (A), which is 1.0e-9 A, and the board gives that. Keep it, or a ticket to move the block point?
+- **Q157.2** The gauge of the intermediate range has no numbers on its scale, so it looks the same as before. Good enough, or marks in amps?
+- **Q123.1** Both lines of residual heat removal go to the reactor. In a real plant it draws from the hot leg. Keep it simple, or draw it from the hot leg? Proposal: keep, as on the primary overview.
+- **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
+- **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
+- **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
+- **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
+- **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
+- **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
+- **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 7 says it is expected.
+- **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
+- **Q165.3** After chapter 7 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
+- **Q174.1** Feed heating (M3.4): one low pressure heater, the deaerator and one high pressure heater on extraction steam, drains to the deaerator, no drain pumps? Proposal: yes.
+- **Q174.2** The reheater as one switch, with a rise of 10 minutes? Proposal: yes. A real one takes an hour.
+- **Q174.3** The deaerator heating at low load stays from outside, up to 105 °C? Proposal: yes. The alternative, main steam, moves that step later in the heat-up.
+- **Q174.4** One TEMPERATURE mode of the bypass, chosen by the operator, that opens by itself and needs no arming? Proposal: yes.
+- **Q174.5** The limit of the bypass on low steam generator level, which ADR 0012 puts in M3.4? Proposal: move it to "Nice to have", as it changes nothing that shows.
+- **Q174.6** A scram on steam flow above feedwater flow by 756 kg/s with the level below 25.5 %, without knowing whether Sizewell B has it? Proposal: yes.
+- **Q174.7** The start-up feed pump from 30 to 60 kg/s (A)? Proposal: yes. 30 is enough after a scram from full power, but the level is then off the scale for 2 hours.
+- **Q174.8** "A large load drop" in "Done when" is a step from 100 to 50 %? Proposal: yes, the design value of a real plant.
+- **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
+- **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
+- **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
+- **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
+- **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
+- **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
 
 ## To check per ticket
+
+### #182 Prototype: the page "Generator"
+
+- Nothing left to check: the layout is chosen, and ADR 0022 has it. #183 to #185 build it.
+
+Good to know:
+
+- The prototype is on the local branch `prototype/generator` (`?variant=A` to `D`, D is the choice, with `&state=open`, `load` or `warning`).
+- With the reference temperature added, "Reactor" at 1280 × 720 scrolls 128 px instead of 105. "Primary loop" stays at 14 px.
+- The board has no row of page buttons, so until #187 links the overview to it, the page "Generator" opens with key 8 only.
+
+### #181 Procedure, overview and golden runs for the turbine run-up
+
+- Chapter 6 "Turbine run-up" of the procedure, followed on the board from "10 % power", with the overspeed test. The cool down is chapter 7 now.
+- The lamp "Turbine trip" on the secondary overview, under the turbine speed.
+- The Start of the cool down: after a run-up, TRIP first and wait about 80 minutes for the turning gear.
+- The short part "Turbine" in chapter 3 of the plant guide. The full manual is #152.
+
+Good to know:
+
+- Two new golden runs, `run-up` and `turbine-trip`, and the edge run `run-up-without-power`. No existing recorded run changed.
+- At 10 % power the bypass goes from 20.8 to 18.0 % when the turbine is at 3000 rpm; the steam flow of the plant stays 158 kg/s.
+- From hot standby without reactor power the turbine holds 3000 rpm for the 30 minutes of the run, while the coolant falls to 270.5 °C and the steam pressure to 55 bar.
+
+### #180 Coast-down: standby and shaft oil pump, jacking oil
+
+- The page "Turbine" at 1920 and 1280 px: the plate "Lube oil pump" is a quarter wider than the other four, for its three buttons.
+- A coast-down on STANDBY from 3000 rpm: the lube oil pump starts 77 s after the trip, the jacking oil pump after 34 minutes, and the turning gear engages after 81. No warning comes.
+- Two assumed values: the jacking oil pump needs 0.3 bar of lube oil, and it starts again at 595 rpm, 5 below where it stops.
+- Step 6 of the heat-up in the procedure now waits for the lube oil pressure before the jacking oil pump.
+
+Good to know:
+
+- To put a lube oil pump that started from standby back on standby, press OFF or ON first and then STANDBY. Below 2700 rpm it starts again within 3 s.
+- With the lube oil pump OFF the switch of the jacking oil pump goes OFF too, so it has to be switched on again afterwards.
+- With the lube oil pump off at low speed, jacking oil and turning gear now stop after 7.3 s instead of about 1 s, as they need the pressure and no longer the pump.
+
+### #179 Turbine trips, the red alarm and the overspeed test
+
+- The plate "Turbine trip": the first cause reads NOT RESET at the start, NONE after RESET, BY HAND after TRIP, and otherwise the protection, such as OVERSPEED or NO COOLING WATER PUMP.
+- The red tile "Turbine trip", second in the row, at 1280 px. Not after a trip by hand.
+- The overspeed test: from 3000 rpm it trips after a minute, at 3300 rpm.
+
+Good to know:
+
+- The isolation valves count as shut from the moment their switch is at SHUT, so the turbine trips before the steam fades. ADR 0021 says so.
+- With the seals lost at 3000 rpm and 10 % power it takes 43 minutes until the turbine trips on condenser pressure. The relief valves take the steam from about 18 minutes.
+- Highest steam pressure in the five new edge scenarios: 79.4 bar, below the safety valves.
+- A trip by a protection has one line in the event log, that of the alarm.
+- While paused, a switch that trips the turbine does so at once; the alarm comes with the next step.
+
+### #178 Turbine run-up: reset, speed control, turbine valve and rotor
+
+- The page "Turbine" in layout B during a run-up, at 1920 and 1280 px: from "10 % power" press RESET, then 3000. It takes 10 minutes of plant time.
+- The turbine valve reads 1.0 % at 3000 rpm from 10 % power, and 1.1 % at a lower steam pressure. ADR 0021 says about 1.1 %.
+- The lamp of the turning gear reads "Disengaged" above 5 rpm while its button stays ON, and "Engaged" again when the rotor comes to rest.
+
+Good to know:
+
+- At 10 % power the turbine takes 21.5 kg/s to hold 3000 rpm. The coast-down takes about 81 minutes: 2700 rpm after 1.2 minutes, 600 after 34 and 100 after 71.
+- Two assumed values that the ADR does not have: the speed control makes up a difference in 5 s, and there is no windage up to 5 rpm, so that the run-down from the turning gear stays 30 s.
+- The turning gear still cannot be switched off with gland steam open, also while it is not engaged.
+- The turbine speed is rounded now instead of rounded up, on the secondary overview too. It reads 0 only when the rotor stands still.
+- Until #179 there is no protection: with the isolation valves shut the speed control opens the turbine valve further and further.
+
+### #171 Status LCD: a fourth message pushes the page down
+
+- The header at 1920 and 1280 px with four messages: SCRAM in "Cold shutdown", then turning gear ON. The page does not move.
+- Two columns only from 1850 px wide; the ticket did not give a width. Between 1600 and 1850 px there is now one column with smaller letters.
+- The letters of the LCD are smaller below 1850 px (0.65 rem; it was 0.7 rem below 1600 px), and the first header row has slightly tighter gaps below 1600 px.
+
+Good to know:
+
+- At most four messages can stand at once: the refusal, the joined withdrawal block, the control banks and the bypass.
+- At 1280 px all three withdrawal causes together take two lines, and the last message is then reached by scrolling in the LCD. The longest refusal, of a feed pump with two causes, can wrap too. The refusal stays readable.
+
+### #177 Entropy and the two turbine sections
+
+- Nothing on the board. The computed figures match the published ones: 801, 727 and 641 kJ/kg at 30, 85 and 254 mbar without the separator, and both sections of the published balance.
+
+Good to know:
+
+- The published balance has its inlet steam at 2785 kJ/kg, 2.6 above saturated steam by IF97. The test takes the published figure.
+- The turbine reads saturated steam from a table made from IF97, as the equations themselves would double the time of an engine step. The table is within 0.005 kJ/kg of them.
+
+### #176 Main steam isolation valves
+
+- The "Steam" plate on "Steam generation" at 1920 and 1280 px. At 1280 px the buttons sit under the lamp, and the gaps in the plates "Steam" and "Steam generators" are tighter so that the page does not scroll.
+- The isolation valve on the secondary overview, which opens "Steam generation".
+- Two new steps in the procedure: step 8 of the heat-up and step 6 of the cool down.
+
+Good to know:
+
+- No recorded run changed. Recording anew on the unchanged base rewrites four golden files within tolerance: older drift, left alone.
+- The glands stay sealed during the 5 s of travel, until the valves are fully shut.
+- The deaerator heating and the high pressure heater still work with the valves shut, as ADR 0013 and 0015 have them.
+
+### #175 Prototype: the run-up on the Turbine page
+
+- Nothing left to check: the layout is chosen, and ADR 0021 has it. #178 builds it.
+
+Good to know:
+
+- The prototype is on the local branch `prototype/run-up` (`?variant=A` to `C`, with `&state=tripped`).
+- The row of support systems is narrow at 1280 px, and the longest first cause, "no cooling water pump running", was not tried in the prototype. #178 and #179 check it.
+- The switch of a pump and its lamp have to be told apart from now on: a pump can be switched ON while its motor is stopped (#178, #180).
+
+### #174 Research M3.4: extraction steam and full power
+
+- [The research](research/extraction-steam-and-full-power.md) and the eleven questions Q174.1 to Q174.11 above. An ADR with your answers comes before the tickets; section 14 proposes seven.
+- Two criteria are not ticked, as no source was found: a heat balance of Sizewell B, and whether it scrams on steam flow above feedwater flow. The balance is closed against a generic four-loop plant instead. The paper of Hesketh and Muscroft (1990), named under Gaps, may help.
+
+Good to know:
+
+- The load drops and the lost feed come from a throwaway copy of the engine with a simplified turbine: they are to be run again on the built one.
+- With the bypass in TEMPERATURE mode a turbine trip from part load was not tried. Ticket 3 has to.
+- M3.4 changes what M3.3 builds: 100 % load becomes 1743 kg/s of steam to the turbine instead of 1908, and the electrical output falls.
+- Two of the tickets, the new scram and the larger start-up feed pump, need no turbine and could go first.
+- Manual 19.0 warms the reheaters with auxiliary steam during the heat-up. Neither this research nor the one for M3.2 takes that step.
+
+### #173 Research M3.3: generator and load
+
+- Nothing left to check: the nine questions are answered in [ADR 0022](adr/0022-generator-and-load.md), and #182 to #187 build it.
+
+Good to know:
+
+- Results marked HACK come from a throwaway copy of the engine with a simplified turbine, not from code that will be built.
+- The layout of the new page "Generator" was not tried in a browser: the prototype #182 does that at 1920 and 1280 px.
+- It assumes the recommended answers to the questions of #170, which ADR 0021 has taken over.
+- Nothing in the manual sections it read contradicts the research on M3.2. Section 7.3 was read only in part.
+- The manual asks for at least an hour on turning gear before the turbine rolls; ADR 0020 has no such time.
+
+### #165 Procedure and run from cold with the turbine support systems
+
+- The procedure, chapter 7 "Cool down", followed on the board from "Hot standby": 9 steps, about 7.5 hours of plant time without decay heat.
+- Loading "Hot standby" shows chapter 2, although chapter 7 starts from it too.
+
+Good to know:
+
+- The end state of M3.1 is shown by the golden run `heat-up`, with added expectations instead of a new run: turning gear at 5 rpm, both oil pressures, sealed and under vacuum.
+- Two new golden tests follow chapter 7 as written, one of them two hours after a scram from full power. The residual heat removal then takes about 12 hours instead of 4, and "Bypass near its limit" comes on.
+- No engine change and no recorded run changed.
+- No method has a CRAP score above 6.
+
+### #164 Gland steam and the air leak of open glands
+
+- The page "Turbine": the plate "Gland steam" with its valve and pressure, and the tile "Seal lost" in the warnings.
+- The procedure, chapter 1, now in 10 steps: oil pumps, turning gear, gland steam at 8 bar, and only then the vacuum pumps.
+- From "Hot standby", stop the lube oil pump and wait: the gland steam shuts when the rotor stands, about half a minute later.
+
+Good to know:
+
+- You approved the new recording of `pull-vacuum`: 9 hours instead of 1.5, as the plant has to heat up to 8 bar first. Its time of 50 to 65 minutes counts from the opening of the gland steam.
+- The scripted cooldowns break the vacuum just before the steam generators fall below 8 bar.
+- The plant guide has one changed text, on the vacuum pumps.
+- The air leak now stops at the atmosphere also with a vacuum pump running.
+- No method has a CRAP score above 6.
+
+### #169 Turbine oil pumps and turning gear run up and down
+
+- From "Cold shutdown", start both oil pumps and then the turning gear: do the times feel right? Lube oil 5 s up and 10 s down, jacking oil 3 s both ways, the rotor 10 s up (all A).
+- The turning gear is refused in the first 2 s or so after both pumps start.
+
+Good to know:
+
+- Stopping either oil pump trips the turning gear about 1 s later, and the log always names the jacking oil, which is lost first. "Lube oil low" lights about 3 s after the lube oil pump stops.
+- The condensate and feed pumps still start and stop at once, as ADR 0015 has it.
+- No recorded run changed. No method has a CRAP score above 6.
+
+### #163 Turning gear
+
+- The page "Turbine": the turbine speed, the switch of the turning gear, and the limit of 60 bar on the scale of the jacking oil pressure.
+- The secondary overview: the turbine speed under the low pressure turbine.
+- From "Hot standby", stop the lube oil pump: the jacking oil pump and the turning gear stop with it, "Lube oil low" and "Gear tripped" light, and the first goes out when the rotor stands.
+
+Good to know:
+
+- The rotor runs down from 5 rpm in 30 s (A). You decided on 30 December 2026 to keep this; it is in [ADR 0020](adr/0020-turbine-support-systems.md).
+- The speed is rounded up, so 0 rpm means that the rotor stands.
+- "Turning gear tripped" stays on until the gear is switched on again.
+- No recorded run changed. No method has a CRAP score above 6.
+
+### #162 Lube oil and jacking oil, with the page Turbine
+
+- The page "Turbine" (key 7): the look, the switches, and the scales of the lube oil pressure (0 to 2 bar) and the jacking oil pressure (0 to 150 bar).
+- The secondary overview: the lamp for the "Turbine" warnings, at the top right of the low pressure turbine. Is that a good place?
+- "Steam generation" at 1280 px: the bypass limit card opens under the steam relief valve now.
+
+Good to know:
+
+- No recorded run changed. No method has a CRAP score above 6.
+
+### #161 Turbine page prototype
+
+- Layout A was chosen on 30 December 2026 and is in [ADR 0020](adr/0020-turbine-support-systems.md). So are your answers on the unit of the gland steam pressure and on what the secondary overview shows.
+
+Good to know:
+
+- The prototype is on the owner's local branch `prototype/turbine-page` (`?variant=A` to `C`). It has no interlocks, and its warning tiles stay dark.
+- The fifth row "Turbine" of the warnings panel fits at 1280 px.
+
+### #160 Research M3.1: turbine support systems
+
+- [ADR 0020](adr/0020-turbine-support-systems.md) says what you decided on [the research](research/turbine-support-systems.md).
+- The leak of 1.5 kg/s is chosen for its effect. An EPRI guide suggests less, which would leave about 57 mbar and make gland steam pointless.
+
+Good to know:
+
+- No complete set of values of a 3000 rpm unit was found. Turning gear speed and oil pressures are (A), and the lift oil figure for 3000 rpm was seen only as a search extract.
+- The board layout was not tried in a browser.
+- The trip setpoints for M3.2 are in sections 5.8 and 11.3 of the Westinghouse manual, to be downloaded by hand.
+- Nothing was found on the auxiliary or gland steam of Sizewell B.
 
 ### #141 Xenon decisions and M2.6 tickets
 
@@ -203,6 +441,114 @@ Good to know:
 - The shutdown is at 15 hours on purpose: some hours later the boron is above 615 ppm again, and the trap is gone.
 - This operator dilutes until the reactor is just above critical and does not use the table of the procedure. It ends at about the same boron.
 - No recorded run and no test limit changed. CRAP above 6 (`runScenario` 10, `play` 9, `check` 9) is in `sim/scenario.ts`.
+
+### #70 Rod drive: split driveLever
+
+- On the page "Reactor", pick the rod sequence, a bank and a rod group, and tap, hold and latch the lever. All of it should work as before.
+
+Good to know:
+
+- `driveLever` went from a CRAP score of 10 to 6; what is split off scores 4 and 2.
+- A wrong name for a selection, such as "B3" or "SC1", is now a type error, and still refused at run time.
+- SC, SD and SE are listed by hand in `src/engine/rods/banks.ts` as the banks with a single group. A change of `CLUSTERS` has to follow there.
+- In the tests only types changed. No recorded run changed.
+
+### #137 CRAP scores of 6 or less
+
+- The page "Reactor" at 1920 and 1280 px: change the width past the switch between the two layouts, and show and hide the 1/M plot. The layout tests pass, but nobody looked at it.
+
+Good to know:
+
+- All 17 methods, and what is split off from them, score 6 or less. No method in `src/` scores above 6 now, and none is N/A.
+- Behaviour is the same: no existing test and no recorded run changed. The scenario `heat-up` takes as long as before, about 7.6 s.
+- New is a test for the branch of the bypass controller that had none.
+- The CRAP tool gives N/A for a short arrow function whose expression is on its own line. A `{ return … }` body solves that.
+
+### #113 Warning "RHR on, no heat-up"
+
+- On the board: start the four coolant pumps from cold shutdown with RHR on, and the warning comes on with the fourth. In a cooldown, take RHR into service with the four pumps running: no warning, and the playback speed stays as it is.
+
+Good to know:
+
+- The two accepted edge cases are in ADR 0007, each with a test.
+- The order of the two actions counts also while paused.
+- `cool-down` and `relief-cool-down` no longer expect the warning. No recorded run changed.
+
+### #147 Reference cards too tall at 1280 × 720
+
+- At 1280 × 720: the card "Bypass limit" has its lines closer together and is 12 px wider. Does it still read well?
+- At 1280 × 720: the card "Boron dosing" is 44 px higher than the lower edge of its plate. Does it sit well?
+
+Good to know:
+
+- Both cards are whole in the window with 9 to 12 px left below them, also "Bypass limit" with the relief valve in manual. No text was cut and no font made smaller.
+- The new rules count for every window up to 800 px high, also a wide one. At 1920 × 1080 nothing changed.
+
+### #157 Intermediate range in amps
+
+- The card "Scram and block limits" and the chapters 2 to 5 of the procedure: do the texts in amps read well?
+
+Good to know:
+
+- 100 % power is 1e-3 A (A). Only the board converts; the engine, the scenarios and their reports stay in %.
+- In amps: the readout, the procedure where it reads the intermediate range, and on the cards the scram setpoint (2.5e-4 A) and the source range block point (1.0e-9 A), both with the % beside them.
+- Still in %: reactor power, the blocks above 10 % power and the scrams of the power range.
+- Below 1e-10 A it reads 0 A, a decade below the source range block point.
+
+### #149 Landing page
+
+- The look of the landing page, at 1920 and 1280 px.
+- "Choose" opens at 100 % and 24 hours, picked by the worker. Good defaults?
+- During a session: "Back to main" in the header, then "Back". The event log, the procedure and the 1/M plot are as you left them.
+
+Good to know:
+
+- Under the landing page the board does nothing: no keys and no horn. A rod lever that was latched stops, as when you leave the reactor page.
+- "Start" gives a fresh board: the event log is closed, and the ticks of the procedure and the points of the 1/M plot are gone.
+- The power presets still follow `?xenon=off`, as before.
+
+### #150 Exercises on the landing page
+
+- The texts of the four exercises (`src/exercises.ts`): do they read well, and do they give away too little or too much?
+- Play the exercises on the board: nobody has done that yet.
+
+Good to know:
+
+- "Critical at the peak" can be done. In the edge scenario `critical-at-peak` an operator holds 0.96 to 1.05 % power from half an hour to nine hours after the start, without a scram. It takes 2100 L of boric acid (395 to 461 ppm), while about 1000 pcm of xenon goes away.
+- That run does not cover the shutdown at the end of the exercise. The other three exercises have no run of their own.
+- The warning "Cold shutdown margin low" is on from the start of "Critical at the peak", as its boron is low.
+- An exercise is marked as chosen whenever the fields match it, also when they were set by hand.
+
+### #151 Plant guide in the app
+
+- How the guide looks and reads, at 1920 and 1280 px.
+- The place of the button "Plant guide", to the left of "Start".
+
+Good to know:
+
+- A test compares the figures of the text with the engine. It does not cover the four steam generators, which the engine has as one, or what the text says without a figure, such as "climbs slowly" and "a few percent" of decay heat.
+- The test on "about an hour" for the vacuum is loose: it accepts half an hour to an hour and a half.
+- The app shows headings, paragraphs and bold text. A list, table or link in `docs/plant/guide.md` makes a test fail, until the app can show it.
+
+### #167 "Back to main" and the welcome text
+
+- The welcome text, and the place of "Back to main" in the header.
+
+Good to know:
+
+- The header no longer names the loaded preset. The event log has it.
+
+### #123 Plant diagram
+
+- The diagram on the landing page and at the top of chapter 3 of the guide, at 1920 and 1280 px.
+- At 1280 × 720 with "Choose" open the diagram shrinks, to keep "Start" in view. Its names are then about 11 px high: still easy to read?
+- Click a component on the landing page, then "Back"; and in the guide "Back to the diagram" under a component text.
+
+Good to know:
+
+- The exercises are below the diagram and the choices, so they need scrolling, at 1920 × 1080 too. The layout tests of #150 and #167 were changed for that.
+- The deaerator valve, makeup and reject cannot be clicked, as the guide has no heading for them.
+- A fault of #151 is corrected with it: opened from a session on an overview, the guide had its columns wrong.
 
 ## Not tested yet
 

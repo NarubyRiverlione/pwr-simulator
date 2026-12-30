@@ -46,7 +46,7 @@ describe("steam generation panel", () => {
       ["Steam", "Steam generators"],
       ["Feedwater valve", "Start-up feed pump"],
       ["Bypass valve", "Room on the bypass"],
-      ["Steam relief valve", "Turbine speed", "Turbine valve"],
+      ["Steam relief valve"],
     ])
     expect(text("Heat to steam generators")).toBe("30.4 %")
     expect(text("Bypass limit")).toBe("39.8 %")
@@ -74,6 +74,33 @@ describe("steam generation panel", () => {
       "38.5",
     ])
     expect(scale.querySelector(".mark")?.getAttribute("data-at")).toBe("38.5")
+  })
+
+  it.each([
+    [true, 100, "Isolation valves open", true],
+    [true, 40, "Isolation valves opening", false],
+    [false, 40, "Isolation valves shutting", false],
+    [false, 0, "Isolation valves shut", false],
+  ])("has the isolation valves in the steam plate: switched %s at %i %", (open, percent, words, lit) => {
+    show({ isolationValves: open, isolationValveOpening: percent })
+    const plate = within(screen.getByRole("region", { name: "Steam" }))
+    const lamp = plate.getByRole("status", { name: "Isolation valves lamp" })
+    expect(lamp.textContent).toBe(words)
+    expect(lamp.classList.contains("lit")).toBe(lit)
+    const group = within(plate.getByRole("group", { name: "Isolation valves" }))
+    const pressed = (name: string) => group.getByRole("button", { name }).getAttribute("aria-pressed")
+    expect([pressed("OPEN"), pressed("SHUT")]).toEqual([String(open), String(!open)])
+  })
+
+  it("switches the isolation valves", () => {
+    show()
+    const group = within(screen.getByRole("group", { name: "Isolation valves" }))
+    fireEvent.click(group.getByRole("button", { name: "SHUT" }))
+    fireEvent.click(group.getByRole("button", { name: "OPEN" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchIsolationValves", open: false },
+      { type: "switchIsolationValves", open: true },
+    ])
   })
 
   it("switches the start-up feed pump, without the storage tank it draws from", () => {
@@ -182,16 +209,6 @@ describe("steam generation panel", () => {
       { type: "setFeedwaterValveOpening", percent: 7.8, held: true },
       { type: "releaseFeedwaterKnob" },
     ])
-  })
-
-  it.each([
-    ["region", "Turbine speed"],
-    ["region", "Turbine valve"],
-  ])("has a placeholder without controls: %s %s", (role, name) => {
-    show()
-    const placeholder = screen.getByRole(role, { name })
-    expect(placeholder.textContent).toContain("Not installed yet")
-    expect(within(placeholder).queryByRole("button")).toBeNull()
   })
 
   it("has a lamp for the steam relief valve and one for the safety valves", () => {

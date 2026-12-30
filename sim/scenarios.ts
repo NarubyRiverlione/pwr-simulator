@@ -5,8 +5,19 @@
  * hold the level by hand (ADR 0015).
  */
 import {
+  atSpeed,
+  runUp,
+  runUpAndWithdraw,
+  tripAtSpeed,
+  scramByHand,
+  shutGlandSteam,
+  shutIsolationValves,
+  testOverspeed,
+  tripWithoutLubeOilPump,
+  AT_SPEED,
   leaveValveOpen,
   againstXenon,
+  holdOnePercent,
   approach,
   approachByDilution,
   coolDown,
@@ -33,6 +44,7 @@ import {
   shutBypass,
   startPumps,
   stopCondensatePumps,
+  stopCoolingWater,
   stopFeedPumps,
   startUp,
   swapPreset,
@@ -42,6 +54,8 @@ import {
   withdrawContinuously,
   withFeedPump,
 } from "./operators.ts"
+import { chosenHistory } from "../src/drawStart.ts"
+import { CRITICAL_AT_THE_PEAK } from "../src/exercises.ts"
 import type { Scenario } from "./scenario.ts"
 
 export type NamedScenario = Scenario & { readonly name: string; readonly description: string }
@@ -76,6 +90,11 @@ export const RELIEF_COOL_DOWN_SECONDS = 5 * HOUR
 // The steam relief valve opens after about an hour and a quarter; then some twenty minutes to settle
 export const PAST_BYPASS_SECONDS = 6000
 
+// 10 minutes to 3000 rpm and then 11 held there
+export const RUN_UP_SECONDS = 21 * 60
+// The trip by hand, and the coast-down of about 81 minutes until the turning gear has the rotor again
+export const TURBINE_TRIP_SECONDS = AT_SPEED + 90 * 60
+
 // Plant time at which the only feed pump is lost, at about 30 %, and how long the run then goes on
 export const FEED_PUMP_LOST_AT = HOUR
 const FEED_PUMP_LOST_FOR = 2 * HOUR
@@ -86,6 +105,18 @@ export const XENON_SHUT_AT = 15 * HOUR
 export const XENON_SECONDS = XENON_SHUT_AT + 2.5 * HOUR
 // The shorter run that compares the playback speeds: nearly no xenon, so that the dilution is short
 export const XENON_SHORT_SHUT_AT = 1.5 * HOUR
+
+// 1 % comes after some twenty minutes, and is then held while the xenon falls
+export const AT_PEAK_SECONDS = 9 * HOUR
+// The shorter run that compares the playback speeds: the raise and the first of the hold
+export const AT_PEAK_SHORT_SECONDS = 0.75 * HOUR
+
+// The start of the exercise itself, so that the run cannot drift from it
+const atPeak = {
+  preset: CRITICAL_AT_THE_PEAK.choice.preset,
+  history: chosenHistory(CRITICAL_AT_THE_PEAK.choice),
+  operate: holdOnePercent,
+}
 
 // About 10 % comes after some twenty minutes, and is then held
 export const HAND_OVER_SECONDS = HOUR / 2
@@ -128,7 +159,7 @@ export const SCENARIOS = {
   }),
   "pull-vacuum": named("pull-vacuum", "Golden: pull the vacuum from cold", {
     preset: "cold-shutdown",
-    seconds: 1.5 * HOUR,
+    seconds: 9 * HOUR,
     operate: pullVacuum,
   }),
   "approach-to-critical": named("approach-to-critical", "Golden: approach to critical from hot standby", {
@@ -175,6 +206,15 @@ export const SCENARIOS = {
     seconds: XENON_SHORT_SHUT_AT + 2400,
     operate: withFeedPump(againstXenon(XENON_SHORT_SHUT_AT)),
   }),
+  "critical-at-peak": named("critical-at-peak", "Edge: the exercise at 1 % power while the xenon falls", {
+    ...atPeak,
+    seconds: AT_PEAK_SECONDS,
+    compareSpeeds: false,
+  }),
+  "critical-at-peak-short": named("critical-at-peak-short", "Edge: the first 45 minutes of that exercise", {
+    ...atPeak,
+    seconds: AT_PEAK_SHORT_SECONDS,
+  }),
   "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
     preset: "power-10",
     seconds: HOUR,
@@ -200,6 +240,21 @@ export const SCENARIOS = {
     seconds: FEED_PUMP_LOST_AT + FEED_PUMP_LOST_FOR,
     operate: loseFeedPump(FEED_PUMP_LOST_AT),
   }),
+  "run-up": named("run-up", "Golden: the turbine run up to 3000 rpm at 10 % and held", {
+    preset: "power-10",
+    seconds: RUN_UP_SECONDS,
+    operate: runUp,
+  }),
+  "turbine-trip": named("turbine-trip", "Golden: a trip by hand at 3000 rpm, left until on turning gear", {
+    preset: "power-10",
+    seconds: TURBINE_TRIP_SECONDS,
+    operate: tripAtSpeed,
+  }),
+  "run-up-without-power": named(
+    "run-up-without-power",
+    "Edge: run-up from hot standby without reactor power",
+    { preset: "hot-standby", seconds: AT_SPEED + 900, operate: runUpAndWithdraw },
+  ),
   "lower-setpoint": named("lower-setpoint", "Golden: bypass setpoint lowered with the reactor shut down", {
     preset: "hot-standby",
     seconds: HOUR,
@@ -369,6 +424,36 @@ export const SCENARIOS = {
     seconds: 300,
     operate: tripAllPumps,
   }),
+  "overspeed-test": named("overspeed-test", "Edge: the overspeed test from 3000 rpm", {
+    preset: "power-10",
+    seconds: AT_SPEED + 600,
+    operate: atSpeed(testOverspeed),
+  }),
+  "seals-lost-at-speed": named("seals-lost-at-speed", "Edge: the gland seals lost at 3000 rpm", {
+    preset: "power-10",
+    seconds: AT_SPEED + HOUR,
+    operate: atSpeed(shutGlandSteam),
+  }),
+  "cooling-water-lost-at-speed": named(
+    "cooling-water-lost-at-speed",
+    "Edge: all cooling water lost with the turbine at 3000 rpm",
+    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(stopCoolingWater) },
+  ),
+  "isolation-shut-at-speed": named(
+    "isolation-shut-at-speed",
+    "Edge: the isolation valves shut with the turbine at 3000 rpm",
+    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(shutIsolationValves) },
+  ),
+  "scram-at-speed": named("scram-at-speed", "Edge: a scram with the turbine at 3000 rpm", {
+    preset: "power-10",
+    seconds: AT_SPEED + 600,
+    operate: atSpeed(scramByHand),
+  }),
+  "coast-down-without-oil": named(
+    "coast-down-without-oil",
+    "Edge: the lube oil pump off at 3000 rpm, then a trip",
+    { preset: "power-10", seconds: AT_SPEED + 2 * HOUR, operate: atSpeed(tripWithoutLubeOilPump) },
+  ),
 } satisfies Record<string, NamedScenario>
 
 export type ScenarioName = keyof typeof SCENARIOS
