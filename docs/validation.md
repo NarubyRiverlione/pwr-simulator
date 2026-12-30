@@ -194,7 +194,6 @@ Good to know:
 
 Good to know:
 
-- The prototype is on the local branch `prototype/run-up` (`?variant=A` to `C`, with `&state=tripped`).
 - The row of support systems is narrow at 1280 px, and the longest first cause, "no cooling water pump running", was not tried in the prototype. #178 and #179 check it.
 - The switch of a pump and its lamp have to be told apart from now on: a pump can be switched ON while its motor is stopped (#178, #180).
 
@@ -289,7 +288,6 @@ Good to know:
 
 Good to know:
 
-- The prototype is on the owner's local branch `prototype/turbine-page` (`?variant=A` to `C`). It has no interlocks, and its warning tiles stay dark.
 - The fifth row "Turbine" of the warnings panel fits at 1280 px.
 
 ### #160 Research M3.1: turbine support systems
