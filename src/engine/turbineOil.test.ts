@@ -9,6 +9,9 @@ const PUMPS_OFF = ["cold-shutdown"]
 const lube = (on: boolean) => ({ type: "switchLubeOilPump", on }) as const
 const jacking = (on: boolean) => ({ type: "switchJackingOilPump", on }) as const
 
+const run = (engine: Engine, seconds: number) => {
+  for (let step = 0; step < Math.round(seconds / STEP_SECONDS); step++) engine.step()
+}
 const oil = (engine: Engine) => {
   const { lubeOilPump, jackingOilPump, lubeOilPressure, jackingOilPressure } = engine.snapshot()
   return { lubeOilPump, jackingOilPump, lubeOilPressure, jackingOilPressure }
@@ -26,10 +29,13 @@ describe("the oil of the turbine", () => {
     const engine = createEngine()
     for (const command of [lube(true), lube(true), jacking(true), jacking(true)])
       expect(engine.send(command)).toEqual({ ok: true })
+    run(engine, 6)
     expect(oil(engine)).toEqual(RUNNING)
     engine.send(jacking(false))
+    run(engine, 4)
     expect(oil(engine)).toEqual({ ...RUNNING, jackingOilPump: false, jackingOilPressure: 0 })
     engine.send(lube(false))
+    run(engine, 11)
     expect(oil(engine)).toEqual(STOPPED)
     expect(actions(engine)).toEqual([
       "Started lube oil pump",
@@ -37,6 +43,30 @@ describe("the oil of the turbine", () => {
       "Stopped jacking oil pump",
       "Stopped lube oil pump",
     ])
+  })
+
+  it("runs up in 5 s and 3 s, with the switches on at once", () => {
+    const engine = createEngine()
+    engine.send(lube(true))
+    engine.send(jacking(true))
+    expect(oil(engine)).toEqual({ ...RUNNING, lubeOilPressure: 0, jackingOilPressure: 0 })
+    run(engine, 1.5)
+    expect(oil(engine).lubeOilPressure).toBeCloseTo(0.33)
+    expect(oil(engine).jackingOilPressure).toBeCloseTo(45)
+    run(engine, 3.6)
+    expect(oil(engine)).toEqual(RUNNING)
+  })
+
+  it("runs down in 10 s and 3 s, with the switches off at once", () => {
+    const engine = createEngine("hot-standby")
+    engine.send(lube(false))
+    expect(oil(engine)).toEqual({ ...RUNNING, lubeOilPump: false, jackingOilPump: false })
+    run(engine, 1.5)
+    expect(oil(engine).jackingOilPressure).toBeCloseTo(45)
+    run(engine, 3.5)
+    expect(oil(engine).lubeOilPressure).toBeCloseTo(0.55)
+    run(engine, 5.1)
+    expect(oil(engine)).toEqual(STOPPED)
   })
 
   it("refuses the jacking oil pump without the lube oil pump, with the reason", () => {
@@ -50,11 +80,13 @@ describe("the oil of the turbine", () => {
   it("stops the jacking oil pump with the lube oil pump, which stays off", () => {
     const engine = createEngine("hot-standby")
     engine.send(lube(false))
+    run(engine, 11)
     expect(oil(engine)).toEqual(STOPPED)
-    expect(actions(engine).slice(-3)).toEqual([
+    // Between the loaded preset and the warnings
+    expect(actions(engine).filter((text) => /^(Stopped|.* stopped:)/.test(text))).toEqual([
       "Stopped lube oil pump",
       "Jacking oil pump stopped: lube oil pump off",
-      "Turning gear stopped: lube oil pressure too low",
+      "Turning gear stopped: jacking oil pressure too low",
     ])
     engine.send(lube(true))
     expect(oil(engine).jackingOilPump).toBe(false)

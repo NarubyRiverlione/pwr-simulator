@@ -44,8 +44,13 @@ describe("the turning gear", () => {
     const engine = createEngine()
     engine.send(lube(true))
     engine.send(jacking(true))
+    run(engine, 5)
     expect(engine.send(gear(true))).toEqual({ ok: true })
     expect(engine.send(gear(true))).toEqual({ ok: true })
+    expect(shaft(engine)).toEqual({ turningGear: true, rotorSpeed: 0 })
+    run(engine, 5)
+    expect(shaft(engine).rotorSpeed).toBeCloseTo(2.5)
+    run(engine, 5.2)
     expect(shaft(engine)).toEqual(TURNING)
     engine.send(gear(false))
     expect(engine.send(gear(false))).toEqual({ ok: true })
@@ -63,10 +68,23 @@ describe("the turning gear", () => {
   it("is refused without the jacking oil, with the reason", () => {
     const engine = createEngine()
     engine.send(lube(true))
+    run(engine, 5)
     const reason = "Turning gear start refused: jacking oil pressure too low"
     expect(engine.send(gear(true))).toEqual({ ok: false, reason })
     expect(engine.snapshot().status).toContain(reason)
     expect(shaft(engine)).toEqual(STANDING)
+  })
+
+  it("is refused until the oil is up to pressure", () => {
+    const engine = createEngine()
+    engine.send(lube(true))
+    engine.send(jacking(true))
+    run(engine, 1)
+    expect(engine.send(gear(true)).ok).toBe(false)
+    run(engine, 1.2)
+    expect(engine.send(gear(true))).toEqual({ ok: true })
+    run(engine, 1)
+    expect(shaft(engine).turningGear).toBe(true)
   })
 
   it("needs 0.3 bar and 60 bar of oil, and a rotor at 100 rpm or less", () => {
@@ -78,13 +96,16 @@ describe("the turning gear", () => {
   })
 
   it.each([
-    ["lube oil pump", lube(false), "lube oil pressure too low"],
-    ["jacking oil pump", jacking(false), "jacking oil pressure too low"],
-  ])("is stopped by the %s stopping and stays off", (_, command, missing) => {
+    ["lube oil pump", lube(false)],
+    ["jacking oil pump", jacking(false)],
+  ])("is stopped once the jacking oil is below 60 bar after the %s stops, and stays off", (_, command) => {
     const engine = createEngine("hot-standby")
     engine.send(command)
+    run(engine, 0.8)
+    expect(shaft(engine)).toEqual(TURNING)
+    run(engine, 0.4)
     expect(shaft(engine).turningGear).toBe(false)
-    expect(actions(engine).slice(-1)).toEqual([`Turning gear stopped: ${missing}`])
+    expect(actions(engine).slice(-1)).toEqual(["Turning gear stopped: jacking oil pressure too low"])
     engine.send(lube(true))
     engine.send(jacking(true))
     run(engine, 60)
@@ -124,6 +145,7 @@ describe("the warning Turning gear tripped", () => {
     run(engine, 1)
     expect(alarm(engine, "turning-gear-tripped")).toBe("acknowledged")
     engine.send(jacking(true))
+    run(engine, 3)
     engine.send(gear(true))
     run(engine, 1)
     expect(alarm(engine, "turning-gear-tripped")).toBeUndefined()
@@ -142,6 +164,8 @@ describe("the warning on the lube oil pressure with a turning rotor", () => {
   it("lights when the lube oil pump stops and goes out when the rotor stands", () => {
     const engine = createEngine("hot-standby")
     engine.send(lube(false))
+    run(engine, 2)
+    expect(alarm(engine, "lube-oil-low")).toBeUndefined()
     run(engine, 1)
     expect(alarm(engine, "lube-oil-low")).toBe("new")
     engine.send({ type: "acknowledge" })

@@ -139,7 +139,7 @@ After a turbine trip (M3.2) the order turns round: oil pumps again as the speed 
 | Seal steam at the glands | 16 psia (1.1 bar absolute) | 1.1 bar absolute (A) | [E1] gives 2 to 5 psi (0.14 to 0.34 bar) above the atmosphere |
 | Gland condenser | 14.6 psia | not modelled | |
 
-In the model the oil pressures come and go with their pumps (A): they are readings that show the permissive, not a calculation.
+In the model the oil pressures run up and down with their pumps in a fixed time (A; ADR 0020): they are readings that show the permissive, not a calculation. No source for these times was looked for.
 
 ## 4. Air with open glands
 

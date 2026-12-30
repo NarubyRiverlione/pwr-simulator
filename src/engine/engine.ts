@@ -546,19 +546,13 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
-  // Without its oil the turning gear stops at once
-  const oilSwitched = (reason: string | null): CommandResult => {
-    gear.protect()
-    return answer(reason)
-  }
-
   // What the turbine needs before it can roll
   const turbineCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "switchLubeOilPump":
-        return oilSwitched(oil.switchLubeOilPump(command.on))
+        return answer(oil.switchLubeOilPump(command.on))
       case "switchJackingOilPump":
-        return oilSwitched(oil.switchJackingOilPump(command.on))
+        return answer(oil.switchJackingOilPump(command.on))
       case "switchTurningGear":
         return answer(gear.switch(command.on))
       default:
@@ -601,6 +595,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
       core.step(coreConditions(), STEP_SECONDS)
+      oil.step(STEP_SECONDS)
+      gear.protect()
       gear.step(STEP_SECONDS)
       protect()
       endPastLimit()

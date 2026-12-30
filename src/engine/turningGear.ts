@@ -1,13 +1,16 @@
 /**
  * The turning gear and the rotor it turns (ADR 0020). The gear needs bearing oil and lift oil: without them a start is
- * refused, and a running gear is stopped, which is a protection that puts the switch back to off. The rotor turns with
- * the gear and runs down when the gear stops.
+ * refused, and a running gear is stopped, which is a protection that puts the switch back to off. The gear brings
+ * the rotor up to its speed, and the rotor runs down when the gear stops.
  */
+import { approach } from "./approach.ts"
 import { turningGearOilMissing } from "./protection/limits.ts"
 
 // rpm the gear turns the rotor at, and the speed above which it does not engage
 const GEAR_SPEED = 5 // (A)
 const ENGAGES_UP_TO = 100 // (A)
+// Seconds the gear takes to bring the rotor from rest to its speed
+const RUN_UP_SECONDS = 10 // (A)
 // Seconds the rotor takes to come to rest from the gear speed, so that a loss of oil is warned of on a turning rotor
 const RUN_DOWN_SECONDS = 30 // (A)
 
@@ -45,14 +48,11 @@ export function createTurningGear(
       const reason = next ? turningGearRefusal(oil(), speed) : null
       if (reason !== null) return reason
       on = next
-      if (on) {
-        speed = GEAR_SPEED
-        tripped = false
-      }
+      if (on) tripped = false
       record(`${on ? "Started" : "Stopped"} turning gear`)
       return null
     },
-    // Stops the gear when an oil pressure is lost
+    // Stops the gear once an oil pressure has fallen too low
     protect: (): void => {
       const missing = turningGearOilMissing(oil())
       if (!on || missing === null) return
@@ -61,7 +61,8 @@ export function createTurningGear(
       record(`Turning gear stopped: ${missing}`)
     },
     step: (seconds: number): void => {
-      if (!on) speed = Math.max(0, speed - (GEAR_SPEED / RUN_DOWN_SECONDS) * seconds)
+      const rate = GEAR_SPEED / (on ? RUN_UP_SECONDS : RUN_DOWN_SECONDS)
+      speed = approach(speed, on ? GEAR_SPEED : 0, rate * seconds)
     },
     tripped: (): boolean => tripped,
     readout: (): TurningGearReadout => ({ turningGear: on, rotorSpeed: speed }),
