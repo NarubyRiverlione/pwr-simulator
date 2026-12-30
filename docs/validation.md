@@ -40,6 +40,22 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #183 Generator breaker, turbine load and electrical output
+
+- The page "Generator" (key 8) at 1920 and 1280 px, with the breaker open and on load. Its plates "Generator breaker" and "Turbine load" stand in their places of the chosen layout.
+- From "10 % power": RESET, 3000, CLOSE, then load with the knob, the rate and HOLD LOAD. OPEN above 10 % load is refused with "unload first".
+- On "Heat to steam generators" the yellow and red marks move up with what the turbine takes.
+
+Good to know:
+
+- Electrical output is 61 MWe at 5 % and 866 MWe at 60 % turbine load, accepted by the owner. The ticket had 64 and 878, from the lower condenser pressures of the research.
+- Isolation valves shut at 30 % load, reactor at 35 %: the turbine trips and the breaker opens within a second, the relief valves open 53 % at most, 79.7 bar, no safety valve and no scram.
+- The bypass left in manual while loading to 20 %: the reactor goes to 31.1 %, against 23.6 % in automatic.
+- Loading without rods cools the coolant below 288 °C. A fast load to 60 % without rods ends in the scram on low pressurizer pressure.
+- With too little steam pressure the turbine valve goes fully open and the load stays below the setpoint.
+- HOLD LOAD does nothing with the breaker open; the setpoint and the rate can be set then. CLOSE clears the picked speed. While paused the turbine load follows CLOSE and OPEN only at the next step.
+- CRAP above 6: `PagePanel` and `generatorCommand`, both 7.
+
 ### #188 Plant diagram: the turbine side is built
 
 - The diagram on the landing page and in the plant guide, at 1920 and 1280 px: the isolation valves, the turbine valve, both turbines and their steam are drawn as built. The separator and reheater, the generator and the grid stay grey with "Not installed yet".
