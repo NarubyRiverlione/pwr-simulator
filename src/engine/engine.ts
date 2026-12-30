@@ -633,8 +633,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     },
     speed: () => speed,
     snapshot: () => {
-      const blocks = [...rods.blocks(rodConditions()), ...primary.bypassBlocks()]
-      const status = [...new Set([...blocks, ...(refusal === null ? [] : [refusal])])]
+      const status = rods.status(rodConditions(), refusal, primary.bypassBlocks())
       const own = { status, plantTime: plantTime(), speed, preset, history: plant.history, end }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       const boronNow = { boron: boron.concentration(), injection: boron.injection() }

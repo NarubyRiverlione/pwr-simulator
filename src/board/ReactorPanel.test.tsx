@@ -40,7 +40,8 @@ describe("Reactor panel", () => {
   it.each(["", "#reactor", "#primary"])("shows the status LCD on page '%s'", (address) => {
     window.location.hash = address
     render(<Board snapshot={snapshot} send={send} />)
-    expect(screen.getByLabelText("Status").textContent).toBe("FIRST REASON\nSECOND REASON")
+    const messages = [...screen.getByLabelText("Status").children].map((message) => message.textContent)
+    expect(messages).toEqual(["FIRST REASON", "SECOND REASON"])
   })
 
   it("leaves the status LCD blank with nothing to report", () => {

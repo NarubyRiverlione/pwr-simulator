@@ -35,10 +35,11 @@ const DROP_SPEED = TRAVEL / 24
 // A press let go within fewer engine steps than this is a tap: 0.3 s of plant time (A)
 const TAP_STEPS = 3
 
-export const COLD_BLOCK = `WITHDRAWAL BLOCKED: COOLANT BELOW ${LIMITS.coolantCold.at} °C`
+const STOPPED = "WITHDRAWAL BLOCKED: "
+export const COLD_BLOCK = `${STOPPED}COOLANT BELOW ${LIMITS.coolantCold.at} °C`
 export const SHUTDOWN_BLOCK = "CONTROL BANKS BLOCKED: SHUTDOWN BANKS NOT OUT"
-export const PERIOD_BLOCK = "WITHDRAWAL BLOCKED: PERIOD SHORT"
-export const SCRAM_BLOCK = "WITHDRAWAL BLOCKED: SCRAM NOT RESET"
+export const PERIOD_BLOCK = `${STOPPED}PERIOD SHORT`
+export const SCRAM_BLOCK = `${STOPPED}SCRAM NOT RESET`
 export const NOTHING_SELECTED = "NO RODS SELECTED"
 
 type Result = { readonly ok: true } | { readonly ok: false; readonly reason: string }
@@ -46,6 +47,15 @@ type Result = { readonly ok: true } | { readonly ok: false; readonly reason: str
 const OK: Result = { ok: true }
 
 const refuse = (reason: string): Result => ({ ok: false, reason })
+
+// The status messages: the refusal first, then the blocks that stop every rod as one message, then the others.
+// A refusal that one of the blocks already says is not shown a second time
+export function statusMessages(refusal: string | null, stopping: string[], others: string[]): string[] {
+  const causes = stopping.map((text) => text.slice(STOPPED.length))
+  const joined = causes.length === 0 ? [] : [`${STOPPED}${causes.join(", ")}`]
+  const first = refusal === null || stopping.includes(refusal) ? [] : [refusal]
+  return [...new Set([...first, ...joined, ...others])]
+}
 
 // The end of the step that rods between two are on their way through, going in this direction
 const stepEnd = (units: number, sign: number) => {
@@ -364,11 +374,12 @@ export function createRodDrive(
       moving = []
       drop()
     },
-    // The withdrawal blocks that stand now, whatever is selected
-    blocks: (plant: RodConditions): string[] => [
-      ...general(plant, interlocks.shortPeriodShown()),
-      ...(shutdownBanksOut(positions) ? [] : [SHUTDOWN_BLOCK]),
-    ],
+    // The withdrawal blocks that stand now, whatever is selected, with the last refusal and the blocks of others
+    status: (plant: RodConditions, refusal: string | null, others: string[]): string[] =>
+      statusMessages(refusal, general(plant, interlocks.shortPeriodShown()), [
+        ...(shutdownBanksOut(positions) ? [] : [SHUTDOWN_BLOCK]),
+        ...others,
+      ]),
     // Rebuilt only when rods move, as every step asks for it
     positions: () => percent,
     snapshot: (): RodSnapshot => ({

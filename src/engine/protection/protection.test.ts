@@ -96,7 +96,8 @@ describe("manual scram and reset", () => {
     expect(engine.send({ type: "moveRods", direction: "in" })).toEqual({ ok: true })
     expect(engine.snapshot().lever).toBeNull()
     expect(pull(engine, "SA")).toEqual({ ok: false, reason: SCRAMMED })
-    expect(engine.snapshot().status).toContain(SCRAMMED)
+    // Cold as well, so the two causes are one message
+    expect(engine.snapshot().status).toContain("WITHDRAWAL BLOCKED: SCRAM NOT RESET, COOLANT BELOW 288 °C")
   })
 
   it("resets once all rods are in, and only then", () => {

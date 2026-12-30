@@ -50,7 +50,7 @@ The critical and power presets stand on the whole step nearest to critical. Each
 - A rod speed switch in rod control: normal is the real speed, fast moves the rods ten times as quickly at the same playback speed. Fast is a simulator convenience; a scram drop is not affected, and every preset starts on normal.
 - The lever springs back as on the real board. With the Latch button in rod control on, one press starts the rods and the next stops them. Latched rods also stop at a block, at the end of travel, on a new selection, and when the operator leaves the page or the window. Latch is a simulator convenience, and every preset starts with it off.
 - An LCD in the style of `../steamboiler`, in rod control, shows the next group to withdraw in the preferred order. It only advises.
-- A general status LCD says why withdrawal is blocked or a command was refused.
+- A general status LCD says why withdrawal is blocked or a command was refused. The blocks that stop every rod are one message.
 - Nothing is selected automatically: no preset selects the sequence, a bank or a group, and the LCD never changes the selection.
 - The operator stays free to move a single rod group. Using the sequence is not enforced: nothing is blocked for leaving it. Only the shutdown bank rule above is.
 
