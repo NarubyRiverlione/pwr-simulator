@@ -17,6 +17,9 @@ export function formatFixed(value: number, decimals: number): string {
   return Number(text) === 0 ? text.replace("-", "") : text
 }
 
+// Rounded, but 0 only for a standing rotor
+export const formatTurbineSpeed = (rpm: number) => `${rpm > 0 ? Math.max(1, Math.round(rpm)) : 0} rpm`
+
 // Two significant digits, whole numbers from 99.5, where two digits would give 1.0e+2
 function twoDigits(percent: number): string {
   return Math.abs(percent) >= 99.5 ? percent.toFixed(0) : percent.toPrecision(2)

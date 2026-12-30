@@ -23,24 +23,21 @@ describe("turbine panel", () => {
   })
   afterEach(cleanup)
 
-  it("has a plate per system in three columns", () => {
+  it("has the support systems in a row of plates, and the run-up in a row below it", () => {
     show()
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Turbine")
-    const columns = [...document.querySelectorAll(".plate-column")].map((column) =>
-      [...column.querySelectorAll("section")].map((section) => section.getAttribute("aria-label")),
+    const rows = [...document.querySelectorAll(".turbine-support, .turbine-run-up")].map((row) =>
+      [...row.querySelectorAll("section")].map((section) => section.getAttribute("aria-label")),
     )
-    expect(columns).toEqual([
-      ["Lube oil pump", "Jacking oil pump"],
-      ["Turbine speed", "Turning gear", "Turbine valve"],
-      ["Gland steam", "Condenser"],
+    expect(rows).toEqual([
+      ["Lube oil pump", "Jacking oil pump", "Turning gear", "Gland steam", "Condenser"],
+      ["Turbine trip", "Turbine speed", "Turbine valve"],
     ])
-    expect(screen.getByRole("region", { name: "Turbine valve" }).textContent).toContain("Not installed yet")
-    expect(plate("Turbine valve").queryByRole("button")).toBeNull()
   })
 
-  it("reads the rotor speed and the turning gear", () => {
+  it("reads the turbine speed and the turning gear", () => {
     show()
-    expect(plate("Turbine speed").getByLabelText("Rotor speed").textContent).toBe("5 rpm")
+    expect(plate("Turbine speed").getByLabelText("Turbine speed").textContent).toBe("5 rpm")
     expect(text("Turning gear lamp")).toBe("Turning")
     expect(pressed("Turning gear")).toEqual([
       ["OFF", "false"],
@@ -48,13 +45,55 @@ describe("turbine panel", () => {
     ])
   })
 
-  it("reads a gear that is off, with the rotor still running down and then standing", () => {
-    show({ turningGear: false, rotorSpeed: 0.2 })
+  it("shows the switch of the turning gear on its buttons and what the gear does on its lamp", () => {
+    show({ turningGear: true, turningGearEngaged: false, rotorSpeed: 1500.02 })
     expect(text("Turning gear lamp")).toBe("Off")
-    expect(text("Rotor speed")).toBe("1 rpm")
+    expect(pressed("Turning gear")).toEqual([
+      ["OFF", "false"],
+      ["ON", "true"],
+    ])
+    expect(plate("Turbine speed").getByLabelText("Turbine speed").textContent).toBe("1500 rpm")
+  })
+
+  it.each([
+    [0.2, "1 rpm"],
+    [0, "0 rpm"],
+    [2999.99, "3000 rpm"],
+  ])("reads %f rpm as %s, so that 0 means a standing rotor", (rotorSpeed, reads) => {
+    show({ rotorSpeed })
+    expect(plate("Turbine speed").getByLabelText("Turbine speed").textContent).toBe(reads)
+  })
+
+  it("has a lamp for the tripped turbine, TRIP and RESET", () => {
+    show()
+    expect(text("Turbine trip lamp")).toBe("Tripped")
+    for (const label of ["TRIP", "RESET"])
+      fireEvent.click(plate("Turbine trip").getByRole("button", { name: label }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "tripTurbine" },
+      { type: "resetTurbine" },
+    ])
     cleanup()
-    show({ turningGear: false, rotorSpeed: 0 })
-    expect(text("Rotor speed")).toBe("0 rpm")
+    show({ turbineTripped: false })
+    expect(text("Turbine trip lamp")).toBe("Reset")
+  })
+
+  it("picks a speed, without its unit on the buttons", () => {
+    show({ turbineTripped: false, turbineSpeedSetting: 1500 })
+    expect(pressed("Turbine speed")).toEqual([
+      ["500", "false"],
+      ["1500", "true"],
+      ["3000", "false"],
+    ])
+    fireEvent.click(plate("Turbine speed").getByRole("button", { name: "3000" }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([{ type: "setTurbineSpeed", speed: 3000 }])
+  })
+
+  it("reads the turbine valve with one decimal and the steam flow, without a control", () => {
+    show({ turbineValveOpening: 1.08, turbineSteamFlow: 21.5 })
+    expect(text("Turbine valve opening")).toBe("1.1 %")
+    expect(text("Turbine steam flow")).toBe("22 kg/s")
+    expect(plate("Turbine valve").queryByRole("button")).toBeNull()
   })
 
   it("reads the pumps and their pressures", () => {

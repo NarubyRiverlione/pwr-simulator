@@ -160,6 +160,24 @@ _Avoid_: Safety valve (without saying which)
 **Rotor**:
 The shaft of the turbine with its blades, which turns in its bearings.
 
+**Turbine valve**:
+The one valve that lets steam into the turbine, after the main steam isolation valves. It stands for the stop, throttle and governor valves, and only the speed control moves it.
+_Avoid_: Throttle, governor valve
+
+**Speed control**:
+What moves the turbine valve to take the turbine to the speed the operator picks, and to hold it there.
+_Avoid_: Governor
+
+**Turbine trip**:
+The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET.
+_Avoid_: Scram, which is the reactor's
+
+**Run-up**:
+The turbine going from the turning gear to 3000 rpm on steam.
+
+**Coast-down**:
+The rotor slowing down to rest without steam.
+
 **Lube oil pump**:
 The pump that sends oil to the bearings of the turbine. The control and trip oil of the turbine valves comes with it. Its pressure, the lube oil pressure, is read in bar above the atmosphere.
 _Avoid_: Oil pump (without saying which)
@@ -168,7 +186,7 @@ _Avoid_: Oil pump (without saying which)
 How fast the rotor turns, in rpm.
 
 **Turning gear**:
-The motor that turns the rotor slowly, at 5 rpm, so that it does not sag while the turbine is warm or waits to roll. It needs lube oil and jacking oil, and a protection stops it without them.
+The motor that turns the rotor slowly, at 5 rpm, so that it does not sag while the turbine is warm or waits to roll. It lets go when steam turns the rotor faster and engages again when the rotor comes to rest. It needs lube oil and jacking oil, and a protection stops it without them.
 _Avoid_: Barring gear
 
 **Jacking oil pump**:

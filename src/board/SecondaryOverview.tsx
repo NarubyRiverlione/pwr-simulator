@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
-import { formatReactorPower } from "./format.ts"
+import { formatReactorPower, formatTurbineSpeed } from "./format.ts"
 import { Diagram, Name, PartLamp, PartLink, Pump, Valve, Value } from "./overviewParts.tsx"
 
 // A part of epic 3: greyed out, with its name and that it is not there, and nothing to open
@@ -123,7 +123,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </PartLink>
       {/* Under the low pressure turbine, right of the pipe down to the condenser */}
       <Value x={1082.5} y={160} name="Turbine speed">
-        {`${Math.ceil(snapshot.rotorSpeed)} rpm`}
+        {formatTurbineSpeed(snapshot.rotorSpeed)}
       </Value>
       {/* One lamp for both turbines and what serves them */}
       <PartLamp part="turbine" name="Turbine" x={1135} y={62} alarms={alarms} />

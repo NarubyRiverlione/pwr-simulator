@@ -24,9 +24,13 @@ import type { TurbineOilZone } from "./protection/limits.ts"
 import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
 import type { StartUpFeedMode, StartUpFeedSwitch } from "./startUpFeedPump.ts"
+import { createRotor } from "./rotor.ts"
+import type { RotorEnergy } from "./rotor.ts"
+import { createSpeedControl } from "./speedControl.ts"
+import type { SpeedControlReadout, TurbineSpeed } from "./speedControl.ts"
 import { createTurbineOil } from "./turbineOil.ts"
 import type { TurbineOilReadout } from "./turbineOil.ts"
-import { createTurningGear } from "./turningGear.ts"
+import { createTurningGear, GEAR_SPEED } from "./turningGear.ts"
 import type { TurningGearReadout } from "./turningGear.ts"
 import type { ScramId, Readings } from "./protection/scrams.ts"
 import { createRodDrive } from "./rods/drive.ts"
@@ -79,6 +83,10 @@ export type Command =
   | { readonly type: "switchJackingOilPump"; readonly on: boolean }
   | { readonly type: "switchTurningGear"; readonly on: boolean }
   | { readonly type: "switchGlandSteam"; readonly open: boolean }
+  | { readonly type: "tripTurbine" }
+  | { readonly type: "resetTurbine" }
+  // rpm the speed control takes the turbine to
+  | { readonly type: "setTurbineSpeed"; readonly speed: TurbineSpeed }
   // The four main steam isolation valves, on one switch
   | { readonly type: "switchIsolationValves"; readonly open: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
@@ -118,7 +126,10 @@ export type Snapshot = PlantState &
   ProtectionSnapshot &
   TurbineOilReadout &
   TurningGearReadout &
-  GlandSteamReadout & {
+  GlandSteamReadout &
+  SpeedControlReadout & {
+    // MJ of the rotor since the preset was loaded: what it holds more, and what windage and friction took
+    readonly rotorEnergy: RotorEnergy
     // For the bands on the oil pressure gauges
     readonly turbineOilZones: readonly TurbineOilZone[]
     // The running injection, or null
@@ -176,9 +187,14 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let oil = createOil()
   const createGlands = () => createGlandSteam(plant, (text) => record("action", text))
   let glands = createGlands()
+  const createShaft = () => createRotor(plant.turningGear ? GEAR_SPEED : 0)
+  let rotor = createShaft()
+  const createControl = () => createSpeedControl(rotor.speed, (text) => record("action", text))
+  let control = createControl()
   const createGear = () =>
     createTurningGear(
       plant,
+      rotor,
       () => ({ ...oil.readout(), glandSteam: glands.open() }),
       (text) => record("action", text),
     )
@@ -228,6 +244,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     boron = createCoolantBoron()
     oil = createOil()
     glands = createGlands()
+    rotor = createShaft()
+    control = createControl()
     gear = createGear()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
     if (plant.history) {
@@ -272,7 +290,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     residualHeatRemoval: primary.inService(),
     allPumpsRunning: primary.runningPumps() === PUMP_COUNT,
     lubeOilPressure: oil.readout().lubeOilPressure,
-    rotorSpeed: gear.readout().rotorSpeed,
+    rotorSpeed: rotor.speed(),
     turningGearTripped: gear.tripped(),
     glandSealLost: glands.lost(primary.steamPressureBehindIsolation()),
   })
@@ -567,7 +585,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   }
 
   const glandNeeds = () => ({
-    rotorSpeed: gear.readout().rotorSpeed,
+    rotorSpeed: rotor.speed(),
     condensatePumpRunning: primary.readout().condensatePumps.includes(true),
   })
 
@@ -589,6 +607,19 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const speedCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "tripTurbine":
+        return answer(control.trip())
+      case "resetTurbine":
+        return answer(control.reset())
+      case "setTurbineSpeed":
+        return answer(control.choose(command.speed))
+      default:
+        return undefined
+    }
+  }
+
   // Asked in this order; the first answer wins
   const commandGroups = [
     sessionCommand,
@@ -603,6 +634,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     bypassCommand,
     steamReliefCommand,
     turbineCommand,
+    speedCommand,
   ]
 
   const perform = (command: Command): CommandResult => {
@@ -620,14 +652,15 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       if (end !== null) return
       steps += 1
       rods.step(rodConditions())
-      primary.step(STEP_SECONDS, core.heat(), glands.sealed(primary.steamPressureBehindIsolation()))
+      const sealed = glands.sealed(primary.steamPressureBehindIsolation())
+      primary.step(STEP_SECONDS, core.heat(), sealed, (inlet) => control.step(STEP_SECONDS, inlet))
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
       core.step(coreConditions(), STEP_SECONDS)
       oil.step(STEP_SECONDS)
       gear.protect()
-      gear.step(STEP_SECONDS)
-      glands.protect(gear.readout().rotorSpeed)
+      gear.step(STEP_SECONDS, control.power())
+      glands.protect(rotor.speed())
       protect()
       endPastLimit()
     },
@@ -643,6 +676,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         ...boronNow,
         ...oil.readout(),
         ...gear.readout(),
+        ...control.readout(),
+        rotorEnergy: rotor.energy(),
         ...glands.readout(primary.steamPressureBehindIsolation()),
         turbineOilZones: TURBINE_OIL_ZONES,
         ...protection.snapshot(readings()),

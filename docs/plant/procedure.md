@@ -21,7 +21,7 @@ From Cold shutdown to Hot standby.
 4. **Secondary loop:** Switch the four cooling water pumps ON, then condensate pump 1 ON and the deaerator heating ON. → Deaerator temperature reaches 105 °C, in about 16 minutes.
 5. **Steam generation:** Switch the start-up feed pump ON and leave its flow in Automatic. → Steam generator level holds at 33 %.
 6. **Turbine:** Switch the lube oil pump ON, then the jacking oil pump ON. → Lube oil pressure 1.1 bar and jacking oil pressure 90 bar, in a few seconds.
-7. **Turbine:** Switch the turning gear ON. → Rotor speed reaches 5 rpm.
+7. **Turbine:** Switch the turning gear ON. → Turbine speed reaches 5 rpm.
 8. **Steam generation:** Press the isolation valves OPEN. → The lamp reads "Isolation valves open", after 5 seconds.
 9. **Turbine:** Wait, at a high playback speed, until "Steam pressure" on the page Steam generation reads 8 bar, at a coolant average of about 170 °C, then press gland steam OPEN. → Gland steam pressure 100 mbar. About 7 hours of plant time from step 3.
 10. **Secondary loop:** Switch the three vacuum pumps ON. → Condenser pressure falls below 150 mbar, in about an hour.
@@ -220,7 +220,7 @@ From Hot standby to Cold shutdown.
 4. **Secondary loop:** Switch the three vacuum pumps OFF. → All three lamps are off and the condenser pressure starts to rise.
 5. **Turbine:** Press gland steam SHUT. → Gland steam pressure 0 mbar, and air comes in through the glands.
 6. **Steam generation:** Press the isolation valves SHUT. → The lamp reads "Isolation valves shut", after 5 seconds.
-7. **Turbine:** Switch the turning gear OFF. → Rotor speed falls to 0 rpm, in half a minute.
+7. **Turbine:** Switch the turning gear OFF. → Turbine speed falls to 0 rpm, in half a minute.
 8. **Turbine:** Switch the jacking oil pump OFF, then the lube oil pump OFF. → Jacking oil pressure and lube oil pressure fall to 0 bar.
 9. **Primary loop:** Stop three of the coolant pumps. → Less pump heat, so RHR cools faster.
 10. **Primary loop:** Wait, at a high playback speed, until the coolant average reads 60 °C, then stop the last pump. → Coolant average settles at 50 °C. About 4 hours from step 2.

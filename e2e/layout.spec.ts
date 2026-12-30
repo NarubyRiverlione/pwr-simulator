@@ -1,7 +1,7 @@
 /**
  * The header and the pages hold their places: nothing runs off the window or wraps.
  */
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
 import { box, open, overlaps } from "./board.ts"
 
 const PAGES = [
@@ -39,7 +39,6 @@ for (const address of PAGES) {
 for (const [address, columns] of [
   ["steam-generation", 4],
   ["secondary", 3],
-  ["turbine", 3],
 ] as const) {
   test(`the ${columns} columns of ${address} stand side by side`, async ({ page }) => {
     await open(page, address)
@@ -70,42 +69,73 @@ test("the steam relief valve plate is at the top of the fourth column, with its 
   await expect(plate.getByRole("slider")).toBeInViewport()
 })
 
-test("each oil pressure stands under its own switch, and the lower half of the turbine page is free", async ({
-  page,
-}) => {
+// The turbine page in two rows: the support systems above, the run-up below (ADR 0021)
+const SUPPORT = ["Lube oil pump", "Jacking oil pump", "Turning gear", "Gland steam", "Condenser"]
+const RUN_UP = ["Turbine trip", "Turbine speed", "Turbine valve"]
+
+// Nothing in a plate reaches past it: no button or reading that runs over the next plate
+const sticksOut = (page: Page) =>
+  page.locator("main .plate").evaluateAll((plates) =>
+    plates.flatMap((plate) => {
+      const own = plate.getBoundingClientRect()
+      return [...plate.querySelectorAll("h2, button, .lcd, .lamp, .scale")]
+        .filter((part) => {
+          const box = part.getBoundingClientRect()
+          return box.left < own.left - 1 || box.right > own.right + 1 || box.bottom > own.bottom + 1
+        })
+        .map((part) => `${plate.getAttribute("aria-label")}: ${part.textContent}`)
+    }),
+  )
+
+for (const preset of [undefined, "Hot standby"]) {
+  test(`the two rows of the turbine page, ${preset ?? "cold"}, without scrolling or wrapping`, async ({
+    page,
+  }) => {
+    await open(page, "turbine", preset)
+    const rows = await Promise.all(
+      [SUPPORT, RUN_UP].map((names) =>
+        Promise.all(names.map((name) => box(page.getByRole("region", { name, exact: true })))),
+      ),
+    )
+    for (const row of rows) {
+      for (const [i, next] of row.slice(1).entries()) {
+        expect(next.y).toBeCloseTo(row[i]?.y ?? 0, 0)
+        expect(next.x).toBeGreaterThanOrEqual((row[i]?.x ?? 0) + (row[i]?.width ?? 0) - 1)
+      }
+    }
+    const [support, runUp] = rows
+    expect(runUp?.[0]?.y).toBeGreaterThanOrEqual((support?.[0]?.y ?? 0) + (support?.[0]?.height ?? 0))
+    const over = await page.evaluate(() => [
+      document.documentElement.scrollWidth - window.innerWidth,
+      document.documentElement.scrollHeight - window.innerHeight,
+    ])
+    for (const past of over) expect(past).toBeLessThanOrEqual(0)
+    expect(await sticksOut(page)).toEqual([])
+    // The lamp and the buttons of each switch, and of each choice, on one line
+    for (const row of await page.locator("main .controls").all()) {
+      const tops = await Promise.all(
+        (await row.locator("> *").all()).map(async (part) => {
+          const { y, height } = await box(part)
+          return y + height / 2
+        }),
+      )
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(3)
+    }
+  })
+}
+
+test("each pressure stands under its own switch", async ({ page }) => {
   await open(page, "turbine", "Hot standby")
-  for (const oil of ["Lube", "Jacking"]) {
-    const plate = page.getByRole("region", { name: `${oil} oil pump` })
-    const on = await box(plate.getByRole("button", { name: "ON", exact: true }))
-    const pressure = await box(plate.getByLabel(`${oil} oil pressure`, { exact: true }))
+  for (const [name, button] of [
+    ["Lube oil", "ON"],
+    ["Jacking oil", "ON"],
+    ["Gland steam", "SHUT"],
+  ] as const) {
+    const plate = page.getByRole("region", { name: name === "Gland steam" ? name : `${name} pump` })
+    const on = await box(plate.getByRole("button", { name: button, exact: true }))
+    const pressure = await box(plate.getByLabel(`${name} pressure`, { exact: true }))
     expect(pressure.y).toBeGreaterThanOrEqual(on.y + on.height)
   }
-  const height = page.viewportSize()?.height ?? 0
-  for (const plate of await page.locator("main .plate").all()) {
-    const { y, height: tall } = await box(plate)
-    expect(y + tall).toBeLessThanOrEqual(height)
-  }
-})
-
-test("the turning gear plate stands between the turbine speed and the turbine valve", async ({ page }) => {
-  await open(page, "turbine", "Hot standby")
-  const [speed, gear, valve] = await Promise.all(
-    ["Turbine speed", "Turning gear", "Turbine valve"].map((name) => box(page.getByRole("region", { name }))),
-  )
-  expect(gear.y).toBeGreaterThanOrEqual(speed.y + speed.height)
-  expect(valve.y).toBeGreaterThanOrEqual(gear.y + gear.height)
-})
-
-test("the gland steam plate stands above the condenser, its pressure under its switch", async ({ page }) => {
-  await open(page, "turbine", "Hot standby")
-  const plate = page.getByRole("region", { name: "Gland steam" })
-  const shut = await box(plate.getByRole("button", { name: "SHUT", exact: true }))
-  const pressure = await box(plate.getByLabel("Gland steam pressure", { exact: true }))
-  expect(pressure.y).toBeGreaterThanOrEqual(shut.y + shut.height)
-  const [seal, condenser] = await Promise.all(
-    [plate, page.getByRole("region", { name: "Condenser" })].map(box),
-  )
-  expect(condenser.y).toBeGreaterThanOrEqual(seal.y + seal.height)
 })
 
 test("the turbine speed on the secondary overview lies over no name, value or pipe", async ({ page }) => {
