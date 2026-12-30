@@ -13,7 +13,7 @@ const RATED_ENERGY = 6000 // (A)
 // MW of windage at the rated speed, as the cube of the speed below it
 const WINDAGE = 17.3 // (A)
 // rpm up to which there is no windage to speak of, so that the friction alone runs the rotor down from the turning gear
-const NO_WINDAGE = 5
+const NO_WINDAGE = 5 // (A)
 // rpm each second that the friction of the bearings takes, at every speed
 const FRICTION = 1 / 6 // (A)
 
