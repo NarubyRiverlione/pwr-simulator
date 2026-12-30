@@ -196,6 +196,16 @@ describe("secondary overview", () => {
     expect(value("Turbine valve")).toBe(`Turbine valve${reads}`)
   })
 
+  it.each([
+    [true, "Tripped"],
+    [false, "Reset"],
+  ])("shows the turbine trip on its lamp, tripped %s", (turbineTripped, reads) => {
+    show(SECONDARY, { turbineTripped })
+    const lamp = screen.getByRole("status", { name: "Turbine trip lamp" })
+    expect(lamp.textContent).toBe(`Turbine trip${reads}`)
+    expect(lamp.classList.contains("lit")).toBe(turbineTripped)
+  })
+
   it.each(["High pressure turbine", "Low pressure turbine"])("opens the turbine page from the %s", (name) => {
     show(SECONDARY)
     const link = screen.getByRole("link", { name })

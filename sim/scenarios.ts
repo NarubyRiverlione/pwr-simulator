@@ -6,6 +6,9 @@
  */
 import {
   atSpeed,
+  runUp,
+  runUpAndWithdraw,
+  tripAtSpeed,
   scramByHand,
   shutGlandSteam,
   shutIsolationValves,
@@ -86,6 +89,11 @@ export const RELIEF_COOL_DOWN_SECONDS = 5 * HOUR
 
 // The steam relief valve opens after about an hour and a quarter; then some twenty minutes to settle
 export const PAST_BYPASS_SECONDS = 6000
+
+// 10 minutes to 3000 rpm and then 11 held there
+export const RUN_UP_SECONDS = 21 * 60
+// The trip by hand, and the coast-down of about 81 minutes until the turning gear has the rotor again
+export const TURBINE_TRIP_SECONDS = AT_SPEED + 90 * 60
 
 // Plant time at which the only feed pump is lost, at about 30 %, and how long the run then goes on
 export const FEED_PUMP_LOST_AT = HOUR
@@ -232,6 +240,21 @@ export const SCENARIOS = {
     seconds: FEED_PUMP_LOST_AT + FEED_PUMP_LOST_FOR,
     operate: loseFeedPump(FEED_PUMP_LOST_AT),
   }),
+  "run-up": named("run-up", "Golden: the turbine run up to 3000 rpm at 10 % and held", {
+    preset: "power-10",
+    seconds: RUN_UP_SECONDS,
+    operate: runUp,
+  }),
+  "turbine-trip": named("turbine-trip", "Golden: a trip by hand at 3000 rpm, left until on turning gear", {
+    preset: "power-10",
+    seconds: TURBINE_TRIP_SECONDS,
+    operate: tripAtSpeed,
+  }),
+  "run-up-without-power": named(
+    "run-up-without-power",
+    "Edge: run-up from hot standby without reactor power",
+    { preset: "hot-standby", seconds: AT_SPEED + 900, operate: runUpAndWithdraw },
+  ),
   "lower-setpoint": named("lower-setpoint", "Golden: bypass setpoint lowered with the reactor shut down", {
     preset: "hot-standby",
     seconds: HOUR,

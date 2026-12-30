@@ -14,7 +14,7 @@ The **secondary side** is the second loop. In the steam generators, the hot cool
 
 The two loops are kept apart. Only heat goes through the walls of the tubes, not water. The coolant passes through the core and becomes radioactive. Because the loops do not mix, that stays in the primary loop, and the steam and the machines of the secondary side stay clean.
 
-In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a generator to make electricity. The turbine is still to come in this simulator, so the steam goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
+In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a generator to make electricity. In this simulator the turbine runs up to speed, but the generator is still to come, so almost all the steam goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
 
 So the heat goes one way: from the fuel to the coolant, from the coolant to the steam, and from the steam to the sea water that cools the condenser. Your work is to keep that chain whole. The heat that the core makes must always have somewhere to go.
 
@@ -62,7 +62,7 @@ This system, **RHR** for short, cools a shut-down reactor at low pressure. It ho
 
 #### Bypass valve
 
-This valve lets steam go from the steam generators to the condenser, past the place of the turbine. In automatic it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. It can take about 44 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
+This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. It can take about 44 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
 
 #### Steam relief valves
 
@@ -71,6 +71,12 @@ These valves let steam out into the air, the **atmosphere**. They are used when 
 #### Steam safety valves
 
 These are spring valves, the last protection of the steam side against too much pressure. They open by themselves, in five steps, from 82.7 bar. They close only when the pressure is well below that again. You cannot control them or switch them off. Without them, too much pressure could break pipes. Their steam is lost, so an open safety valve also costs water.
+
+### Turbine
+
+The **turbine valve** lets steam into the turbine. You do not work it: you press RESET on the page Turbine and pick a speed, and the **speed control** moves the valve. Without the valve, the steam would have no way to the turbine.
+
+The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 22 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest.
 
 ### Condenser
 

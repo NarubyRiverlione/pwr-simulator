@@ -6,7 +6,7 @@
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
 import { formatFixed, formatReactorPower, formatTurbineSpeed } from "./format.ts"
-import { Diagram, Name, PartLamp, PartLink, Pump, Valve, Value } from "./overviewParts.tsx"
+import { Diagram, Name, PartLamp, PartLink, Pump, StateLamp, Valve, Value } from "./overviewParts.tsx"
 
 // A part of epic 3: greyed out, with its name and that it is not there, and nothing to open
 function Absent(props: { name: string; lines?: string[]; x: number; y: number; children?: ReactNode }) {
@@ -128,6 +128,13 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <Value x={1082.5} y={160} name="Turbine speed">
         {formatTurbineSpeed(snapshot.rotorSpeed)}
       </Value>
+      <StateLamp
+        name="Turbine trip"
+        x={1082.5}
+        y={208}
+        lit={snapshot.turbineTripped}
+        state={["Tripped", "Reset"]}
+      />
       {/* One lamp for both turbines and what serves them */}
       <PartLamp part="turbine" name="Turbine" x={1135} y={62} alarms={alarms} />
       <Absent name="Generator" x={1240} y={96}>

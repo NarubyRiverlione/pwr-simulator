@@ -5,7 +5,13 @@ import text from "../../docs/plant/procedure.md?raw"
 import { BYPASS_SETPOINT, createBypass } from "../engine/bypass.ts"
 import { countRateAt } from "../engine/core/core.ts"
 import { deaeratorTarget } from "../engine/deaerator.ts"
-import { createEngine, PRESET_NAMES, ROD_GROUPS, START_UP_FEED_MOST } from "../engine/index.ts"
+import {
+  createEngine,
+  PRESET_NAMES,
+  ROD_GROUPS,
+  START_UP_FEED_MOST,
+  TURBINE_SPEEDS,
+} from "../engine/index.ts"
 import { PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
 import { PRESETS } from "../engine/presets.ts"
 import { pressureSetpoint } from "../engine/pressureControl.ts"
@@ -34,13 +40,14 @@ const contains = (number: number, figures: readonly string[]) => {
 const scramOf = (limit: string) => SCRAMS.find((scram) => scram.limit === limit)
 
 describe("the text of the procedure", () => {
-  it("has six chapters, each with start, steps, watch and end", () => {
+  it("has seven chapters, each with start, steps, watch and end", () => {
     expect(CHAPTERS.map(({ title }) => title)).toEqual([
       "Heat-up",
       "Approach to critical",
       "To 1 % power",
       "To 10 % power",
       "To about 30 % on the bypass",
+      "Turbine run-up",
       "Cool down",
     ])
     for (const [index, chapter] of CHAPTERS.entries()) {
@@ -98,7 +105,7 @@ describe("the text of the procedure", () => {
   it("has the figures of the engine in the cool down", () => {
     const hot = createEngine("hot-standby").snapshot()
     const cold = createEngine("cold-shutdown").snapshot()
-    contains(6, [
+    contains(7, [
       `from ${BYPASS_SETPOINT.toFixed(0)} bar to 69, 62, 56`,
       "below 177 °C and primary pressure below 30 bar",
       "below 8 bar of steam",
@@ -106,6 +113,24 @@ describe("the text of the procedure", () => {
       `settles at ${cold.coolantAverage.toFixed(0)} °C`,
       `primary pressure about ${cold.pressure.toFixed(0)} bar`,
     ])
+  })
+
+  it("has the figures of the engine in the turbine run-up", () => {
+    const at10 = createEngine("power-10").snapshot()
+    contains(6, [
+      `Lube oil pressure ${at10.lubeOilPressure} bar`,
+      `jacking oil pressure ${at10.jackingOilPressure} bar`,
+      `turbine speed ${at10.rotorSpeed} rpm`,
+      `gland steam pressure ${at10.glandSteamPressure} mbar`,
+      `condenser pressure about ${at10.condenserPressure.toFixed(0)} mbar`,
+      `Bypass opening about ${at10.bypassOpening.toFixed(0)} %`,
+      `steam pressure ${at10.steamPressure.toFixed(0)} bar`,
+      `coolant average about ${at10.coolantAverage.toFixed(0)} °C`,
+      ...TURBINE_SPEEDS.map((speed) => `Press ${speed}`),
+      "below 5 rpm",
+      "at 3300 rpm",
+    ])
+    expect(at10).toMatchObject({ turbineTripped: true, turbineTripCause: null, isolationValves: true })
   })
 
   it("has the groups, limits and rod positions of the engine in the approach", () => {

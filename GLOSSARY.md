@@ -407,7 +407,7 @@ A table the operator can open beside the instruments or controls it is about.
 _Avoid_: Cheatsheet, popup
 
 **Procedure**:
-The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from, and one for the cool down from hot standby to cold shutdown.
+The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from, one for the run-up of the turbine, and one for the cool down from hot standby to cold shutdown.
 _Avoid_: Manual, which is a mode of the valves
 
 ### Testing

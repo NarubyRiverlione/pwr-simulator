@@ -1,6 +1,6 @@
 # Procedure
 
-The operating procedure of the plant, from cold shutdown to about 30 % of full power on the bypass, and from hot standby back to cold shutdown (ADR 0019). The board opens it with the button "Procedure" and shows the chapters below as they are written here, so a change of this file changes the board.
+The operating procedure of the plant, from cold shutdown to about 30 % of full power on the bypass, the run-up of the turbine to 3000 rpm, and from hot standby back to cold shutdown (ADR 0019). The board opens it with the button "Procedure" and shows the chapters below as they are written here, so a change of this file changes the board.
 
 Each chapter has the four parts Start, Steps, Watch and End, and chapter 2 a table of xenon. A step reads: its number, the page, what to do, an arrow and the reading that shows it worked.
 
@@ -200,7 +200,52 @@ From 10 % power to about 30 %, the most without a turbine.
 - Reactor power about 30 %, coolant average about 298 °C.
 - Steam flow about 490 kg/s on one feed pump.
 
-## 6. Cool down
+## 6. Turbine run-up
+
+From 10 % power to the turbine at 3000 rpm.
+
+### Start
+
+- Preset: 10 % power.
+- Reactor power about 10 %, the bypass valve in automatic, the main steam isolation valves open.
+- One feed pump running and the cooling water pumps running.
+- The turbine tripped, not reset yet: its lamp reads "Tripped" and "First cause" NOT RESET.
+
+### Steps
+
+1. **Turbine:** Check what the turbine needs: the lube oil pump ON, the jacking oil pump ON, the turning gear ON and gland steam OPEN. → Lube oil pressure 1.1 bar, jacking oil pressure 90 bar, turbine speed 5 rpm, gland steam pressure 100 mbar and condenser pressure about 23 mbar.
+2. **Steam generation:** Read the bypass before the turbine takes steam. → Bypass opening about 21 %, steam pressure 76 bar.
+3. **Turbine:** Press RESET. → The trip lamp reads "Reset" and "First cause" NONE.
+4. **Turbine:** Press 500. → Turbine speed reads 500 rpm, in under 2 minutes, and the turning gear lamp reads "Disengaged".
+5. **Turbine:** Check the oil, the condenser and the trip at 500 rpm. → Lube oil pressure 1.1 bar, jacking oil pressure 90 bar, condenser pressure about 23 mbar and "First cause" NONE.
+6. **Turbine:** Press 1500. → Turbine speed reads 1500 rpm, in under 4 minutes.
+7. **Turbine:** Check at 1500 rpm that the jacking oil pump has stopped by itself, above 600 rpm, and leave its switch ON. → Jacking oil pressure 0 bar, lube oil pressure 1.1 bar and turbine steam flow about 3 kg/s.
+8. **Turbine:** Press 3000. → Turbine speed reads 3000 rpm, in 5 minutes.
+9. **Turbine:** Check at 3000 rpm that the speed holds and the steam flow has settled. → Turbine valve opening about 1.0 %, turbine steam flow about 22 kg/s.
+10. **Steam generation:** Read the bypass again: it has given up what the turbine takes. → Bypass opening about 18 %, steam pressure still 76 bar.
+11. **Turbine:** Switch the lube oil pump to STANDBY. → Its lamp reads "Off" and lube oil pressure stays 1.1 bar, from the shaft oil pump.
+12. **Turbine:** Optional, to see the overspeed trip: press OVERSPEED TEST. → In about a minute the turbine trips at 3300 rpm: the trip lamp reads "Tripped", "First cause" OVERSPEED, and the alarm "Turbine trip" comes on.
+13. **Turbine:** Optional, after the test: press RESET, then 3000. → The trip lamp reads "Reset" and turbine speed comes back to 3000 rpm.
+
+### Watch
+
+- "Turbine trip" is a red alarm that names the first cause: overspeed, condenser pressure, lube oil pressure, reactor scram, no cooling water pump or isolation valves shut. The bypass takes the steam back and the reactor runs on. Find the cause, press RESET and pick a speed again, from any speed.
+- RESET is refused while the cause of a trip stands, and below 5 rpm. The status display gives the reason.
+- There is no turbine valve by hand: the speed control holds the speed.
+- Keep reactor power about 10 %. With too little power the turbine draws on the heat in the plant: the coolant cools, the bypass shuts and rod withdrawal is blocked.
+- OVERSPEED TEST is accepted only at 3000 rpm.
+- Do not switch the lube oil pump OFF: below 2700 rpm the shaft oil pump no longer keeps the pressure up.
+- A lube oil pump that started from STANDBY does not stop by itself: at 3000 rpm switch it ON, then STANDBY again.
+- A new alarm or warning brings the playback speed back to 1×.
+
+### End
+
+- Turbine speed 3000 rpm, held, the trip lamp "Reset".
+- Turbine steam flow about 22 kg/s, the rest of the steam through the bypass, its opening about 18 %.
+- Reactor power 10 %, coolant average about 294 °C, steam pressure 76 bar.
+- The lube oil pump on STANDBY, the jacking oil pump ON and stopped by the speed, the turning gear ON and disengaged.
+
+## 7. Cool down
 
 From Hot standby to Cold shutdown.
 
@@ -210,7 +255,8 @@ From Hot standby to Cold shutdown.
 - All rods in and "Boron concentration" 825 ppm: after diluting, borate first.
 - The four coolant pumps running, pressure control on, the start-up feed pump ON in Automatic.
 - The main steam isolation valves open.
-- The cooling water pumps running, the turbine on turning gear with the gland steam open and the condenser under vacuum.
+- The cooling water pumps running, the turbine tripped and on turning gear with the gland steam open and the condenser under vacuum.
+- After a turbine run-up: press TRIP on the page Turbine first and wait about 80 minutes, until "Turbine speed" reads 5 rpm and the turning gear lamp "Engaged".
 
 ### Steps
 

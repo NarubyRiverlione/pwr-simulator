@@ -32,6 +32,7 @@ export const CHAPTER_PRESETS = [
   "critical",
   "power-1",
   "power-10",
+  "power-10",
   "hot-standby",
 ] as const satisfies readonly PresetId[]
 

@@ -739,6 +739,33 @@ export const atSpeed =
     else if (time === AT_SPEED) then(snapshot, send)
   }
 
+// rpm off a stop at which the operator goes on to the next
+const AT_STOP = 1
+
+// Resets, then picks 500, 1500 and 3000 rpm, each once the rotor is at the one before, and holds the last
+export const runUp: Operate = (snapshot, send) => {
+  if (snapshot.turbineTripped) send({ type: "resetTurbine" })
+  const { turbineSpeedSetting: setting, rotorSpeed } = snapshot
+  const reached = (speed: number) => rotorSpeed > speed - AT_STOP
+  if (setting === null) send({ type: "setTurbineSpeed", speed: 500 })
+  else if (setting === 500 && reached(500)) send({ type: "setTurbineSpeed", speed: 1500 })
+  else if (setting === 1500 && reached(1500)) send({ type: "setTurbineSpeed", speed: 3000 })
+}
+
+// At speed: the lube oil pump to standby, and a minute later a trip by hand. Then it only watches
+export const tripAtSpeed: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  if (time === 0) stepIn(snapshot, send)
+  else if (time === AT_SPEED - 60) send({ type: "switchLubeOilPump", position: "standby" })
+  else if (time === AT_SPEED) send({ type: "tripTurbine" })
+}
+
+// Runs up to 3000 rpm and, once there, tries to pull a shutdown bank
+export const runUpAndWithdraw = atSpeed((_snapshot, send) => {
+  send({ type: "selectRods", selection: "SA1" })
+  send({ type: "moveRods", direction: "out" })
+})
+
 export const testOverspeed: Operate = (_snapshot, send) => {
   send({ type: "setTurbineSpeed", speed: "overspeed" })
 }

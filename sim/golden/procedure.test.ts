@@ -169,7 +169,7 @@ function approach(history?: PowerHistory) {
   return follow("hot-standby", steps, history ? still : levelled, (history ? 24 : 4) * HOUR, history)
 }
 
-// Chapter 6 as written
+// Chapter 7 as written
 function coolDown(history?: PowerHistory) {
   // Seconds since the override was pressed: a new setpoint every ten minutes
   let seconds = 0
@@ -471,7 +471,82 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(final.feedPumps).toEqual([true, false])
   })
 
-  it("6. cools down from hot standby to cold shutdown", { timeout: 300_000 }, () => {
+  it("6. runs the turbine up to 3000 rpm, tests its overspeed trip and runs up again", {
+    timeout: 120_000,
+  }, () => {
+    const reset = (s: Snapshot, send: Send) => {
+      if (s.turbineTripped) send({ type: "resetTurbine" })
+    }
+    const runTo = (speed: 500 | 1500 | 3000) => (s: Snapshot, send: Send) => {
+      if (s.turbineSpeedSetting !== speed) send({ type: "setTurbineSpeed", speed })
+    }
+    const about = (value: number, figure: number, within: number) => Math.abs(value - figure) <= within
+    const oiled = (s: Snapshot, jacking: number) =>
+      s.lubeOilPressure === 1.1 && s.jackingOilPressure === jacking && about(s.condenserPressure, 23, 2)
+    const atSpeed = (s: Snapshot, speed: number) => about(s.rotorSpeed, speed, 0.5)
+    const bypass = (s: Snapshot, percent: number) =>
+      about(s.bypassOpening, percent, 1) && about(s.steamPressure, 76.3, 0.5)
+    const settled = (s: Snapshot) =>
+      atSpeed(s, 3000) && about(s.turbineValveOpening, 1, 0.05) && about(s.turbineSteamFlow, 22, 1)
+    const steps: readonly Step[] = [
+      {
+        act: (s, send) => {
+          if (!s.lubeOilPump) send({ type: "switchLubeOilPump", position: "on" })
+          if (!s.jackingOilPump) send({ type: "switchJackingOilPump", on: true })
+          if (!s.turningGear) send({ type: "switchTurningGear", on: true })
+          if (!s.glandSteam) send({ type: "switchGlandSteam", open: true })
+        },
+        shows: (s) => oiled(s, 90) && s.rotorSpeed === 5 && s.glandSteamPressure === 100,
+      },
+      { shows: (s) => bypass(s, 21) },
+      { act: reset, shows: (s) => !s.turbineTripped && s.turbineTripCause === null },
+      { act: runTo(500), shows: (s) => atSpeed(s, 500) && !s.turningGearEngaged },
+      { shows: (s) => oiled(s, 90) && !s.turbineTripped },
+      { act: runTo(1500), shows: (s) => atSpeed(s, 1500) },
+      { shows: (s) => oiled(s, 0) && s.jackingOilPump && about(s.turbineSteamFlow, 3, 0.5) },
+      { act: runTo(3000), shows: (s) => atSpeed(s, 3000) },
+      { shows: settled },
+      { shows: (s) => bypass(s, 18) },
+      {
+        act: (s, send) => {
+          if (s.lubeOilSwitch !== "standby") send({ type: "switchLubeOilPump", position: "standby" })
+        },
+        shows: (s) => !s.lubeOilPump && s.lubeOilPressure === 1.1,
+      },
+      {
+        act: (s, send) => {
+          if (!s.turbineTripped && s.turbineSpeedSetting !== "overspeed")
+            send({ type: "setTurbineSpeed", speed: "overspeed" })
+        },
+        shows: (s) =>
+          s.turbineTripped &&
+          s.turbineTripCause === "overspeed" &&
+          s.alarms.some(({ id }) => id === "turbine-trip"),
+      },
+      {
+        act: (s, send) => {
+          reset(s, send)
+          if (!s.turbineTripped) runTo(3000)(s, send)
+        },
+        shows: (s) => !s.turbineTripped && atSpeed(s, 3000),
+      },
+    ]
+    const done = (s: Snapshot) => settled(s) && bypass(s, 18) && about(s.power, 10, 0.5)
+    const { final, shown, troubles } = follow("power-10", steps, done, 2 * HOUR)
+    // "In under 2 minutes", "in under 4 minutes", "in 5 minutes" and "in about a minute"
+    const [, , reset0 = 0, to500 = 0, , to1500 = 0, , to3000 = 0, , , standby = 0, tripped = 0] = shown
+    expect(to500 - reset0).toBeLessThan(120)
+    expect(to1500 - to500).toBeLessThan(240)
+    expect(about(to3000 - to1500, 300, 5)).toBe(true)
+    expect(about(tripped - standby, 60, 10)).toBe(true)
+    expect(troubles).toEqual(["Alarm: Turbine trip: overspeed"])
+    expect(Math.round(final.coolantAverage)).toBe(294)
+    expect([final.lubeOilSwitch, final.lubeOilPump]).toEqual(["standby", false])
+    expect([final.jackingOilPump, final.jackingOilPumpRunning]).toEqual([true, false])
+    expect([final.turningGear, final.turningGearEngaged]).toEqual([true, false])
+  })
+
+  it("7. cools down from hot standby to cold shutdown", { timeout: 300_000 }, () => {
     const { final, troubles, cooling, onRhr } = coolDown()
     // The one alarm the chapter says to expect
     expect(troubles).toEqual(["Alarm: Pressurizer pressure low"])
@@ -485,7 +560,7 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(Object.values(final.rods).every((groups) => all(groups, 0))).toBe(true)
   })
 
-  it("6. cools down two hours after a scram from full power", { timeout: 600_000 }, () => {
+  it("7. cools down two hours after a scram from full power", { timeout: 600_000 }, () => {
     const { final, troubles, onRhr } = coolDown({ power: 100, hours: 2 })
     // What the chapter says to expect of decay heat, and no warning of the turbine
     expect([...new Set(troubles)]).toEqual([
