@@ -49,13 +49,13 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#162](https://github.com/NarubyRiverlione/pwr-simulator/issues/162) Lube oil and jacking oil, with the page Turbine
+Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron
 
 ### M3.1 Turbine support systems
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#162](https://github.com/NarubyRiverlione/pwr-simulator/issues/162) Lube oil and jacking oil, with the page Turbine | ready-for-agent |  |  | [#163](https://github.com/NarubyRiverlione/pwr-simulator/issues/163) |
+| 1 | [#162](https://github.com/NarubyRiverlione/pwr-simulator/issues/162) Lube oil and jacking oil, with the page Turbine | ready-for-agent | NarubyRiverlione |  | [#163](https://github.com/NarubyRiverlione/pwr-simulator/issues/163) |
 | 2 | [#163](https://github.com/NarubyRiverlione/pwr-simulator/issues/163) Turning gear | ready-for-agent |  | [#162](https://github.com/NarubyRiverlione/pwr-simulator/issues/162) | [#164](https://github.com/NarubyRiverlione/pwr-simulator/issues/164) |
 | 3 | [#164](https://github.com/NarubyRiverlione/pwr-simulator/issues/164) Gland steam and the air leak of open glands | ready-for-agent |  | [#163](https://github.com/NarubyRiverlione/pwr-simulator/issues/163) | [#165](https://github.com/NarubyRiverlione/pwr-simulator/issues/165) |
 | 4 | [#165](https://github.com/NarubyRiverlione/pwr-simulator/issues/165) Procedure and run from cold with the turbine support systems | ready-for-agent |  | [#164](https://github.com/NarubyRiverlione/pwr-simulator/issues/164) |  |
