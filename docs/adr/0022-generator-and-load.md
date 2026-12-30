@@ -8,12 +8,12 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 
 ## Synchronising
 
-- **The operator** trims the speed by 1 rpm a press, 2995 to 3005 rpm (A), until the synchroscope turns slowly, and presses CLOSE.
-- **A check relay** closes the breaker at the next 12 o'clock, if the speed is 3001 to 3003 rpm (A) and the turbine is reset; otherwise CLOSE is refused with the reason. If that changes during the wait of 20 to 60 s, CLOSE is cancelled with the reason and has to be pressed again.
+- **The operator** trims the speed by 1 rpm a press, 2995 to 3005 rpm (A), until the synchroscope turns slowly, and presses ARM, which arms the check relay. The button was called CLOSE until 30 December 2026, but it does not close the breaker itself.
+- **A check relay** closes the breaker at the next 12 o'clock, if the speed is 3001 to 3003 rpm (A) and the turbine is reset; otherwise ARM is refused with the reason. If that changes during the wait of 20 to 60 s, ARM is cancelled with the reason and has to be pressed again.
 - **No damage from a bad closure**, as the relay does not allow one. The moment to hit would be a second or so, too short at any playback above 1×.
 - **The synchroscope** follows up to 10 rpm of slip (A). Further off it rests at 6 o'clock (A), where it also starts with a preset. On the grid it stands at 12 o'clock with a slip of 0, and it starts from there after OPEN.
-- **The speed trim** is taken only with the speed control set to 3000 rpm. OPEN gives up a waiting CLOSE.
-- **No voltage, excitation, reactive power or generator cooling.** On a grid with a fixed voltage they give one match before CLOSE and nothing after it. They can come later as an extension.
+- **The speed trim** is taken only with the speed control set to 3000 rpm. OPEN gives up a waiting ARM.
+- **No voltage, excitation, reactive power or generator cooling.** On a grid with a fixed voltage they give one match before ARM and nothing after it. They can come later as an extension.
 
 ## Turbine load
 
@@ -51,7 +51,7 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 ## Board, presets and procedure
 
 - **A new page "Generator"**, key 8: synchronising, turbine load and reference temperature. The page "Turbine" is full.
-- **Layout: two rows of plates**, chosen by the owner on 30 December 2026 from four tried in [#182](https://github.com/NarubyRiverlione/pwr-simulator/issues/182). Above, in thirds: "Synchroscope" with the turbine speed and the slip; "Speed trim" with LOWER, RAISE and an LCD for the state of the synchronising and its refusals; "Generator breaker" with the lamp, CLOSE, OPEN and the electrical output. Below, two thirds for "Reference temperature": a diagram, and beside it the reference, the coolant average and the difference; one third for "Turbine load": setpoint, turbine load, knob, rate and HOLD LOAD, centred vertically. It fits at 1920 and 1280 px without scrolling.
+- **Layout: two rows of plates**, chosen by the owner on 30 December 2026 from four tried in [#182](https://github.com/NarubyRiverlione/pwr-simulator/issues/182). Above, in thirds: "Synchroscope" with the turbine speed and the slip; "Speed trim" with LOWER, RAISE and an LCD for the state of the synchronising and its refusals; "Generator breaker" with the lamp, ARM, OPEN and the electrical output. Below, two thirds for "Reference temperature": a diagram, and beside it the reference, the coolant average and the difference; one third for "Turbine load": setpoint, turbine load, knob, rate and HOLD LOAD, centred vertically. It fits at 1920 and 1280 px without scrolling.
 - **The diagram** has the coolant average against turbine load: the programme as a line, the band of 2.8 K around it, the setpoint, the 288 °C below which rod withdrawal is blocked, and a dot where the plant is, yellow while the warning stands. Following the line is the main work while loading.
 - **HOLD LOAD**, not HOLD: the knob has the word HOLD at its middle position.
 - Not chosen: the plates of "Turbine load" and "Reference temperature" without a diagram, three columns, and the diagram with the synchronising in a narrow column beside it.

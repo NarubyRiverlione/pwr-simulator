@@ -9,7 +9,7 @@ type Props = { snapshot: Snapshot; send: (command: Command) => void }
 // The last refusal or cancel, otherwise what the breaker is doing
 function synchronising({ synchronisingRefusal, closeWaiting, breakerClosed }: Snapshot): string {
   if (synchronisingRefusal !== null) return synchronisingRefusal
-  if (closeWaiting) return "Waiting for 12 o'clock"
+  if (closeWaiting) return "Armed: waiting for 12 o'clock"
   return breakerClosed ? "On the grid" : "Breaker open"
 }
 

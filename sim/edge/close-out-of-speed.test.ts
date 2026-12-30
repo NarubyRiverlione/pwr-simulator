@@ -4,7 +4,7 @@ import { AT_SPEED } from "../operators.ts"
 import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
-describe("edge: CLOSE of the generator breaker out of speed", () => {
+describe("edge: ARM of the generator breaker out of speed", () => {
   it("is refused, is cancelled when the speed leaves the band, and closes at 12 o'clock when pressed again", () => {
     let early: Snapshot | undefined
     let waiting: Snapshot | undefined

@@ -46,7 +46,7 @@ describe("generator page", () => {
 
   it.each([
     [{}, "Breaker open"],
-    [{ closeWaiting: true }, "Waiting for 12 o'clock"],
+    [{ closeWaiting: true }, "Armed: waiting for 12 o'clock"],
     [{ breakerClosed: true }, "On the grid"],
     [
       { synchronisingRefusal: "Breaker close cancelled: turbine tripped" },
@@ -57,16 +57,16 @@ describe("generator page", () => {
     expect(text("Synchronising")).toBe(state)
   })
 
-  it("sends LOWER and RAISE, and shows CLOSE pressed while it waits", () => {
+  it("sends LOWER and RAISE, and shows ARM pressed while it waits", () => {
     show({ closeWaiting: true })
     for (const name of ["LOWER", "RAISE"]) fireEvent.click(plate("Speed trim").getByRole("button", { name }))
     expect(commands()).toEqual([
       { type: "trimSpeed", by: -1 },
       { type: "trimSpeed", by: 1 },
     ])
-    expect(
-      plate("Generator breaker").getByRole("button", { name: "CLOSE" }).getAttribute("aria-pressed"),
-    ).toBe("true")
+    expect(plate("Generator breaker").getByRole("button", { name: "ARM" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    )
   })
 
   it("shows the breaker closed, with the output, the load and the setpoint", () => {
@@ -84,9 +84,9 @@ describe("generator page", () => {
     expect(plate("Turbine load").getByRole("button", { name: "3" }).getAttribute("aria-pressed")).toBe("true")
   })
 
-  it("sends CLOSE, OPEN, the rate and HOLD LOAD", () => {
+  it("sends ARM, OPEN, the rate and HOLD LOAD", () => {
     show()
-    for (const name of ["CLOSE", "OPEN"])
+    for (const name of ["ARM", "OPEN"])
       fireEvent.click(plate("Generator breaker").getByRole("button", { name }))
     for (const name of ["1", "3", "5", "HOLD LOAD"])
       fireEvent.click(plate("Turbine load").getByRole("button", { name }))

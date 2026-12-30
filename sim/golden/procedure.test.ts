@@ -699,7 +699,7 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     const { steps, done } = loadSteps()
     const { final, shown, troubles } = follow("power-10", [...required, ...steps], done, 6 * HOUR)
     expect(troubles).toEqual([])
-    // CLOSE waits at most a minute for 12 o'clock
+    // ARM waits at most a minute for 12 o'clock
     const at = shown.slice(required.length)
     const [, , , , raised = 0, closed = 0] = at
     expect(closed - raised).toBeLessThan(60)

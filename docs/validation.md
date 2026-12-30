@@ -98,7 +98,7 @@ Good to know:
 
 ### #184 Synchronising: speed trim, synchroscope and check relay
 
-- The page "Generator" (key 8) at 1920 and 1280 px, from "10 % power": RESET, 3000, RAISE twice, CLOSE. The breaker closes at the next 12 o'clock.
+- The page "Generator" (key 8) at 1920 and 1280 px, from "10 % power": RESET, 3000, RAISE twice, ARM. The breaker closes at the next 12 o'clock.
 - The dial, dimmed on the grid with the needle at 12 o'clock, and the wording of the refusals on the LCD, the same as in the header.
 
 Good to know:
@@ -112,7 +112,7 @@ Good to know:
 ### #183 Generator breaker, turbine load and electrical output
 
 - The page "Generator" (key 8) at 1920 and 1280 px, with the breaker open and on load. Its plates "Generator breaker" and "Turbine load" stand in their places of the chosen layout.
-- From "10 % power": RESET, 3000, CLOSE, then load with the knob, the rate and HOLD LOAD. OPEN above 10 % load is refused with "unload first".
+- From "10 % power": RESET, 3000, ARM, then load with the knob, the rate and HOLD LOAD. OPEN above 10 % load is refused with "unload first".
 - On "Heat to steam generators" the yellow and red marks move up with what the turbine takes.
 
 Good to know:
@@ -122,7 +122,7 @@ Good to know:
 - The bypass left in manual while loading to 20 %: the reactor goes to 31.1 %, against 23.6 % in automatic.
 - Loading without rods cools the coolant below 288 °C. A fast load to 60 % without rods ends in the scram on low pressurizer pressure.
 - With too little steam pressure the turbine valve goes fully open and the load stays below the setpoint.
-- HOLD LOAD does nothing with the breaker open; the setpoint and the rate can be set then. CLOSE clears the picked speed. While paused the turbine load follows CLOSE and OPEN only at the next step.
+- HOLD LOAD does nothing with the breaker open; the setpoint and the rate can be set then. ARM clears the picked speed. While paused the turbine load follows ARM and OPEN only at the next step.
 - CRAP above 6: `PagePanel` and `generatorCommand`, both 7.
 
 ### #188 Plant diagram: the turbine side is built

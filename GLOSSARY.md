@@ -184,7 +184,7 @@ The coolant average that belongs to the turbine load: 291.7 °C at no load and 1
 _Avoid_: Programme temperature, Tref
 
 **Generator breaker**:
-The switch between the generator and the grid, with CLOSE and OPEN. Closed, the grid holds the turbine at 3000 rpm.
+The switch between the generator and the grid, with ARM and OPEN. ARM does not close it: the check relay does. Closed, the grid holds the turbine at 3000 rpm.
 _Avoid_: Breaker alone where another could be meant, main breaker
 
 **Synchronising**:
@@ -194,7 +194,7 @@ Bringing the turbine a little over the speed of the grid and closing the generat
 The dial that shows how far turbine and grid are out of step: 12 o'clock is in step. Its needle turns once a minute for each rpm between them, clockwise while the turbine is fast.
 
 **Check relay**:
-What closes the generator breaker after CLOSE: at the next 12 o'clock of the synchroscope, and only with the turbine reset and at 3001 to 3003 rpm. Otherwise it refuses or cancels CLOSE with the reason.
+What closes the generator breaker after ARM: at the next 12 o'clock of the synchroscope, and only with the turbine reset and at 3001 to 3003 rpm. Otherwise it refuses or cancels ARM with the reason.
 
 **Speed trim**:
 The operator's LOWER and RAISE of 1 rpm on top of the 3000 rpm of the speed control, for synchronising.

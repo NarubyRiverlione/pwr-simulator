@@ -1,5 +1,5 @@
 /**
- * The generator breaker, its synchronising and the load control (ADR 0022). CLOSE at a little over 3000 rpm waits for the
+ * The generator breaker, its synchronising and the load control (ADR 0022). ARM at a little over 3000 rpm waits for the
  * check relay, which connects the turbine to the grid at the next 12 o'clock of the synchroscope, or cancels with the
  * reason. The grid then holds the rotor at 3000 rpm; OPEN gives it back to the speed control, and a turbine trip opens
  * the breaker at once. The synchroscope turns once a minute for each rpm between rotor and grid. On
@@ -37,7 +37,7 @@ const ROUNDING = 1e-6
 
 export const turbineLoadOf = (steamFlow: number) => (steamFlow / FULL_LOAD_STEAM) * 100
 
-// Why CLOSE is refused or, while it waits, cancelled; or null
+// Why ARM is refused or, while it waits, cancelled; or null
 function closeRefusal(tripped: boolean, speed: number): string | null {
   if (tripped) return "turbine tripped"
   if (speed >= CLOSE_FROM - SPEED_MARGIN && speed <= CLOSE_TO + SPEED_MARGIN) return null
@@ -64,7 +64,7 @@ export type GeneratorRotor = {
 
 export type GeneratorReadout = {
   readonly breakerClosed: boolean
-  // CLOSE is accepted and waits for 12 o'clock
+  // ARM is accepted and waits for 12 o'clock
   readonly closeWaiting: boolean
   // The last refusal or cancel of the synchronising, until the next command of it is accepted
   readonly synchronisingRefusal: string | null
@@ -140,7 +140,7 @@ export function createGenerator(
     rotor.unlock()
   }
 
-  // Turns the synchroscope with the slip; a waiting CLOSE closes where it passes 12 o'clock
+  // Turns the synchroscope with the slip; an armed breaker closes where it passes 12 o'clock
   const turn = (dt: number) => {
     const slip = rotor.speed() - RATED_SPEED
     if (Math.abs(slip) > SCOPE_RANGE) {
@@ -165,7 +165,7 @@ export function createGenerator(
       record("Generator breaker waiting for 12 o'clock")
       return noted(null)
     },
-    // Cancels or closes a waiting CLOSE, and answers with the reason of a cancel since the last step
+    // Cancels or closes a waiting ARM, and answers with the reason of a cancel since the last step
     synchronise: (dt: number): string | null => {
       const reason = waiting ? closeRefusal(turbine.tripped(), rotor.speed()) : null
       if (reason !== null) cancel(reason)

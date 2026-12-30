@@ -130,7 +130,7 @@ describe("the breaker", () => {
   it.each([
     ["the speed leaves the band", [trim(-1), trim(-1)], "turbine not at 3001 to 3003 rpm"],
     ["the turbine trips", [{ type: "tripTurbine" }], "turbine tripped"],
-  ] as const)("cancels a waiting CLOSE when %s, with the reason", (_when, commands, reason) => {
+  ] as const)("cancels a waiting ARM when %s, with the reason", (_when, commands, reason) => {
     const engine = trimmed(atSpeed(), 2)
     send(engine, close, ...commands)
     run(engine, 2)
@@ -143,7 +143,7 @@ describe("the breaker", () => {
     expect(engine.snapshot().breakerClosed).toBe(false)
   })
 
-  it("gives up a waiting CLOSE at OPEN", () => {
+  it("gives up a waiting ARM at OPEN", () => {
     const engine = trimmed(atSpeed(), 2)
     send(engine, close, open)
     expect(engine.snapshot()).toMatchObject({ closeWaiting: false, synchronisingRefusal: null })

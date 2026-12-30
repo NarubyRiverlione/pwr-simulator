@@ -1,5 +1,5 @@
 /**
- * The generator breaker with its lamp, CLOSE and OPEN, and the electrical output. CLOSE stands pressed while it waits for
+ * The generator breaker with its lamp, ARM and OPEN, and the electrical output. ARM stands pressed while it waits for
  * 12 o'clock. A refusal shows on the status LCD and on the plate of the speed trim.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -18,7 +18,7 @@ export function GeneratorBreakerPlate({ snapshot, send }: Props) {
       <div role="group" aria-label="Breaker" className="controls">
         <Lamp name="Generator breaker lamp" lit={breakerClosed} state={["Closed", "Open"]} />
         <button type="button" aria-pressed={closeWaiting} onClick={() => send({ type: "closeBreaker" })}>
-          CLOSE
+          ARM
         </button>
         <button type="button" onClick={() => send({ type: "openBreaker" })}>
           OPEN

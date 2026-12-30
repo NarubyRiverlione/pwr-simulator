@@ -480,7 +480,7 @@ export const SCENARIOS = {
   ),
   "close-out-of-speed": named(
     "close-out-of-speed",
-    "Edge: CLOSE refused out of speed, and cancelled while it waits",
+    "Edge: ARM refused out of speed, and cancelled while it waits",
     { preset: "power-10", seconds: AT_SPEED + 120, operate: closeOutOfSpeed },
   ),
   "open-at-load": named("open-at-load", "Edge: OPEN of the generator breaker refused at load", {

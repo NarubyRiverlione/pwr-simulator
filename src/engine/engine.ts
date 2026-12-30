@@ -94,7 +94,7 @@ export type Command =
   | { readonly type: "setTurbineSpeed"; readonly speed: TurbineSetting }
   // rpm the speed trim moves, on top of 3000
   | { readonly type: "trimSpeed"; readonly by: -1 | 1 }
-  // The generator breaker. CLOSE waits for 12 o'clock of the synchroscope
+  // The generator breaker. ARM waits for 12 o'clock of the synchroscope
   | { readonly type: "closeBreaker" }
   | { readonly type: "openBreaker" }
   // Percent turbine load. Held while the knob turns, as for the bypass
@@ -754,7 +754,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       oil.step(STEP_SECONDS, rotor.speed())
       gear.protect()
       gear.step(STEP_SECONDS, control.power())
-      // With the speed of the rotor after this step; the status says why CLOSE was cancelled
+      // With the speed of the rotor after this step; the status says why ARM was cancelled
       refusal = generator.synchronise(STEP_SECONDS) ?? refusal
       glands.protect(rotor.speed())
       protect()

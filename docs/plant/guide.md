@@ -84,7 +84,7 @@ The **turbine** is a shaft with blades that the steam turns, first in the high p
 
 The **generator** sits on the shaft of the turbine and makes electricity. The **generator breaker** connects it to the **grid**, the network that takes the electricity. The grid then holds the shaft at 3000 rpm. Without the generator the plant makes heat and no electricity.
 
-To **synchronise**, on the page Generator, you trim the speed to 3001 to 3003 rpm and press CLOSE. A check relay closes the breaker when the **synchroscope** passes 12 o'clock, so that generator and grid are in step. You cannot close it out of step.
+To **synchronise**, on the page Generator, you trim the speed to 3001 to 3003 rpm and press ARM. A check relay closes the breaker when the **synchroscope** passes 12 o'clock, so that generator and grid are in step. You cannot close it out of step.
 
 The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 60 percent, and how fast it moves. At 60 percent the generator gives about 866 **MWe**, megawatts of electricity. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
 
