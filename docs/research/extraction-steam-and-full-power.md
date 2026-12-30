@@ -1,6 +1,6 @@
 # Extraction steam and full power
 
-Research for M3.4 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#174](https://github.com/NarubyRiverlione/pwr-simulator/issues/174)), 30 December 2026. M3.2 is not decided yet: the recommendations of [turbine-run-up.md](turbine-run-up.md) (Q170.1 to Q170.8) are assumed, as are those of [turbine-and-support-systems.md](turbine-and-support-systems.md). [generator-and-load.md](generator-and-load.md) (M3.3, not decided either) landed while this was written; its load control and its highest load of 60 % are assumed too. Bar is absolute, flows are for the plant.
+Research for M3.4 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#174](https://github.com/NarubyRiverlione/pwr-simulator/issues/174)), 30 December 2026. The recommendations of [turbine-run-up.md](turbine-run-up.md) are assumed, since decided in [ADR 0021](../adr/0021-turbine-run-up.md), as are those of [turbine-and-support-systems.md](turbine-and-support-systems.md). [generator-and-load.md](generator-and-load.md) (M3.3, not decided either) landed while this was written; its load control and its highest load of 60 % are assumed too. Bar is absolute, flows are for the plant.
 
 ## Verdict
 

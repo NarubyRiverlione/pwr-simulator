@@ -2,6 +2,8 @@
 
 Research for M3.2 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#170](https://github.com/NarubyRiverlione/pwr-simulator/issues/170)), 30 December 2026. It follows [turbine-and-support-systems.md](turbine-and-support-systems.md) and [turbine-support-systems.md](turbine-support-systems.md). ADR 0020 is taken as it will be built, gland steam included, and the oil and turning gear as the code runs them up and down ([#169](https://github.com/NarubyRiverlione/pwr-simulator/issues/169)).
 
+**Decided on 30 December 2026 in [ADR 0021](../adr/0021-turbine-run-up.md):** the open questions as recommended. The ADR adds what this research left open: RESET is refused below 5 rpm, the overspeed test is accepted only from 3000 rpm, and a trip by hand gives no alarm.
+
 ## Verdict
 
 - **Main steam isolation valves:** one switch for the four, shut at cold shutdown. Relief and safety valves before them; bypass, turbine and gland steam after them, as in a Westinghouse plant [M71]. No automatic closure until the faults.

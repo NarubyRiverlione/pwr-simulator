@@ -1,6 +1,6 @@
 # Generator and load
 
-Research for M3.3 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#173](https://github.com/NarubyRiverlione/pwr-simulator/issues/173)), 30 December 2026. It follows [turbine-run-up.md](turbine-run-up.md). M3.2 is not built and Q170.1 to Q170.8 are not answered: its recommendations are taken as the assumption, see section 11.
+Research for M3.3 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#173](https://github.com/NarubyRiverlione/pwr-simulator/issues/173)), 30 December 2026. It follows [turbine-run-up.md](turbine-run-up.md). M3.2 is not built. Its recommendations, which this research assumes, were decided in [ADR 0021](../adr/0021-turbine-run-up.md), so section 11 no longer applies.
 
 ## Verdict
 

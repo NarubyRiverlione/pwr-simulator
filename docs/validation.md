@@ -8,7 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018, those of #170 in ADR 0021. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **Q157.1** The ticket calls 1e-10 A the block point of the source range (P-6). In the engine it is 1 × 10⁻⁴ % power (A), which is 1.0e-9 A, and the board gives that. Keep it, or a ticket to move the block point?
@@ -18,14 +18,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 - **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
 - **Q163.1** On the page "Turbine" the speed reading is named "Rotor speed", under the heading "Turbine speed"; the secondary overview says "Turbine speed". Good enough?
-- **Q170.1** Main steam isolation valves: shut at cold shutdown, with the gland steam taken after them? Proposal: both, as in a Westinghouse plant.
-- **Q170.2** A turbine valve by hand beside the speed control? Proposal: no, by hand it is too coarse.
-- **Q170.3** Run-up rate and metal temperature? Proposal: one rate of 300 rpm/min, so 10 minutes to 3000 rpm, and no metal temperature.
-- **Q170.4** Hold points and critical speeds? Proposal: 500, 1500 and 3000 rpm to choose from, no critical speeds.
-- **Q170.5** Steam to hold 3000 rpm without load? Proposal: 22 kg/s, from 18 MW of losses (A).
-- **Q170.6** Does a scram trip the turbine already in M3.2? Proposal: yes.
-- **Q170.7** Coast-down of about 80 minutes, or 44? Proposal: 80, which fits the 30 s from 5 rpm that is built.
-- **Q170.8** Does the turbine start tripped in every preset? Proposal: yes, so that RESET is the first step of a run-up.
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
 - **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
@@ -76,7 +68,7 @@ Good to know:
 
 - Results marked HACK come from a throwaway copy of the engine with a simplified turbine, not from code that will be built.
 - The layout of the new page "Generator" was not tried in a browser: a prototype at 1920 and 1280 px comes before the tickets.
-- It assumes the recommended answers to Q170.1 to Q170.8; section 11 says what another answer changes.
+- It assumes the recommended answers to the questions of #170, which ADR 0021 has taken over.
 - Nothing in the manual sections it read contradicts the research on M3.2. Section 7.3 was read only in part.
 - The manual asks for at least an hour on turning gear before the turbine rolls; ADR 0020 has no such time.
 
@@ -108,7 +100,7 @@ Good to know:
 
 ### #170 Research M3.2: turbine run-up
 
-- [The research](research/turbine-run-up.md) and the eight questions Q170.1 to Q170.8 above. An ADR with your answers comes before the tickets; section 9 proposes six.
+- [The research](research/turbine-run-up.md). Its eight questions are answered in [ADR 0021](adr/0021-turbine-run-up.md), and the tickets are #175 to #181.
 
 Good to know:
 

@@ -18,6 +18,7 @@ The interlocks are enforced by the plant, as protections: a start that is not al
 - The turning gear cannot be stopped while gland steam is open (A). It turns the rotor at 5 rpm (A), to which it brings the rotor in 10 s (A), and from which the rotor runs down in 30 s (A) when the gear stops.
 - The oil pressures run up and down in a straight line (owner, 30 December 2026, [#169](https://github.com/NarubyRiverlione/pwr-simulator/issues/169)): lube oil in 5 s up and 10 s down, jacking oil in 3 s both ways (A). The switches and lamps change at once. So the gear can start about 2 s after both pumps, and stops about 1 s after either pump, on the jacking oil, which is lost first.
 - With these no order of switching leaves hot seal steam on a stopped rotor. So there is **no rotor bow and no minimum time on turning gear**.
+- [ADR 0021](0021-turbine-run-up.md) changes the lube oil pump, the jacking oil pump and the turning gear for a rotor at speed.
 - **No standby and no emergency oil pumps** in M3.1. A standby position comes in M3.2, when the rotor can coast down. There is no DC pump.
 - The jacking oil pump stopping by itself above 600 rpm, and the turning gear letting go, come in M3.2.
 
