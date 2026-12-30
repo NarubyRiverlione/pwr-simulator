@@ -43,8 +43,18 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
 - **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
 - **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
+- **Q177.1** On the devboxes the golden scenario `pull-vacuum` takes longer than its limit of 60 s when the whole golden suite runs at once (76.6 s). On the laptop it takes 19 s. A ticket, or add it to #156? Proposal: add it to #156; until then the devboxes run that suite with fewer workers.
 
 ## To check per ticket
+
+### #177 Entropy and the two turbine sections
+
+- Nothing on the board. The computed figures match the published ones: 801, 727 and 641 kJ/kg at 30, 85 and 254 mbar without the separator, and both sections of the published balance.
+
+Good to know:
+
+- The published balance has its inlet steam at 2785 kJ/kg, 2.6 above saturated steam by IF97. The test takes the published figure.
+- The turbine reads saturated steam from a table made from IF97, as the equations themselves would double the time of an engine step. The table is within 0.005 kJ/kg of them.
 
 ### #176 Main steam isolation valves
 
