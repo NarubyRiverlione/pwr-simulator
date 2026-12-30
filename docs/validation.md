@@ -26,8 +26,25 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q170.6** Does a scram trip the turbine already in M3.2? Proposal: yes.
 - **Q170.7** Coast-down of about 80 minutes, or 44? Proposal: 80, which fits the 30 s from 5 rpm that is built.
 - **Q170.8** Does the turbine start tripped in every preset? Proposal: yes, so that RESET is the first step of a run-up.
+- **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
+- **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
+- **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
 
 ## To check per ticket
+
+### #164 Gland steam and the air leak of open glands
+
+- The page "Turbine": the plate "Gland steam" with its valve and pressure, and the tile "Seal lost" in the warnings.
+- The procedure, chapter 1, now in 10 steps: oil pumps, turning gear, gland steam at 8 bar, and only then the vacuum pumps.
+- From "Hot standby", stop the lube oil pump and wait: the gland steam shuts when the rotor stands, about half a minute later.
+
+Good to know:
+
+- You approved the new recording of `pull-vacuum`: 9 hours instead of 1.5, as the plant has to heat up to 8 bar first. Its time of 50 to 65 minutes counts from the opening of the gland steam.
+- The scripted cooldowns break the vacuum just before the steam generators fall below 8 bar.
+- The plant guide has one changed text, on the vacuum pumps.
+- The air leak now stops at the atmosphere also with a vacuum pump running.
+- No method has a CRAP score above 6.
 
 ### #170 Research M3.2: turbine run-up
 
