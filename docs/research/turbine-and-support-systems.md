@@ -121,6 +121,8 @@ Trips by the trip oil: low lube oil pressure, low vacuum, thrust bearing wear, o
 
 ## 5. Found for M3.2
 
+Researched since in [turbine-run-up.md](turbine-run-up.md).
+
 - **Overspeed trip** at about 110 to 112 % of rated speed [C1, module 7].
 - **Vacuum while running up** (CANDU, 1800 rpm): start below 500 mbar, below 150 mbar at about half speed, below 80 mbar near full speed [C1, module 11].
 - **Low vacuum trip** at 250 to 500 mbar in [C1, module 5]. Our bypass shuts at 169 mbar (ADR 0014). With the CANDU value the turbine would run on while the bypass is blocked. The 254 mbar of Wolf Creek ([condenser-and-hotwell.md](condenser-and-hotwell.md)) lies close above the block and can serve M3.2.
