@@ -13,6 +13,9 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **Q157.1** The ticket calls 1e-10 A the block point of the source range (P-6). In the engine it is 1 × 10⁻⁴ % power (A), which is 1.0e-9 A, and the board gives that. Keep it, or a ticket to move the block point?
 - **Q157.2** The gauge of the intermediate range has no numbers on its scale, so it looks the same as before. Good enough, or marks in amps?
+- **Q123.1** Both lines of residual heat removal go to the reactor. In a real plant it draws from the hot leg. Keep it simple, or draw it from the hot leg? Proposal: keep, as on the primary overview.
+- **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
+- **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 
 ## To check per ticket
 
@@ -308,12 +311,23 @@ Good to know:
 
 ### #167 "Back to main" and the welcome text
 
-- The landing page in one column with the welcome text, and the place of "Back to main" in the header.
+- The welcome text, and the place of "Back to main" in the header.
 
 Good to know:
 
-- At 1280 × 720 only the first exercises are in view; the others need scrolling. The layout test of #150 now scrolls to them on a low window. At 1920 × 1080 all four must still be in view.
 - The header no longer names the loaded preset. The event log has it.
+
+### #123 Plant diagram
+
+- The diagram on the landing page and at the top of chapter 3 of the guide, at 1920 and 1280 px.
+- At 1280 × 720 with "Choose" open the diagram shrinks, to keep "Start" in view. Its names are then about 11 px high: still easy to read?
+- Click a component on the landing page, then "Back"; and in the guide "Back to the diagram" under a component text.
+
+Good to know:
+
+- The exercises are below the diagram and the choices, so they need scrolling, at 1920 × 1080 too. The layout tests of #150 and #167 were changed for that.
+- The deaerator valve, makeup and reject cannot be clicked, as the guide has no heading for them.
+- A fault of #151 is corrected with it: opened from a session on an overview, the guide had its columns wrong.
 
 ## Not tested yet
 
