@@ -19,7 +19,7 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 - **Setpoint from 5 to 60 %** (A) in steps of 1 %, by a knob, at a rate of 1, 3 or 5 %/min (A), the same up and down. HOLD LOAD sets the setpoint to the present turbine load. A load control holds the steam flow whatever the steam pressure.
 - **No limit from fuel or turbine metal.** The coolant temperature limits the operator: rods can follow 5 %/min, diluting alone not quite 1 %/min.
 - **The stop at 60 % is a choice, not a limit of the plant.** The turbine could go to 100 %. M3.4 changes the flows and the output at high load, so all work above 60 % would be done twice, and the start-up feed pump after a scram from full power is checked there. At 60 % the reactor is at about 65 %, past the 50 % of the scram, and one feed pump is enough. M3.4 takes the stop away.
-- **Electrical output** = (shaft power − 18 MW of rotor losses) × 0.988 (A). It is shown as computed: 878 MWe at 60 %. That is too high, as the stand-in heater heats the feedwater for free, and falls when M3.4 brings extraction steam.
+- **Electrical output** = (shaft power − 18 MW of rotor losses) × 0.988 (A). It is shown as computed: 866 MWe at 60 % (61 at 5 %). That is below the 878 and 64 of the research, as the built condenser stands at 23 and 42 mbar instead of 17 and 37, at 5 % because the bypass still adds steam. It is still too high, as the stand-in heater heats the feedwater for free, and falls when M3.4 brings extraction steam.
 - **The second condensate pump** is started by the operator before about 50 %, without an interlock. Forgotten, the deaerator level falls, with its warnings and trips.
 
 ## Breaker
