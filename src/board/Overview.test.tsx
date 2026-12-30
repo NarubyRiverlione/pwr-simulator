@@ -50,7 +50,15 @@ const LAMPS = {
     "Residual heat removal",
     ...STEAM_GENERATORS,
   ],
-  [SECONDARY]: ["Steam generators", "Bypass valve", "Condenser", "Hotwell", "Deaerator", "Feed pumps"],
+  [SECONDARY]: [
+    "Steam generators",
+    "Bypass valve",
+    "Turbine",
+    "Condenser",
+    "Hotwell",
+    "Deaerator",
+    "Feed pumps",
+  ],
 }
 
 const show = (page: string, overrides: Partial<Snapshot> = {}) => {
@@ -148,20 +156,30 @@ describe("secondary overview", () => {
       expect(value(name)).toBe(text)
   })
 
-  it.each([
-    "Isolation valve",
-    "Turbine valve",
-    "High pressure turbine",
-    "Separator and reheater",
-    "Low pressure turbine",
-    "Generator",
-    "Grid",
-  ])("greys out the part %s, not installed yet", (name) => {
+  it.each(["Isolation valve", "Turbine valve", "Separator and reheater", "Generator", "Grid"])(
+    "greys out the part %s, not installed yet",
+    (name) => {
+      show(SECONDARY)
+      const part = screen.getByRole("group", { name })
+      expect(part.classList).toContain("absent")
+      expect(within(part).getByText("Not installed yet")).toBeTruthy()
+      expect(screen.queryByRole("link", { name })).toBeNull()
+    },
+  )
+
+  it.each(["High pressure turbine", "Low pressure turbine"])("opens the turbine page from the %s", (name) => {
     show(SECONDARY)
-    const part = screen.getByRole("group", { name })
-    expect(part.classList).toContain("absent")
-    expect(within(part).getByText("Not installed yet")).toBeTruthy()
-    expect(screen.queryByRole("link", { name })).toBeNull()
+    const link = screen.getByRole("link", { name })
+    expect(link.getAttribute("href")).toBe("#turbine")
+    expect(link.textContent).not.toContain("Not installed yet")
+  })
+
+  it.each([
+    ["off", []],
+    ["new", [{ id: "lube-oil-low", state: "new" }]],
+  ] as const)("shows the turbine warnings on one lamp: %s", (state, alarms) => {
+    show(SECONDARY, { alarms })
+    expect(screen.getByRole("img", { name: `Turbine alarm: ${state}` })).toBeTruthy()
   })
 
   it("has the feed pumps, the start-up feed pump and the feedwater valve with its flow and opening", () => {

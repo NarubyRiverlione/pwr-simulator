@@ -55,5 +55,7 @@ test("the bypass limit card leaves the relief valve knob free in manual", async 
     .click()
   await page.getByRole("button", { name: "Reference card: bypass limit" }).click()
   const free = ".plate-column button, .plate-column [role=slider]"
-  expect(await covered(page.getByRole("dialog"), free)).toEqual([])
+  const dialog = page.getByRole("dialog")
+  expect(await covered(dialog, free)).toEqual([])
+  await expect(dialog).toBeInViewport({ ratio: 1 })
 })

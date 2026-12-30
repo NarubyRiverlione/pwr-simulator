@@ -1,0 +1,98 @@
+/**
+ * The turbine page (ADR 0020), a plate per system in three columns: the two oil pumps, each with its pressure under its
+ * switch; the shaft, whose speed and valve are placeholders; and the seals, so far the condenser pressure. The lower
+ * half stays free for the run-up.
+ */
+import type { Command, Snapshot } from "../engine/index.ts"
+import { Lamp } from "./Lamp.tsx"
+import { Reading } from "./Reading.tsx"
+import { Scale } from "./Scale.tsx"
+
+// A pump with its lamp and switch
+function PumpSwitch({
+  name,
+  running,
+  switchPump,
+}: {
+  name: string
+  running: boolean
+  switchPump: (on: boolean) => void
+}) {
+  return (
+    <div role="group" aria-label="Pump" className="controls pump-row">
+      <Lamp name={`${name} lamp`} lit={running} state={["Running", "Off"]} />
+      {[false, true].map((on) => (
+        <button key={String(on)} type="button" aria-pressed={running === on} onClick={() => switchPump(on)}>
+          {on ? "ON" : "OFF"}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function TurbinePanel({ snapshot, send }: { snapshot: Snapshot; send: (command: Command) => void }) {
+  return (
+    <div className="plate-columns">
+      <div className="plate-column">
+        <section aria-label="Lube oil pump" className="plate">
+          <h2>Lube oil pump</h2>
+          <PumpSwitch
+            name="Lube oil pump"
+            running={snapshot.lubeOilPump}
+            switchPump={(on) => send({ type: "switchLubeOilPump", on })}
+          />
+          <div className="readings stacked">
+            <Reading name="Lube oil pressure" value={`${snapshot.lubeOilPressure.toFixed(1)} bar`}>
+              <Scale
+                gauge="lubeOilPressure"
+                value={snapshot.lubeOilPressure}
+                limits={snapshot.turbineOilZones}
+              />
+            </Reading>
+          </div>
+        </section>
+        <section aria-label="Jacking oil pump" className="plate">
+          <h2>Jacking oil pump</h2>
+          <PumpSwitch
+            name="Jacking oil pump"
+            running={snapshot.jackingOilPump}
+            switchPump={(on) => send({ type: "switchJackingOilPump", on })}
+          />
+          <div className="readings stacked">
+            <Reading name="Jacking oil pressure" value={`${snapshot.jackingOilPressure.toFixed(0)} bar`}>
+              <Scale
+                gauge="jackingOilPressure"
+                value={snapshot.jackingOilPressure}
+                limits={snapshot.turbineOilZones}
+              />
+            </Reading>
+          </div>
+        </section>
+      </div>
+      <div className="plate-column">
+        <section aria-label="Turbine speed" className="plate">
+          <h2>Turbine speed</h2>
+          <p className="placeholder">Not installed yet</p>
+        </section>
+        <section aria-label="Turbine valve" className="plate">
+          <h2>Turbine valve</h2>
+          <p className="placeholder">Not installed yet</p>
+        </section>
+      </div>
+      <div className="plate-column">
+        <section aria-label="Condenser" className="plate">
+          <h2>Condenser</h2>
+          <div className="readings stacked">
+            <Reading name="Condenser pressure" value={`${snapshot.condenserPressure.toFixed(0)} mbar`}>
+              <Scale
+                gauge="condenserPressure"
+                value={snapshot.condenserPressure}
+                limits={snapshot.condenserPressureZones}
+              />
+            </Reading>
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+}

@@ -48,6 +48,8 @@ const calm: Readings = {
   allPumpsRunning: true,
   condenserPressure: 20,
   bypassWarmEnough: true,
+  lubeOilPressure: 1.1,
+  rotorSpeed: 0,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 

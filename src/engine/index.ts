@@ -22,6 +22,7 @@ export type {
   CondensateZone,
   CondenserPressureZone,
   SteamGeneratorZone,
+  TurbineOilZone,
   Gauge,
   Limit,
 } from "./protection/limits.ts"

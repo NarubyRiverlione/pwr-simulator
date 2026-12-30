@@ -16,6 +16,7 @@ import {
   exceeded,
   hotwellLevelHigh,
   hotwellLevelLow,
+  lubeOilPressureLow,
   steamGeneratorLevelHigh,
   steamGeneratorLevelLow,
   storageTankLow,
@@ -170,6 +171,11 @@ export function createProtection(
       "cold-margin-low": coldShutdownMarginLow(
         readings.coldShutdownMargin,
         alarms.standing("cold-margin-low"),
+      ),
+      "lube-oil-low": lubeOilPressureLow(
+        readings.lubeOilPressure,
+        readings.rotorSpeed,
+        alarms.standing("lube-oil-low"),
       ),
     }
   }

@@ -11,6 +11,7 @@ const PAGES = [
   "primary",
   "steam-generation",
   "secondary",
+  "turbine",
 ]
 
 for (const address of PAGES) {
@@ -38,6 +39,7 @@ for (const address of PAGES) {
 for (const [address, columns] of [
   ["steam-generation", 4],
   ["secondary", 3],
+  ["turbine", 3],
 ] as const) {
   test(`the ${columns} columns of ${address} stand side by side`, async ({ page }) => {
     await open(page, address)
@@ -60,6 +62,29 @@ test("the steam relief valve plate is at the top of the fourth column, with its 
   await expect(plate.getByRole("heading")).toHaveText("Steam relief valve")
   await plate.getByRole("button", { name: /manual/i }).click()
   await expect(plate.getByRole("slider")).toBeInViewport()
+})
+
+test("each oil pressure stands under its own switch, and the lower half of the turbine page is free", async ({
+  page,
+}) => {
+  await open(page, "turbine", "Hot standby")
+  for (const oil of ["Lube", "Jacking"]) {
+    const plate = page.getByRole("region", { name: `${oil} oil pump` })
+    const on = await box(plate.getByRole("button", { name: "ON", exact: true }))
+    const pressure = await box(plate.getByLabel(`${oil} oil pressure`, { exact: true }))
+    expect(pressure.y).toBeGreaterThanOrEqual(on.y + on.height)
+  }
+  const height = page.viewportSize()?.height ?? 0
+  for (const plate of await page.locator("main .plate").all()) {
+    const { y, height: tall } = await box(plate)
+    expect(y + tall).toBeLessThanOrEqual(height)
+  }
+})
+
+test("the turbine warnings are whole in the window", async ({ page }) => {
+  await open(page, "turbine")
+  await page.getByRole("button", { name: "All", exact: true }).click()
+  await expect(page.getByRole("list", { name: "Turbine warnings" })).toBeInViewport({ ratio: 1 })
 })
 
 test("the hotwell is below the condenser on the secondary overview", async ({ page }) => {

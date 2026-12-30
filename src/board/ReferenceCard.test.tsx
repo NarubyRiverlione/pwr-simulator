@@ -268,10 +268,11 @@ describe("Reference cards", () => {
     },
   )
 
-  it("draws the bypass card over the turbine placeholders, with its button on the room on the bypass", () => {
+  it("draws the bypass card under the steam relief valve, with its button on the room on the bypass", () => {
     goTo("#steam-generation")
     fireEvent.click(button(BYPASS))
-    expect(screen.getByRole("region", { name: "Turbine speed" }).lastElementChild).toBe(card(BYPASS))
+    const room = screen.getByRole("region", { name: "Steam relief valve" }).nextElementSibling
+    expect(room?.firstElementChild).toBe(card(BYPASS))
     expect(button(BYPASS).closest("section")?.getAttribute("aria-label")).toBe("Room on the bypass")
     fireEvent.click(button("Close reference card"))
     expect(card(BYPASS)).toBeNull()

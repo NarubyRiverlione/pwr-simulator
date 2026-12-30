@@ -1,7 +1,7 @@
 /**
  * The steam generation panel (ADR 0015) in four columns: steam and the steam generators with their level, marked with the
  * programmed level; the feedwater valve, automatic or manual, and the start-up feed pump, its flow automatic or manual, each with its knob, which works in manual; the bypass valve with the room on
- * the bypass; and the steam relief valve. The turbine speed and valve are placeholders (ADR 0013).
+ * the bypass; and the steam relief valve.
  */
 import { START_UP_FEED_MOST } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -183,15 +183,10 @@ export function SteamGenerationPanel({
       </div>
       <div className="plate-column">
         <SteamReliefControl snapshot={snapshot} send={send} />
-        <section aria-label="Turbine speed" className="plate">
-          <h2>Turbine speed</h2>
-          <p className="placeholder">Not installed yet</p>
+        {/* Where the bypass limit card opens, in the free room under the relief valve */}
+        <div className="card-room">
           <CardDialog card="bypass-limit" openCard={openCard} showCard={showCard} />
-        </section>
-        <section aria-label="Turbine valve" className="plate">
-          <h2>Turbine valve</h2>
-          <p className="placeholder">Not installed yet</p>
-        </section>
+        </div>
       </div>
     </div>
   )

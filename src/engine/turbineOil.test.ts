@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest"
+import { createEngine, STEP_SECONDS } from "./engine.ts"
+import type { Engine } from "./engine.ts"
+import { PRESETS } from "./presets.ts"
+import type { PresetId } from "./presets.ts"
+import { lubeOilPressureLow } from "./protection/limits.ts"
+
+const PUMPS_OFF = ["cold-shutdown"]
+const lube = (on: boolean) => ({ type: "switchLubeOilPump", on }) as const
+const jacking = (on: boolean) => ({ type: "switchJackingOilPump", on }) as const
+
+const oil = (engine: Engine) => {
+  const { lubeOilPump, jackingOilPump, lubeOilPressure, jackingOilPressure } = engine.snapshot()
+  return { lubeOilPump, jackingOilPump, lubeOilPressure, jackingOilPressure }
+}
+const RUNNING = { lubeOilPump: true, jackingOilPump: true, lubeOilPressure: 1.1, jackingOilPressure: 90 }
+const STOPPED = { lubeOilPump: false, jackingOilPump: false, lubeOilPressure: 0, jackingOilPressure: 0 }
+const actions = (engine: Engine) => engine.snapshot().log.map((entry) => entry.text)
+
+describe("the oil of the turbine", () => {
+  it.each(Object.keys(PRESETS) as PresetId[])("has the pumps of the preset %s", (preset) => {
+    expect(oil(createEngine(preset))).toEqual(PUMPS_OFF.includes(preset) ? STOPPED : RUNNING)
+  })
+
+  it("comes and goes with each pump, and logs what was switched once", () => {
+    const engine = createEngine()
+    for (const command of [lube(true), lube(true), jacking(true), jacking(true)])
+      expect(engine.send(command)).toEqual({ ok: true })
+    expect(oil(engine)).toEqual(RUNNING)
+    engine.send(jacking(false))
+    expect(oil(engine)).toEqual({ ...RUNNING, jackingOilPump: false, jackingOilPressure: 0 })
+    engine.send(lube(false))
+    expect(oil(engine)).toEqual(STOPPED)
+    expect(actions(engine)).toEqual([
+      "Started lube oil pump",
+      "Started jacking oil pump",
+      "Stopped jacking oil pump",
+      "Stopped lube oil pump",
+    ])
+  })
+
+  it("refuses the jacking oil pump without the lube oil pump, with the reason", () => {
+    const engine = createEngine()
+    const reason = "Jacking oil pump start refused: lube oil pump off"
+    expect(engine.send(jacking(true))).toEqual({ ok: false, reason })
+    expect(oil(engine)).toEqual(STOPPED)
+    expect(engine.snapshot().status).toContain(reason)
+  })
+
+  it("stops the jacking oil pump with the lube oil pump, which stays off", () => {
+    const engine = createEngine("hot-standby")
+    engine.send(lube(false))
+    expect(oil(engine)).toEqual(STOPPED)
+    expect(actions(engine).slice(-2)).toEqual([
+      "Stopped lube oil pump",
+      "Jacking oil pump stopped: lube oil pump off",
+    ])
+    engine.send(lube(true))
+    expect(oil(engine).jackingOilPump).toBe(false)
+  })
+
+  it("loads a preset with its own pumps", () => {
+    const engine = createEngine()
+    engine.send({ type: "loadPreset", preset: "hot-standby" })
+    expect(oil(engine)).toEqual(RUNNING)
+    engine.send({ type: "loadPreset", preset: "cold-shutdown" })
+    expect(oil(engine)).toEqual(STOPPED)
+  })
+
+  it("has the yellow zone of the lube oil pressure below 0.8 bar", () => {
+    expect(createEngine().snapshot().turbineOilZones).toEqual([
+      { gauge: "lubeOilPressure", level: "alarm", side: "below", at: 0.8 },
+    ])
+  })
+})
+
+describe("the warning on the lube oil pressure", () => {
+  const warned = (engine: Engine) => engine.snapshot().alarms.some(({ id }) => id === "lube-oil-low")
+
+  it("stays dark with a stopped rotor and the pump off", () => {
+    const cold = createEngine()
+    cold.step()
+    expect(warned(cold)).toBe(false)
+    const hot = createEngine("hot-standby")
+    hot.send(lube(false))
+    for (let second = 0; second < 10; second += STEP_SECONDS) hot.step()
+    expect(warned(hot)).toBe(false)
+  })
+
+  it("comes on below 0.8 bar and clears at 0.9 bar, while the rotor turns", () => {
+    expect(lubeOilPressureLow(0.8, 5, false)).toBe(false)
+    expect(lubeOilPressureLow(0.79, 5, false)).toBe(true)
+    expect(lubeOilPressureLow(0.89, 5, true)).toBe(true)
+    expect(lubeOilPressureLow(0.9, 5, true)).toBe(false)
+    expect(lubeOilPressureLow(0, 0, true)).toBe(false)
+  })
+})

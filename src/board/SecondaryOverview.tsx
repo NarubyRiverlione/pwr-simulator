@@ -1,6 +1,7 @@
 /**
  * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
- * hotwell through the deaerator, the feed pumps, the high pressure heater and the feedwater valve, the start-up feed pump from the storage tank, and greyed out what epic 3 brings.
+ * hotwell through the deaerator, the feed pumps, the high pressure heater and the feedwater valve, the start-up feed pump from the storage tank, the
+ * turbines, which open their page, and greyed out what epic 3 still brings.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -107,15 +108,19 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <Absent name="Turbine valve" x={695} y={132}>
         <path className="body" d="M695 100 l-18 -13 v26 l36 -26 v26 Z" />
       </Absent>
-      <Absent name="High pressure turbine" lines={["High pressure", "turbine"]} x={805} y={18}>
+      <PartLink page="turbine" name="High pressure turbine">
         <path className="body" d="M760 80 L850 60 V140 L760 120 Z" />
-      </Absent>
+        <Name x={805} y={18} lines={["High pressure", "turbine"]} />
+      </PartLink>
       <Absent name="Separator and reheater" lines={["Separator and", "reheater"]} x={932.5} y={188}>
         <rect className="body" x={865} y={172} width={135} height={56} rx={6} />
       </Absent>
-      <Absent name="Low pressure turbine" lines={["Low pressure", "turbine"]} x={1065} y={18}>
+      <PartLink page="turbine" name="Low pressure turbine">
         <path className="body" d="M1000 70 L1065 90 L1130 70 V130 L1065 110 L1000 130 Z" />
-      </Absent>
+        <Name x={1065} y={18} lines={["Low pressure", "turbine"]} />
+      </PartLink>
+      {/* One lamp for both turbines and what serves them */}
+      <PartLamp part="turbine" name="Turbine" x={1135} y={62} alarms={alarms} />
       <Absent name="Generator" x={1240} y={96}>
         <rect className="body" x={1170} y={62} width={140} height={76} rx={30} />
       </Absent>

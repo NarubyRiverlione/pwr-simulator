@@ -18,6 +18,7 @@ const ROWS = [
   "Primary loop warnings",
   "Steam generation warnings",
   "Secondary loop warnings",
+  "Turbine warnings",
 ]
 const panelOpen = () => screen.queryByRole("list", { name: "Reactor warnings" }) !== null
 const tile = (name: RegExp) => screen.getByRole("listitem", { name })
@@ -107,6 +108,7 @@ describe("Annunciator", () => {
           "Deaerator high",
           "Feed pumps tripped",
         ],
+        ["Lube oil low"],
       ])
       expect(lamps("Alarms")).toEqual(red())
       fireEvent.click(button("All"))

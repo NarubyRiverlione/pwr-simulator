@@ -153,6 +153,17 @@ _Avoid_: Relief valve (without saying which), PORV
 The valve that opens when the pressurizer relief valve cannot hold the primary pressure.
 _Avoid_: Safety valve (without saying which)
 
+**Rotor**:
+The shaft of the turbine with its blades, which turns in its bearings.
+
+**Lube oil pump**:
+The pump that sends oil to the bearings of the turbine. The control and trip oil of the turbine valves comes with it. Its pressure, the lube oil pressure, is read in bar above the atmosphere.
+_Avoid_: Oil pump (without saying which)
+
+**Jacking oil pump**:
+The pump whose oil at high pressure lifts the rotor off its bearings at low speed. It needs the lube oil pump.
+_Avoid_: Lift pump, lift oil pump
+
 **Room on the bypass**:
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 

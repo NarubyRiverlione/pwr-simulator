@@ -31,7 +31,7 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#secondary-overview", "#reactor", "#primary", "#steam-generation", "#secondary"])(
+  it.each(["", "#secondary-overview", "#reactor", "#primary", "#steam-generation", "#secondary", "#turbine"])(
     "has the header on page '%s'",
     (address) => {
       window.location.hash = address
@@ -91,8 +91,8 @@ describe("Board", () => {
   it.each([
     ["ArrowRight", "#secondary-overview"],
     ["PageDown", "#secondary-overview"],
-    ["ArrowLeft", "#secondary"],
-    ["PageUp", "#secondary"],
+    ["ArrowLeft", "#turbine"],
+    ["PageUp", "#turbine"],
   ])("moves with %s from the primary overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)
@@ -102,7 +102,7 @@ describe("Board", () => {
   it("passes every page in order with the arrow keys", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     const titles = []
-    for (let page = 0; page < 6; page++) {
+    for (let page = 0; page < 7; page++) {
       titles.push(heading())
       await press("ArrowRight")
     }
@@ -113,6 +113,7 @@ describe("Board", () => {
       "Primary loop",
       "Steam generation",
       "Secondary loop",
+      "Turbine",
     ])
     expect(heading()).toBe("Primary overview")
   })
@@ -154,6 +155,7 @@ describe("Board", () => {
     ["4", "Digit4", "Primary loop", "4"],
     ["5", "Digit5", "Steam generation", "5"],
     ["6", "Digit6", "Secondary loop", "6"],
+    ["7", "Digit7", "Turbine", "7"],
   ])("opens with the key %s (%s) the page %s, marked %s", async (key, code, title, mark) => {
     window.location.hash = "#nowhere"
     render(<Board snapshot={snapshot} send={send} />)

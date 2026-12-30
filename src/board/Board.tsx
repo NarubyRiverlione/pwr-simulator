@@ -15,6 +15,7 @@ import { ProcedurePanel } from "./ProcedurePanel.tsx"
 import { SecondaryLoopPanel } from "./SecondaryLoopPanel.tsx"
 import { SecondaryOverview } from "./SecondaryOverview.tsx"
 import { SteamGenerationPanel } from "./SteamGenerationPanel.tsx"
+import { TurbinePanel } from "./TurbinePanel.tsx"
 import { SessionEndPanel } from "./SessionEndPanel.tsx"
 import type { CardState } from "./ReferenceCard.tsx"
 import { useOpenCard } from "./useOpenCard.ts"
@@ -75,6 +76,7 @@ function PagePanel({ page, snapshot, send, openCard, showCard, plot, loads }: Pa
         <SteamGenerationPanel snapshot={snapshot} send={send} openCard={openCard} showCard={showCard} />
       )}
       {page === "secondary" && <SecondaryLoopPanel snapshot={snapshot} send={send} />}
+      {page === "turbine" && <TurbinePanel snapshot={snapshot} send={send} />}
       <Overview page={page} snapshot={snapshot} />
       {page === "reactor" && (
         <ReactorPanel

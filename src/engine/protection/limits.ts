@@ -3,6 +3,7 @@
  * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
+ * The warning on the lube oil pressure is not either: it is watched only while the rotor turns.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
  * table either, and no gauge shows the cold shutdown margin. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
@@ -252,6 +253,27 @@ export const CONDENSATE_ZONES: readonly CondensateZone[] = [
   { gauge: "deaeratorLevel", level: "alarm", side: DEAERATOR_LOW.side, at: DEAERATOR_LOW.at },
   { gauge: "deaeratorLevel", level: "alarm", side: DEAERATOR_HIGH.side, at: DEAERATOR_HIGH.at },
   { gauge: "deaeratorLevel", level: "scram", side: DEAERATOR_TRIP.side, at: DEAERATOR_TRIP.at },
+]
+
+// bar on the bearings of the turbine
+const LUBE_OIL_LOW: Setpoint = { side: "below", at: 0.8, clearsAt: 0.9 } // (A)
+
+// Whether the lube oil pressure is low; watched only while the rotor turns
+export function lubeOilPressureLow(pressure: number, rotorSpeed: number, on: boolean): boolean {
+  return rotorSpeed > 0 && holds(LUBE_OIL_LOW, pressure, on)
+}
+
+export type TurbineOilZone = {
+  readonly gauge: "lubeOilPressure" | "jackingOilPressure"
+  readonly level: "alarm"
+  readonly side: Limit["side"]
+  // bar
+  readonly at: number
+}
+
+// The yellow zone of the lube oil pressure gauge
+export const TURBINE_OIL_ZONES: readonly TurbineOilZone[] = [
+  { gauge: "lubeOilPressure", level: "alarm", side: LUBE_OIL_LOW.side, at: LUBE_OIL_LOW.at },
 ]
 
 // The heat to the steam generators in percent of what the bypass can take now

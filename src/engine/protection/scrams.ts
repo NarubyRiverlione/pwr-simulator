@@ -55,6 +55,9 @@ export type Readings = {
   readonly condenserPressure: number
   // Whether the low temperature shut-off leaves the bypass free to open
   readonly bypassWarmEnough: boolean
+  // bar on the bearings of the turbine, and rpm of its rotor
+  readonly lubeOilPressure: number
+  readonly rotorSpeed: number
 }
 
 export type ScramId =

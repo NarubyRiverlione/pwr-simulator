@@ -17,9 +17,13 @@ import { PRESET_NAMES, PRESETS, presetState } from "./presets.ts"
 import type { PlantState, PresetId, Start } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
+import { TURBINE_OIL_ZONES } from "./protection/limits.ts"
+import type { TurbineOilZone } from "./protection/limits.ts"
 import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
 import type { StartUpFeedMode, StartUpFeedSwitch } from "./startUpFeedPump.ts"
+import { createTurbineOil } from "./turbineOil.ts"
+import type { TurbineOilReadout } from "./turbineOil.ts"
 import type { ScramId, Readings } from "./protection/scrams.ts"
 import { createRodDrive } from "./rods/drive.ts"
 import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
@@ -67,6 +71,8 @@ export type Command =
   | { readonly type: "setFeedwaterValveOpening"; readonly percent: number; readonly held?: boolean }
   | { readonly type: "releaseFeedwaterKnob" }
   | { readonly type: "setFeedwaterValveMode"; readonly mode: FeedwaterValveMode }
+  | { readonly type: "switchLubeOilPump"; readonly on: boolean }
+  | { readonly type: "switchJackingOilPump"; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -101,7 +107,10 @@ export type Snapshot = PlantState &
   RodSnapshot &
   PrimaryReadout &
   CoreSnapshot &
-  ProtectionSnapshot & {
+  ProtectionSnapshot &
+  TurbineOilReadout & {
+    // For the bands on the oil pressure gauges
+    readonly turbineOilZones: readonly TurbineOilZone[]
     // The running injection, or null
     readonly injection: Injection | null
     // Why something is blocked or was refused; empty when there is nothing to report
@@ -153,6 +162,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     log = [...log, { time: plantTime(), kind, text }]
   }
 
+  const createOil = () => createTurbineOil(plant, (text) => record("action", text))
+  let oil = createOil()
+
   const createProtections = () => createProtection(plant.blockedScrams, record, plant.pumps.every(Boolean))
   const createRods = () =>
     createRodDrive(plant.rods, (text) => record("action", text), {
@@ -195,6 +207,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     rods = createRods()
     core = createCore(plant)
     boron = createCoolantBoron()
+    oil = createOil()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
     if (plant.history) {
       const { power, hours } = plant.history
@@ -237,6 +250,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     rodsIn: rods.allIn(),
     residualHeatRemoval: primary.inService(),
     allPumpsRunning: primary.runningPumps() === PUMP_COUNT,
+    lubeOilPressure: oil.readout().lubeOilPressure,
+    // rpm. The rotor stands until the turning gear turns it
+    rotorSpeed: 0,
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
@@ -523,6 +539,18 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  // What the turbine needs before it can roll
+  const turbineCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "switchLubeOilPump":
+        return answer(oil.switchLubeOilPump(command.on))
+      case "switchJackingOilPump":
+        return answer(oil.switchJackingOilPump(command.on))
+      default:
+        return undefined
+    }
+  }
+
   // Asked in this order; the first answer wins
   const commandGroups = [
     sessionCommand,
@@ -536,6 +564,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     boronCommand,
     bypassCommand,
     steamReliefCommand,
+    turbineCommand,
   ]
 
   const perform = (command: Command): CommandResult => {
@@ -571,6 +600,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       const state = structuredClone({
         ...equipment,
         ...boronNow,
+        ...oil.readout(),
+        turbineOilZones: TURBINE_OIL_ZONES,
         ...protection.snapshot(readings()),
         ...own,
       })

@@ -14,10 +14,11 @@ import type {
   Limit,
   SteamGeneratorZone,
   SteamPressureZone,
+  TurbineOilZone,
 } from "../engine/index.ts"
 import { TANK_VOLUME } from "../engine/index.ts"
 
-// Gauges of the secondary side, which no protection watches
+// Gauges of the secondary side and the turbine, which no scram watches
 type SteamGauge =
   | "bypassHeat"
   | "steamPressure"
@@ -27,6 +28,8 @@ type SteamGauge =
   | "hotwellLevel"
   | "storageTank"
   | "deaeratorLevel"
+  | "lubeOilPressure"
+  | "jackingOilPressure"
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
@@ -42,6 +45,9 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   hotwellLevel: { min: 0, max: 100 },
   storageTank: { min: 0, max: TANK_VOLUME },
   deaeratorLevel: { min: 0, max: 100 },
+  // bar (A)
+  lubeOilPressure: { min: 0, max: 2 }, // (A)
+  jackingOilPressure: { min: 0, max: 150 }, // (A)
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A). The LCD reads it in amps, which are linear in power,
   // so the logarithmic scale has the same places in amps
@@ -72,6 +78,7 @@ type Props = {
     | CondenserPressureZone
     | CondensateZone
     | SteamGeneratorZone
+    | TurbineOilZone
   )[]
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up

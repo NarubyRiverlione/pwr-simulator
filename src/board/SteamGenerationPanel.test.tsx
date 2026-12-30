@@ -46,7 +46,7 @@ describe("steam generation panel", () => {
       ["Steam", "Steam generators"],
       ["Feedwater valve", "Start-up feed pump"],
       ["Bypass valve", "Room on the bypass"],
-      ["Steam relief valve", "Turbine speed", "Turbine valve"],
+      ["Steam relief valve"],
     ])
     expect(text("Heat to steam generators")).toBe("30.4 %")
     expect(text("Bypass limit")).toBe("39.8 %")
@@ -182,16 +182,6 @@ describe("steam generation panel", () => {
       { type: "setFeedwaterValveOpening", percent: 7.8, held: true },
       { type: "releaseFeedwaterKnob" },
     ])
-  })
-
-  it.each([
-    ["region", "Turbine speed"],
-    ["region", "Turbine valve"],
-  ])("has a placeholder without controls: %s %s", (role, name) => {
-    show()
-    const placeholder = screen.getByRole(role, { name })
-    expect(placeholder.textContent).toContain("Not installed yet")
-    expect(within(placeholder).queryByRole("button")).toBeNull()
   })
 
   it("has a lamp for the steam relief valve and one for the safety valves", () => {

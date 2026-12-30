@@ -64,6 +64,8 @@ const calmReadings = {
   allPumpsRunning: true,
   condenserPressure: 20,
   bypassWarmEnough: true,
+  lubeOilPressure: 1.1,
+  rotorSpeed: 0,
 }
 
 describe("manual scram and reset", () => {
