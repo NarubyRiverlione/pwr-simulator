@@ -17,7 +17,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
 - **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 - **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
-- **Q163.1** On the page "Turbine" the speed reading is named "Rotor speed", under the heading "Turbine speed"; the secondary overview says "Turbine speed". Good enough?
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
 - **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
@@ -44,8 +43,33 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
 - **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
 - **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
+- **Q176.1** The criterion of #176 that the runs from cold are recorded anew is not ticked: with the valves opened at the start no recorded run changes, so there was nothing to record. Accept it as met? Proposal: yes.
+- **Q176.2** With the isolation valves switched shut, the bypass in automatic holds the opening it had, instead of opening further on the rising steam pressure. Good? Proposal: yes, it is what ADR 0021 says.
+- **Q176.3** The bypass limit and "Room left" read 0 % unless the isolation valves are fully open, and the two bypass warnings stay off. Good? Proposal: yes.
 
 ## To check per ticket
+
+### #176 Main steam isolation valves
+
+- The "Steam" plate on "Steam generation" at 1920 and 1280 px. At 1280 px the buttons sit under the lamp, and the gaps in the plates "Steam" and "Steam generators" are tighter so that the page does not scroll.
+- The isolation valve on the secondary overview, which opens "Steam generation".
+- Two new steps in the procedure: step 8 of the heat-up and step 6 of the cool down.
+
+Good to know:
+
+- No recorded run changed. Recording anew on the unchanged base rewrites four golden files within tolerance: older drift, left alone.
+- The glands stay sealed during the 5 s of travel, until the valves are fully shut.
+- The deaerator heating and the high pressure heater still work with the valves shut, as ADR 0013 and 0015 have them.
+
+### #175 Prototype: the run-up on the Turbine page
+
+- Nothing left to check: the layout is chosen, and ADR 0021 has it. #178 builds it.
+
+Good to know:
+
+- The prototype is on the local branch `prototype/run-up` (`?variant=A` to `C`, with `&state=tripped`).
+- The row of support systems is narrow at 1280 px, and the longest first cause, "no cooling water pump running", was not tried in the prototype. #178 and #179 check it.
+- The switch of a pump and its lamp have to be told apart from now on: a pump can be switched ON while its motor is stopped (#178, #180).
 
 ### #174 Research M3.4: extraction steam and full power
 

@@ -61,7 +61,10 @@ A trip shuts the turbine valve at once, clears the chosen speed and stays until 
 
 ## Board and procedure
 
-- The isolation valves are in the "Steam" plate of "Steam generation". The run-up is in the lower half of the page "Turbine". Its layout is chosen by the owner from a prototype at 1920 and 1280 px, as the column Shaft may not take four plates at 1280 px.
+- The isolation valves are in the "Steam" plate of "Steam generation". The run-up is on the page "Turbine".
+- **Layout: two rows**, chosen by the owner on 30 December 2026 from three tried in [#175](https://github.com/NarubyRiverlione/pwr-simulator/issues/175). The support systems of ADR 0020 move into one row at the top, a plate each: "Lube oil pump", "Jacking oil pump", "Turning gear", "Gland steam" and "Condenser". Below it the run-up from left to right: "Turbine trip" with the lamp, TRIP, RESET and the first cause; "Turbine speed" with the choice of speed; "Turbine valve" with its opening and the steam flow. It fits at 1920 and 1280 px without scrolling. Not chosen: four plates in the column Shaft, which fits too, and a drawing of the steam path across the lower half.
+- **The speed buttons** read 500, 1500 and 3000, without the unit, and OVERSPEED TEST. The reading is named "Turbine speed" on every page, no longer "Rotor speed".
+- **The shaft oil pump** has no lamp or reading of its own: the lube oil pressure shows it. The overviews show only the major components, not the support systems (owner).
 - The procedure gets the isolation valves in chapters 1 and 6, and a chapter "Turbine run-up" from the 10 % preset. Chapter 5 stays; M3.3 decides on it.
 
 ## Considered options
