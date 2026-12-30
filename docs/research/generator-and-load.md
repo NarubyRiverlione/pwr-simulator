@@ -1,6 +1,6 @@
 # Generator and load
 
-Research for M3.3 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#173](https://github.com/NarubyRiverlione/pwr-simulator/issues/173)), 30 December 2026. It follows [turbine-run-up.md](turbine-run-up.md). M3.2 is not built. Its recommendations, which this research assumes, were decided in [ADR 0021](../adr/0021-turbine-run-up.md), so section 11 no longer applies.
+Research for M3.3 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#173](https://github.com/NarubyRiverlione/pwr-simulator/issues/173)), 30 December 2026. It follows [turbine-run-up.md](turbine-run-up.md). M3.2 was not built then. It is now, as [ADR 0021](../adr/0021-turbine-run-up.md) decided, so section 11 no longer applies. **Where the section "What the built M3.2 changes" differs from the rest, that section holds.**
 
 ## Verdict
 
@@ -14,6 +14,34 @@ Research for M3.3 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-e
 - **Waiting:** synchronising to 60 % takes about an hour of plant time at 1 %/min, 6 minutes at 10× playback.
 
 Tags are those of [reference-plant.md](reference-plant.md): SZB, SNP, W4, DER, ASM. **GEN** is the generic four-loop plant of [H1]. **(A)** marks a value that we choose. **HACK** marks a result of a throwaway copy of the engine in which a turbine draws load × 1908 kg/s × pressure / 70 bar from the steam generators; no speed, no trips, rods moved by a simple script. Load is in percent of 1908 kg/s. Pressures are absolute.
+
+## What the built M3.2 changes
+
+Added on 30 December 2026, after a comparison with the engine at `9e395f3` and with [#181](https://github.com/NarubyRiverlione/pwr-simulator/issues/181). **BUILT** marks a result of a throwaway script on that engine.
+
+Still right: the built turbine sections give 64 MWe at 5 % load, 878 at 60 % and 1385 at 100 % (BUILT), as in section 7. The speed control holds 3000 rpm within 0.01 rpm (BUILT), so a trim to 3001 to 3003 rpm works.
+
+| # | Section | Was | Now |
+|---|---|---|---|
+| 1 | 6, 9 | ticket 4 also lets a scram trip the turbine | built in #179; only the scram on a turbine trip is left |
+| 2 | 6 | scram on a turbine trip above 50 % reactor power | proposed: at the moment the turbine trips, by hand included, not as long as it stands tripped. Every preset starts tripped, so otherwise the 100 % preset scrams at once, and the edge run `bypass-limit`, which settles at about 50 %, may too |
+| 3 | 6 | the bypass takes the steam after a trip | not after "isolation valves shut" or "no cooling water pump", nor on lost vacuum. See the table below. Proposed: accept it, with an edge scenario |
+| 4 | 6 | OPEN refused above 10 % load, as the rotor would overspeed | the built turbine valve has no travel time, so by its code the speed control should catch the rotor at any load (not run). The refusal stays proposed for another reason: a load rejection belongs to M3.4, with its bypass |
+| 5 | 1, 3 | not covered | with the breaker closed, 500 rpm, 1500 rpm and the overspeed test are refused: the grid holds the speed |
+| 6 | 8 | "Bypass near its limit" watched only while the bypass is open | still a false warning while the steam moves to the turbine: the bypass is a little open and the heat to the steam generators large. Proposed: subtract the heat that the turbine takes, from that warning and from "Room left" |
+| 7 | 8 | one chapter "Turbine and load", run-up included, replaces chapter 5 | the run-up has its chapter 6. Proposed: chapter 5 goes, the run-up becomes 5, a new chapter 6 "Synchronising and load" starts at 3000 rpm, the cool down stays 7. The new chapter takes over the blocks of "Intermediate range high" and "Power range high, low setting" from chapter 5, without which the reactor scrams at 25 % power, and ends with the unloading and the open breaker |
+| 8 | 8 | page "Generator" in three columns, as the other pages | the page "Turbine" has two rows of plates; the prototype starts from that |
+
+**Steam cut off without a bypass** (BUILT): reactor raised on the bypass with the turbine tripped, ten minutes steady, then the isolation valves shut or all cooling water pumps stopped, followed for 15 minutes. Both give the same. Not run with the turbine on load.
+
+| Reactor before | Peak steam | Steam relief valves | Safety valves open | Peak pressurizer | Reactor after | Scram |
+|---|---|---|---|---|---|---|
+| 32 % | 82.7 bar | fully open | 1 | 160.8 bar | 29 % | none |
+| 41 % | 82.7 | fully open | 1 | 161.9 | 37 % | none |
+| 45 % | 82.6 | fully open | 1 | 161.8 | 41 % | none |
+| 49 % | 83.5 | fully open | 2 | 161.2 | 45 % | none |
+
+The operator then has to insert rods, or the steam goes on to the atmosphere.
 
 ## 1. Synchronising
 
@@ -288,7 +316,7 @@ The done-when line "a trip at low load keeps the reactor running, and one above 
 | 1 | Load control: the turbine takes steam on a setpoint, balances, electrical output, bypass limit warning. Breaker without synchronising yet | M3.2 |
 | 2 | Synchronising: speed trim, synchroscope, check relay, page "Generator" | 1 |
 | 3 | Reference temperature, difference and warning | 1 |
-| 4 | Scram on turbine trip above 50 %, scram trips the turbine at load | 1 |
+| 4 | Scram on a turbine trip above 50 % | 1 |
 | 5 | Procedure, overview, golden scenarios, glossary | 2, 3, 4 |
 
 An ADR with the owner's answers comes before ticket 1.
@@ -317,9 +345,9 @@ An ADR with the owner's answers comes before ticket 1.
 4. **Highest load in M3.3?** Recommended: 60 %. The alternative is no limit, up to 100 %.
 5. **Reference programme and warning?** Recommended: 291.7 to 309 °C on load, warning beyond 2.8 K while the bypass is shut.
 6. **Output that reads high?** Recommended: show it as computed until M3.4, no correction factor.
-7. **OPEN of the breaker at load?** Recommended: refused above 10 %. The alternative needs an overspeed control and lets the operator cause a load rejection without its M3.4 bypass.
-8. **P-9 on reactor power at 50 %, no other new turbine trips?** Recommended: yes.
-9. **Procedure chapter 5, to 30 % on the bypass?** Recommended: replace it by "Turbine and load". The golden run on the bypass stays.
+7. **OPEN of the breaker at load?** Recommended: refused above 10 %. The alternative lets the operator cause a load rejection without its M3.4 bypass.
+8. **P-9 on reactor power at 50 %, at the moment of the trip, no other new turbine trips?** Recommended: yes.
+9. **Procedure chapter 5, to 30 % on the bypass?** Recommended: drop it; a chapter "Synchronising and load" follows the run-up. The golden run on the bypass stays.
 
 ## Gaps
 

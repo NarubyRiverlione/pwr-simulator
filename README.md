@@ -8,7 +8,7 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 
 **Live** is the plant up to milestone M2.2, the condenser and hotwell. It runs from cold shutdown to what the bypass can take, about 44 % of full power. Full power waits for the turbine of epic 3.
 
-**On the `dev` branch**, not yet live, is version 0.3.1, with M2.3 to M2.6 and M3.1, and the turbine run-up of M3.2. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
+**On the `dev` branch**, not yet live, is version 0.3.2, with M2.3 to M2.6, M3.1 and M3.2. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
 
 - **The whole path of the water:** condensate pumps, a deaerator with its heating, two feed pumps, a high pressure heater and a feedwater valve. A small start-up feed pump draws from the storage tank.
 - **A real steam generator level**, with swell and shrink.

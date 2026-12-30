@@ -29,9 +29,9 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q173.4** Highest load in M3.3? Proposal: 60 %, about 65 % reactor power, as a chosen limit. The alternative is no limit, up to 100 %.
 - **Q173.5** Reference temperature and its warning? Proposal: 291.7 to 309 °C with the load, a warning beyond 2.8 K, only while the bypass is shut.
 - **Q173.6** Without extraction steam the electrical output reads about 11 % too high at full load. Proposal: show it as computed until M3.4, no correction factor.
-- **Q173.7** Opening the generator breaker by hand at load? Proposal: refused above 10 % load, so no overspeed control is needed.
-- **Q173.8** Scram on a turbine trip above 50 % reactor power, and no other new turbine trips? Proposal: yes.
-- **Q173.9** Procedure chapter 5, to about 30 % on the bypass? Proposal: replace it by a chapter "Turbine and load"; the golden run on the bypass stays.
+- **Q173.7** Opening the generator breaker by hand at load? Proposal: refused above 10 % load, as a load rejection belongs to M3.4, with its bypass. The built turbine valve moves at once, so overspeed is no longer the reason.
+- **Q173.8** Scram on a turbine trip above 50 % reactor power, and no other new turbine trips? Proposal: yes, at the moment of the trip, by hand included, as every preset starts with the turbine tripped. After a trip on shut isolation valves or without cooling water there is no bypass: from 30 to 49 % power one or two safety valves then open, without a scram. Accept that? Proposal: yes.
+- **Q173.9** Procedure chapter 5, to about 30 % on the bypass? Proposal: drop it. The run-up becomes chapter 5, a new chapter 6 "Synchronising and load" takes over the two startup scram blocks, and the cool down stays 7; the golden run on the bypass stays.
 - **Q174.1** Feed heating (M3.4): one low pressure heater, the deaerator and one high pressure heater on extraction steam, drains to the deaerator, no drain pumps? Proposal: yes.
 - **Q174.2** The reheater as one switch, with a rise of 10 minutes? Proposal: yes. A real one takes an hour.
 - **Q174.3** The deaerator heating at low load stays from outside, up to 105 °C? Proposal: yes. The alternative, main steam, moves that step later in the heat-up.
