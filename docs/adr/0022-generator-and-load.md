@@ -58,7 +58,7 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 - **The reference temperature** is also beside the coolant average on "Reactor" and "Primary loop", where the rods and the boron are.
 - **No new preset.** Each starts with the turbine tripped and the breaker open; the run-up is 10 minutes, one at 10×.
 - **Procedure:** the chapter "To about 30 % on the bypass" goes, as a plant with a turbine is not run that way; its golden run stays. "Turbine run-up" becomes chapter 5, "Synchronising and load" is the new chapter 6, "Cool down" stays 7.
-- **Chapter 6** starts at 3000 rpm. It takes over the blocks of the two startup scrams, without which the reactor scrams at 25 % power, goes to 60 % at 1 %/min with rods, and then dilutes to bring them back out. It ends with the way down: unload to 5 %, OPEN, about 10 % reactor power.
+- **Chapter 6** starts at 3000 rpm. It takes over the blocks of the two startup scrams, without which the reactor scrams at 25 % power, goes to 60 % at 1 %/min with rods, and then borates to bring the rods out: diluting adds reactivity, so the rods would go in. It ends with the way down: unload to 5 %, OPEN, about 10 % reactor power.
 
 ## Considered options
 

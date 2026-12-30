@@ -236,6 +236,9 @@ describe("the text of the procedure", () => {
       `above ${TURBINE_TRIP_SCRAM.abovePower} % reactor power`,
       "above 10 % turbine load",
       "3001 to 3003 rpm",
+      "3500 L of boric acid",
+      '\\"Borate\\"',
+      '\\"Injected\\"',
     ])
   })
 })

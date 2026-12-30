@@ -346,6 +346,7 @@ function loadSteps() {
   const follows = onReference()
   const about = (value: number, figure: number, within: number) => Math.abs(value - figure) <= within
   let levelling = false
+  let borating = false
   const steps: readonly Step[] = [
     { act: climb, shows: (s) => s.power > 10 && unblocked(s, startup).length === 2 },
     {
@@ -408,6 +409,21 @@ function loadSteps() {
         about(s.electricalOutput, 866, 5) &&
         about(s.power, 65, 2) &&
         about(s.coolantAverage, 302, 1),
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        // The boron switch at 3500 L of boric acid, stopped by hand
+        if (!borating) send({ type: "startInjection", kind: "borate", litres: 3500 })
+        borating = true
+        if (s.injection && s.injection.injected >= 1000) send({ type: "stopInjection" })
+      },
+      shows: (s) =>
+        borating &&
+        !s.injection &&
+        about(s.boron, 776, 2) &&
+        about(s.rods.C[0] as number, 99, 2) &&
+        about(s.rods.D[0] as number, 43, 3),
     },
     {
       act: (s, send) => {

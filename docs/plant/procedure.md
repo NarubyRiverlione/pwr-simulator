@@ -238,6 +238,7 @@ From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
 9. **Reactor:** From here keep the coolant average on the reference temperature beside it: more than 1 K below, hold OUT for a moment, more than 1 K above, hold IN. → At 40 % turbine load the coolant average reads within 2.8 K of the reference, about 299 °C.
 10. **Secondary loop:** At about 40 % turbine load, switch condensate pump 2 ON. → Two condensate pumps run and the deaerator level stays 50 %.
 11. **Reactor:** Keep following the reference temperature until the load is there. → Turbine load 60 %, electrical output about 866 MWe, reactor power about 65 %, coolant average about 302 °C.
+12. **Reactor:** Turn the boron switch to 3500 L of boric acid, press "Borate" and "Start", and press "Stop" when "Injected" reads 1000 L. Keep the coolant average on the reference temperature with the rods meanwhile. → In about 15 minutes "Boron concentration" reads about 776 ppm, and the rods have come out: bank C about 99 %, bank D about 43 %.
 13. **Generator:** To come down, turn the load setpoint to 5 %. → Turbine load falls at 1 %/min.
 14. **Reactor:** Follow the reference temperature down with IN, and leave the rods once reactor power reads 12 %. → Turbine load 5 %, reactor power about 10 %, the bypass open again.
 15. **Generator:** Press OPEN. → The breaker lamp reads "Open", electrical output 0 MWe and turbine speed 3000 rpm.
@@ -251,7 +252,7 @@ From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
 - A turbine trip above 50 % reactor power scrams the reactor, also TRIP by hand. Below it the bypass takes the steam and the reactor runs on.
 - CLOSE is refused if the speed is not 3001 to 3003 rpm: trim again.
 - Without condensate pump 2 the deaerator level falls above about 50 % load, and the feed pumps trip.
-- Xenon builds at the new power: hold the coolant with the rods, or with boron.
+- When the load is held for many hours, xenon builds up from about three hours on: the rods go further out, and then dilute.
 - A new alarm or warning brings the playback speed back to 1×.
 
 ### End
