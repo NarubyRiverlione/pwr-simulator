@@ -43,9 +43,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
 - **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
 - **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
-- **Q176.1** The criterion of #176 that the runs from cold are recorded anew is not ticked: with the valves opened at the start no recorded run changes, so there was nothing to record. Accept it as met? Proposal: yes.
-- **Q176.2** With the isolation valves switched shut, the bypass in automatic holds the opening it had, instead of opening further on the rising steam pressure. Good? Proposal: yes, it is what ADR 0021 says.
-- **Q176.3** The bypass limit and "Room left" read 0 % unless the isolation valves are fully open, and the two bypass warnings stay off. Good? Proposal: yes.
 
 ## To check per ticket
 

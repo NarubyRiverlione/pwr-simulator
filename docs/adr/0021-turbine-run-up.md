@@ -8,7 +8,7 @@ M3.2 takes the turbine from the turning gear to 3000 rpm on steam from the react
 
 - **One switch for the four**, OPEN and SHUT, with 5 s of travel. The steam relief and safety valves are before them; the bypass, the turbine and the gland steam after them, as in a Westinghouse plant.
 - **Shut at cold shutdown, open in every other preset.** The operator opens them in the heat-up, before the gland steam, and shuts them in the cool down, after it. Forgotten in the heat-up, there is no gland steam and so no vacuum. The recorded runs from cold are recorded anew; the owner approved that.
-- **With them shut** the bypass keeps its mode and opening but passes nothing, and the glands lose their seal.
+- **With them shut** the bypass keeps its mode and opening but passes nothing, and the glands lose their seal. In automatic the bypass holds the opening it had, instead of opening further on the rising pressure. Unless the valves are fully open, the bypass limit and "Room left" read 0 % and the two bypass warnings stay off (owner).
 - **No warming valves and no automatic closure.** Its signals are those of a broken steam line and come with the faults.
 
 ## Speed control
