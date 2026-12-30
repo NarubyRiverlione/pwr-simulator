@@ -1,6 +1,6 @@
 # Extraction steam and full power
 
-Research for M3.4 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#174](https://github.com/NarubyRiverlione/pwr-simulator/issues/174)), 30 December 2026. M3.2 is not decided yet: the recommendations of [turbine-run-up.md](turbine-run-up.md) (Q170.1 to Q170.8) are assumed, as are those of [turbine-and-support-systems.md](turbine-and-support-systems.md). Bar is absolute, flows are for the plant.
+Research for M3.4 of [ADR 0012](../adr/0012-from-reactor-to-whole-plant-in-two-epics.md) ([#174](https://github.com/NarubyRiverlione/pwr-simulator/issues/174)), 30 December 2026. M3.2 is not decided yet: the recommendations of [turbine-run-up.md](turbine-run-up.md) (Q170.1 to Q170.8) are assumed, as are those of [turbine-and-support-systems.md](turbine-and-support-systems.md). [generator-and-load.md](generator-and-load.md) (M3.3, not decided either) landed while this was written; its load control and its highest load of 60 % are assumed too. Bar is absolute, flows are for the plant.
 
 ## Verdict
 
@@ -106,7 +106,7 @@ The operator of a real plant:
 |---|---|---|
 | Separator and reheater | 10 % | 1217 MWe |
 | Separator only | 15 % | 1210 MWe |
-| Neither (M3.3) | 20 % | 1141 MWe |
+| Neither, with extraction | 20 % | 1141 MWe |
 
 **Proposed:** the separator always works. The reheater is one switch, "Reheater steam", OFF or ON, with the LP inlet temperature and the exhaust moisture as readings. Switched on, its share rises to full in 10 minutes (A). Its steam flow follows the LP flow, so a turbine trip ends it without any automatic action. A warning "Exhaust moisture high" from 13 % (A).
 
@@ -171,18 +171,18 @@ The operator cannot act in 18 s, so it is automatic.
 
 ## 6. To 100 %
 
-M3.3 decides the highest load it reaches. From there to 100 %:
+The M3.3 research recommends 60 % load (about 65 % reactor power) as the highest. From there to 100 %:
 
 | Step | Operator | Reading |
 |---|---|---|
-| 1 | Condensate pump 2 ON before 70 % load | one pump carries 954 kg/s, 75 % of the condensate |
+| 1 | Condensate pump 2 ON before 70 % load (M3.3 does it at 50 %: without extraction the condensate is the whole steam flow) | one pump carries 954 kg/s, 75 % of the condensate |
 | 2 | Feed pump 2 ON before 65 % | one pump carries 1278 kg/s, 67 % of the feedwater |
 | 3 | Bypass shut; selector to TEMPERATURE | |
 | 4 | Reheater steam ON at 35 % load or more | LP inlet temperature rises to 263 °C, moisture falls |
 | 5 | Raise load in steps of 10 %; withdraw rods to hold the coolant at its reference; dilute when bank D nears the top | coolant average 309 °C at 100 % |
 | 6 | At 100 %: check | power not above 100 %, delta T below its alarm, 1217 MWe |
 
-**Rate.** A real plant holds 1 to 2 %/min to keep the axial flux in bounds [M190 19-10]; the control system of the design handles 5 %/min [M81 8.1-1]. The model has no axial flux. **Proposed:** the procedure says 2 %/min; no engine limit beyond that of M3.3's load control.
+**Rate.** A real plant holds 1 to 2 %/min to keep the axial flux in bounds [M190 19-10]; the control system of the design handles 5 %/min [M81 8.1-1]. The model has no axial flux. The M3.3 research offers 1, 3 and 5 %/min. **Proposed:** the procedure says 3 %/min from 60 %; no new limit. The load percent has to mean the HP turbine flow, 1743 kg/s at full load, instead of 1908 kg/s.
 
 **Reactivity (DER).** From 40 % to 100 % the fuel and coolant take back about 900 pcm: mostly rods, the rest boron. Xenon then moves over hours; that is trimming, not waiting.
 
@@ -220,7 +220,7 @@ A 5 %/min ramp to 50 % lifts nothing. From a step of about 25 % up, the pressuri
 
 **Definition proposed for "Done when":** a step from 100 % to 50 % load in TEMPERATURE mode, no scram, no steam relief valve. It is the design value of the real dump with its 10 % rod step [M112 11.2-1].
 
-A turbine trip above about 50 % scrams (M3.3, [M122 12.2-11]); below it, the bypass takes the steam as in the table.
+A turbine trip above about 50 % scrams (M3.3, [M122 12.2-11]). A trip from part load without a scram was not tried here: the M3.3 research finds the relief valves open from about 25 % load on pressure control. The table starts from 100 %, where the steam pressure has more room below 78.6 bar. Ticket 3 has to try the turbine trip setting from 50 %.
 
 ## 8. Scram from full power
 
@@ -262,7 +262,7 @@ On the engine, with today's scram at 11.5 %. Water at the start is 197 t; dry is
 | `protection/` | the new scram and its lamp. Alarms "Bypass near its limit" and "at its limit" must allow for the turbine's share, or they stand at every load |
 | `FULL_POWER_DELTA_T` | 32.7 K was taken at the hot bypass-only state. At 309 °C the engine shows 33.8 K, and "Delta T high" stands. New value 33.8 K (A) |
 | Balances | "feedwater heating" from outside shrinks to the deaerator at low load; turbine work and losses join |
-| Preset `power-100` | turbine loaded, reheater on, bypass shut in TEMPERATURE mode, coolant 309 °C instead of 314.6, steam 70.3 bar |
+| Preset `power-100` | shown from now (the M3.3 research keeps it hidden until here), turbine loaded, reheater on, bypass shut in TEMPERATURE mode, coolant 309 °C instead of 314.6, steam 70.3 bar |
 | Other presets | unchanged. Above about 17 % on the bypass the deaerator stays at 105 °C instead of following the load, so chapter 5 of the procedure and its recorded runs move a little |
 | ADR 0009 | full power targets hold: coolant 309, steam 70 bar, hot and cold leg 326 and 292 °C, fuel 850 °C |
 | ADRs | a new one for M3.4; it replaces the feedwater curve and "only the pressure mode" of 0013, the outside heating of 0015, answers the question of 0016 and adds a scram to 0007 |
@@ -306,12 +306,12 @@ At 1920 px the Turbine page takes the fourth plate; at 1280 px its three columns
 
 | Where | Option | Plant time |
 |---|---|---|
-| Load 40 % → 100 % | 1 %/min | 60 min |
-| | **2 %/min** (proposed) | **30 min** |
-| | 5 %/min | 12 min |
+| Load 60 % → 100 % | 1 %/min | 40 min |
+| | **3 %/min** (proposed) | **13 min** |
+| | 5 %/min | 8 min |
 | Reheater to full | real ramp [M114] | 60 min |
 | | 30 minutes | 30 min |
-| | **10 minutes** (proposed) | **10 min**, within the load raise |
+| | **10 minutes** (proposed) | **10 min**, within the load raise if switched on before it |
 | | at once | none |
 | Lost feed, level back | pump 30 kg/s | 133 min |
 | | **60 kg/s** | **35 min** |
@@ -319,7 +319,7 @@ At 1920 px the Turbine page takes the fourth plate; at 1280 px its three columns
 | Heaters | 60 s lag | minutes, unnoticed |
 | Load drop | | none |
 
-At 10× playback 30 minutes is 3.
+At 10× playback 13 minutes is 80 seconds. If the reheater is switched on during M3.3's load raise at 35 %, it adds no waiting.
 
 ## 12. What can be left out
 
@@ -342,11 +342,11 @@ Automatic actions: the dump opening (seconds), the scram (18 s), the start-up fe
 
 **M3.3 (#173):**
 
-- The reference temperature and a turbine load signal (HP inlet flow) serve the TEMPERATURE mode.
-- The turbine trip scram above about 50 % matches what the bypass takes.
-- Without separator and reheater, 100 % gives 1141 MWe and 20 % exhaust moisture in this model: size nothing on 1217.
-- Full load HP flow falls from 1908 to 1743 kg/s when M3.4 adds the reheater.
-- A load change rate on its control is all M3.4 needs.
+- Its reference temperature, 291.7 °C + 17.3 K × load, and its turbine load serve the TEMPERATURE mode.
+- Its trip scram above 50 % matches what the bypass takes.
+- Its output of about 880 MWe at 60 % (1390 at 100 %) falls to about 1217 MWe at 100 % here: the extraction takes the steam that did free work. Recorded runs with the reading change.
+- M3.4 lowers the full load HP turbine flow from 1908 to 1743 kg/s: the steam flow of its load control, its valve law and the pressure between the sections.
+- Second condensate pump: from about 75 % of the condensate instead of 50 % of load.
 
 **M3.5:** 1188 MWe net [E1] suggests some 30 to 60 MW of own use. Feed pumps are electric.
 
@@ -380,9 +380,9 @@ An ADR with the owner's answers comes before ticket 1. Tickets 4 and 5 need no t
 | Q174.8 | "A large load drop" is a step from 100 % to 50 %? | yes |
 | Q174.9 | "Cold shutdown margin low" stands at 100 %, and `hold-power-100` expects it? | yes, it is true |
 | Q174.10 | 1217 MWe from our condenser, not fitted to Sizewell's figures? | yes |
-| Q174.11 | 2 %/min in the procedure, no new engine limit? | yes |
+| Q174.11 | 3 %/min in the procedure from 60 %, no new engine limit? | yes |
 
-Where another answer to Q170 changes this: without a scram tripping the turbine (Q170.6), section 8 needs M3.3 for the trip; with main steam isolation valves (Q170.1), the reheater steam is taken after them. The other answers change nothing here.
+Where another answer to Q170 changes this: without a scram tripping the turbine (Q170.6), section 8 needs M3.3 for the trip; with main steam isolation valves (Q170.1), the reheater steam is taken after them. The other answers change nothing here. A highest load of 100 % in M3.3 would leave section 6 with steps 1 to 4 and 6 only.
 
 ## Gaps
 
