@@ -46,6 +46,20 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #178 Turbine run-up: reset, speed control, turbine valve and rotor
+
+- The page "Turbine" in layout B during a run-up, at 1920 and 1280 px: from "10 % power" press RESET, then 3000. It takes 10 minutes of plant time.
+- The turbine valve reads 1.0 % at 3000 rpm from 10 % power, and 1.1 % at a lower steam pressure. ADR 0021 says about 1.1 %.
+- The lamp of the turning gear reads "Off" above 5 rpm while its button stays ON, and it engages again when the rotor comes to rest.
+
+Good to know:
+
+- At 10 % power the turbine takes 21.5 kg/s to hold 3000 rpm. The coast-down takes about 81 minutes: 2700 rpm after 1.2 minutes, 600 after 34 and 100 after 71.
+- Two assumed values that the ADR does not have: the speed control makes up a difference in 5 s, and there is no windage up to 5 rpm, so that the run-down from the turning gear stays 30 s.
+- The turning gear still cannot be switched off with gland steam open, also while it is not engaged.
+- The turbine speed is rounded now instead of rounded up, on the secondary overview too. It reads 0 only when the rotor stands still.
+- Until #179 there is no protection: with the isolation valves shut the speed control opens the turbine valve further and further.
+
 ### #171 Status LCD: a fourth message pushes the page down
 
 - The header at 1920 and 1280 px with four messages: SCRAM in "Cold shutdown", then turning gear ON. The page does not move.
