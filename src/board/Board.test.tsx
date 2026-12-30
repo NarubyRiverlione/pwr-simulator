@@ -31,22 +31,28 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#secondary-overview", "#reactor", "#primary", "#steam-generation", "#secondary", "#turbine"])(
-    "has the header on page '%s'",
-    (address) => {
-      window.location.hash = address
-      render(<Board snapshot={snapshot} send={send} />)
-      expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
-      expect(button("10×").getAttribute("aria-pressed")).toBe("true")
-      expect(button("Back to main")).toBeTruthy()
-      expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
-      expect(button("Primary")).toBeTruthy()
-      // The commit depends on where the tests run, the version on the milestones
-      expect(screen.getByTitle("Version and commit of this build").textContent).toMatch(
-        /^\d+\.\d+\.\d+ \(.+\)$/,
-      )
-    },
-  )
+  it.each([
+    "",
+    "#secondary-overview",
+    "#reactor",
+    "#primary",
+    "#steam-generation",
+    "#secondary",
+    "#turbine",
+    "#generator",
+  ])("has the header on page '%s'", (address) => {
+    window.location.hash = address
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
+    expect(button("10×").getAttribute("aria-pressed")).toBe("true")
+    expect(button("Back to main")).toBeTruthy()
+    expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
+    expect(button("Primary")).toBeTruthy()
+    // The commit depends on where the tests run, the version on the milestones
+    expect(screen.getByTitle("Version and commit of this build").textContent).toMatch(
+      /^\d+\.\d+\.\d+ \(.+\)$/,
+    )
+  })
 
   it("sends playback speed and preset commands", () => {
     const view = render(<Board snapshot={snapshot} send={send} />)
@@ -91,8 +97,8 @@ describe("Board", () => {
   it.each([
     ["ArrowRight", "#secondary-overview"],
     ["PageDown", "#secondary-overview"],
-    ["ArrowLeft", "#turbine"],
-    ["PageUp", "#turbine"],
+    ["ArrowLeft", "#generator"],
+    ["PageUp", "#generator"],
   ])("moves with %s from the primary overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)
@@ -102,7 +108,7 @@ describe("Board", () => {
   it("passes every page in order with the arrow keys", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     const titles = []
-    for (let page = 0; page < 7; page++) {
+    for (let page = 0; page < 8; page++) {
       titles.push(heading())
       await press("ArrowRight")
     }
@@ -114,6 +120,7 @@ describe("Board", () => {
       "Steam generation",
       "Secondary loop",
       "Turbine",
+      "Generator",
     ])
     expect(heading()).toBe("Primary overview")
   })
@@ -156,6 +163,7 @@ describe("Board", () => {
     ["5", "Digit5", "Steam generation", "5"],
     ["6", "Digit6", "Secondary loop", "6"],
     ["7", "Digit7", "Turbine", "7"],
+    ["8", "Digit8", "Generator", "8"],
   ])("opens with the key %s (%s) the page %s, marked %s", async (key, code, title, mark) => {
     window.location.hash = "#nowhere"
     render(<Board snapshot={snapshot} send={send} />)

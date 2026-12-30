@@ -196,7 +196,7 @@ describe("Reference cards", () => {
     const text = card(BYPASS)?.textContent
     for (const figure of [
       "most heat the bypass valve can take fully open, in % of full power",
-      "Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls",
+      "Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks",
       "coolant below 289.4 °C: the limit is nothing",
       "opens a quarter. That takes a little more than a quarter of the heat",
       `${takes(0.25, 40).toFixed(1)} % at 40 bar`,

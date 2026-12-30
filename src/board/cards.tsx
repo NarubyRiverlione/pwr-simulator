@@ -72,8 +72,8 @@ const BYPASS_LIMIT = (
       ]}
     />
     <p>
-      Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls, even at
-      constant power.
+      Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks when the
+      pressure falls, even at constant power.
     </p>
     <p>Low temperature shut-off, coolant below 289.4 °C: the limit is nothing.</p>
     <p>

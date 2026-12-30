@@ -786,3 +786,61 @@ export const tripWithoutLubeOilPump: Operate = (_snapshot, send) => {
 export const scramByHand: Operate = (_snapshot, send) => {
   send({ type: "scram" })
 }
+
+// Seconds at speed after which the loading has long reached its setpoint
+export const LOADED = AT_SPEED + 600
+
+// Runs up, closes the breaker at speed and takes the turbine load to this percent at 5 %/min, with the startup scrams
+// blocked. Before CLOSE and once loaded it may do one thing more
+export const loadTo =
+  (percent: number, then?: Operate, before?: Operate): Operate =>
+  (snapshot, send) => {
+    block(snapshot, send, STARTUP)
+    const time = Math.round(snapshot.plantTime)
+    if (time === 0) stepIn(snapshot, send)
+    else if (time === AT_SPEED) {
+      before?.(snapshot, send)
+      send({ type: "closeBreaker" })
+      send({ type: "setLoadRate", rate: 5 })
+      send({ type: "setLoadSetpoint", percent })
+    } else if (time === LOADED) then?.(snapshot, send)
+  }
+
+// K the coolant may be off the reference temperature of ADR 0022 before the operator moves the rods, and seconds from
+// one short pull to the next (A)
+const OFF_REFERENCE = 1
+const PULL_AT_LOAD_EVERY = 5
+
+// Loads with the rods following the reference temperature
+export const loadOnReference =
+  (percent: number, before?: Operate): Operate =>
+  (snapshot, send) => {
+    loadTo(percent, undefined, before)(snapshot, send)
+    if (!snapshot.breakerClosed) return
+    select(snapshot, send, "sequence")
+    const off = snapshot.coolantAverage - (291.7 + 0.173 * snapshot.turbineLoad)
+    const pull = Math.abs(off) > OFF_REFERENCE && Math.round(snapshot.plantTime) % PULL_AT_LOAD_EVERY === 0
+    lever(snapshot, send, pull ? (off < 0 ? "out" : "in") : null)
+  }
+
+export const openBreaker: Operate = (_snapshot, send) => {
+  send({ type: "openBreaker" })
+}
+
+export const bypassByHand: Operate = (_snapshot, send) => {
+  send({ type: "setBypassMode", mode: "manual" })
+}
+
+// Unloads at 5 %/min to the minimum and, once there, opens the breaker
+export const unloadAndOpen =
+  (percent: number): Operate =>
+  (snapshot, send) => {
+    loadTo(percent)(snapshot, send)
+    if (Math.round(snapshot.plantTime) < LOADED) return
+    if (snapshot.breakerClosed && snapshot.turbineLoad > 5.01) {
+      if (snapshot.loadSetpoint !== 5) {
+        send({ type: "setLoadRate", rate: 5 })
+        send({ type: "setLoadSetpoint", percent: 5 })
+      }
+    } else if (snapshot.breakerClosed) send({ type: "openBreaker" })
+  }

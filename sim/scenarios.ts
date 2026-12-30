@@ -6,6 +6,12 @@
  */
 import {
   atSpeed,
+  bypassByHand,
+  loadOnReference,
+  loadTo,
+  LOADED,
+  openBreaker,
+  unloadAndOpen,
   runUp,
   runUpAndWithdraw,
   tripAtSpeed,
@@ -444,6 +450,26 @@ export const SCENARIOS = {
     "Edge: the isolation valves shut with the turbine at 3000 rpm",
     { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(shutIsolationValves) },
   ),
+  "open-at-load": named("open-at-load", "Edge: OPEN of the generator breaker refused at load", {
+    preset: "power-10",
+    seconds: LOADED + 300,
+    operate: loadTo(20, openBreaker),
+  }),
+  "isolation-shut-on-load": named(
+    "isolation-shut-on-load",
+    "Edge: the isolation valves shut with the turbine on load, below 50 % reactor power",
+    { preset: "power-10", seconds: LOADED + 900, operate: loadTo(30, shutIsolationValves) },
+  ),
+  "bypass-manual-loading": named("bypass-manual-loading", "Edge: the bypass left in manual while loading", {
+    preset: "power-10",
+    seconds: LOADED + 600,
+    operate: loadOnReference(20, bypassByHand),
+  }),
+  "unload-and-open": named("unload-and-open", "Edge: the turbine unloaded and the breaker opened", {
+    preset: "power-10",
+    seconds: LOADED + 900,
+    operate: unloadAndOpen(20),
+  }),
   "scram-at-speed": named("scram-at-speed", "Edge: a scram with the turbine at 3000 rpm", {
     preset: "power-10",
     seconds: AT_SPEED + 600,

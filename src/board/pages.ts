@@ -11,6 +11,7 @@ export const PAGES = [
   "steam-generation",
   "secondary",
   "turbine",
+  "generator",
 ] as const
 
 export type Page = (typeof PAGES)[number]
@@ -23,6 +24,7 @@ export const PAGE_NAMES: Readonly<Record<Page, string>> = {
   "steam-generation": "Steam generation",
   secondary: "Secondary loop",
   turbine: "Turbine",
+  generator: "Generator",
 }
 
 const PAGE_STEPS: Readonly<Record<string, number>> = {

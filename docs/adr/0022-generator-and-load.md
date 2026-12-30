@@ -1,6 +1,6 @@
 # Generator and load: synchronising, turbine load and the scram on a turbine trip
 
-**Status: accepted, not built yet.** Decided by the owner on 30 December 2026, for M3.3 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md) ([#182](https://github.com/NarubyRiverlione/pwr-simulator/issues/182), [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183), [#184](https://github.com/NarubyRiverlione/pwr-simulator/issues/184), [#185](https://github.com/NarubyRiverlione/pwr-simulator/issues/185), [#186](https://github.com/NarubyRiverlione/pwr-simulator/issues/186), [#187](https://github.com/NarubyRiverlione/pwr-simulator/issues/187)). Changes [ADR 0021](0021-turbine-run-up.md), where a turbine trip does not scram and the speeds can always be picked, [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) on the bypass warning, and [ADR 0019](0019-operating-procedure-on-the-board.md) on the chapters. Values and sources are in [the research](../research/generator-and-load.md); (A) marks an assumed value.
+**Status: accepted, partly built.** Built ([#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183)): turbine load, the breaker without synchronising, the electrical output, the bypass warning, and on the page "Generator" the plates "Generator breaker" and "Turbine load". Until [#184](https://github.com/NarubyRiverlione/pwr-simulator/issues/184), CLOSE is accepted with the turbine reset and within 5 rpm of 3000 (A), and closes at once. Decided by the owner on 30 December 2026, for M3.3 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md) ([#182](https://github.com/NarubyRiverlione/pwr-simulator/issues/182), [#183](https://github.com/NarubyRiverlione/pwr-simulator/issues/183), [#184](https://github.com/NarubyRiverlione/pwr-simulator/issues/184), [#185](https://github.com/NarubyRiverlione/pwr-simulator/issues/185), [#186](https://github.com/NarubyRiverlione/pwr-simulator/issues/186), [#187](https://github.com/NarubyRiverlione/pwr-simulator/issues/187)). Changes [ADR 0021](0021-turbine-run-up.md), where a turbine trip does not scram and the speeds can always be picked, [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) on the bypass warning, and [ADR 0019](0019-operating-procedure-on-the-board.md) on the chapters. Values and sources are in [the research](../research/generator-and-load.md); (A) marks an assumed value.
 
 M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypass to the turbine, and brings the load up and down by hand.
 
@@ -44,7 +44,7 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 
 ## Bypass
 
-**"Bypass near its limit" and "Room left" subtract the heat that the turbine takes.** With all the heat to the steam generators they would give a false warning all through the loading. "Room left" says what the bypass can still take now, not whether it could take over after a turbine trip.
+**"Bypass near its limit" and "Room left" subtract the heat that the turbine takes.** The marks on the scale of the heat to the steam generators move up by as much. With all the heat to the steam generators they would give a false warning all through the loading. "Room left" says what the bypass can still take now, not whether it could take over after a turbine trip.
 
 ## Board, presets and procedure
 

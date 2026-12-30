@@ -1,0 +1,45 @@
+/* The page Generator: two rows of plates on a grid of thirds (ADR 0022). */
+
+.generator-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.generator-row {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.generator-row.synchronising {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.generator-row.loading {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* Each plate has its place, also while its neighbours are not built */
+.generator-breaker {
+  grid-column: 3;
+}
+
+.turbine-load {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.generator-breaker .controls + .readings {
+  margin-top: 14px;
+}
+
+/* In the middle of the height that the plate beside it sets */
+.turbine-load-controls {
+  margin-block: auto;
+}
+
+.turbine-load-controls > * + * {
+  margin-top: 14px;
+}

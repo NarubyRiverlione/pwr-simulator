@@ -135,7 +135,7 @@ export function createProtection(
       "pressure-high": measured("pressure-high", "pressureHighAlarm"),
       [VALVE_ALARM]: readings.pressurizerValveOpen,
       "bypass-near-limit": bypassNearLimit(
-        readings.steamGeneratorHeat,
+        readings.steamGeneratorHeat - readings.turbineHeat,
         readings.bypassLimit,
         alarms.standing("bypass-near-limit"),
       ),

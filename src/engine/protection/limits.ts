@@ -344,9 +344,11 @@ export type BypassHeatZone = {
 }
 
 // The yellow zone on that scale, which is red from the bypass limit up; none while shut off
-export function bypassHeatZones(limit: number): BypassHeatZone[] {
+export function bypassHeatZones(limit: number, turbine = 0): BypassHeatZone[] {
   if (limit <= 0) return []
-  return [{ gauge: "bypassHeat", level: "alarm", side: "above", at: (limit * BYPASS_NEAR.at) / 100 }]
+  return [
+    { gauge: "bypassHeat", level: "alarm", side: "above", at: turbine + (limit * BYPASS_NEAR.at) / 100 },
+  ]
 }
 
 const armed = (id: LimitId, arming: Arming) => (LIMITS[id] as Watched).armed?.(arming) ?? true

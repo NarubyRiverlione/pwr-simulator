@@ -161,7 +161,7 @@ _Avoid_: Safety valve (without saying which)
 The shaft of the turbine with its blades, which turns in its bearings.
 
 **Turbine valve**:
-The one valve that lets steam into the turbine, after the main steam isolation valves. It stands for the stop, throttle and governor valves, and only the speed control moves it.
+The one valve that lets steam into the turbine, after the main steam isolation valves. It stands for the stop, throttle and governor valves, and only the speed control moves it: to a turbine speed, or with the generator breaker closed to a turbine load.
 _Avoid_: Throttle, governor valve
 
 **Speed control**:
@@ -169,11 +169,25 @@ What moves the turbine valve to take the turbine to the speed the operator picks
 _Avoid_: Governor
 
 **Turbine trip**:
-The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET.
+The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET. It opens the generator breaker.
 _Avoid_: Scram, which is the reactor's
 
 **Overspeed**:
 The turbine turning faster than the 3000 rpm it is built to run at; at 3300 rpm a protection trips it. The overspeed test ramps it there on purpose, to see that the trip works.
+
+**Turbine load**:
+The steam flow of the turbine in percent of its flow at full load. The load control holds it at its setpoint while the generator breaker is closed.
+_Avoid_: Load, which is all the steam that leaves the steam generators
+
+**Generator breaker**:
+The switch between the generator and the grid, with CLOSE and OPEN. Closed, the grid holds the turbine at 3000 rpm.
+_Avoid_: Breaker alone where another could be meant, main breaker
+
+**Electrical output**:
+What the generator delivers to the grid, in MWe: the shaft power less the losses of the rotor and of the generator.
+
+**Grid**:
+The electricity network outside the plant, at a fixed frequency and voltage.
 
 **Run-up**:
 The turbine going from the turning gear to 3000 rpm on steam.
@@ -212,7 +226,7 @@ _Avoid_: Seals (without saying which)
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 
 **Bypass limit**:
-The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power; nothing unless the main steam isolation valves are open. The room left is the bypass limit less the heat to the steam generators.
+The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power; nothing unless the main steam isolation valves are open. The room left is the bypass limit less the heat to the steam generators, apart from what the turbine takes of it.
 
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.

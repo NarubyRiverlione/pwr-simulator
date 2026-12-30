@@ -13,7 +13,7 @@ M3.2 takes the turbine from the turning gear to 3000 rpm on steam from the react
 
 ## Speed control
 
-- **The operator** resets the turbine and picks a speed: 500, 1500 or 3000 rpm, or the overspeed test. **The speed control** moves the turbine valve, ramps at 300 rpm/min (A) and holds the speed. So a run-up takes 10 minutes.
+- **The operator** resets the turbine and picks a speed: 500, 1500 or 3000 rpm, or the overspeed test. **The speed control** moves the turbine valve, ramps at 300 rpm/min (A) and holds the speed. So a run-up takes 10 minutes. With the generator on the grid no speed can be picked, and the valve passes the flow of the load control ([ADR 0022](0022-generator-and-load.md)).
 - **No turbine valve by hand**, the one system without a manual mode. Holding 3000 rpm takes about 1.1 % of valve opening, and 0.4 % more ends in the overspeed trip. "By hand" in ADR 0012 means here that the operator resets, picks the speeds and decides when.
 - **The stops at 500 and 1500 rpm are optional and do nothing to the plant.** They are there because real controls have them, and give the procedure a place for its checks.
 - **No metal temperature and no critical speeds.** Thermal stress can come with the faults.
@@ -30,7 +30,7 @@ M3.2 takes the turbine from the turning gear to 3000 rpm on steam from the react
 
 ## Trips
 
-A trip shuts the turbine valve at once, clears the chosen speed and stays until RESET. The bypass takes the steam back. The reactor does not scram on it before M3.3 ([ADR 0022](0022-generator-and-load.md)).
+A trip shuts the turbine valve at once, clears the chosen speed, opens the generator breaker ([ADR 0022](0022-generator-and-load.md)) and stays until RESET. The bypass takes the steam back. The reactor does not scram on it before M3.3 ([ADR 0022](0022-generator-and-load.md)).
 
 | Trip | Setpoint |
 |---|---|

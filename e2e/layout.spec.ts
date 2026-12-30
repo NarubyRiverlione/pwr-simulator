@@ -12,6 +12,7 @@ const PAGES = [
   "steam-generation",
   "secondary",
   "turbine",
+  "generator",
 ]
 
 for (const address of PAGES) {
@@ -144,6 +145,31 @@ test("the lamp and the three buttons of the lube oil pump stand on one line in i
   expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(own.x + own.width)
   expect(parts[0]?.x).toBeGreaterThanOrEqual(own.x)
 })
+
+for (const preset of [undefined, "10 % power"]) {
+  test(`the plates of the generator page, ${preset ?? "cold"}, in their places without scrolling`, async ({
+    page,
+  }) => {
+    await open(page, "generator", preset)
+    const [breaker, load, main] = await Promise.all(
+      [
+        page.getByRole("region", { name: "Generator breaker", exact: true }),
+        page.getByRole("region", { name: "Turbine load", exact: true }),
+        page.locator("main .generator-page"),
+      ].map(box),
+    )
+    // The breaker above the turbine load, both in the right third
+    expect(load.y).toBeGreaterThanOrEqual(breaker.y + breaker.height)
+    expect(load.x).toBeCloseTo(breaker.x, -1)
+    expect(breaker.x).toBeGreaterThan(main.x + main.width / 2)
+    const over = await page.evaluate(() => [
+      document.documentElement.scrollWidth - window.innerWidth,
+      document.documentElement.scrollHeight - window.innerHeight,
+    ])
+    for (const past of over) expect(past).toBeLessThanOrEqual(0)
+    expect(await sticksOut(page)).toEqual([])
+  })
+}
 
 test("each pressure stands under its own switch", async ({ page }) => {
   await open(page, "turbine", "Hot standby")

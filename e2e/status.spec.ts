@@ -15,6 +15,7 @@ const PAGES = [
   "steam-generation",
   "secondary",
   "turbine",
+  "generator",
 ]
 
 const FOUR = [

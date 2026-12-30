@@ -168,6 +168,8 @@ export type BypassReadout = {
   readonly steamGeneratorHeat: number
   readonly bypassLimit: number
   readonly bypassRoom: number
+  // Percent of full power: the heat that the steam of the turbine takes, which the bypass does not have to
+  readonly turbineHeat: number
   // From where the heat is near that limit, for the band on its scale
   readonly bypassHeatZones: readonly BypassHeatZone[]
 }
@@ -202,7 +204,12 @@ const feedAtRest = (start: PlantState, wanted: number) => {
   return { bySmallPump: 0, byValve }
 }
 
-export function createPrimaryLoop(start: PlantState, record?: (text: string) => void) {
+// Takes where the plant starts, where to log, and the kg/s through the turbine as they are by now
+export function createPrimaryLoop(
+  start: PlantState,
+  record?: (text: string) => void,
+  turbineFlow: () => number = () => 0,
+) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
   let residualHeatRemoval = start.residualHeatRemoval
@@ -356,6 +363,10 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
     const steamGeneratorHeat = (arriving / FULL_POWER_MW) * 100
     // Nothing unless the isolation valves are fully open: while they travel there is no limit to warn of
     const bypassLimit = isolationValves.opening() === 1 ? (takes / 1000 / FULL_POWER_MW) * 100 : 0
+    const raised = atPressure(pressure).steamEnthalpy - tabledFeedwaterEnthalpy(feedTemperature)
+    const turbineHeat = ((turbineFlow() * raised) / 1000 / FULL_POWER_MW) * 100
+    // While the load rises the turbine takes a little more than arrives: no more room than the limit from that
+    const taken = Math.min(turbineHeat, Math.max(steamGeneratorHeat, 0))
     return {
       bypassOpening: bypass.opening() * 100,
       bypassMode: bypass.mode(),
@@ -367,8 +378,9 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       condenserShutOffCause: bypass.condenserCause(),
       steamGeneratorHeat,
       bypassLimit,
-      bypassRoom: bypassLimit - steamGeneratorHeat,
-      bypassHeatZones: bypassHeatZones(bypassLimit),
+      bypassRoom: bypassLimit - (steamGeneratorHeat - taken),
+      turbineHeat,
+      bypassHeatZones: bypassHeatZones(bypassLimit, turbineHeat),
     }
   }
 
