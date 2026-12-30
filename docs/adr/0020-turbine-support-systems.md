@@ -41,4 +41,6 @@ Yellow, in a new row "Turbine". All (A).
 ## Board and presets
 
 - **A new page "Turbine"** with the columns Oil, Shaft and Seals, on key 7. The placeholders "Turbine speed" and "Turbine valve" move to it from "Steam generation", and the turbine on the secondary overview opens it.
+- **Layout: a plate per system**, chosen by the owner on 30 December 2026 from three tried in [#161](https://github.com/NarubyRiverlione/pwr-simulator/issues/161). Oil has "Lube oil pump" and "Jacking oil pump", Shaft has "Turbine speed", "Turning gear" and "Turbine valve", Seals has "Gland steam" and "Condenser". Each pressure stands under its own switch, and the lower half stays free for M3.2. Not chosen: one plate per column, and a drawing of the shaft line above the columns.
+- The bypass limit card on "Steam generation", which opened over the turbine placeholders, opens in the free room under the steam relief valve.
 - **Cold shutdown** starts with both oil pumps and the turning gear off, the gland steam shut and the rotor stopped. **Every other preset** starts ready to roll: oil pumps and turning gear on, gland steam open.
