@@ -49,7 +49,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#171](https://github.com/NarubyRiverlione/pwr-simulator/issues/171) Status LCD: a fourth message pushes the page down
+Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron
 
 ### M2.7 Landing page and plant guide
 
@@ -76,7 +76,7 @@ Next: [#171](https://github.com/NarubyRiverlione/pwr-simulator/issues/171) Statu
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#171](https://github.com/NarubyRiverlione/pwr-simulator/issues/171) Status LCD: a fourth message pushes the page down | ready-for-agent |  |  |  |
+| 1 | [#171](https://github.com/NarubyRiverlione/pwr-simulator/issues/171) Status LCD: a fourth message pushes the page down | ready-for-agent | NarubyRiverlione |  |  |
 | 8 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) Reactor coolant pumps: start sequence with cooling water, seal injection and oil lift | needs-triage |  |  |  |
 | 9 | [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) Charging and letdown (CVCS) | needs-triage |  |  |  |
 | 10 | [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) Heat-up rate readout and advisory | needs-triage |  |  |  |
