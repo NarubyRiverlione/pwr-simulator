@@ -16,7 +16,7 @@ const run = (engine: Engine, seconds: number, watch: (now: Snapshot) => void = (
   return engine.snapshot()
 }
 
-describe("level control", () => {
+describe("feedwater valve in automatic", () => {
   it("takes a load step from 10 to 30 % and back without a level warning", () => {
     const engine = createEngine("power-10")
     const start = engine.snapshot()
