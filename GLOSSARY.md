@@ -169,7 +169,7 @@ What moves the turbine valve to take the turbine to the speed the operator picks
 _Avoid_: Governor
 
 **Turbine trip**:
-The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET. It opens the generator breaker.
+The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET. It opens the generator breaker, and above 50 % reactor power it scrams the reactor.
 _Avoid_: Scram, which is the reactor's
 
 **Overspeed**:

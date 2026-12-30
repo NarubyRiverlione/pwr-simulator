@@ -170,8 +170,13 @@
   margin: 8px 0 0;
 }
 
-/* A 720 px high window: the two cards that would run past it are raised or made more compact */
+/* A 720 px high window: the three cards that would run past it are raised or made more compact */
 @media (max-height: 800px) {
+  /* Less space between the tables and the notes */
+  .reference-card.scram-limits :is(table, p) {
+    margin-top: 4px;
+  }
+
   /* Raised above the lower edge of boron control, which is itself below the window */
   .reference-card.boron-dosing {
     bottom: 44px;

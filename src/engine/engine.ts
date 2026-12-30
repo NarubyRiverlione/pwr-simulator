@@ -220,11 +220,14 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       cooled: primary.cooled(),
       isolationSwitchedOpen: primary.isolationValvesSwitchedOpen(),
     })
-  // A turbine trip opens the breaker at the moment of the trip
+  // A turbine trip opens the breaker at the moment of the trip, and scrams at high reactor power
   const createControl = (): ReturnType<typeof createSpeedControl> =>
     createSpeedControl(rotor.speed, (text) => record("action", text), standingTurbineTrip, {
       connected: () => generator.closed(),
-      tripped: () => generator.trip(),
+      tripped: () => {
+        generator.trip()
+        protection.turbineTripped(readings())
+      },
     })
   let control = createControl()
   const createBreaker = (): ReturnType<typeof createGenerator> =>
@@ -657,8 +660,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
 
   const speedCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
+      // At once, as it can scram
       case "tripTurbine":
-        return answer(control.trip())
+        control.trip()
+        return watched(OK)
       // At once, so that the alarm of the trip before ends and a new trip raises it again
       case "resetTurbine": {
         const reason = control.reset()

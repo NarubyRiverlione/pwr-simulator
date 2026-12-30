@@ -128,6 +128,9 @@ export const SCRAMS: readonly Scram[] = [
   { id: "level-low", name: "steam generator level low", ...on("levelLowScram") },
 ]
 
+// The scram on a turbine trip: it acts on the event, so it is not in SCRAMS. Percent reactor power (A)
+export const TURBINE_TRIP_SCRAM = { name: "turbine trip", abovePower: 50 } as const
+
 // The scrams the operator can block during startup
 export const STARTUP_BLOCKS: readonly Scram[] = SCRAMS.filter((scram) => scram.blockAbovePower !== undefined)
 

@@ -852,6 +852,27 @@ export const closeOutOfSpeed: Operate = (snapshot, send) => {
     send({ type: "closeBreaker" })
 }
 
+// Plant time at which the loading with the rods has long settled
+export const SETTLED = LOADED + 300
+
+const secondCondensatePump: Operate = (_snapshot, send) => {
+  send({ type: "switchCondensatePump", pump: 1, on: true })
+}
+
+// Loads with the rods on the reference temperature and, once settled, stops them and does this
+export const settledOnLoad =
+  (percent: number, then: Operate): Operate =>
+  (snapshot, send) => {
+    loadOnReference(percent, secondCondensatePump)(snapshot, send)
+    if (Math.round(snapshot.plantTime) !== SETTLED) return
+    send({ type: "releaseRods" })
+    then(snapshot, send)
+  }
+
+export const tripByHand: Operate = (_snapshot, send) => {
+  send({ type: "tripTurbine" })
+}
+
 export const openBreaker: Operate = (_snapshot, send) => {
   send({ type: "openBreaker" })
 }

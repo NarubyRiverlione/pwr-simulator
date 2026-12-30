@@ -25,7 +25,7 @@ import {
   WORKING_PRESSURE,
 } from "./limits.ts"
 import type { Arming, Limit, LimitId } from "./limits.ts"
-import { blockZones, SCRAMS } from "./scrams.ts"
+import { blockZones, SCRAMS, TURBINE_TRIP_SCRAM } from "./scrams.ts"
 import type { Readings, Scram, ScramId } from "./scrams.ts"
 
 export const shortPeriodBlocks = (period: number | null) => beyond("periodShort", period)
@@ -114,6 +114,13 @@ export function createProtection(
       removeLostBlock(scram, readings)
       tripIfPast(scram, readings)
     }
+  }
+
+  // At the moment of a turbine trip, not while the turbine stands tripped, so it is not one of SCRAMS. A scram
+  // condition of the reactor that stands at that moment is the first cause
+  const turbineTripped = (readings: Readings) => {
+    checkScrams(readings)
+    if (cause === null && readings.power > TURBINE_TRIP_SCRAM.abovePower) trip(TURBINE_TRIP_SCRAM.name)
   }
 
   // The block comes and goes while the lever is held against it: one alarm, on until the lever is let go
@@ -213,6 +220,7 @@ export function createProtection(
 
   return {
     update,
+    turbineTripped,
     followRhr,
     scrammed: () => cause !== null,
     // The period block as the operator is told of it: steady while the lever is held against it

@@ -17,6 +17,9 @@ import {
   runUpAndWithdraw,
   tripAtSpeed,
   scramByHand,
+  settledOnLoad,
+  SETTLED,
+  tripByHand,
   shutGlandSteam,
   shutIsolationValves,
   testOverspeed,
@@ -465,6 +468,21 @@ export const SCENARIOS = {
     "isolation-shut-on-load",
     "Edge: the isolation valves shut with the turbine on load, below 50 % reactor power",
     { preset: "power-10", seconds: LOADED + 900, operate: loadTo(30, shutIsolationValves) },
+  ),
+  "trip-below-half": named("trip-below-half", "Edge: a turbine trip just below 50 % reactor power", {
+    preset: "power-10",
+    seconds: SETTLED + 900,
+    operate: settledOnLoad(44, tripByHand),
+  }),
+  "isolation-shut-below-half": named(
+    "isolation-shut-below-half",
+    "Edge: the isolation valves shut with the turbine on load, just below 50 % reactor power",
+    { preset: "power-10", seconds: SETTLED + 900, operate: settledOnLoad(44, shutIsolationValves) },
+  ),
+  "isolation-shut-above-half": named(
+    "isolation-shut-above-half",
+    "Edge: the isolation valves shut with the turbine on load, above 50 % reactor power",
+    { preset: "power-10", seconds: SETTLED + 900, operate: settledOnLoad(52, shutIsolationValves) },
   ),
   "bypass-manual-loading": named("bypass-manual-loading", "Edge: the bypass left in manual while loading", {
     preset: "power-10",
