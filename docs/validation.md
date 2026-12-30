@@ -40,6 +40,19 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #186 Scram on a turbine trip above 50 %
+
+- The reference card of the scrams has a row "Turbine trip". At 1280 × 720 the card has 4 px less space above its tables and notes, to fit.
+- On load above 50 % reactor power, press TRIP: the reactor scrams at once, with the cause "turbine trip" and without the red "Turbine trip". Also while paused, which brings playback back to 1×.
+
+Good to know:
+
+- When a scram condition of the reactor stands at the moment of the trip, that one is the cause and not "turbine trip".
+- Just below 50 % there are two edge scenarios, both from 49.3 % and without a scram. By hand: relief valve 45 % open at most, 79.5 bar. Isolation valves shut, so no bypass: relief valve fully open, one safety valve, 82.6 bar.
+- Isolation valves shut at 57.4 %: scram, relief valve 58 % open at most, 79.8 bar, no safety valve.
+- Three tests in `src/engine/core/xenon.test.ts` take 31 to 36 s on a slow machine, over their limit of 30 s, also without this change. They pass on the laptop.
+- CRAP above 6: `speedCommand` 8, `generatorCommand` 7.
+
 ### #184 Synchronising: speed trim, synchroscope and check relay
 
 - The page "Generator" (key 8) at 1920 and 1280 px, from "10 % power": RESET, 3000, RAISE twice, CLOSE. The breaker closes at the next 12 o'clock.
