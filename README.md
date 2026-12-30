@@ -6,9 +6,9 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 
 ## Status
 
-**Live** is the plant up to milestone M2.2, the condenser and hotwell. It runs from cold shutdown to what the bypass can take, about 44 % of full power. Full power waits for the turbine of epic 3.
+**Live** is version 0.3.2, up to milestone M3.2, the turbine run-up. The plant runs from cold shutdown to what the bypass can take, about 44 % of full power, and the turbine from standstill to 3000 rpm. Full power waits for the generator and the rest of epic 3. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)).
 
-**On the `dev` branch**, not yet live, is version 0.3.2, with M2.3 to M2.6, M3.1 and M3.2. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
+Work goes on on the `dev` branch, now on M3.3, the generator and load. What the plant has besides the reactor, the bypass and the condenser:
 
 - **The whole path of the water:** condensate pumps, a deaerator with its heating, two feed pumps, a high pressure heater and a feedwater valve. A small start-up feed pump draws from the storage tank.
 - **A real steam generator level**, with swell and shrink.
@@ -19,7 +19,7 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 - **Main steam isolation valves:** one switch on the page "Steam generation", shut in cold shutdown.
 - **Turbine run-up:** on the page "Turbine", reset the turbine and pick 500, 1500 or 3000 rpm, or the overspeed test. It trips on overspeed, lost vacuum or oil, a scram and more, and coasts down for about 80 minutes. The secondary overview shows whether it is tripped.
 - **A landing page:** the app opens on it. Pick the preset and the history ("Surprise me", "Choose" or "No xenon") and press "Start". "Back to main" in the header comes back to it.
-- **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)). The **plant diagram**, on that page and in the guide, draws the complete plant without readings; a click on a component opens its text.
+- **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)). The **plant diagram**, on that page and in the guide, draws the complete plant without readings, with the generator greyed out until it is built; a click on a component opens its text.
 - **A power history at the start:** cold shutdown, hot standby and critical start after a random run and scram (or the one chosen), shown on the reactor page. Xenon, iodine and decay heat follow from it ([what xenon does](docs/plant/xenon.md)). For a start that can be repeated, add `?xenon=off` (no xenon) or `?xenon=80,6` (80 % power, scram 6 hours ago) to the address, before the `#`.
 - **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
@@ -63,7 +63,7 @@ Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-
 - **M2.6 Xenon:** xenon and iodine in the core, and a different history at every start ([what xenon does](docs/plant/xenon.md)).
 - **M2.7 Landing page and plant guide:** a page that starts a session, with exercises to try, and a plant guide for new players.
 
-Epic 3, the turbine and generator. Full power returns with it:
+Epic 3, the turbine and generator (M3.1 and M3.2 are done). Full power returns with it:
 
 - **M3.1 Turbine support systems:** oil, turning gear and seals, until the turbine is ready to roll.
 - **M3.2 Turbine run-up:** from standstill to rated speed on steam from the reactor, with its trips.
