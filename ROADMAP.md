@@ -49,7 +49,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#180](https://github.com/NarubyRiverlione/pwr-simulator/issues/180) Coast-down: standby and shaft oil pump, jacking oil
+Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron
 
 ### M2.7 Landing page and plant guide
 
@@ -61,7 +61,7 @@ Next: [#180](https://github.com/NarubyRiverlione/pwr-simulator/issues/180) Coast
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#180](https://github.com/NarubyRiverlione/pwr-simulator/issues/180) Coast-down: standby and shaft oil pump, jacking oil | ready-for-agent |  |  | [#181](https://github.com/NarubyRiverlione/pwr-simulator/issues/181) |
+| 1 | [#180](https://github.com/NarubyRiverlione/pwr-simulator/issues/180) Coast-down: standby and shaft oil pump, jacking oil | ready-for-agent | NarubyRiverlione |  | [#181](https://github.com/NarubyRiverlione/pwr-simulator/issues/181) |
 | 2 | [#181](https://github.com/NarubyRiverlione/pwr-simulator/issues/181) Procedure, overview and golden runs for the turbine run-up | ready-for-agent |  | [#180](https://github.com/NarubyRiverlione/pwr-simulator/issues/180) |  |
 
 ### M3.6 Complete run
