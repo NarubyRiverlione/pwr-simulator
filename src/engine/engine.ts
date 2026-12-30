@@ -23,11 +23,12 @@ import { TURBINE_OIL_ZONES } from "./protection/limits.ts"
 import type { TurbineOilZone } from "./protection/limits.ts"
 import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
+import { turbineTripCause } from "./protection/turbineTrips.ts"
 import type { StartUpFeedMode, StartUpFeedSwitch } from "./startUpFeedPump.ts"
 import { createRotor } from "./rotor.ts"
 import type { RotorEnergy } from "./rotor.ts"
 import { createSpeedControl } from "./speedControl.ts"
-import type { SpeedControlReadout, TurbineSpeed } from "./speedControl.ts"
+import type { SpeedControlReadout, TurbineSetting } from "./speedControl.ts"
 import { createTurbineOil } from "./turbineOil.ts"
 import type { TurbineOilReadout } from "./turbineOil.ts"
 import { createTurningGear, GEAR_SPEED } from "./turningGear.ts"
@@ -85,8 +86,8 @@ export type Command =
   | { readonly type: "switchGlandSteam"; readonly open: boolean }
   | { readonly type: "tripTurbine" }
   | { readonly type: "resetTurbine" }
-  // rpm the speed control takes the turbine to
-  | { readonly type: "setTurbineSpeed"; readonly speed: TurbineSpeed }
+  // rpm the speed control takes the turbine to, or the overspeed test
+  | { readonly type: "setTurbineSpeed"; readonly speed: TurbineSetting }
   // The four main steam isolation valves, on one switch
   | { readonly type: "switchIsolationValves"; readonly open: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
@@ -189,7 +190,17 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let glands = createGlands()
   const createShaft = () => createRotor(plant.turningGear ? GEAR_SPEED : 0)
   let rotor = createShaft()
-  const createControl = () => createSpeedControl(rotor.speed, (text) => record("action", text))
+  const standingTurbineTrip = () =>
+    turbineTripCause({
+      rotorSpeed: rotor.speed(),
+      condenserPressure: primary.condenserPressure(),
+      lubeOilPressure: oil.readout().lubeOilPressure,
+      scrammed: protection.scrammed(),
+      cooled: primary.cooled(),
+      isolationSwitchedOpen: primary.isolationValvesSwitchedOpen(),
+    })
+  const createControl = () =>
+    createSpeedControl(rotor.speed, (text) => record("action", text), standingTurbineTrip)
   let control = createControl()
   const createGear = () =>
     createTurningGear(
@@ -293,10 +304,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     rotorSpeed: rotor.speed(),
     turningGearTripped: gear.tripped(),
     glandSealLost: glands.lost(primary.steamPressureBehindIsolation()),
+    turbineTrip: control.protectionTrip(),
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
   const protect = () => {
+    control.protect()
     if (protection.update(readings(), rods.pullingOut()) && speed > 1) setSpeed(1)
     if (protection.scrammed()) rods.takeLever()
   }
@@ -325,6 +338,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   // The protections see each of these at once, as their order counts also while paused; alarms still come with a step
   const ordered = (result: CommandResult): CommandResult => {
     protection.followRhr(readings())
+    return noted(result)
+  }
+
+  // A switch that can trip the turbine: it trips at once, also while paused; the alarm comes with a step
+  const trips = (result: CommandResult): CommandResult => {
+    control.protect()
     return noted(result)
   }
 
@@ -467,7 +486,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "switchPump":
         return ordered(switchPump(command.pump, command.on))
       case "switchCoolingWaterPump":
-        return noted(switchCoolingWaterPump(command.pump, command.on))
+        return trips(switchCoolingWaterPump(command.pump, command.on))
       case "switchVacuumPump":
         return noted(switchVacuumPump(command.pump, command.position))
       case "switchResidualHeatRemoval":
@@ -599,7 +618,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "switchTurningGear":
         return answer(gear.switch(command.on))
       case "switchIsolationValves":
-        return noted(switchIsolationValves(command.open))
+        return trips(switchIsolationValves(command.open))
       case "switchGlandSteam":
         return answer(glands.switch(command.open, glandNeeds()))
       default:
@@ -611,8 +630,11 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     switch (command.type) {
       case "tripTurbine":
         return answer(control.trip())
-      case "resetTurbine":
-        return answer(control.reset())
+      // At once, so that the alarm of the trip before ends and a new trip raises it again
+      case "resetTurbine": {
+        const reason = control.reset()
+        return watched(reason === null ? OK : refuse(reason))
+      }
       case "setTurbineSpeed":
         return answer(control.choose(command.speed))
       default:

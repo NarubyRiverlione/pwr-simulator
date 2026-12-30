@@ -5,6 +5,12 @@
  * hold the level by hand (ADR 0015).
  */
 import {
+  atSpeed,
+  scramByHand,
+  shutGlandSteam,
+  shutIsolationValves,
+  testOverspeed,
+  AT_SPEED,
   leaveValveOpen,
   againstXenon,
   holdOnePercent,
@@ -34,6 +40,7 @@ import {
   shutBypass,
   startPumps,
   stopCondensatePumps,
+  stopCoolingWater,
   stopFeedPumps,
   startUp,
   swapPreset,
@@ -392,6 +399,31 @@ export const SCENARIOS = {
     preset: "power-100",
     seconds: 300,
     operate: tripAllPumps,
+  }),
+  "overspeed-test": named("overspeed-test", "Edge: the overspeed test from 3000 rpm", {
+    preset: "power-10",
+    seconds: AT_SPEED + 600,
+    operate: atSpeed(testOverspeed),
+  }),
+  "seals-lost-at-speed": named("seals-lost-at-speed", "Edge: the gland seals lost at 3000 rpm", {
+    preset: "power-10",
+    seconds: AT_SPEED + HOUR,
+    operate: atSpeed(shutGlandSteam),
+  }),
+  "cooling-water-lost-at-speed": named(
+    "cooling-water-lost-at-speed",
+    "Edge: all cooling water lost with the turbine at 3000 rpm",
+    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(stopCoolingWater) },
+  ),
+  "isolation-shut-at-speed": named(
+    "isolation-shut-at-speed",
+    "Edge: the isolation valves shut with the turbine at 3000 rpm",
+    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(shutIsolationValves) },
+  ),
+  "scram-at-speed": named("scram-at-speed", "Edge: a scram with the turbine at 3000 rpm", {
+    preset: "power-10",
+    seconds: AT_SPEED + 600,
+    operate: atSpeed(scramByHand),
   }),
 } satisfies Record<string, NamedScenario>
 

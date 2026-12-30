@@ -7,6 +7,7 @@ export const VALVE_ALARM = "pressurizer-valve-open"
 
 export const ALARMS = [
   { id: "scram", name: "Scram" },
+  { id: "turbine-trip", name: "Turbine trip" },
   { id: "short-period", name: "Short period, withdrawal blocked" },
   { id: "coolant-cold", name: "Coolant cold, withdrawal blocked" },
   { id: "margin-low", name: "Margin to boiling low" },

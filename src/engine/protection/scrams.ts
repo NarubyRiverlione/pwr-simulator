@@ -62,6 +62,8 @@ export type Readings = {
   readonly turningGearTripped: boolean
   // The gland steam shut by itself, or is open with too little steam
   readonly glandSealLost: boolean
+  // The first cause while a protection has the turbine tripped, otherwise null
+  readonly turbineTrip: string | null
 }
 
 export type ScramId =

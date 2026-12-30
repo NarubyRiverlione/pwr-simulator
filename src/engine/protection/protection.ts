@@ -127,6 +127,7 @@ export function createProtection(
     const measured = (id: AlarmId, limit: LimitId) => exceeded(limit, readings, armed, alarms.standing(id))
     return {
       scram: cause === null ? false : { cause },
+      "turbine-trip": readings.turbineTrip === null ? false : { cause: readings.turbineTrip },
       "short-period": shortPeriod,
       "coolant-cold": pullingOut && coldBlocks(readings.coolantAverage),
       "margin-low": measured("margin-low", "marginLowAlarm"),

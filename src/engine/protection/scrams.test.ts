@@ -35,6 +35,7 @@ const calm: Readings = {
   rotorSpeed: 0,
   turningGearTripped: false,
   glandSealLost: false,
+  turbineTrip: null,
 }
 
 // No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly

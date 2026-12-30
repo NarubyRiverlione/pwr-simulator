@@ -19,6 +19,7 @@ export type Part =
 
 const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   scram: "reactor",
+  "turbine-trip": "turbine",
   "short-period": "reactor",
   "coolant-cold": "reactor",
   "power-high": "reactor",
@@ -53,6 +54,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
 // As serious as a scram. A choice of the board: the engine has no severity
 const CRITICAL: ReadonlySet<AlarmId> = new Set([
   "scram",
+  "turbine-trip",
   "pressurizer-valve-open",
   "steam-safety-open",
   "margin-low",

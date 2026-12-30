@@ -24,3 +24,8 @@
 .turbine-support .pump-row {
   gap: 5px;
 }
+
+/* Air between the trip buttons and the first cause */
+.turbine-run-up .controls + .readings {
+  margin-top: 8px;
+}

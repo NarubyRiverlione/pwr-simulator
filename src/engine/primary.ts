@@ -515,6 +515,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       return reason
     },
     coolingWaterPumpRunning: condenser.running,
+    cooled: condenser.cooled,
     switchCondensatePump: condensatePumps.switchPump,
     condensatePumpRunning: condensatePumps.running,
     switchFeedPump: (pump: number, on: boolean): string | null => {

@@ -515,7 +515,7 @@ const RELIEF_FIRST_OPENING = 3
 const RELIEF_COOL_FLOW = 14
 const RELIEF_FLOW_PER_KELVIN = 1
 
-const stopCoolingWater: Operate = (snapshot, send) => {
+export const stopCoolingWater: Operate = (snapshot, send) => {
   for (const pump of snapshot.coolingWaterPumps.keys())
     send({ type: "switchCoolingWaterPump", pump, on: false })
 }
@@ -718,4 +718,37 @@ export const holdOnePercent: Operate = (snapshot, send) => {
   else lever(snapshot, send, snapshot.reactivity > target + 5 ? "in" : null)
   if ((snapshot.rods.C[0] as number) < PEAK_C_LOW && snapshot.injection === null)
     send({ type: "startInjection", kind: "borate", litres: BORATE_BATCH })
+}
+
+// Plant time at which the run-up has long been over: 10 minutes to 3000 rpm and 5 held there
+export const AT_SPEED = 900
+
+const stepIn: Operate = (_snapshot, send) => {
+  send({ type: "resetTurbine" })
+  send({ type: "setTurbineSpeed", speed: 3000 })
+}
+
+// Resets the turbine, runs it up to 3000 rpm, does this once it is there and then only watches
+export const atSpeed =
+  (then: Operate): Operate =>
+  (snapshot, send) => {
+    const time = Math.round(snapshot.plantTime)
+    if (time === 0) stepIn(snapshot, send)
+    else if (time === AT_SPEED) then(snapshot, send)
+  }
+
+export const testOverspeed: Operate = (_snapshot, send) => {
+  send({ type: "setTurbineSpeed", speed: "overspeed" })
+}
+
+export const shutGlandSteam: Operate = (_snapshot, send) => {
+  send({ type: "switchGlandSteam", open: false })
+}
+
+export const shutIsolationValves: Operate = (_snapshot, send) => {
+  send({ type: "switchIsolationValves", open: false })
+}
+
+export const scramByHand: Operate = (_snapshot, send) => {
+  send({ type: "scram" })
 }

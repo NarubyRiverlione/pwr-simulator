@@ -15,6 +15,7 @@ type Tile = { readonly text: string; readonly system: System }
 
 export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   scram: { text: "Scram", system: "reactor" },
+  "turbine-trip": { text: "Turbine trip", system: "turbine" },
   "short-period": { text: "Short period", system: "reactor" },
   "coolant-cold": { text: "Coolant cold", system: "reactor" },
   "margin-low": { text: "Boiling margin low", system: "primary" },

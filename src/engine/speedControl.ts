@@ -1,12 +1,14 @@
 /**
  * The turbine trip, the speed control and the one turbine valve (ADR 0021). The operator resets the turbine and picks a
- * speed; the control ramps to it and holds it by the valve. There is no valve by hand. It works out the power that the
+ * speed or the overspeed test; the control ramps to it and holds it by the valve. There is no valve by hand. It works out the power that the
  * rotor takes, its losses and what the ramp puts into it, and opens the valve for the steam that carries that power. A
- * trip shuts the valve at once and clears the speed. The isolation valves are before the turbine valve; the control
+ * trip, by hand or by a protection, shuts the valve at once, clears the speed and keeps its cause until RESET, which is
+ * refused while a cause stands. The isolation valves are before the turbine valve; the control
  * does not see them, so behind shut ones it opens further and further.
  */
 import { approach } from "./approach.ts"
 import { FULL_LOAD_STEAM } from "./feedwater.ts"
+import type { TurbineTripCause } from "./protection/turbineTrips.ts"
 import { rotorEnergyAt, rotorLossesAt } from "./rotor.ts"
 import { saturatedSteam } from "./steamTable.ts"
 import { expandTurbine } from "./turbine.ts"
@@ -15,11 +17,16 @@ import { GEAR_SPEED } from "./turningGear.ts"
 // rpm that the operator can pick
 export const TURBINE_SPEEDS = [500, 1500, 3000] as const
 export type TurbineSpeed = (typeof TURBINE_SPEEDS)[number]
+// A speed, or the ramp that goes on until the overspeed trip
+export type TurbineSetting = TurbineSpeed | "overspeed"
 
 // rpm each second: 300 rpm each minute
 const RAMP = 300 / 60 // (A)
 // Seconds in which the control makes up what the rotor is off
 const CORRECTION_SECONDS = 5 // (A)
+// rpm from which the overspeed test is accepted, and how far off it the rotor may be
+const TEST_FROM = 3000
+const TEST_WITHIN = 5 // (A)
 // bar at which the fully open valve passes the steam of full load
 const VALVE_RATED_PRESSURE = 70 // (A)
 // bar, where the steam table begins
@@ -44,8 +51,10 @@ export const NO_TURBINE_STEAM: TurbineSteam = { flow: 0, drop: 0 }
 
 export type SpeedControlReadout = {
   readonly turbineTripped: boolean
-  // rpm picked, or null
-  readonly turbineSpeedSetting: TurbineSpeed | null
+  // The first cause of the trip while tripped; null before the first RESET
+  readonly turbineTripCause: TurbineTripCause | "by hand" | null
+  // What is picked, or null
+  readonly turbineSpeedSetting: TurbineSetting | null
   // Percent open
   readonly turbineValveOpening: number
   // kg/s
@@ -60,13 +69,23 @@ function enthalpyDrop(pressure: number, condenserPressure: number, flow: number)
   return inlet.enthalpy - expandTurbine(inlet, flow, back).exhaust.enthalpy
 }
 
-// Takes the speed of the rotor as it is by now, and where it logs what was switched. A turbine starts tripped
+// Answers why the setting is not taken at this rotor speed, or null when it is
+function settingRefusal(next: TurbineSetting, rotorSpeed: number): string | null {
+  if (next !== "overspeed") return TURBINE_SPEEDS.includes(next) ? null : `No turbine speed ${next}`
+  if (Math.abs(rotorSpeed - TEST_FROM) <= TEST_WITHIN) return null
+  return `Overspeed test refused: turbine not at ${TEST_FROM} rpm`
+}
+
+// Takes the speed of the rotor as it is by now, where it logs what was switched and which protection stands. A turbine
+// starts tripped
 export function createSpeedControl(
   rotorSpeed: () => number,
   record: (text: string) => void = () => undefined,
+  standing: () => TurbineTripCause | null = () => null,
 ) {
   let tripped = true
-  let setting: TurbineSpeed | null = null
+  let cause: TurbineTripCause | "by hand" | null = null
+  let setting: TurbineSetting | null = null
   // rpm that the ramp has reached
   let reference = 0
   let opening = 0
@@ -77,8 +96,18 @@ export function createSpeedControl(
     steam = NO_TURBINE_STEAM
   }
 
+  // A tripped turbine keeps its first cause
+  const tripBy = (by: TurbineTripCause | "by hand") => {
+    if (tripped) return false
+    tripped = true
+    cause = by
+    setting = null
+    shut()
+    return true
+  }
+
   // MW that takes the rotor along the ramp
-  const wanted = (chosen: TurbineSpeed, dt: number) => {
+  const wanted = (chosen: number, dt: number) => {
     const speed = rotorSpeed()
     const next = approach(reference, chosen, RAMP * dt)
     const ramp = (rotorEnergyAt(next) - rotorEnergyAt(reference)) / dt
@@ -88,11 +117,7 @@ export function createSpeedControl(
   }
 
   // Sets the valve for one step
-  const move = (
-    chosen: TurbineSpeed,
-    dt: number,
-    { pressure, condenserPressure, isolation }: TurbineInlet,
-  ) => {
+  const move = (chosen: number, dt: number, { pressure, condenserPressure, isolation }: TurbineInlet) => {
     const power = wanted(chosen, dt)
     const drop = enthalpyDrop(pressure, condenserPressure, steam.flow)
     const full = drop > 0 ? (turbineValveFlow(1, pressure) * drop) / 1000 : 0
@@ -104,39 +129,48 @@ export function createSpeedControl(
 
   return {
     trip: (): null => {
-      if (tripped) return null
-      tripped = true
-      setting = null
-      shut()
-      record("Turbine tripped by hand")
+      if (tripBy("by hand")) record("Turbine tripped by hand")
       return null
     },
+    // Trips on the cause that stands; the alarm logs it
+    protect: (): void => {
+      const by = standing()
+      if (by !== null) tripBy(by)
+    },
+    // The cause while a protection has the turbine tripped, otherwise null
+    protectionTrip: (): TurbineTripCause | null => (cause === "by hand" ? null : cause),
     // Answers with a refusal reason, or null when accepted
     reset: (): string | null => {
       if (!tripped) return null
       if (rotorSpeed() < GEAR_SPEED) return "Turbine reset refused: rotor not on turning gear"
+      const by = standing()
+      if (by !== null) return `Turbine reset refused: ${by}`
       tripped = false
+      cause = null
       record("Turbine reset")
       return null
     },
-    choose: (speed: TurbineSpeed): string | null => {
+    choose: (next: TurbineSetting): string | null => {
       if (tripped) return "Turbine speed refused: turbine tripped"
-      if (!TURBINE_SPEEDS.includes(speed)) return `No turbine speed ${speed}`
-      if (speed === setting) return null
-      setting = speed
+      if (next === setting) return null
+      const reason = settingRefusal(next, rotorSpeed())
+      if (reason !== null) return reason
+      setting = next
       reference = rotorSpeed()
-      record(`Turbine speed set to ${speed} rpm`)
+      record(next === "overspeed" ? "Overspeed test started" : `Turbine speed set to ${next} rpm`)
       return null
     },
     // Takes the steam at the valve, and answers with what goes through the turbine in this step
     step: (dt: number, inlet: TurbineInlet): TurbineSteam => {
-      if (setting !== null) move(setting, dt, inlet)
+      // The overspeed test has no end: the trip ends it
+      if (setting !== null) move(setting === "overspeed" ? Number.POSITIVE_INFINITY : setting, dt, inlet)
       return steam
     },
     // MW on the shaft at the last step
     power: (): number => (steam.flow * steam.drop) / 1000,
     readout: (): SpeedControlReadout => ({
       turbineTripped: tripped,
+      turbineTripCause: cause,
       turbineSpeedSetting: setting,
       turbineValveOpening: opening * 100,
       turbineSteamFlow: steam.flow,

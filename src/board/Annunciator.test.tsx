@@ -51,10 +51,9 @@ class FakeAudio {
 }
 
 const red = (...states: string[]) =>
-  ["Scram", "Boiling margin low", "Pressurizer valve open", "Steam safety open"].map((text, index) => [
-    text,
-    states[index] ?? "off",
-  ])
+  ["Scram", "Turbine trip", "Boiling margin low", "Pressurizer valve open", "Steam safety open"].map(
+    (text, index) => [text, states[index] ?? "off"],
+  )
 
 describe("Annunciator", () => {
   beforeEach(() => {
@@ -176,7 +175,7 @@ describe("Annunciator", () => {
       }),
     )
     fireEvent.click(button("All"))
-    expect(lamps("Alarms")).toEqual(red("new", "cleared", "off", "acknowledged"))
+    expect(lamps("Alarms")).toEqual(red("new", "off", "cleared", "off", "acknowledged"))
     expect(lamps("Primary loop warnings")).toEqual([
       ["Pressure low", "off"],
       ["Pressure high", "off"],

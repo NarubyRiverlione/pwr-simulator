@@ -42,7 +42,7 @@ A trip shuts the turbine valve at once, clears the chosen speed and stays until 
 | No cooling water pump running | |
 | Isolation valves shut | |
 
-- **The last two are there for the model.** It does not raise the condenser pressure when steam arrives without cooling water, so the vacuum trip would not see it; this trip can go once it does. No real plant was found that trips on shut isolation valves, but the speed control would open the valve wide behind them, and opening them again would throw full steam on the rotor.
+- **The last two are there for the model.** It does not raise the condenser pressure when steam arrives without cooling water, so the vacuum trip would not see it; this trip can go once it does. No real plant was found that trips on shut isolation valves, but the speed control would open the valve wide behind them, and opening them again would throw full steam on the rotor. The valves count as shut for it from the moment their switch is at SHUT, and as open again once it is at OPEN.
 - **The scram trips the turbine already now.** Without load the operator could do it, but with load it is needed within seconds, and M3.3 should not take away a habit.
 - **RESET is refused**, with the reason, while the cause of a trip stands, and with the rotor below 5 rpm: "rotor not on turning gear". Without that rule the turbine could roll from standstill without jacking oil in the 40 minutes or so that the vacuum outlives the seals.
 - **Every preset starts tripped**, so RESET is the first step of a run-up.

@@ -127,6 +127,7 @@ describe("the speed control", () => {
     expect(control.trip()).toBeNull()
     expect(control.readout()).toEqual({
       turbineTripped: true,
+      turbineTripCause: "by hand",
       turbineSpeedSetting: null,
       turbineValveOpening: 0,
       turbineSteamFlow: 0,

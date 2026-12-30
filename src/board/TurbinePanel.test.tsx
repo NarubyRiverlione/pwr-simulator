@@ -84,9 +84,30 @@ describe("turbine panel", () => {
       ["500", "false"],
       ["1500", "true"],
       ["3000", "false"],
+      ["OVERSPEED TEST", "false"],
     ])
     fireEvent.click(plate("Turbine speed").getByRole("button", { name: "3000" }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([{ type: "setTurbineSpeed", speed: 3000 }])
+  })
+
+  it("starts the overspeed test, and shows it as picked", () => {
+    show({ turbineTripped: false, turbineSpeedSetting: "overspeed" })
+    const button = plate("Turbine speed").getByRole("button", { name: "OVERSPEED TEST" })
+    expect(button.getAttribute("aria-pressed")).toBe("true")
+    fireEvent.click(button)
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "setTurbineSpeed", speed: "overspeed" },
+    ])
+  })
+
+  it.each([
+    [true, null, "NOT RESET"],
+    [true, "by hand", "BY HAND"],
+    [true, "no cooling water pump", "NO COOLING WATER PUMP"],
+    [false, null, "NONE"],
+  ] as const)("reads the first cause with tripped %s and %s", (turbineTripped, turbineTripCause, reads) => {
+    show({ turbineTripped, turbineTripCause })
+    expect(plate("Turbine trip").getByLabelText("First cause").textContent).toBe(reads)
   })
 
   it("reads the turbine valve with one decimal and the steam flow, without a control", () => {

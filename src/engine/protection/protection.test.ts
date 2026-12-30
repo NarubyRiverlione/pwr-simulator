@@ -68,6 +68,7 @@ const calmReadings = {
   rotorSpeed: 0,
   turningGearTripped: false,
   glandSealLost: false,
+  turbineTrip: null,
 }
 
 describe("manual scram and reset", () => {

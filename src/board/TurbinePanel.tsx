@@ -1,7 +1,8 @@
 /**
  * The turbine page (ADR 0020, 0021) in two rows. Above, the support systems, a plate each: the two oil pumps and the
  * turning gear, the gland steam valve, and the condenser pressure. Below, the run-up from left to right: the turbine
- * trip with its reset, the turbine speed with the choice of speed, and the turbine valve, which has no control.
+ * trip with its reset and first cause, the turbine speed with the choice of speed and the overspeed test, and the turbine
+ * valve, which has no control.
  */
 import { TURBINE_SPEEDS } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -125,6 +126,12 @@ function SupportSystems({ snapshot, send }: PanelProps) {
   )
 }
 
+// What the trip plate reads: why the turbine is tripped, or that it has not been reset in this preset
+function firstCause({ turbineTripped, turbineTripCause }: Snapshot) {
+  if (!turbineTripped) return "NONE"
+  return turbineTripCause?.toUpperCase() ?? "NOT RESET"
+}
+
 function RunUp({ snapshot, send }: PanelProps) {
   return (
     <div className="turbine-run-up">
@@ -140,6 +147,9 @@ function RunUp({ snapshot, send }: PanelProps) {
           <button type="button" onClick={() => send({ type: "resetTurbine" })}>
             RESET
           </button>
+        </div>
+        <div className="readings stacked">
+          <Reading name="First cause" value={firstCause(snapshot)} />
         </div>
       </section>
       <section aria-label="Turbine speed" className="plate">
@@ -158,6 +168,13 @@ function RunUp({ snapshot, send }: PanelProps) {
               {speed}
             </button>
           ))}
+          <button
+            type="button"
+            aria-pressed={snapshot.turbineSpeedSetting === "overspeed"}
+            onClick={() => send({ type: "setTurbineSpeed", speed: "overspeed" })}
+          >
+            OVERSPEED TEST
+          </button>
         </div>
       </section>
       <section aria-label="Turbine valve" className="plate">

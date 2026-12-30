@@ -172,6 +172,9 @@ _Avoid_: Governor
 The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET.
 _Avoid_: Scram, which is the reactor's
 
+**Overspeed**:
+The turbine turning faster than the 3000 rpm it is built to run at; at 3300 rpm a protection trips it. The overspeed test ramps it there on purpose, to see that the trip works.
+
 **Run-up**:
 The turbine going from the turning gear to 3000 rpm on steam.
 

@@ -52,6 +52,7 @@ const calm: Readings = {
   rotorSpeed: 0,
   turningGearTripped: false,
   glandSealLost: false,
+  turbineTrip: null,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 
