@@ -32,7 +32,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [M3.1 Turbine support systems](https://github.com/NarubyRiverlione/pwr-simulator/milestone/17) | ✔ done | 7/7 |  |
-| [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | ◐ tickets closed: close the milestone or draft more | 8/8 |  |
+| [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | ✔ done | 8/8 |  |
 | [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | ◐ tickets closed: close the milestone or draft more | 1/1 |  |
 | [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | ◐ tickets closed: close the milestone or draft more | 1/1 |  |
 | [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted | 0/0 |  |
@@ -129,3 +129,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#178](https://github.com/NarubyRiverlione/pwr-simulator/issues/178) Turbine run-up: reset, speed control, turbine valve and rotor | M3.2 Turbine run-up |
 | [#179](https://github.com/NarubyRiverlione/pwr-simulator/issues/179) Turbine trips, the red alarm and the overspeed test | M3.2 Turbine run-up |
 | [#180](https://github.com/NarubyRiverlione/pwr-simulator/issues/180) Coast-down: standby and shaft oil pump, jacking oil | M3.2 Turbine run-up |
+| [#181](https://github.com/NarubyRiverlione/pwr-simulator/issues/181) Procedure, overview and golden runs for the turbine run-up | M3.2 Turbine run-up |
