@@ -48,6 +48,19 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #180 Coast-down: standby and shaft oil pump, jacking oil
+
+- The page "Turbine" at 1920 and 1280 px: the plate "Lube oil pump" is a quarter wider than the other four, for its three buttons.
+- A coast-down on STANDBY from 3000 rpm: the lube oil pump starts 77 s after the trip, the jacking oil pump after 34 minutes, and the turning gear engages after 81. No warning comes.
+- Two assumed values: the jacking oil pump needs 0.3 bar of lube oil, and it starts again at 595 rpm, 5 below where it stops.
+- Step 6 of the heat-up in the procedure now waits for the lube oil pressure before the jacking oil pump.
+
+Good to know:
+
+- To put a lube oil pump that started from standby back on standby, press OFF or ON first and then STANDBY. Below 2700 rpm it starts again within 3 s.
+- With the lube oil pump OFF the switch of the jacking oil pump goes OFF too, so it has to be switched on again afterwards.
+- With the lube oil pump off at low speed, jacking oil and turning gear now stop after 7.3 s instead of about 1 s, as they need the pressure and no longer the pump.
+
 ### #179 Turbine trips, the red alarm and the overspeed test
 
 - The plate "Turbine trip": the first cause reads NOT RESET at the start, NONE after RESET, BY HAND after TRIP, and otherwise the protection, such as OVERSPEED or NO COOLING WATER PUMP.
