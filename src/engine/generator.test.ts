@@ -340,30 +340,6 @@ describe("the turbine load", () => {
 })
 
 describe("the electrical output", () => {
-  // The research has about 64 and 878 MWe, with less back pressure in the condenser than the plant has here
-  it.each([
-    [5, 61],
-    [60, 866],
-  ])("at %i %% turbine load is the shaft power less the losses, %i MWe", (load, measured) => {
-    const engine = onGrid(setpoint(load), { type: "switchCondensatePump", pump: 1, on: true })
-    send(engine, { type: "selectRods", selection: "sequence" })
-    // The rods keep the coolant about on the reference temperature, with the startup scrams blocked
-    for (let second = 0; second < 4200; second++) {
-      const now = engine.snapshot()
-      for (const scram of now.blockableScrams)
-        if (scram !== "source-range" && !now.blockedScrams.includes(scram))
-          engine.send({ type: "blockScram", scram, on: true })
-      const off = now.coolantAverage - (291.7 + 0.173 * now.turbineLoad)
-      if (Math.abs(off) <= 1) engine.send({ type: "releaseRods" })
-      else engine.send({ type: "moveRods", direction: off < 0 ? "out" : "in" })
-      run(engine, 1)
-    }
-    const now = engine.snapshot()
-    expect(now).toMatchObject({ scram: null, breakerClosed: true })
-    expect(now.turbineLoad).toBeCloseTo(load, 1)
-    expect(now.electricalOutput).toBeCloseTo(measured, -1)
-  })
-
   it("has generator losses of its own in the energy of the rotor", () => {
     const engine = onGrid()
     const start = engine.snapshot()

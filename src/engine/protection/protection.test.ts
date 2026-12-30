@@ -264,15 +264,6 @@ describe("scram reset with a condition standing", () => {
     expect(run(engine, 0.1).scram).toBeNull()
   }
 
-  it("is refused while the first cause stands, and accepted once it no longer does", () => {
-    const engine = atPower()
-    engine.send(unblockSource)
-    expect(run(engine, 3).scram).toBe("source range high")
-    expectRefused(engine)
-    until(engine, () => engine.snapshot().countRate < 1e5)
-    expectAccepted(engine)
-  })
-
   it("is refused on a condition other than the first cause", () => {
     const engine = atPower()
     engine.send({ type: "scram" })

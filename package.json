@@ -19,7 +19,7 @@
     "test:watch": "vitest --watch",
     "test:unit": "vitest run --project unit",
     "test:ui": "vitest run --project ui",
-    "test:sim:golden": "vitest run --project golden",
+    "test:sim:golden": "vitest run --project golden --project golden-alone",
     "test:sim:edge": "vitest run --project edge",
     "test:e2e": "playwright test",
     "sim": "tsx sim/run.ts",
