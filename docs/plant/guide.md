@@ -14,7 +14,7 @@ The **secondary side** is the second loop. In the steam generators, the hot cool
 
 The two loops are kept apart. Only heat goes through the walls of the tubes, not water. The coolant passes through the core and becomes radioactive. Because the loops do not mix, that stays in the primary loop, and the steam and the machines of the secondary side stay clean.
 
-In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a generator to make electricity. In this simulator the turbine runs up to speed, but the generator is still to come, so almost all the steam goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
+In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a **generator** to make electricity. In this simulator the turbine takes up to 60 percent of the steam it takes at full load. Steam that the turbine does not take goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
 
 So the heat goes one way: from the fuel to the coolant, from the coolant to the steam, and from the steam to the sea water that cools the condenser. Your work is to keep that chain whole. The heat that the core makes must always have somewhere to go.
 
@@ -76,9 +76,17 @@ These are spring valves, the last protection of the steam side against too much 
 
 #### Turbine
 
-The **turbine valve** lets steam into the turbine. You do not work it: you press RESET on the page Turbine and pick a speed, and the **speed control** moves the valve. Without the valve, the steam would have no way to the turbine.
+The **turbine valve** lets steam into the turbine. You do not work it: you press RESET on the page Turbine and pick a speed, and the **speed control** moves the valve. With the generator on the grid the **load control** moves it. Without the valve, the steam would have no way to the turbine.
 
-The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 22 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest.
+The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 22 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest. A trip also opens the generator breaker, and above 50 percent reactor power it scrams the reactor. That goes for TRIP by hand too.
+
+#### Generator
+
+The **generator** sits on the shaft of the turbine and makes electricity. The **generator breaker** connects it to the **grid**, the network that takes the electricity. The grid then holds the shaft at 3000 rpm. Without the generator the plant makes heat and no electricity.
+
+To **synchronise**, on the page Generator, you trim the speed to 3001 to 3003 rpm and press CLOSE. A check relay closes the breaker when the **synchroscope** passes 12 o'clock, so that generator and grid are in step. You cannot close it out of step.
+
+The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 60 percent, and how fast it moves. At 60 percent the generator gives about 866 **MWe**, megawatts of electricity. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
 
 ### Condenser
 

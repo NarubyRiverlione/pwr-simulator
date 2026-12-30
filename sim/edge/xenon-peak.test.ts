@@ -1,7 +1,7 @@
 /**
  * The two ends of the xenon range (#148). Without xenon, from hot standby to power is covered by
- * golden "runs the same at every playback speed" in ../golden/start-up.test.ts and by chapters 2 to 5 of
- * ../golden/procedure.test.ts. Here is the other end: the most xenon a session starts with, its decay, and a
+ * golden "runs the same at every playback speed" in ../golden/start-up.test.ts and by chapters 2 to 4 and the run on the
+ * bypass of ../golden/procedure.test.ts. Here is the other end: the most xenon a session starts with, its decay, and a
  * shutdown on the boron diluted against it.
  */
 import { describe, expect, it } from "vitest"

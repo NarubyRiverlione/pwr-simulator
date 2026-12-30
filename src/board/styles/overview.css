@@ -137,6 +137,11 @@
   font-weight: normal;
 }
 
+.pipe.shaft {
+  stroke: #555;
+  stroke-width: 6;
+}
+
 .pipe.absent {
   stroke: #b4b4b4;
   stroke-width: 8;

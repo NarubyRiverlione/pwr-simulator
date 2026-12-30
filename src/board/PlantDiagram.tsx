@@ -74,24 +74,27 @@ function Arrow({ x, y, to }: { x: number; y: number; to: keyof typeof TURNS }) {
   )
 }
 
-// What the turbine still lacks, greyed out: the separator and reheater beside the steam between the turbines, and the
-// generator with the grid
+// What the turbine still lacks, greyed out: the separator and reheater beside the steam between the turbines
 function NotInstalled() {
   return (
     <g className="absent" role="group" aria-label="Not installed yet">
       <path className="pipe absent" d="M1080 120 V150 M1140 120 V150" />
       <rect className="body" x={1032} y={142} width={140} height={46} rx={8} />
       <Label x={1072} y={208} lines={["Separator and reheater,", "not installed yet"]} />
-      <rect className="frame" x={1236} y={28} width={198} height={134} rx={10} />
-      <path className="pipe absent" d="M1220 70 H1248 M1360 70 H1385" />
-      <rect className="body" x={1248} y={42} width={112} height={56} rx={24} />
-      <Label x={1304} y={76} lines={["Generator"]} />
+    </g>
+  )
+}
+
+// The generator on the shaft of the turbine, and the grid it feeds, which has no heading of its own
+function GeneratorSide() {
+  return (
+    <Part name="Generator">
+      <path className="shaft" d="M1220 70 H1236 M1368 70 H1385" />
+      <rect className="body" x={1236} y={42} width={132} height={56} rx={24} />
+      <Label x={1302} y={76} lines={["Generator"]} />
       <path className="body" d="M1385 52 L1412 70 L1385 88 Z" />
       <Label x={1398} y={112} lines={["Grid"]} />
-      <text className="notyet" x={1424} y={148}>
-        Not installed yet
-      </text>
-    </g>
+    </Part>
   )
 }
 
@@ -342,6 +345,7 @@ export function PlantDiagram({ onOpen, marked }: Props) {
         <PrimaryLoop />
         <SteamValves />
         <TurbineSide />
+        <GeneratorSide />
         <CondenserSide />
         <FeedwaterSide />
         <Legend />

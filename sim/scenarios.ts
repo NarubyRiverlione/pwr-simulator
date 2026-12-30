@@ -10,6 +10,8 @@ import {
   bypassByHand,
   loadOnReference,
   loadTo,
+  loadUp,
+  tripOnLoad,
   LOADED,
   openBreaker,
   unloadAndOpen,
@@ -105,6 +107,12 @@ export const PAST_BYPASS_SECONDS = 6000
 export const RUN_UP_SECONDS = 21 * 60
 // The trip by hand, and the coast-down of about 81 minutes until the turning gear has the rotor again
 export const TURBINE_TRIP_SECONDS = AT_SPEED + 90 * 60
+// 11 minutes to the closed breaker, 55 to 60 % turbine load at 1 %/min and 10 held there
+export const LOAD_UP_SECONDS = 77 * 60
+// Plant times of the trips at 20 and at 60 % turbine load, five minutes after the load is there, and the time watched after
+export const TRIP_AT_LOW_LOAD = 30 * 60
+export const TRIP_AT_HIGH_LOAD = 70 * 60
+export const AFTER_TRIP = 10 * 60
 
 // Plant time at which the only feed pump is lost, at about 30 %, and how long the run then goes on
 export const FEED_PUMP_LOST_AT = HOUR
@@ -260,6 +268,21 @@ export const SCENARIOS = {
     preset: "power-10",
     seconds: TURBINE_TRIP_SECONDS,
     operate: tripAtSpeed,
+  }),
+  "load-up": named("load-up", "Golden: synchronise at 10 % and load to 60 % with the rods", {
+    preset: "power-10",
+    seconds: LOAD_UP_SECONDS,
+    operate: loadUp(60),
+  }),
+  "trip-low-load": named("trip-low-load", "Golden: a trip by hand at 20 % turbine load", {
+    preset: "power-10",
+    seconds: TRIP_AT_LOW_LOAD + AFTER_TRIP,
+    operate: tripOnLoad(20, TRIP_AT_LOW_LOAD),
+  }),
+  "trip-high-load": named("trip-high-load", "Golden: a trip by hand at 60 % turbine load", {
+    preset: "power-10",
+    seconds: TRIP_AT_HIGH_LOAD + AFTER_TRIP,
+    operate: tripOnLoad(60, TRIP_AT_HIGH_LOAD),
   }),
   "run-up-without-power": named(
     "run-up-without-power",

@@ -1,6 +1,6 @@
 # Procedure
 
-The operating procedure of the plant, from cold shutdown to about 30 % of full power on the bypass, the run-up of the turbine to 3000 rpm, and from hot standby back to cold shutdown (ADR 0019). The board opens it with the button "Procedure" and shows the chapters below as they are written here, so a change of this file changes the board.
+The operating procedure of the plant, from cold shutdown to 60 % turbine load on the grid and back to an open breaker, and from hot standby back to cold shutdown (ADR 0019). The board opens it with the button "Procedure" and shows the chapters below as they are written here, so a change of this file changes the board.
 
 Each chapter has the four parts Start, Steps, Watch and End, and chapter 2 a table of xenon. A step reads: its number, the page, what to do, an arrow and the reading that shows it worked.
 
@@ -169,38 +169,7 @@ From 1 % power to 10 % power.
 - One feed pump running, the start-up feed pump on STANDBY.
 - Steam generator level at its programmed level.
 
-## 5. To about 30 % on the bypass
-
-From 10 % power to about 30 %, the most without a turbine.
-
-### Start
-
-- Preset: 10 % power.
-- One feed pump running, the start-up feed pump on STANDBY, the cooling water pumps and the vacuum pumps running.
-
-### Steps
-
-1. **Reactor:** Select "Rod sequence" and hold OUT until the reactivity reads +40 pcm. → Reactor power passes 10 % and the two "Block available" lamps light.
-2. **Reactor:** Press "Block" of "Intermediate range high" and of "Power range high, low setting". → Both buttons light.
-3. **Reactor:** Hold OUT to +40 pcm again each time the reactivity has fallen below +30 pcm, until reactor power reads 29 %. → Coolant average and steam flow rise.
-4. **Reactor:** At 29 % hold IN until the reactivity reads 0 pcm. Then trim: below 29 % pull OUT to +10 pcm, above 30 % push IN to −10 pcm. → Reactor power holds at about 30 %.
-5. **Steam generation:** Read the room on the bypass. → Steam pressure 76 bar, bypass opening about 65 %, room left about 15 %.
-
-### Watch
-
-- Without the two blocks the reactor scrams at 25 % power, 2.5e-4 A on the intermediate range.
-- A block comes off by itself when power falls back to 10 %.
-- "Bypass near its limit" and "Bypass at its limit": lower the power. Past the limit, about 44 %, the steam relief valves open.
-- "Steam generator level low" or "high": the level control has it, wait and do not move the rods.
-- "Feed pumps tripped": lower the power, the start-up feed pump gives only 30 kg/s.
-- Xenon builds at the new power, at 30 % about 550 pcm in 8 hours: pull rods or dilute to hold it.
-
-### End
-
-- Reactor power about 30 %, coolant average about 298 °C.
-- Steam flow about 490 kg/s on one feed pump.
-
-## 6. Turbine run-up
+## 5. Turbine run-up
 
 From 10 % power to the turbine at 3000 rpm.
 
@@ -245,6 +214,53 @@ From 10 % power to the turbine at 3000 rpm.
 - Reactor power 10 %, coolant average about 294 °C, steam pressure 76 bar.
 - The lube oil pump on STANDBY, the jacking oil pump ON and stopped by the speed, the turning gear ON and disengaged.
 
+## 6. Synchronising and load
+
+From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
+
+### Start
+
+- Preset: 10 % power.
+- The end of chapter 5: after loading the preset, follow chapter 5 first, without its optional steps.
+- Turbine speed 3000 rpm, held, the trip lamp "Reset", the breaker lamp "Open".
+- Reactor power 10 %, the bypass valve in automatic, one feed pump and condensate pump 1 running.
+
+### Steps
+
+1. **Reactor:** Select "Rod sequence" and hold OUT until the reactivity reads +40 pcm. → Reactor power passes 10 % and the two "Block available" lamps light.
+2. **Reactor:** Press "Block" of "Intermediate range high" and of "Power range high, low setting". → Both buttons light.
+3. **Reactor:** Hold OUT to +40 pcm again each time the reactivity has fallen below +30 pcm, until reactor power reads 14.5 %. Then hold IN until the reactivity reads 0 pcm. → Reactor power about 15 %.
+4. **Steam generation:** Check that the bypass valve is in automatic. → Steam pressure 76 bar, bypass opening about 29 %.
+5. **Generator:** Press RAISE twice. → Turbine speed climbs to 3002 rpm, and the synchroscope turns once in 30 s.
+6. **Generator:** Press CLOSE and wait, at most a minute, for 12 o'clock. → The breaker lamp reads "Closed", turbine load 5 %, electrical output about 61 MWe.
+7. **Generator:** Press the load rate 1 %/min and turn the load setpoint to 60 %. → Turbine load climbs, and the steam moves from the bypass to the turbine.
+8. **Steam generation:** Wait, and do not move the rods, until the bypass is shut. → Bypass opening 0 %, at about 12 % turbine load and 15 % reactor power.
+9. **Reactor:** From here keep the coolant average on the reference temperature beside it: more than 1 K below, hold OUT for a moment, more than 1 K above, hold IN. → At 40 % turbine load the coolant average reads within 2.8 K of the reference, about 299 °C.
+10. **Secondary loop:** At about 40 % turbine load, switch condensate pump 2 ON. → Two condensate pumps run and the deaerator level stays 50 %.
+11. **Reactor:** Keep following the reference temperature until the load is there. → Turbine load 60 %, electrical output about 866 MWe, reactor power about 65 %, coolant average about 302 °C.
+13. **Generator:** To come down, turn the load setpoint to 5 %. → Turbine load falls at 1 %/min.
+14. **Reactor:** Follow the reference temperature down with IN, and leave the rods once reactor power reads 12 %. → Turbine load 5 %, reactor power about 10 %, the bypass open again.
+15. **Generator:** Press OPEN. → The breaker lamp reads "Open", electrical output 0 MWe and turbine speed 3000 rpm.
+
+### Watch
+
+- "Coolant off programme": the coolant is more than 2.8 K off the reference temperature, with the bypass shut. Move the rods, or press HOLD LOAD until the coolant is back.
+- Move no rods in while the bypass is still open: reactor power falls below 10 %, the two blocks come off, and at 25 % power the reactor scrams.
+- With the rods still the coolant cools as the load rises. Below 288 °C rod withdrawal is blocked: take less load or dilute.
+- OPEN is refused above 10 % turbine load: "unload first".
+- A turbine trip above 50 % reactor power scrams the reactor, also TRIP by hand. Below it the bypass takes the steam and the reactor runs on.
+- CLOSE is refused if the speed is not 3001 to 3003 rpm: trim again.
+- Without condensate pump 2 the deaerator level falls above about 50 % load, and the feed pumps trip.
+- Xenon builds at the new power: hold the coolant with the rods, or with boron.
+- A new alarm or warning brings the playback speed back to 1×.
+
+### End
+
+- The breaker open, turbine speed 3000 rpm, held.
+- Reactor power about 10 %, coolant average about 294 °C, steam pressure 76 bar, the bypass valve taking the steam.
+- One feed pump and two condensate pumps running, the start-up feed pump on STANDBY.
+- To stop here, press TRIP on the page Turbine and follow chapter 7.
+
 ## 7. Cool down
 
 From Hot standby to Cold shutdown.
@@ -256,7 +272,8 @@ From Hot standby to Cold shutdown.
 - The four coolant pumps running, pressure control on, the start-up feed pump ON in Automatic.
 - The main steam isolation valves open.
 - The cooling water pumps running, the turbine tripped and on turning gear with the gland steam open and the condenser under vacuum.
-- After a turbine run-up: press TRIP on the page Turbine first and wait about 80 minutes, until "Turbine speed" reads 5 rpm and the turning gear lamp "Engaged".
+- After chapter 5 or 6: press TRIP on the page Turbine, with the breaker open. Then press SCRAM and, once all rods are in, turn the scram handle to RESET. Switch the start-up feed pump ON and the feed pumps OFF, and borate to 825 ppm.
+- After a trip the turbine needs about 80 minutes to come to rest: wait until "Turbine speed" reads 5 rpm and the turning gear lamp "Engaged".
 
 ### Steps
 

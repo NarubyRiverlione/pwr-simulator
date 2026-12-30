@@ -216,12 +216,18 @@ test("each pressure stands under its own switch", async ({ page }) => {
   }
 })
 
-for (const name of ["Turbine speed", "Turbine valve", "Bypass valve"]) {
+for (const [role, name] of [
+  ["group", "Turbine speed"],
+  ["group", "Turbine valve"],
+  ["group", "Bypass valve"],
+  ["group", "Electrical output"],
+  ["status", "Generator breaker lamp"],
+] as const) {
   test(`the ${name.toLowerCase()} on the secondary overview lies over no name, value or pipe`, async ({
     page,
   }) => {
     await open(page, "secondary-overview", "Hot standby")
-    const reading = page.getByRole("group", { name, exact: true })
+    const reading = page.getByRole(role, { name, exact: true })
     const hits = await reading.evaluate((value) => {
       const own = value.getBoundingClientRect()
       const over = (x: number, y: number) => x > own.left && x < own.right && y > own.top && y < own.bottom

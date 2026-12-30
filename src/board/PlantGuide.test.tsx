@@ -8,12 +8,19 @@ import { FULL_POWER_MW } from "../engine/core/core.ts"
 import { deaeratorTarget } from "../engine/deaerator.ts"
 import { createFeedPumps } from "../engine/feedPumps.ts"
 import { FULL_LOAD_STEAM, feedwaterTemperature } from "../engine/feedwater.ts"
-import { createEngine, START_UP_FEED_MOST, STEAM_RELIEF_OPENS } from "../engine/index.ts"
+import {
+  createEngine,
+  LOAD_SETPOINT_RANGE,
+  START_UP_FEED_MOST,
+  STEAM_RELIEF_OPENS,
+  TURBINE_SPEEDS,
+} from "../engine/index.ts"
 import { NATURAL_CIRCULATION, PUMP_COUNT, PUMP_HEAT_MW } from "../engine/loop.ts"
 import { HOT_SETPOINT } from "../engine/pressureControl.ts"
 import { createPrimaryLoop } from "../engine/primary.ts"
 import { PRESETS } from "../engine/presets.ts"
 import { deaeratorLowTrips, LIMITS } from "../engine/protection/limits.ts"
+import { TURBINE_TRIP_SCRAM } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "../engine/rhr.ts"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "../engine/steamValves.ts"
 import { createVacuum, STANDBY_START, VACUUM_PUMP_COUNT } from "../engine/vacuum.ts"
@@ -184,6 +191,15 @@ describe("the figures of the plant guide", () => {
       `when the coolant is below ${warm} °C`,
       `start to open at ${STEAM_RELIEF_OPENS} bar`,
       `in ${word(valves.readout().steamSafetyValvesOpen)} steps, from ${STEAM_PRESSURE_ZONES[1]?.at} bar`,
+    ])
+  })
+
+  it("has those of the generator", () => {
+    const [low, high] = LOAD_SETPOINT_RANGE
+    contains([
+      `at ${Math.max(...TURBINE_SPEEDS)} rpm`,
+      `from ${low} to ${high} percent`,
+      `above ${TURBINE_TRIP_SCRAM.abovePower} percent reactor power it scrams`,
     ])
   })
 
