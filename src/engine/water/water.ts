@@ -17,7 +17,12 @@ import {
 } from "./if97.ts"
 import { CRITICAL_PRESSURE_MPA, CRITICAL_TEMPERATURE_K, supplementarySaturation } from "./sr1-86.ts"
 
-export type State = { readonly density: number; readonly enthalpy: number; readonly cp: number }
+export type State = {
+  readonly density: number
+  readonly enthalpy: number
+  readonly entropy: number
+  readonly cp: number
+}
 
 export type SaturatedState = { readonly density: number; readonly enthalpy: number }
 
@@ -44,7 +49,12 @@ function requireRange(value: number, min: number, max: number, what: string): vo
   if (!(value >= min && value <= max)) throw new RangeError(`${what} ${value} is outside ${min} to ${max}`)
 }
 
-const toState = ({ volume, enthalpy, cp }: Properties): State => ({ density: 1 / volume, enthalpy, cp })
+const toState = ({ volume, enthalpy, entropy, cp }: Properties): State => ({
+  density: 1 / volume,
+  enthalpy,
+  entropy,
+  cp,
+})
 
 // Saturation pressure at a temperature from 0 °C to the critical point
 export function saturationPressure(temperature: number): number {

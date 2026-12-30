@@ -11,27 +11,29 @@ function expectPublished(actual: number, published: number, figures = 9) {
 }
 
 describe("IAPWS-IF97 check values", () => {
-  // Table 5: T/K, p/MPa, v, h, cp
+  // Table 5: T/K, p/MPa, v, h, s, cp
   it.each([
-    [300, 3, 0.100215168e-2, 0.115331273e3, 0.417301218e1],
-    [300, 80, 0.971180894e-3, 0.184142828e3, 0.401008987e1],
-    [500, 3, 0.1202418e-2, 0.975542239e3, 0.465580682e1],
-  ])("region 1 at %d K and %d MPa (table 5)", (t, p, volume, enthalpy, cp) => {
+    [300, 3, 0.100215168e-2, 0.115331273e3, 0.392294792, 0.417301218e1],
+    [300, 80, 0.971180894e-3, 0.184142828e3, 0.368563852, 0.401008987e1],
+    [500, 3, 0.1202418e-2, 0.975542239e3, 0.258041912e1, 0.465580682e1],
+  ])("region 1 at %d K and %d MPa (table 5)", (t, p, volume, enthalpy, entropy, cp) => {
     const actual = region1(t, p)
     expectPublished(actual.volume, volume)
     expectPublished(actual.enthalpy, enthalpy)
+    expectPublished(actual.entropy, entropy)
     expectPublished(actual.cp, cp)
   })
 
   // Table 15
   it.each([
-    [300, 0.0035, 0.394913866e2, 0.254991145e4, 0.191300162e1],
-    [700, 0.0035, 0.923015898e2, 0.333568375e4, 0.208141274e1],
-    [700, 30, 0.542946619e-2, 0.263149474e4, 0.103505092e2],
-  ])("region 2 at %d K and %d MPa (table 15)", (t, p, volume, enthalpy, cp) => {
+    [300, 0.0035, 0.394913866e2, 0.254991145e4, 0.852238967e1, 0.191300162e1],
+    [700, 0.0035, 0.923015898e2, 0.333568375e4, 0.101749996e2, 0.208141274e1],
+    [700, 30, 0.542946619e-2, 0.263149474e4, 0.517540298e1, 0.103505092e2],
+  ])("region 2 at %d K and %d MPa (table 15)", (t, p, volume, enthalpy, entropy, cp) => {
     const actual = region2(t, p)
     expectPublished(actual.volume, volume)
     expectPublished(actual.enthalpy, enthalpy)
+    expectPublished(actual.entropy, entropy)
     expectPublished(actual.cp, cp)
   })
 

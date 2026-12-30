@@ -7,7 +7,12 @@
 
 import { REGION1, REGION2_RESIDUAL } from "./coefficients.ts"
 
-export type Properties = { readonly volume: number; readonly enthalpy: number; readonly cp: number }
+export type Properties = {
+  readonly volume: number
+  readonly enthalpy: number
+  readonly entropy: number
+  readonly cp: number
+}
 
 // Specific gas constant, eq. 1
 const R = 0.461526
@@ -17,10 +22,12 @@ export function region1(t: number, p: number): Properties {
   const a = 7.1 - p / 16.53
   const tau = 1386 / t
   const b = tau - 1.222
+  let g = 0
   let gp = 0
   let gt = 0
   let gtt = 0
   for (const [i, j, n] of REGION1) {
+    g += n * a ** i * b ** j
     gp -= n * i * a ** (i - 1) * b ** j
     gt += n * a ** i * j * b ** (j - 1)
     gtt += n * a ** i * j * (j - 1) * b ** (j - 2)
@@ -29,6 +36,7 @@ export function region1(t: number, p: number): Properties {
   return {
     volume: ((p / 16.53) * gp * R * t) / (p * 1000),
     enthalpy: tau * gt * R * t,
+    entropy: (tau * gt - g) * R,
     cp: -(tau ** 2) * gtt * R,
   }
 }
@@ -50,14 +58,17 @@ const REGION2_IDEAL: readonly (readonly [j: number, n: number])[] = [
 export function region2(t: number, p: number): Properties {
   const tau = 540 / t
   const b = tau - 0.5
+  let g = Math.log(p)
   let gp = 1 / p
   let gt = 0
   let gtt = 0
   for (const [j, n] of REGION2_IDEAL) {
+    g += n * tau ** j
     gt += n * j * tau ** (j - 1)
     gtt += n * j * (j - 1) * tau ** (j - 2)
   }
   for (const [i, j, n] of REGION2_RESIDUAL) {
+    g += n * p ** i * b ** j
     gp += n * i * p ** (i - 1) * b ** j
     gt += n * p ** i * j * b ** (j - 1)
     gtt += n * p ** i * j * (j - 1) * b ** (j - 2)
@@ -65,6 +76,7 @@ export function region2(t: number, p: number): Properties {
   return {
     volume: (p * gp * R * t) / (p * 1000),
     enthalpy: tau * gt * R * t,
+    entropy: (tau * gt - g) * R,
     cp: -(tau ** 2) * gtt * R,
   }
 }
