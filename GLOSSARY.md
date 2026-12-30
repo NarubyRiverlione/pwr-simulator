@@ -219,7 +219,7 @@ The reading of reactor power over its decades, between the source range and full
 A condition under which rods can be inserted but not withdrawn.
 
 **Alarm**:
-A red call on the annunciator, for what is as serious as a scram, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
+A red call on the annunciator, for a scram, a turbine trip or what is as serious, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
 
 **Warning**:
 A yellow call on the annunciator, less serious than an alarm, which the operator has to acknowledge.
