@@ -54,6 +54,8 @@ const calm: Readings = {
   turningGearTripped: false,
   glandSealLost: false,
   turbineTrip: null,
+  breakerClosed: false,
+  referenceTemperature: 291.7,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 

@@ -37,6 +37,8 @@ const calm: Readings = {
   turningGearTripped: false,
   glandSealLost: false,
   turbineTrip: null,
+  breakerClosed: false,
+  referenceTemperature: 291.7,
 }
 
 // No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly

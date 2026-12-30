@@ -33,6 +33,16 @@ type SteamGauge =
   | "glandSteamPressure"
   | "turbineLoad"
   | "electricalOutput"
+  | "temperatureDifference"
+
+// The yellow zones of the difference from the reference temperature; the board makes them from the band of the engine
+export type TemperatureDifferenceZone = {
+  readonly gauge: "temperatureDifference"
+  readonly level: "alarm"
+  readonly side: "below" | "above"
+  // K
+  readonly at: number
+}
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
@@ -56,6 +66,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   // Percent of the steam flow at full load, and MWe past what that gives (A)
   turbineLoad: { min: 0, max: 100 },
   electricalOutput: { min: 0, max: 1500 }, // (A)
+  // K off the reference temperature, about twice the band without a warning (A)
+  temperatureDifference: { min: -6, max: 6 }, // (A)
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A). The LCD reads it in amps, which are linear in power,
   // so the logarithmic scale has the same places in amps
@@ -87,6 +99,7 @@ type Props = {
     | CondensateZone
     | SteamGeneratorZone
     | TurbineOilZone
+    | TemperatureDifferenceZone
   )[]
   off?: boolean
   // What the equipment can take at most, which is no setpoint: red from there up

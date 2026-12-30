@@ -4,7 +4,7 @@
  * Lamps show the state of the equipment from the snapshot, not the last command.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
-import { formatFixed, formatPower } from "./format.ts"
+import { formatFixed, formatPower, formatTemperature } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { PressurizerControls, PressurizerReadings } from "./PressurizerSection.tsx"
 import { Reading } from "./Reading.tsx"
@@ -32,9 +32,15 @@ export function PrimaryLoopPanel({
             <Reading name="Delta T" value={`${formatFixed(snapshot.deltaT, 1)} K`}>
               <Scale gauge="deltaT" value={snapshot.deltaT} limits={snapshot.limits} />
             </Reading>
-            <Reading name="Coolant average" value={`${snapshot.coolantAverage.toFixed(1)} °C`}>
-              <Scale gauge="coolantAverage" value={snapshot.coolantAverage} limits={snapshot.limits} />
-            </Reading>
+            <div className="together temperatures">
+              <Reading name="Coolant average" value={formatTemperature(snapshot.coolantAverage)}>
+                <Scale gauge="coolantAverage" value={snapshot.coolantAverage} limits={snapshot.limits} />
+              </Reading>
+              <Reading
+                name="Reference temperature"
+                value={formatTemperature(snapshot.referenceTemperature)}
+              />
+            </div>
             <Reading name="Margin to boiling" value={`${formatFixed(snapshot.marginToBoiling, 1)} K`}>
               <Scale gauge="marginToBoiling" value={snapshot.marginToBoiling} limits={snapshot.limits} />
             </Reading>

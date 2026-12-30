@@ -40,6 +40,9 @@ export type Readings = {
   readonly steamGeneratorHeat: number
   readonly turbineHeat: number
   readonly bypassLimit: number
+  // Whether the generator is on the grid, the turbine load in percent and the °C that belong to it
+  readonly breakerClosed: boolean
+  readonly referenceTemperature: number
   // Percent open, and the most the valve may open now
   readonly bypassOpening: number
   readonly bypassMaxOpening: number

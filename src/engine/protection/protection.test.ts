@@ -70,6 +70,8 @@ const calmReadings = {
   turningGearTripped: false,
   glandSealLost: false,
   turbineTrip: null,
+  breakerClosed: false,
+  referenceTemperature: 291.7,
 }
 
 describe("manual scram and reset", () => {
@@ -566,5 +568,57 @@ describe("RHR on, no heat-up", () => {
     engine.send({ type: "loadPreset", preset: "cold-shutdown" })
     startPumps(engine, [0, 1, 2, 3])
     expect(alarm(engine, "rhr-on")).toBe("new")
+  })
+})
+
+describe("the warning Coolant off programme", () => {
+  // On the grid with the bypass shut, this many K off a reference of 296 °C
+  const loaded = (off: number, changes: Partial<typeof calmReadings> = {}) => ({
+    ...calmReadings,
+    breakerClosed: true,
+    bypassOpening: 0,
+    referenceTemperature: 296,
+    coolantAverage: 296 + off,
+    ...changes,
+  })
+  const setup = () => {
+    const protection = createProtection([], () => undefined)
+    const on = (readings: typeof calmReadings) => {
+      protection.update(readings, false)
+      return protection
+        .snapshot(readings)
+        .alarms.some(({ id, state }) => id === "off-programme" && state !== "cleared")
+    }
+    return on
+  }
+
+  it.each([1, -1])("comes beyond 2.8 K and goes below 2.0 K, on the side %d", (side) => {
+    const on = setup()
+
+    expect(on(loaded(2.79 * side))).toBe(false)
+    expect(on(loaded(2.9 * side))).toBe(true)
+    expect(on(loaded(2.1 * side))).toBe(true)
+    expect(on(loaded(1.9 * side))).toBe(false)
+    expect(on(loaded(2.5 * side))).toBe(false)
+  })
+
+  it("is not watched with the breaker open or the bypass open", () => {
+    const on = setup()
+
+    expect(on(loaded(-5, { breakerClosed: false }))).toBe(false)
+    expect(on(loaded(-5, { bypassOpening: 5 }))).toBe(false)
+    expect(on(loaded(-5))).toBe(true)
+    expect(on(loaded(-5, { breakerClosed: false }))).toBe(false)
+  })
+
+  it("does not come and go while the bypass hovers near shut", () => {
+    const on = setup()
+
+    // Not shut yet on the way down
+    expect(on(loaded(-5, { bypassOpening: 0.5 }))).toBe(false)
+    expect(on(loaded(-5, { bypassOpening: 0.4 }))).toBe(true)
+    expect(on(loaded(-5, { bypassOpening: 0.9 }))).toBe(true)
+    expect(on(loaded(-5, { bypassOpening: 1 }))).toBe(false)
+    expect(on(loaded(-5, { bypassOpening: 0.9 }))).toBe(false)
   })
 })

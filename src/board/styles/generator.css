@@ -33,6 +33,25 @@
   grid-column: 3;
 }
 
+.reference-temperature {
+  grid-column: 1;
+}
+
+.programme-row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Takes the room beside the readings */
+.programme {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 860px;
+  fill: #1a1a1a;
+}
+
 .turbine-load {
   grid-column: 2;
   display: flex;

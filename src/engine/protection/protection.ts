@@ -7,9 +7,11 @@ import type { Alarm, AlarmConditions, AlarmId } from "./alarms.ts"
 import {
   beyond,
   bypassAtItsLimit,
+  bypassCountsShut,
   bypassNearLimit,
   coldShutdownMarginLow,
   condenserPressureHigh,
+  coolantOffProgramme,
   countRateRisen,
   deaeratorLevelHigh,
   deaeratorLevelLow,
@@ -82,6 +84,17 @@ export function createProtection(
     allPumpsRan = allPumpsRunning
   }
 
+  // Held, so that a bypass that hovers near shut does not make the warning on the programme come and go
+  let bypassShut = false
+
+  // Watched only on the grid with the bypass shut: an open bypass holds the steam pressure, and so the coolant
+  const offProgramme = (readings: Readings): boolean => {
+    bypassShut = bypassCountsShut(readings.bypassOpening, bypassShut)
+    if (!readings.breakerClosed || !bypassShut) return false
+    const difference = readings.coolantAverage - readings.referenceTemperature
+    return coolantOffProgramme(difference, alarms.standing("off-programme"))
+  }
+
   let shortPeriod = false
   // Stays true once reached, so that the low pressure alarm is off during a heat-up
   let wasAtWorkingPressure = false
@@ -137,6 +150,7 @@ export function createProtection(
       "turbine-trip": readings.turbineTrip === null ? false : { cause: readings.turbineTrip },
       "short-period": shortPeriod,
       "coolant-cold": pullingOut && coldBlocks(readings.coolantAverage),
+      "off-programme": offProgramme(readings),
       "margin-low": measured("margin-low", "marginLowAlarm"),
       "pressure-low": measured("pressure-low", "pressureLowAlarm"),
       "pressure-high": measured("pressure-high", "pressureHighAlarm"),

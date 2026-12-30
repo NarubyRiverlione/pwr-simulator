@@ -18,6 +18,7 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "turbine-trip": { text: "Turbine trip", system: "turbine" },
   "short-period": { text: "Short period", system: "reactor" },
   "coolant-cold": { text: "Coolant cold", system: "reactor" },
+  "off-programme": { text: "Coolant off programme", system: "reactor" },
   "margin-low": { text: "Boiling margin low", system: "primary" },
   "pressure-low": { text: "Pressure low", system: "primary" },
   "pressure-high": { text: "Pressure high", system: "primary" },

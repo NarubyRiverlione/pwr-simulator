@@ -22,6 +22,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "turbine-trip": "turbine",
   "short-period": "reactor",
   "coolant-cold": "reactor",
+  "off-programme": "reactor",
   "power-high": "reactor",
   "count-rate-rising": "reactor",
   "cold-margin-low": "reactor",

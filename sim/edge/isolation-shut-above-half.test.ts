@@ -35,7 +35,9 @@ describe("edge: the isolation valves shut with the turbine on load above 50 % re
     expect(steam).toBeLessThan(82.7)
     expect(safety).toBe(0)
     expect(final.power).toBeLessThan(1)
-    expect(alarms(final).slice(0, 2)).toEqual([
+    // The warning comes during the loading, where the scripted rods lag behind at 5 %/min
+    expect(alarms(final).slice(0, 3)).toEqual([
+      "Alarm: Coolant off programme",
       "SCRAM: turbine trip",
       "Alarm: Turbine trip: isolation valves shut",
     ])

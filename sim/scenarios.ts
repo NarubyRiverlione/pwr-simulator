@@ -13,6 +13,7 @@ import {
   LOADED,
   openBreaker,
   unloadAndOpen,
+  withdrawControlBanks,
   runUp,
   runUpAndWithdraw,
   tripAtSpeed,
@@ -488,6 +489,11 @@ export const SCENARIOS = {
     preset: "power-10",
     seconds: LOADED + 600,
     operate: loadOnReference(20, bypassByHand),
+  }),
+  "loading-without-rods": named("loading-without-rods", "Edge: loading without moving the rods", {
+    preset: "power-10",
+    seconds: LOADED + 60,
+    operate: loadTo(30, withdrawControlBanks),
   }),
   "unload-and-open": named("unload-and-open", "Edge: the turbine unloaded and the breaker opened", {
     preset: "power-10",

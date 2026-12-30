@@ -13,6 +13,8 @@ import type { Conditions } from "./core/reactivity.ts"
 import type { FeedwaterValveMode } from "./feedwaterValve.ts"
 import { createGenerator } from "./generator.ts"
 import type { GeneratorReadout, LoadRate } from "./generator.ts"
+import { COOLANT_PROGRAMME, referenceTemperature } from "./reference.ts"
+import type { CoolantProgramme } from "./reference.ts"
 import { createGlandSteam } from "./glandSteam.ts"
 import type { GlandSteamReadout } from "./glandSteam.ts"
 import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
@@ -144,6 +146,9 @@ export type Snapshot = PlantState &
   GlandSteamReadout &
   SpeedControlReadout &
   GeneratorReadout & {
+    // °C the coolant average should have at this turbine load, and the programme it follows
+    readonly referenceTemperature: number
+    readonly coolantProgramme: CoolantProgramme
     // MJ of the rotor since the preset was loaded: what it holds more, and what windage and friction took
     readonly rotorEnergy: RotorEnergy
     // For the bands on the oil pressure gauges
@@ -337,6 +342,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     turningGearTripped: gear.tripped(),
     glandSealLost: glands.lost(primary.steamPressureBehindIsolation()),
     turbineTrip: control.protectionTrip(),
+    breakerClosed: generator.closed(),
+    referenceTemperature: referenceTemperature(generator.turbineLoad()),
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
@@ -768,6 +775,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         ...control.readout(),
         ...generator.readout(control.power()),
         rotorEnergy: rotor.energy(),
+        referenceTemperature: referenceTemperature(generator.turbineLoad()),
+        coolantProgramme: COOLANT_PROGRAMME,
         ...glands.readout(primary.steamPressureBehindIsolation()),
         turbineOilZones: TURBINE_OIL_ZONES,
         ...protection.snapshot(readings()),

@@ -154,6 +154,7 @@ export function createGenerator(
 
   return {
     closed: (): boolean => closed,
+    turbineLoad: load,
     noted,
     // Answers with a refusal reason, or null when accepted: the breaker then closes at the next 12 o'clock
     close: (): string | null => {

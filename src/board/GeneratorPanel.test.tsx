@@ -20,12 +20,12 @@ describe("generator page", () => {
   })
   afterEach(cleanup)
 
-  it("has the plates of synchronising, the breaker and the turbine load, and no other", () => {
+  it("has the plates of synchronising, the breaker, the reference temperature and the turbine load", () => {
     show()
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Generator")
     expect(
       [...document.querySelectorAll("main section")].map((section) => section.getAttribute("aria-label")),
-    ).toEqual(["Synchroscope", "Speed trim", "Generator breaker", "Turbine load"])
+    ).toEqual(["Synchroscope", "Speed trim", "Generator breaker", "Reference temperature", "Turbine load"])
   })
 
   it("shows the breaker open, with no output", () => {
@@ -114,5 +114,72 @@ describe("generator page", () => {
   it("shows a refusal on the status LCD", () => {
     show({ status: ["Breaker open refused: unload first"] })
     expect(screen.getByLabelText("Status").textContent).toBe("Breaker open refused: unload first")
+  })
+})
+
+describe("the reference temperature on the generator page", () => {
+  beforeEach(() => {
+    window.location.hash = "#generator"
+  })
+  afterEach(cleanup)
+
+  const reading = (name: string) => plate("Reference temperature").getByRole("status", { name }).textContent
+  const attribute = (id: string, name: string) => Number(screen.getByTestId(id).getAttribute(name))
+
+  it("reads the reference, the coolant average and the difference, with a yellow zone beyond 2.8 K", () => {
+    show({ referenceTemperature: 296.89, coolantAverage: 293.29 })
+
+    expect(reading("Reference temperature")).toBe("296.9 °C")
+    expect(reading("Coolant average")).toBe("293.3 °C")
+    expect(reading("Difference")).toBe("-3.6 K")
+    const zones = plate("Reference temperature")
+      .getByRole("img", { name: "temperatureDifference scale" })
+      .querySelectorAll("[data-level]")
+    expect([...zones].map((zone) => [zone.getAttribute("data-side"), zone.getAttribute("data-at")])).toEqual([
+      ["below", "-2.8"],
+      ["above", "2.8"],
+    ])
+    cleanup()
+    show({ referenceTemperature: 292, coolantAverage: 293.2 })
+    expect(reading("Difference")).toBe("+1.2 K")
+  })
+
+  it("draws the programme, the setpoint, the block and the dot from the figures of the engine", () => {
+    show({
+      coolantProgramme: { atNoLoad: 290, atFullLoad: 310, band: 2, withdrawalBlock: 280 },
+      loadSetpoint: 50,
+      turbineLoad: 50,
+      referenceTemperature: 300,
+      coolantAverage: 300,
+    })
+    const diagram = screen.getByRole("img", { name: "Coolant average against turbine load" })
+
+    expect(diagram.textContent).toContain("rod withdrawal blocked below 280 °C")
+    expect(diagram.textContent).toContain("setpoint 50 %")
+    // Half way along the load axis, on the line, which runs from no load to full load
+    expect(attribute("programme-dot", "cx")).toBe(332)
+    expect(attribute("programme-setpoint", "x1")).toBe(332)
+    const line = (screen.getByTestId("programme-line").getAttribute("points") as string)
+      .split(" ")
+      .map((point) => Number(point.split(",")[1]))
+    expect(attribute("programme-dot", "cy")).toBeCloseTo(((line[0] as number) + (line[1] as number)) / 2, 6)
+    expect(screen.getByTestId("programme-band").getAttribute("points")?.split(" ")).toHaveLength(4)
+  })
+
+  it("holds the dot at the edge for a coolant off the diagram", () => {
+    show({ coolantAverage: 50 })
+
+    expect(attribute("programme-dot", "cy")).toBe(262)
+  })
+
+  it.each([
+    [[], "#fff"],
+    [[{ id: "off-programme", state: "new" }], "#ffd23f"],
+    [[{ id: "off-programme", state: "acknowledged" }], "#ffd23f"],
+    [[{ id: "off-programme", state: "cleared" }], "#fff"],
+  ] as const)("colours the dot while the warning stands %o", (alarms, fill) => {
+    show({ alarms })
+
+    expect(screen.getByTestId("programme-dot").getAttribute("fill")).toBe(fill)
   })
 })

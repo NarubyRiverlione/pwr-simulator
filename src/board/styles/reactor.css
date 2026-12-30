@@ -454,3 +454,27 @@
     font-size: 11px;
   }
 }
+
+/* The left column of a narrow window: average and reference side by side, their values level under two lines of name */
+.side-column.left .temperatures {
+  gap: 8px;
+}
+
+.side-column.left .temperatures > div {
+  width: 7rem;
+}
+
+.side-column.left .temperatures > div > div:first-child {
+  min-height: 2lh;
+  align-content: end;
+  font-size: 0.85rem;
+}
+
+.side-column.left .temperatures :is(.lcd, .scale) {
+  min-width: 0;
+}
+
+.side-column.left .temperatures .lcd {
+  font-size: 1.1rem;
+  white-space: nowrap;
+}

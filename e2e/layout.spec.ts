@@ -151,13 +151,14 @@ for (const preset of [undefined, "10 % power"]) {
     page,
   }) => {
     await open(page, "generator", preset)
-    const [scope, trim, breaker, load, main] = await Promise.all(
+    const [scope, trim, breaker, load, main, reference] = await Promise.all(
       [
         page.getByRole("region", { name: "Synchroscope", exact: true }),
         page.getByRole("region", { name: "Speed trim", exact: true }),
         page.getByRole("region", { name: "Generator breaker", exact: true }),
         page.getByRole("region", { name: "Turbine load", exact: true }),
         page.locator("main .generator-page"),
+        page.getByRole("region", { name: "Reference temperature", exact: true }),
       ].map(box),
     )
     // Synchroscope, speed trim and breaker side by side in thirds
@@ -168,6 +169,10 @@ for (const preset of [undefined, "10 % power"]) {
     expect(load.y).toBeGreaterThanOrEqual(breaker.y + breaker.height)
     expect(load.x).toBeCloseTo(breaker.x, -1)
     expect(breaker.x).toBeGreaterThan(main.x + main.width / 2)
+    // The reference temperature in the other two thirds of the lower row
+    expect(reference.y).toBeCloseTo(load.y, 0)
+    expect(reference.x).toBeCloseTo(scope.x, 0)
+    expect(reference.x + reference.width).toBeLessThanOrEqual(load.x)
     const over = await page.evaluate(() => [
       document.documentElement.scrollWidth - window.innerWidth,
       document.documentElement.scrollHeight - window.innerHeight,
@@ -414,5 +419,16 @@ for (const [preset, history] of [
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(3)
     const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(across).toBeLessThanOrEqual(0)
+  })
+}
+
+for (const name of ["reactor", "primary"]) {
+  test(`the reference temperature stands beside the coolant average on ${name}`, async ({ page }) => {
+    await open(page, name, "10 % power")
+    const average = await box(page.getByLabel("Coolant average", { exact: true }))
+    const reference = await box(page.getByLabel("Reference temperature", { exact: true }))
+    expect(reference.y).toBeCloseTo(average.y, 0)
+    expect(reference.x).toBeGreaterThanOrEqual(average.x + average.width)
+    expect(await sticksOut(page)).toEqual([])
   })
 }

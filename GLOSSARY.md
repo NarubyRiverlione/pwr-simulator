@@ -179,6 +179,10 @@ The turbine turning faster than the 3000 rpm it is built to run at; at 3300 rpm 
 The steam flow of the turbine in percent of its flow at full load. The load control holds it at its setpoint while the generator breaker is closed.
 _Avoid_: Load, which is all the steam that leaves the steam generators
 
+**Reference temperature**:
+The coolant average that belongs to the turbine load: 291.7 °C at no load and 17.3 K more at full load. The operator follows it with rods and boron; on the grid with the bypass shut, the warning "Coolant off programme" tells when the coolant is off it.
+_Avoid_: Programme temperature, Tref
+
 **Generator breaker**:
 The switch between the generator and the grid, with CLOSE and OPEN. Closed, the grid holds the turbine at 3000 rpm.
 _Avoid_: Breaker alone where another could be meant, main breaker

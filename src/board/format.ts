@@ -73,3 +73,5 @@ export const formatWithdrawn = (percent: number) => (percent < 100 ? Math.min(99
 export function formatLitres(litres: number): string {
   return `${Math.floor(litres)} L`
 }
+
+export const formatTemperature = (celsius: number) => `${celsius.toFixed(1)} °C`

@@ -881,6 +881,12 @@ export const bypassByHand: Operate = (_snapshot, send) => {
   send({ type: "setBypassMode", mode: "manual" })
 }
 
+// Tries to withdraw the control banks
+export const withdrawControlBanks: Operate = (_snapshot, send) => {
+  send({ type: "selectRods", selection: "sequence" })
+  send({ type: "moveRods", direction: "out" })
+}
+
 // Unloads at 5 %/min to the minimum and, once there, opens the breaker
 export const unloadAndOpen =
   (percent: number): Operate =>
