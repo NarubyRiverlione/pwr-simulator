@@ -17,8 +17,22 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
 - **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 - **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
+- **Q163.1** On the page "Turbine" the speed reading is named "Rotor speed", under the heading "Turbine speed"; the secondary overview says "Turbine speed". Good enough?
 
 ## To check per ticket
+
+### #163 Turning gear
+
+- The page "Turbine": the turbine speed, the switch of the turning gear, and the limit of 60 bar on the scale of the jacking oil pressure.
+- The secondary overview: the turbine speed under the low pressure turbine.
+- From "Hot standby", stop the lube oil pump: the jacking oil pump and the turning gear stop with it, "Lube oil low" and "Gear tripped" light, and the first goes out when the rotor stands.
+
+Good to know:
+
+- The rotor runs down from 5 rpm in 30 s (A). You decided on 30 December 2026 to keep this; it is in [ADR 0020](adr/0020-turbine-support-systems.md).
+- The speed is rounded up, so 0 rpm means that the rotor stands.
+- "Turning gear tripped" stays on until the gear is switched on again.
+- No recorded run changed. No method has a CRAP score above 6.
 
 ### #162 Lube oil and jacking oil, with the page Turbine
 
@@ -28,7 +42,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 Good to know:
 
-- "Turbine speed" on the page is still "Not installed yet", and "Lube oil pressure low" cannot light, until #163 turns the rotor.
 - No recorded run changed. No method has a CRAP score above 6.
 
 ### #161 Turbine page prototype
