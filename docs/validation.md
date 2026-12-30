@@ -37,8 +37,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
-- **Q184.1** The speed trim is refused unless the speed control is set to 3000 rpm, so also with the turbine tripped, at 500 and 1500 rpm and in the overspeed test. Good? Proposal: yes.
-- **Q184.2** OPEN while CLOSE waits for 12 o'clock gives up the CLOSE. Good? Proposal: yes.
 
 ## To check per ticket
 
