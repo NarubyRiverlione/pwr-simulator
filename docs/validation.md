@@ -37,8 +37,23 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
+- **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
+- **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
 
 ## To check per ticket
+
+### #185 Reference temperature and the warning Coolant off programme
+
+- The plate "Reference temperature" on the page "Generator" (key 8) at 1920 and 1280 px: with the breaker open, on load, and with the warning, when the dot is yellow.
+- "Reactor" and "Primary loop" have the reference temperature beside the coolant average. On "Reactor" at 1280 px these two have smaller letters.
+- The warning tile "Coolant off programme" is in the row of the reactor.
+
+Good to know:
+
+- Loading to 30 % at 5 %/min without moving the rods: the warning at 15 % load, withdrawal blocked below 288 °C at 20 %, and 278.6 °C against a reference of 296.9 °C at the end, without a scram.
+- The scripted operator of the edge scenarios loads at 5 %/min and falls up to 3.2 K behind, so the warning comes in several of them. The owner approved it as the first of three alarms in `isolation-shut-above-half`.
+- A coolant that is off the diagram, as in a cold plant, holds the dot at its edge.
+- CRAP above 6: `speedCommand` 8, `generatorCommand` 7, both not changed here.
 
 ### #186 Scram on a turbine trip above 50 %
 
