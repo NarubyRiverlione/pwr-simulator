@@ -115,4 +115,5 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151) Manual for new players: how a PWR works and what the components do | M2.7 Landing page and plant guide |
 | [#157](https://github.com/NarubyRiverlione/pwr-simulator/issues/157) Intermediate range reads in amps | M2.7 Landing page and plant guide |
 | [#160](https://github.com/NarubyRiverlione/pwr-simulator/issues/160) Research M3.1: turbine support systems | M3.1 Turbine support systems |
+| [#161](https://github.com/NarubyRiverlione/pwr-simulator/issues/161) Turbine page prototype | M3.1 Turbine support systems |
 | [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) "Back to main" in the header, and a welcome text on the landing page | M2.7 Landing page and plant guide |
