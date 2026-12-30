@@ -9,6 +9,7 @@ import { createRotor, rotorLossesAt } from "./rotor.ts"
 import { createSpeedControl } from "./speedControl.ts"
 
 const close = { type: "closeBreaker" } as const
+const trim = (by: -1 | 1) => ({ type: "trimSpeed", by }) as const
 const open = { type: "openBreaker" } as const
 const hold = { type: "holdLoad" } as const
 const setpoint = (percent: number, held = false) => ({ type: "setLoadSetpoint", percent, held }) as const
@@ -32,9 +33,25 @@ function atSpeed(): Engine {
   return engine
 }
 
+// Trims to this many rpm above 3000 and gives the rotor time to get there
+function trimmed(engine: Engine, rpm: number): Engine {
+  const by = rpm < 0 ? -1 : 1
+  for (let press = 0; press < Math.abs(rpm); press++) send(engine, trim(by))
+  run(engine, 30)
+  return engine
+}
+
+// Until the check relay has closed, at most one turn of the synchroscope at 1 rpm
+function untilClosed(engine: Engine) {
+  for (let step = 0; step < 61 / STEP_SECONDS && !engine.snapshot().breakerClosed; step++) engine.step()
+  expect(engine.snapshot().breakerClosed).toBe(true)
+}
+
 function onGrid(...commands: Command[]): Engine {
-  const engine = atSpeed()
-  send(engine, close, ...commands)
+  const engine = trimmed(atSpeed(), 2)
+  send(engine, close)
+  untilClosed(engine)
+  send(engine, ...commands)
   run(engine, 1)
   return engine
 }
@@ -53,28 +70,86 @@ describe("the breaker", () => {
     expect(createEngine(preset).snapshot()).toMatchObject(OFF_THE_GRID)
   })
 
-  it("is refused with the turbine tripped, and off 3000 rpm", () => {
+  it("is refused with the turbine tripped, and off 3001 to 3003 rpm", () => {
     const engine = createEngine("power-10")
     expect(engine.send(close)).toEqual(refused("Breaker close refused: turbine tripped"))
+    expect(engine.snapshot().synchronisingRefusal).toBe("Breaker close refused: turbine tripped")
     send(engine, { type: "resetTurbine" })
-    expect(engine.send(close)).toEqual(refused("Breaker close refused: turbine not at 3000 rpm"))
-    expect(engine.snapshot().status).toContain("Breaker close refused: turbine not at 3000 rpm")
+    expect(engine.snapshot().synchronisingRefusal).toBeNull()
+    const reason = "Breaker close refused: turbine not at 3001 to 3003 rpm"
+    expect(engine.send(close)).toEqual(refused(reason))
+    expect(engine.snapshot().status).toContain(reason)
+    expect(engine.snapshot()).toMatchObject({ breakerClosed: false, closeWaiting: false })
+    for (const rpm of [0, 4, -1]) expect(trimmed(atSpeed(), rpm).send(close)).toEqual(refused(reason))
+  })
+
+  it.each([1, 3])("is accepted with the speed trimmed by %i rpm, an edge of the band", (rpm) => {
+    const engine = trimmed(atSpeed(), rpm)
+    send(engine, close)
+    untilClosed(engine)
+  })
+
+  it.each([1, 2, 3])(
+    "waits for 12 o'clock at %i rpm of slip, and then takes the rotor to 3000 rpm",
+    (rpm) => {
+      const engine = trimmed(atSpeed(), rpm)
+      send(engine, close, close)
+      const start = engine.snapshot()
+      expect(start).toMatchObject({ closeWaiting: true, breakerClosed: false })
+      expect(start.slip).toBeCloseTo(rpm, 1)
+      untilClosed(engine)
+      const now = engine.snapshot()
+      expect(now.plantTime - start.plantTime).toBeCloseTo(((1 - start.synchroscopePhase) * 60) / rpm, -0.5)
+      expect(now).toMatchObject({
+        closeWaiting: false,
+        rotorSpeed: 3000,
+        slip: 0,
+        synchroscopePhase: 0,
+        turbineSpeedSetting: null,
+        turbineSpeedTrim: 0,
+      })
+      run(engine, 60)
+      expect(engine.snapshot()).toMatchObject({ slip: 0, synchroscopePhase: 0 })
+      expect(
+        texts(engine).filter((text) => text === "Generator breaker waiting for 12 o'clock"),
+      ).toHaveLength(1)
+      expect(texts(engine).filter((text) => text === "Generator breaker closed")).toHaveLength(1)
+    },
+  )
+
+  it("closes at the same plant time at every playback speed", () => {
+    const closedAt = ([1, 10, 300] as const).map((speed) => {
+      const engine = trimmed(atSpeed(), 2)
+      send(engine, { type: "setSpeed", speed }, close)
+      untilClosed(engine)
+      return engine.snapshot().plantTime
+    })
+    expect(new Set(closedAt).size).toBe(1)
+  })
+
+  it.each([
+    ["the speed leaves the band", [trim(-1), trim(-1)], "turbine not at 3001 to 3003 rpm"],
+    ["the turbine trips", [{ type: "tripTurbine" }], "turbine tripped"],
+  ] as const)("cancels a waiting CLOSE when %s, with the reason", (_when, commands, reason) => {
+    const engine = trimmed(atSpeed(), 2)
+    send(engine, close, ...commands)
+    run(engine, 2)
+    const now = engine.snapshot()
+    expect(now).toMatchObject({ closeWaiting: false, breakerClosed: false })
+    expect(now.synchronisingRefusal).toBe(`Breaker close cancelled: ${reason}`)
+    expect(texts(engine)).toContain(`Breaker close cancelled: ${reason}`)
+    expect(now.status).toContain(`Breaker close cancelled: ${reason}`)
+    run(engine, 90)
     expect(engine.snapshot().breakerClosed).toBe(false)
   })
 
-  it("closes within 5 rpm of 3000 and takes the rotor to 3000 rpm at once", () => {
-    const engine = atSpeed()
-    send(engine, { type: "setTurbineSpeed", speed: "overspeed" })
-    run(engine, 0.9)
-    const before = engine.snapshot()
-    expect(before.rotorSpeed).toBeGreaterThan(3002)
-    send(engine, close, close)
-    expect(engine.snapshot()).toMatchObject({
-      breakerClosed: true,
-      rotorSpeed: 3000,
-      turbineSpeedSetting: null,
-    })
-    expect(texts(engine).filter((text) => text === "Generator breaker closed")).toHaveLength(1)
+  it("gives up a waiting CLOSE at OPEN", () => {
+    const engine = trimmed(atSpeed(), 2)
+    send(engine, close, open)
+    expect(engine.snapshot()).toMatchObject({ closeWaiting: false, synchronisingRefusal: null })
+    expect(texts(engine)).toContain("Generator breaker close cancelled by OPEN")
+    run(engine, 90)
+    expect(engine.snapshot().breakerClosed).toBe(false)
   })
 
   it("holds the rotor at 3000 rpm and refuses the speeds and the overspeed test", () => {
@@ -127,6 +202,55 @@ describe("the breaker", () => {
     expect(texts(engine)).toContain("Generator breaker opened by the turbine trip")
     run(engine, 60)
     expect(engine.snapshot().rotorSpeed).toBeLessThan(2950)
+  })
+})
+
+describe("the speed trim", () => {
+  it("moves the speed by 1 rpm a press, from 2995 to 3005 rpm", () => {
+    const engine = trimmed(atSpeed(), 5)
+    expect(engine.snapshot().rotorSpeed).toBeCloseTo(3005, 1)
+    expect(engine.send(trim(1))).toEqual(refused("Speed trim refused: not from 2995 to 3005 rpm"))
+    expect(texts(engine)).toContain("Speed trim to 3005 rpm")
+    for (let press = 0; press < 10; press++) send(engine, trim(-1))
+    expect(engine.send(trim(-1))).toEqual(refused("Speed trim refused: not from 2995 to 3005 rpm"))
+    run(engine, 30)
+    expect(engine.snapshot()).toMatchObject({ turbineSpeedTrim: -5, turbineSpeedSetting: 3000 })
+    expect(engine.snapshot().rotorSpeed).toBeCloseTo(2995, 1)
+  })
+
+  it.each([
+    ["a trip", [{ type: "tripTurbine" }]],
+    ["choosing a speed", [{ type: "setTurbineSpeed", speed: 3000 }]],
+  ] as const)("goes back to 3000 rpm on %s", (_on, commands) => {
+    const engine = trimmed(atSpeed(), 2)
+    send(engine, ...commands)
+    expect(engine.snapshot().turbineSpeedTrim).toBe(0)
+  })
+
+  it("is refused tripped, at another speed and with the breaker closed", () => {
+    const engine = createEngine("power-10")
+    expect(engine.send(trim(1))).toEqual(refused("Speed trim refused: turbine tripped"))
+    expect(engine.snapshot().synchronisingRefusal).toBe("Speed trim refused: turbine tripped")
+    send(engine, { type: "resetTurbine" })
+    const notAtSpeed = refused("Speed trim refused: turbine speed not set to 3000 rpm")
+    expect(engine.send(trim(1))).toEqual(notAtSpeed)
+    send(engine, { type: "setTurbineSpeed", speed: 500 })
+    expect(engine.send(trim(1))).toEqual(notAtSpeed)
+    expect(onGrid().send(trim(1))).toEqual(refused("Speed trim refused: generator on the grid"))
+  })
+})
+
+describe("the synchroscope", () => {
+  it("rests at 6 o'clock away from the speed of the grid, and turns with the slip near it", () => {
+    const engine = createEngine("power-10")
+    expect(engine.snapshot()).toMatchObject({ synchroscopePhase: 0.5, slip: -2995 })
+    const running = trimmed(atSpeed(), 2)
+    const before = running.snapshot().synchroscopePhase
+    run(running, 15)
+    expect((running.snapshot().synchroscopePhase - before + 1) % 1).toBeCloseTo(0.5, 2)
+    send(running, { type: "tripTurbine" })
+    run(running, 120)
+    expect(running.snapshot().synchroscopePhase).toBe(0.5)
   })
 })
 
@@ -190,11 +314,12 @@ describe("the turbine load", () => {
   })
 
   it("stays short where the steam pressure cannot give it, and HOLD LOAD takes what there is", () => {
-    const rotor = createRotor(3000)
+    const rotor = createRotor(3002)
     const control = createSpeedControl(rotor.speed)
     const generator = createGenerator(control, rotor)
     control.reset()
-    generator.close()
+    expect(generator.close()).toBeNull()
+    for (let step = 0; step < 61 / STEP_SECONDS; step++) generator.synchronise(STEP_SECONDS)
     generator.setRate(5)
     generator.setSetpoint(60)
     const loads = (seconds: number, pressure: number) => {

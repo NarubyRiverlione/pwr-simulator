@@ -5,6 +5,7 @@
  * hold the level by hand (ADR 0015).
  */
 import {
+  closeOutOfSpeed,
   atSpeed,
   bypassByHand,
   loadOnReference,
@@ -449,6 +450,11 @@ export const SCENARIOS = {
     "isolation-shut-at-speed",
     "Edge: the isolation valves shut with the turbine at 3000 rpm",
     { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(shutIsolationValves) },
+  ),
+  "close-out-of-speed": named(
+    "close-out-of-speed",
+    "Edge: CLOSE refused out of speed, and cancelled while it waits",
+    { preset: "power-10", seconds: AT_SPEED + 120, operate: closeOutOfSpeed },
   ),
   "open-at-load": named("open-at-load", "Edge: OPEN of the generator breaker refused at load", {
     preset: "power-10",

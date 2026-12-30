@@ -183,6 +183,19 @@ _Avoid_: Load, which is all the steam that leaves the steam generators
 The switch between the generator and the grid, with CLOSE and OPEN. Closed, the grid holds the turbine at 3000 rpm.
 _Avoid_: Breaker alone where another could be meant, main breaker
 
+**Synchronising**:
+Bringing the turbine a little over the speed of the grid and closing the generator breaker when the two are in step.
+
+**Synchroscope**:
+The dial that shows how far turbine and grid are out of step: 12 o'clock is in step. Its needle turns once a minute for each rpm between them, clockwise while the turbine is fast.
+
+**Check relay**:
+What closes the generator breaker after CLOSE: at the next 12 o'clock of the synchroscope, and only with the turbine reset and at 3001 to 3003 rpm. Otherwise it refuses or cancels CLOSE with the reason.
+
+**Speed trim**:
+The operator's LOWER and RAISE of 1 rpm on top of the 3000 rpm of the speed control, for synchronising.
+_Avoid_: Speed, which is one the operator picks
+
 **Electrical output**:
 What the generator delivers to the grid, in MWe: the shaft power less the losses of the rotor and of the generator.
 

@@ -21,6 +21,14 @@
 }
 
 /* Each plate has its place, also while its neighbours are not built */
+.synchroscope-plate {
+  grid-column: 1;
+}
+
+.speed-trim {
+  grid-column: 2;
+}
+
 .generator-breaker {
   grid-column: 3;
 }
@@ -31,8 +39,26 @@
   flex-direction: column;
 }
 
-.generator-breaker .controls + .readings {
+.generator-breaker .controls + .readings,
+.speed-trim .controls + .readings {
   margin-top: 14px;
+}
+
+.synchroscope-row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The longest message without moving what is under it */
+.speed-trim .readings .lcd {
+  box-sizing: border-box;
+  width: 16.5rem;
+  height: 4.6rem;
+  overflow: hidden;
+  font-size: 1rem;
+  white-space: normal;
 }
 
 /* In the middle of the height that the plate beside it sets */

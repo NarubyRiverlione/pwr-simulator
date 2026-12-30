@@ -20,18 +20,53 @@ describe("generator page", () => {
   })
   afterEach(cleanup)
 
-  it("has the breaker plate and the turbine load plate, and no other", () => {
+  it("has the plates of synchronising, the breaker and the turbine load, and no other", () => {
     show()
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Generator")
     expect(
       [...document.querySelectorAll("main section")].map((section) => section.getAttribute("aria-label")),
-    ).toEqual(["Generator breaker", "Turbine load"])
+    ).toEqual(["Synchroscope", "Speed trim", "Generator breaker", "Turbine load"])
   })
 
   it("shows the breaker open, with no output", () => {
     show()
     expect(text("Generator breaker lamp")).toBe("Open")
     expect(text("Electrical output")).toBe("0 MWe")
+  })
+
+  it("turns the needle of the synchroscope, with the turbine speed and the slip", () => {
+    show({ synchroscopePhase: 0.25, rotorSpeed: 3002, slip: 2 })
+    expect(screen.getByTestId("synchroscope-needle").getAttribute("transform")).toBe("rotate(90)")
+    expect(text("Turbine speed")).toBe("3002 rpm")
+    expect(text("Slip")).toBe("+2.0 rpm")
+    cleanup()
+    show({ slip: -0.01, breakerClosed: true })
+    expect(text("Slip")).toBe("0.0 rpm")
+  })
+
+  it.each([
+    [{}, "Breaker open"],
+    [{ closeWaiting: true }, "Waiting for 12 o'clock"],
+    [{ breakerClosed: true }, "On the grid"],
+    [
+      { synchronisingRefusal: "Breaker close cancelled: turbine tripped" },
+      "Breaker close cancelled: turbine tripped",
+    ],
+  ])("shows the state of the synchronising %o", (changes, state) => {
+    show(changes)
+    expect(text("Synchronising")).toBe(state)
+  })
+
+  it("sends LOWER and RAISE, and shows CLOSE pressed while it waits", () => {
+    show({ closeWaiting: true })
+    for (const name of ["LOWER", "RAISE"]) fireEvent.click(plate("Speed trim").getByRole("button", { name }))
+    expect(commands()).toEqual([
+      { type: "trimSpeed", by: -1 },
+      { type: "trimSpeed", by: 1 },
+    ])
+    expect(
+      plate("Generator breaker").getByRole("button", { name: "CLOSE" }).getAttribute("aria-pressed"),
+    ).toBe("true")
   })
 
   it("shows the breaker closed, with the output, the load and the setpoint", () => {

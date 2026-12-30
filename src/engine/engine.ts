@@ -90,7 +90,9 @@ export type Command =
   | { readonly type: "resetTurbine" }
   // rpm the speed control takes the turbine to, or the overspeed test
   | { readonly type: "setTurbineSpeed"; readonly speed: TurbineSetting }
-  // The generator breaker
+  // rpm the speed trim moves, on top of 3000
+  | { readonly type: "trimSpeed"; readonly by: -1 | 1 }
+  // The generator breaker. CLOSE waits for 12 o'clock of the synchroscope
   | { readonly type: "closeBreaker" }
   | { readonly type: "openBreaker" }
   // Percent turbine load. Held while the knob turns, as for the bypass
@@ -660,10 +662,16 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       // At once, so that the alarm of the trip before ends and a new trip raises it again
       case "resetTurbine": {
         const reason = control.reset()
+        if (reason === null) generator.noted(null)
         return watched(reason === null ? OK : refuse(reason))
       }
-      case "setTurbineSpeed":
-        return answer(control.choose(command.speed))
+      case "setTurbineSpeed": {
+        const reason = control.choose(command.speed)
+        if (reason === null) generator.noted(null)
+        return answer(reason)
+      }
+      case "trimSpeed":
+        return answer(generator.noted(control.trim(command.by)))
       default:
         return undefined
     }
@@ -734,6 +742,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       oil.step(STEP_SECONDS, rotor.speed())
       gear.protect()
       gear.step(STEP_SECONDS, control.power())
+      // With the speed of the rotor after this step; the status says why CLOSE was cancelled
+      refusal = generator.synchronise(STEP_SECONDS) ?? refusal
       glands.protect(rotor.speed())
       protect()
       endPastLimit()

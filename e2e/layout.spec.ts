@@ -151,13 +151,19 @@ for (const preset of [undefined, "10 % power"]) {
     page,
   }) => {
     await open(page, "generator", preset)
-    const [breaker, load, main] = await Promise.all(
+    const [scope, trim, breaker, load, main] = await Promise.all(
       [
+        page.getByRole("region", { name: "Synchroscope", exact: true }),
+        page.getByRole("region", { name: "Speed trim", exact: true }),
         page.getByRole("region", { name: "Generator breaker", exact: true }),
         page.getByRole("region", { name: "Turbine load", exact: true }),
         page.locator("main .generator-page"),
       ].map(box),
     )
+    // Synchroscope, speed trim and breaker side by side in thirds
+    for (const next of [trim, breaker]) expect(next.y).toBeCloseTo(scope.y, 0)
+    expect(trim.x).toBeGreaterThanOrEqual(scope.x + scope.width)
+    expect(breaker.x).toBeGreaterThanOrEqual(trim.x + trim.width)
     // The breaker above the turbine load, both in the right third
     expect(load.y).toBeGreaterThanOrEqual(breaker.y + breaker.height)
     expect(load.x).toBeCloseTo(breaker.x, -1)
@@ -170,6 +176,26 @@ for (const preset of [undefined, "10 % power"]) {
     expect(await sticksOut(page)).toEqual([])
   })
 }
+
+test("the longest message of the synchronising stays on its LCD and moves nothing", async ({ page }) => {
+  await open(page, "generator", "10 % power")
+  const lcd = page.getByLabel("Synchronising", { exact: true })
+  const places = () =>
+    Promise.all(
+      [
+        lcd,
+        page.getByRole("region", { name: "Speed trim", exact: true }),
+        page.getByRole("region", { name: "Turbine load", exact: true }),
+      ].map(box),
+    )
+  const before = await places()
+  // The board cannot bring it about on demand
+  await lcd.evaluate((output) => {
+    output.textContent = "Breaker close cancelled: turbine not at 3001 to 3003 rpm"
+  })
+  expect(await places()).toEqual(before)
+  expect(await lcd.evaluate((output) => output.scrollHeight - output.clientHeight)).toBeLessThanOrEqual(0)
+})
 
 test("each pressure stands under its own switch", async ({ page }) => {
   await open(page, "turbine", "Hot standby")

@@ -1,6 +1,7 @@
 /**
  * The turbine trip, the speed control and the one turbine valve (ADR 0021). The operator resets the turbine and picks a
- * speed or the overspeed test; the control ramps to it and holds it by the valve. There is no valve by hand. It works out the power that the
+ * speed or the overspeed test; the control ramps to it and holds it by the valve. On top of 3000 rpm it takes the speed trim
+ * of the operator, for synchronising (ADR 0022). There is no valve by hand. It works out the power that the
  * rotor takes, its losses and what the ramp puts into it, and opens the valve for the steam that carries that power. A
  * trip, by hand or by a protection, shuts the valve at once, clears the speed and keeps its cause until RESET, which is
  * refused while a cause stands. The isolation valves are before the turbine valve; the control
@@ -30,6 +31,8 @@ const TEST_FROM = 3000
 // rpm the control takes over at when the breaker opens
 const RATED = 3000
 const TEST_WITHIN = 5 // (A)
+// rpm the speed trim goes either way from 3000, a press for each rpm
+const MOST_TRIM = 5 // (A)
 // bar at which the fully open valve passes the steam of full load
 const VALVE_RATED_PRESSURE = 70 // (A)
 // bar, where the steam table begins
@@ -67,6 +70,8 @@ export type SpeedControlReadout = {
   readonly turbineTripCause: TurbineTripCause | "by hand" | null
   // What is picked, or null
   readonly turbineSpeedSetting: TurbineSetting | null
+  // rpm on top of 3000
+  readonly turbineSpeedTrim: number
   // Percent open
   readonly turbineValveOpening: number
   // kg/s
@@ -90,6 +95,15 @@ function settingRefusal(next: TurbineSetting, rotorSpeed: number, onGrid: boolea
   return `Overspeed test refused: turbine not at ${TEST_FROM} rpm`
 }
 
+// Answers why the speed trim is not taken, or null when it is
+function trimRefusal(next: number, tripped: boolean, setting: TurbineSetting | null, onGrid: boolean) {
+  if (onGrid) return "Speed trim refused: generator on the grid"
+  if (tripped) return "Speed trim refused: turbine tripped"
+  if (setting !== RATED) return `Speed trim refused: turbine speed not set to ${RATED} rpm`
+  if (Math.abs(next) <= MOST_TRIM) return null
+  return `Speed trim refused: not from ${RATED - MOST_TRIM} to ${RATED + MOST_TRIM} rpm`
+}
+
 // Takes the speed of the rotor as it is by now, where it logs what was switched and which protection stands. A turbine
 // starts tripped
 export function createSpeedControl(
@@ -101,6 +115,7 @@ export function createSpeedControl(
   let tripped = true
   let cause: TurbineTripCause | "by hand" | null = null
   let setting: TurbineSetting | null = null
+  let trim = 0
   // rpm that the ramp has reached
   let reference = 0
   let opening = 0
@@ -117,6 +132,7 @@ export function createSpeedControl(
     tripped = true
     cause = by
     setting = null
+    trim = 0
     shut()
     return true
   }
@@ -172,10 +188,12 @@ export function createSpeedControl(
     // The grid takes the speed: none is picked
     release: (): void => {
       setting = null
+      trim = 0
     },
     // Off the grid the control takes over at 3000 rpm by itself
     takeOver: (): void => {
       setting = RATED
+      trim = 0
       reference = rotorSpeed()
     },
     // The cause while a protection has the turbine tripped, otherwise null
@@ -193,12 +211,23 @@ export function createSpeedControl(
     },
     choose: (next: TurbineSetting): string | null => {
       if (tripped) return "Turbine speed refused: turbine tripped"
-      if (next === setting) return null
+      // Choosing a speed also takes the trim away
+      if (next === setting && trim === 0) return null
       const reason = settingRefusal(next, rotorSpeed(), grid.connected())
       if (reason !== null) return reason
       setting = next
+      trim = 0
       reference = rotorSpeed()
       record(next === "overspeed" ? "Overspeed test started" : `Turbine speed set to ${next} rpm`)
+      return null
+    },
+    // One rpm lower or higher than now
+    trim: (by: -1 | 1): string | null => {
+      const next = trim + by
+      const reason = trimRefusal(next, tripped, setting, grid.connected())
+      if (reason !== null) return reason
+      trim = next
+      record(`Speed trim to ${RATED + trim} rpm`)
       return null
     },
     // Takes the steam at the valve and the kg/s the load control asks for, null off the grid, and answers with what goes
@@ -206,7 +235,8 @@ export function createSpeedControl(
     step: (dt: number, inlet: TurbineInlet, load: number | null = null): TurbineSteam => {
       if (load !== null) admit(load, inlet)
       // The overspeed test has no end: the trip ends it
-      else if (setting !== null) move(setting === "overspeed" ? Number.POSITIVE_INFINITY : setting, dt, inlet)
+      else if (setting === "overspeed") move(Number.POSITIVE_INFINITY, dt, inlet)
+      else if (setting !== null) move(setting === RATED ? setting + trim : setting, dt, inlet)
       return steam
     },
     // MW on the shaft at the last step
@@ -215,6 +245,7 @@ export function createSpeedControl(
       turbineTripped: tripped,
       turbineTripCause: cause,
       turbineSpeedSetting: setting,
+      turbineSpeedTrim: trim,
       turbineValveOpening: opening * 100,
       turbineSteamFlow: steam.flow,
     }),

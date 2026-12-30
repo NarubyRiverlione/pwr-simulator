@@ -790,15 +790,21 @@ export const scramByHand: Operate = (_snapshot, send) => {
 // Seconds at speed after which the loading has long reached its setpoint
 export const LOADED = AT_SPEED + 600
 
-// Runs up, closes the breaker at speed and takes the turbine load to this percent at 5 %/min, with the startup scrams
-// blocked. Before CLOSE and once loaded it may do one thing more
+// Seconds before CLOSE at which the operator trims the speed to 3002 rpm (A)
+const TRIM_AHEAD = 10
+
+// Runs up, trims, closes the breaker at speed and takes the turbine load to this percent at 5 %/min, with the startup
+// scrams blocked. The breaker closes within half a minute. Before CLOSE and once loaded it may do one thing more
 export const loadTo =
   (percent: number, then?: Operate, before?: Operate): Operate =>
   (snapshot, send) => {
     block(snapshot, send, STARTUP)
     const time = Math.round(snapshot.plantTime)
     if (time === 0) stepIn(snapshot, send)
-    else if (time === AT_SPEED) {
+    else if (time === AT_SPEED - TRIM_AHEAD) {
+      send({ type: "trimSpeed", by: 1 })
+      send({ type: "trimSpeed", by: 1 })
+    } else if (time === AT_SPEED) {
       before?.(snapshot, send)
       send({ type: "closeBreaker" })
       send({ type: "setLoadRate", rate: 5 })
@@ -822,6 +828,29 @@ export const loadOnReference =
     const pull = Math.abs(off) > OFF_REFERENCE && Math.round(snapshot.plantTime) % PULL_AT_LOAD_EVERY === 0
     lever(snapshot, send, pull ? (off < 0 ? "out" : "in") : null)
   }
+
+// Seconds after AT_SPEED of each thing the operator does: CLOSE untrimmed, then twice CLOSE trimmed, the first time with
+// the speed lowered again while it waits (A)
+const SYNCHRONISE_AT = { early: 0, raise: 10, close: 20, lower: 25, again: 40, closeAgain: 50 } as const
+
+// Runs up and presses CLOSE out of speed, takes the speed out of the band while CLOSE waits, and then does it right
+export const closeOutOfSpeed: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  const after = time - AT_SPEED
+  const trim = (by: -1 | 1) => {
+    send({ type: "trimSpeed", by })
+    send({ type: "trimSpeed", by })
+  }
+  if (time === 0) stepIn(snapshot, send)
+  else if (after === SYNCHRONISE_AT.raise || after === SYNCHRONISE_AT.again) trim(1)
+  else if (after === SYNCHRONISE_AT.lower) trim(-1)
+  else if (
+    after === SYNCHRONISE_AT.early ||
+    after === SYNCHRONISE_AT.close ||
+    after === SYNCHRONISE_AT.closeAgain
+  )
+    send({ type: "closeBreaker" })
+}
 
 export const openBreaker: Operate = (_snapshot, send) => {
   send({ type: "openBreaker" })
