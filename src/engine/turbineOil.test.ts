@@ -116,6 +116,7 @@ describe("the warning on the lube oil pressure", () => {
     cold.step()
     expect(warned(cold)).toBe(false)
     const hot = createEngine("hot-standby")
+    hot.send({ type: "switchGlandSteam", open: false })
     hot.send({ type: "switchTurningGear", on: false })
     // Past the run-down of the rotor
     for (let second = 0; second < 40; second += STEP_SECONDS) hot.step()

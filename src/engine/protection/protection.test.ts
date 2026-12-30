@@ -67,6 +67,7 @@ const calmReadings = {
   lubeOilPressure: 1.1,
   rotorSpeed: 0,
   turningGearTripped: false,
+  glandSealLost: false,
 }
 
 describe("manual scram and reset", () => {

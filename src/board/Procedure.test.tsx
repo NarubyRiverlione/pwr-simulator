@@ -72,7 +72,14 @@ describe("the text of the procedure", () => {
     expect(pressureSetpoint(hot.coolantAverage)).toBe(155)
     expect(residualHeatRemovalPower(1000, 50, 0)).toBe(30)
     expect(PUMP_COUNT * PUMP_HEAT_MW).toBe(14)
+    const turbine = createEngine("hot-standby").snapshot()
     contains(1, [
+      `Lube oil pressure ${turbine.lubeOilPressure} bar`,
+      `jacking oil pressure ${turbine.jackingOilPressure} bar`,
+      `reaches ${turbine.rotorSpeed} rpm`,
+      "reads 8 bar",
+      `Gland steam pressure ${turbine.glandSteamPressure} mbar`,
+      "about 300 mbar",
       "25 bar or more",
       "below 150 mbar",
       "reaches 105 °C",

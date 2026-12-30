@@ -3,7 +3,8 @@
  * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
- * The warning on the lube oil pressure is not either: it is watched only while the rotor turns.
+ * The warning on the lube oil pressure is not either: it is watched only while the rotor turns. Nor is that on the gland
+ * seals, which no gauge shows.
  * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
  * table either, and no gauge shows the cold shutdown margin. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
@@ -262,6 +263,13 @@ const LUBE_OIL_LOW: Setpoint = { side: "below", at: 0.8, clearsAt: 0.9 } // (A)
 export function lubeOilPressureLow(pressure: number, rotorSpeed: number, on: boolean): boolean {
   return rotorSpeed > 0 && holds(LUBE_OIL_LOW, pressure, on)
 }
+
+// mbar in the condenser below which lost gland seals are warned of
+const SEALS_WATCHED: Setpoint = { side: "below", at: 500 } // (A)
+
+// Whether the gland seals are warned of as lost; watched only while there is a vacuum to lose
+export const glandSealLost = (lost: boolean, condenserPressure: number) =>
+  lost && past(SEALS_WATCHED, condenserPressure)
 
 export type TurbineOilZone = {
   readonly gauge: "lubeOilPressure" | "jackingOilPressure"

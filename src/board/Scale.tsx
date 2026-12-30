@@ -30,6 +30,7 @@ type SteamGauge =
   | "deaeratorLevel"
   | "lubeOilPressure"
   | "jackingOilPressure"
+  | "glandSteamPressure"
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
@@ -48,6 +49,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   // bar (A)
   lubeOilPressure: { min: 0, max: 2 }, // (A)
   jackingOilPressure: { min: 0, max: 150 }, // (A)
+  // mbar above the atmosphere (A)
+  glandSteamPressure: { min: 0, max: 200 }, // (A)
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A). The LCD reads it in amps, which are linear in power,
   // so the logarithmic scale has the same places in amps

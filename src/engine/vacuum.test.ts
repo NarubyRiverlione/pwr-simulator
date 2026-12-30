@@ -101,6 +101,31 @@ describe("air in the condenser", () => {
   })
 })
 
+describe("air past open glands", () => {
+  // A running plant: bypass steam that condenses at 20 °C
+  const RUNNING = { flow: 425, enthalpy: NO_STEAM.enthalpy }
+
+  // Section 4 of the research
+  it.each([
+    [3, 326],
+    [2, 477],
+    [1, 932],
+  ])("settles with %i vacuum pumps at %i mbar", (pumps, mbar) => {
+    const condenser = createCondenser(COOLED, RUNNING, { switches: OFF })
+    for (let pump = 0; pump < pumps; pump++) condenser.switchVacuumPump(pump, "on")
+    for (let second = 0; second < 6 * 3600; second += 10) condenser.step(RUNNING, 10, undefined, false)
+    expect(condenser.temperature()).toBeCloseTo(20, 0)
+    expect(Math.abs(pressure(condenser) - mbar)).toBeLessThan(mbar * 0.01)
+  })
+
+  it("goes no further than the atmosphere against a pump on a warm condenser", () => {
+    const warm = { temperature: 60, steam: 199 }
+    const vacuum = createVacuum(["on", "off", "off"], warm)
+    vacuum.step(1e9, warm, false)
+    expect(vacuum.airPressure(60)).toBeCloseTo(ATMOSPHERE - 199, 6)
+  })
+})
+
 describe("standby", () => {
   it("starts the pump at 133 mbar, logs it, and keeps it running until the operator switches it", () => {
     const log: string[] = []

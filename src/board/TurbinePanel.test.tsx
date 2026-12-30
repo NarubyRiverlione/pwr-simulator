@@ -32,7 +32,7 @@ describe("turbine panel", () => {
     expect(columns).toEqual([
       ["Lube oil pump", "Jacking oil pump"],
       ["Turbine speed", "Turning gear", "Turbine valve"],
-      ["Condenser"],
+      ["Gland steam", "Condenser"],
     ])
     expect(screen.getByRole("region", { name: "Turbine valve" }).textContent).toContain("Not installed yet")
     expect(plate("Turbine valve").queryByRole("button")).toBeNull()
@@ -89,6 +89,31 @@ describe("turbine panel", () => {
       )
     expect(bands("lubeOilPressure scale")).toEqual(["0.8"])
     expect(bands("jackingOilPressure scale")).toEqual(["60"])
+  })
+
+  it("reads the gland steam, its valve and its pressure", () => {
+    show()
+    expect(text("Gland steam lamp")).toBe("Open")
+    expect(text("Gland steam pressure")).toBe("100 mbar")
+    expect(pressed("Gland steam")).toEqual([
+      ["SHUT", "false"],
+      ["OPEN", "true"],
+    ])
+    expect(screen.getByRole("img", { name: "glandSteamPressure scale" })).toBeTruthy()
+    cleanup()
+    show({ glandSteam: false, glandSteamPressure: 0 })
+    expect(text("Gland steam lamp")).toBe("Shut")
+    expect(text("Gland steam pressure")).toBe("0 mbar")
+  })
+
+  it("switches the gland steam", () => {
+    show()
+    for (const label of ["SHUT", "OPEN"])
+      fireEvent.click(plate("Gland steam").getByRole("button", { name: label }))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "switchGlandSteam", open: false },
+      { type: "switchGlandSteam", open: true },
+    ])
   })
 
   it("switches each pump and the turning gear", () => {

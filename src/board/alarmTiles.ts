@@ -42,4 +42,5 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "cold-margin-low": { text: "Shutdown margin low", system: "reactor" },
   "lube-oil-low": { text: "Lube oil low", system: "turbine" },
   "turning-gear-tripped": { text: "Gear tripped", system: "turbine" },
+  "gland-seal-lost": { text: "Seal lost", system: "turbine" },
 }

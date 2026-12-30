@@ -359,8 +359,8 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
   }
 
   return {
-    // Takes the MW the core produces
-    step: (dt: number, core: number) => {
+    // Takes the MW the core produces, and whether the turbine glands are sealed against air
+    step: (dt: number, core: number, sealed = true) => {
       const pressure = pressurizer.pressure()
       const coolant = coolantAverage(loop)
       const pumpHeat = running() * PUMP_HEAT_MW
@@ -377,7 +377,7 @@ export function createPrimaryLoop(start: PlantState, record?: (text: string) => 
       const inSteam = steamGenerator.pressure()
       bypass.sense(coolantAverage(loop))
       bypass.step(inSteam, dt)
-      condenser.step(toCondenser(inSteam), dt, hotwell.temperature())
+      condenser.step(toCondenser(inSteam), dt, hotwell.temperature(), sealed)
       senseCondenser()
       // The bypass steam goes into the hotwell, that of the relief and safety valves is lost
       const bypassed = bypassFlow(bypass.opening(), inSteam)

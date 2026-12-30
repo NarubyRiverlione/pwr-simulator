@@ -171,6 +171,14 @@ _Avoid_: Barring gear
 The pump whose oil at high pressure lifts the rotor off its bearings at low speed. It needs the lube oil pump.
 _Avoid_: Lift pump, lift oil pump
 
+**Gland steam**:
+The main steam that seals the shaft ends of the turbine, let in by the gland steam valve. Its pressure, the gland steam pressure, is read in mbar above the atmosphere.
+_Avoid_: Seal steam (for the system)
+
+**Glands**:
+The places where the shaft leaves the casings of the turbine. They are sealed with the gland steam valve open and the steam generators at 8 bar or more, and else open, where air leaks into the condenser.
+_Avoid_: Seals (without saying which)
+
 **Room on the bypass**:
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 

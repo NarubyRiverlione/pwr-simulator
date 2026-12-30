@@ -69,6 +69,8 @@ export type PlantState = {
   readonly lubeOilPump: boolean
   readonly jackingOilPump: boolean
   readonly turningGear: boolean
+  // Whether the gland steam valve is open
+  readonly glandSteam: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
   readonly energy: { readonly added: number; readonly removed: number; readonly stored: number }
@@ -128,6 +130,7 @@ const HOT = {
   lubeOilPump: true,
   jackingOilPump: true,
   turningGear: true,
+  glandSteam: true,
 }
 
 // The state with the boron that makes it critical: its rods stand on whole steps, so a fraction of a ppm makes up the rest
@@ -170,6 +173,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     lubeOilPump: false,
     jackingOilPump: false,
     turningGear: false,
+    glandSteam: false,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
   // Bank C is solved for zero reactivity

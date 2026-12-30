@@ -60,6 +60,8 @@ export type Readings = {
   readonly rotorSpeed: number
   // A protection stopped the turning gear and it has not been switched on since
   readonly turningGearTripped: boolean
+  // The gland steam shut by itself, or is open with too little steam
+  readonly glandSealLost: boolean
 }
 
 export type ScramId =

@@ -90,6 +90,18 @@ test("the turning gear plate stands between the turbine speed and the turbine va
   expect(valve.y).toBeGreaterThanOrEqual(gear.y + gear.height)
 })
 
+test("the gland steam plate stands above the condenser, its pressure under its switch", async ({ page }) => {
+  await open(page, "turbine", "Hot standby")
+  const plate = page.getByRole("region", { name: "Gland steam" })
+  const shut = await box(plate.getByRole("button", { name: "SHUT", exact: true }))
+  const pressure = await box(plate.getByLabel("Gland steam pressure", { exact: true }))
+  expect(pressure.y).toBeGreaterThanOrEqual(shut.y + shut.height)
+  const [seal, condenser] = await Promise.all(
+    [plate, page.getByRole("region", { name: "Condenser" })].map(box),
+  )
+  expect(condenser.y).toBeGreaterThanOrEqual(seal.y + seal.height)
+})
+
 test("the turbine speed on the secondary overview lies over no name, value or pipe", async ({ page }) => {
   await open(page, "secondary-overview", "Hot standby")
   const speed = page.getByRole("group", { name: "Turbine speed", exact: true })

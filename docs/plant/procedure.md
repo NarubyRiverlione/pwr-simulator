@@ -18,16 +18,20 @@ From Cold shutdown to Hot standby.
 1. **Primary loop:** Check that pressure control is on, and press "Pressure control on" if it is not. → Primary pressure 25 bar or more.
 2. **Primary loop:** Press "RHR off". → The residual heat removal is out of service.
 3. **Primary loop:** Start the four coolant pumps. → Coolant flow rises to 100 % and the coolant average starts to rise.
-4. **Secondary loop:** Switch the four cooling water pumps ON, then the three vacuum pumps ON. → Condenser pressure falls below 150 mbar, in about an hour.
-5. **Secondary loop:** Switch condensate pump 1 ON and the deaerator heating ON. → Deaerator temperature reaches 105 °C, in about 16 minutes.
-6. **Steam generation:** Switch the start-up feed pump ON and leave its flow in Automatic. → Steam generator level holds at 33 %.
-7. **Primary loop:** Wait, at a high playback speed. → Primary pressure stays at 26 bar up to a coolant average of 177 °C, then rises with it to 155 bar. About 15 hours of plant time from step 3.
+4. **Secondary loop:** Switch the four cooling water pumps ON, then condensate pump 1 ON and the deaerator heating ON. → Deaerator temperature reaches 105 °C, in about 16 minutes.
+5. **Steam generation:** Switch the start-up feed pump ON and leave its flow in Automatic. → Steam generator level holds at 33 %.
+6. **Turbine:** Switch the lube oil pump ON, then the jacking oil pump ON. → Lube oil pressure 1.1 bar and jacking oil pressure 90 bar, in a few seconds.
+7. **Turbine:** Switch the turning gear ON. → Rotor speed reaches 5 rpm.
+8. **Turbine:** Wait, at a high playback speed, until "Steam pressure" on the page Steam generation reads 8 bar, at a coolant average of about 170 °C, then press gland steam OPEN. → Gland steam pressure 100 mbar. About 7 hours of plant time from step 3.
+9. **Secondary loop:** Switch the three vacuum pumps ON. → Condenser pressure falls below 150 mbar, in about an hour.
+10. **Primary loop:** Wait, at a high playback speed. → Primary pressure stays at 26 bar up to a coolant average of 177 °C, then rises with it to 155 bar. About 15 hours of plant time from step 3.
 
 ### Watch
 
 - "RHR on, no heat-up" comes on with the fourth pump running and RHR in service: RHR takes out up to 30 MW, the four pumps add only 14 MW. That is why RHR goes off in step 2, before the pumps.
 - A coolant pump does not start below 25 bar: switch pressure control on and wait.
-- "Condenser pressure high": switch the vacuum pumps ON. Without vacuum or cooling water the bypass stays shut and the steam leaves through the steam relief valves.
+- Gland steam comes before the vacuum pumps: with open glands so much air leaks in that they only reach about 300 mbar.
+- "Condenser pressure high": check that gland steam is OPEN and switch the vacuum pumps ON. Without vacuum or cooling water the bypass stays shut and the steam leaves through the steam relief valves.
 - "Steam generator level low": the start-up feed pump is off, or its flow is in Manual.
 - The status display says that withdrawal is blocked below 288 °C: that is as it should be until the end.
 - A new alarm or warning brings the playback speed back to 1×.
@@ -37,6 +41,7 @@ From Cold shutdown to Hot standby.
 - Coolant average about 292 °C, primary pressure 155 bar.
 - Steam pressure 76 bar, held by the bypass valve in automatic.
 - Steam generator level 33 %, the start-up feed pump ON in Automatic.
+- The turbine on turning gear at 5 rpm, the gland steam open and the condenser under vacuum.
 - All rods in.
 
 ## 2. Approach to critical

@@ -37,6 +37,7 @@ const calm: Readings = {
   lubeOilPressure: 1.1,
   rotorSpeed: 0,
   turningGearTripped: false,
+  glandSealLost: false,
 }
 // The bypass as the engine gives it while shut off
 const SHUT: Partial<Readings> = { bypassLimit: 0, bypassOpening: 0, bypassMaxOpening: 0 }

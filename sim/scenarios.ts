@@ -143,7 +143,7 @@ export const SCENARIOS = {
   }),
   "pull-vacuum": named("pull-vacuum", "Golden: pull the vacuum from cold", {
     preset: "cold-shutdown",
-    seconds: 1.5 * HOUR,
+    seconds: 9 * HOUR,
     operate: pullVacuum,
   }),
   "approach-to-critical": named("approach-to-critical", "Golden: approach to critical from hot standby", {

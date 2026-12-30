@@ -72,11 +72,11 @@ export function createCondenser(start: readonly boolean[], first: Arriving, air?
   const pressure = () => steamPressure() + vacuum.airPressure(temperature())
 
   return {
-    // dt in seconds, and the °C of the water in the hotwell
-    step: (next: Arriving, dt = 0, hotwell = SEA_TEMPERATURE) => {
+    // dt in seconds, the °C of the water in the hotwell, and whether the turbine glands are sealed
+    step: (next: Arriving, dt = 0, hotwell = SEA_TEMPERATURE, sealed = true) => {
       steam = next
       water = Math.max(hotwell, SEA_TEMPERATURE)
-      vacuum.step(dt, side())
+      vacuum.step(dt, side(), sealed)
     },
     switchVacuumPump: vacuum.switchPump,
     vacuumSwitch: vacuum.position,

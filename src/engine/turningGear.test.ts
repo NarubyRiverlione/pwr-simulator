@@ -6,6 +6,7 @@ import type { PresetId } from "./presets.ts"
 import { turningGearRefusal } from "./turningGear.ts"
 
 const gear = (on: boolean) => ({ type: "switchTurningGear", on }) as const
+const shutGlands = { type: "switchGlandSteam", open: false } as const
 const lube = (on: boolean) => ({ type: "switchLubeOilPump", on }) as const
 const jacking = (on: boolean) => ({ type: "switchJackingOilPump", on }) as const
 
@@ -114,6 +115,7 @@ describe("the turning gear", () => {
 
   it("lets the rotor run down to rest in 30 s", () => {
     const engine = createEngine("hot-standby")
+    engine.send(shutGlands)
     engine.send(gear(false))
     run(engine, 15)
     expect(shaft(engine).rotorSpeed).toBeCloseTo(2.5)
@@ -154,6 +156,7 @@ describe("the warning Turning gear tripped", () => {
 
   it("stays dark when the operator switches the gear off", () => {
     const engine = createEngine("hot-standby")
+    engine.send(shutGlands)
     engine.send(gear(false))
     run(engine, 60)
     expect(alarm(engine, "turning-gear-tripped")).toBeUndefined()

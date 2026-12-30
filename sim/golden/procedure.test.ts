@@ -195,13 +195,6 @@ describe("golden: the procedure, chapter by chapter as written", () => {
         act: (s, send) => {
           for (const [pump, on] of s.coolingWaterPumps.entries())
             if (!on) send({ type: "switchCoolingWaterPump", pump, on: true })
-          for (const [pump, position] of s.vacuumSwitches.entries())
-            if (position !== "on") send({ type: "switchVacuumPump", pump, position: "on" })
-        },
-        shows: (s) => s.condenserPressure < 150,
-      },
-      {
-        act: (s, send) => {
           if (!s.condensatePumps[0]) send({ type: "switchCondensatePump", pump: 0, on: true })
           if (!s.deaeratorHeating) send({ type: "switchDeaeratorHeating", on: true })
         },
@@ -213,6 +206,32 @@ describe("golden: the procedure, chapter by chapter as written", () => {
         },
         shows: (s) => s.startUpFeedPump && Math.abs(s.steamGeneratorLevel - 33) < 1,
       },
+      {
+        act: (s, send) => {
+          if (!s.lubeOilPump) send({ type: "switchLubeOilPump", on: true })
+          if (!s.jackingOilPump) send({ type: "switchJackingOilPump", on: true })
+        },
+        shows: (s) => s.lubeOilPressure >= 1.1 && s.jackingOilPressure >= 90,
+      },
+      {
+        act: (s, send) => {
+          if (!s.turningGear) send({ type: "switchTurningGear", on: true })
+        },
+        shows: (s) => s.rotorSpeed >= 5,
+      },
+      {
+        act: (s, send) => {
+          if (!s.glandSteam && s.steamPressure >= 8) send({ type: "switchGlandSteam", open: true })
+        },
+        shows: (s) => s.glandSteamPressure === 100,
+      },
+      {
+        act: (s, send) => {
+          for (const [pump, position] of s.vacuumSwitches.entries())
+            if (position !== "on") send({ type: "switchVacuumPump", pump, position: "on" })
+        },
+        shows: (s) => s.condenserPressure < 150,
+      },
       { shows: (s) => s.pressure > 154.5 && s.bypassOpening > 0 },
     ]
     const { final, shown, troubles } = follow(
@@ -221,10 +240,13 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       (s) => s.pressure > 154.5 && Math.abs(s.steamPressure - 76.3) < 0.5,
       20 * HOUR,
     )
-    // The vacuum in about an hour, the deaerator in about 16 minutes, and about 15 hours from the pumps
-    const [, , pumps = 0, vacuum = 0, deaerator = 0, , standby = 0] = shown
-    expect((vacuum - pumps) / HOUR).toBeLessThan(1.3)
-    expect((deaerator - vacuum) / 60).toBeLessThan(20)
+    // The deaerator in about 16 minutes, the glands after about 7 hours, the vacuum in about an hour from there, and
+    // about 15 hours from the pumps to the end
+    const [, , pumps = 0, deaerator = 0, , , , glands = 0, vacuum = 0, standby = 0] = shown
+    expect((deaerator - pumps) / 60).toBeLessThan(20)
+    expect((glands - pumps) / HOUR).toBeGreaterThan(6.5)
+    expect((glands - pumps) / HOUR).toBeLessThan(7.5)
+    expect((vacuum - glands) / HOUR).toBeLessThan(1.3)
     expect((standby - pumps) / HOUR).toBeGreaterThan(14)
     expect((standby - pumps) / HOUR).toBeLessThan(15.5)
     expect(troubles).toEqual([])
@@ -233,6 +255,8 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(Math.round(final.steamPressure)).toBe(76)
     expect(Math.round(final.steamGeneratorLevel)).toBe(33)
     expect([final.startUpFeedSwitch, final.startUpFeedMode]).toEqual(["on", "automatic"])
+    expect([final.turningGear, final.rotorSpeed, final.glandSteam]).toEqual([true, 5, true])
+    expect(final.condenserPressure).toBeLessThan(150)
     expect(Object.values(final.rods).every((groups) => all(groups, 0))).toBe(true)
   })
 
