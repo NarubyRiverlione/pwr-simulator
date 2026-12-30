@@ -138,7 +138,7 @@ test("each pressure stands under its own switch", async ({ page }) => {
   }
 })
 
-for (const name of ["Turbine speed", "Turbine valve"]) {
+for (const name of ["Turbine speed", "Turbine valve", "Bypass valve"]) {
   test(`the ${name.toLowerCase()} on the secondary overview lies over no name, value or pipe`, async ({
     page,
   }) => {

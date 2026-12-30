@@ -138,10 +138,10 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </Absent>
 
       <PartLink page="steam-generation" name={`Bypass valve: ${state(bypassOpen)}`}>
-        <Valve x={600} y={195} open={bypassOpen} upright />
+        <Valve x={600} y={220} open={bypassOpen} upright />
       </PartLink>
-      <PartLamp part="bypass" name="Bypass valve" x={570} y={195} alarms={alarms} />
-      <Value x={625} y={187} name="Bypass valve">
+      <PartLamp part="bypass" name="Bypass valve" x={570} y={220} alarms={alarms} />
+      <Value x={625} y={212} name="Bypass valve">
         {`${snapshot.bypassOpening.toFixed(0)} %`}
       </Value>
 
