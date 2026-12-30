@@ -16,7 +16,7 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 ## Turbine load
 
 - **On closing the turbine load goes to 5 % at once**, without the rate: a generator without load would run as a motor within seconds.
-- **Setpoint from 5 to 60 %** (A) in steps of 1 %, by a knob, at a rate of 1, 3 or 5 %/min (A), the same up and down. HOLD sets the setpoint to the present turbine load. A load control holds the steam flow whatever the steam pressure.
+- **Setpoint from 5 to 60 %** (A) in steps of 1 %, by a knob, at a rate of 1, 3 or 5 %/min (A), the same up and down. HOLD LOAD sets the setpoint to the present turbine load. A load control holds the steam flow whatever the steam pressure.
 - **No limit from fuel or turbine metal.** The coolant temperature limits the operator: rods can follow 5 %/min, diluting alone not quite 1 %/min.
 - **The stop at 60 % is a choice, not a limit of the plant.** The turbine could go to 100 %. M3.4 changes the flows and the output at high load, so all work above 60 % would be done twice, and the start-up feed pump after a scram from full power is checked there. At 60 % the reactor is at about 65 %, past the 50 % of the scram, and one feed pump is enough. M3.4 takes the stop away.
 - **Electrical output** = (shaft power − 18 MW of rotor losses) × 0.988 (A). It is shown as computed: 878 MWe at 60 %. That is too high, as the stand-in heater heats the feedwater for free, and falls when M3.4 brings extraction steam.
@@ -48,7 +48,11 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 
 ## Board, presets and procedure
 
-- **A new page "Generator"**, key 8: synchronising, turbine load and reference temperature. The page "Turbine" is full. The layout comes from a prototype ([#182](https://github.com/NarubyRiverlione/pwr-simulator/issues/182)).
+- **A new page "Generator"**, key 8: synchronising, turbine load and reference temperature. The page "Turbine" is full.
+- **Layout: two rows of plates**, chosen by the owner on 30 December 2026 from four tried in [#182](https://github.com/NarubyRiverlione/pwr-simulator/issues/182). Above, in thirds: "Synchroscope" with the turbine speed and the slip; "Speed trim" with LOWER, RAISE and an LCD for the state of the synchronising and its refusals; "Generator breaker" with the lamp, CLOSE, OPEN and the electrical output. Below, two thirds for "Reference temperature": a diagram, and beside it the reference, the coolant average and the difference; one third for "Turbine load": setpoint, turbine load, knob, rate and HOLD LOAD, centred vertically. It fits at 1920 and 1280 px without scrolling.
+- **The diagram** has the coolant average against turbine load: the programme as a line, the band of 2.8 K around it, the setpoint, the 288 °C below which rod withdrawal is blocked, and a dot where the plant is, yellow while the warning stands. Following the line is the main work while loading.
+- **HOLD LOAD**, not HOLD: the knob has the word HOLD at its middle position.
+- Not chosen: the plates of "Turbine load" and "Reference temperature" without a diagram, three columns, and the diagram with the synchronising in a narrow column beside it.
 - **The reference temperature** is also beside the coolant average on "Reactor" and "Primary loop", where the rods and the boron are.
 - **No new preset.** Each starts with the turbine tripped and the breaker open; the run-up is 10 minutes, one at 10×.
 - **Procedure:** the chapter "To about 30 % on the bypass" goes, as a plant with a turbine is not run that way; its golden run stays. "Turbine run-up" becomes chapter 5, "Synchronising and load" is the new chapter 6, "Cool down" stays 7.

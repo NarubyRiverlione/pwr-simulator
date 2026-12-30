@@ -40,6 +40,16 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #182 Prototype: the page "Generator"
+
+- Nothing left to check: the layout is chosen, and ADR 0022 has it. #183 to #185 build it.
+
+Good to know:
+
+- The prototype is on the local branch `prototype/generator` (`?variant=A` to `D`, D is the choice, with `&state=open`, `load` or `warning`).
+- With the reference temperature added, "Reactor" at 1280 × 720 scrolls 128 px instead of 105. "Primary loop" stays at 14 px.
+- The board has no row of page buttons, so until #187 links the overview to it, the page "Generator" opens with key 8 only.
+
 ### #181 Procedure, overview and golden runs for the turbine run-up
 
 - Chapter 6 "Turbine run-up" of the procedure, followed on the board from "10 % power", with the overspeed test. The cool down is chapter 7 now.
