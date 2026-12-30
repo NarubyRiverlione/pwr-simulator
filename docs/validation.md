@@ -43,8 +43,24 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
 - **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
 - **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
+- **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
+- **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
 
 ## To check per ticket
+
+### #179 Turbine trips, the red alarm and the overspeed test
+
+- The plate "Turbine trip": the first cause reads NOT RESET at the start, NONE after RESET, BY HAND after TRIP, and otherwise the protection, such as OVERSPEED or NO COOLING WATER PUMP.
+- The red tile "Turbine trip", second in the row, at 1280 px. Not after a trip by hand.
+- The overspeed test: from 3000 rpm it trips after a minute, at 3300 rpm.
+
+Good to know:
+
+- The isolation valves count as shut from the moment their switch is at SHUT, so the turbine trips before the steam fades. ADR 0021 says so.
+- With the seals lost at 3000 rpm and 10 % power it takes 43 minutes until the turbine trips on condenser pressure. The relief valves take the steam from about 18 minutes.
+- Highest steam pressure in the five new edge scenarios: 79.4 bar, below the safety valves.
+- A trip by a protection has one line in the event log, that of the alarm.
+- While paused, a switch that trips the turbine does so at once; the alarm comes with the next step.
 
 ### #178 Turbine run-up: reset, speed control, turbine valve and rotor
 
