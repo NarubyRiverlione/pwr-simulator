@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import text from "../../docs/plant/procedure.md?raw"
@@ -17,6 +17,7 @@ import { Board } from "./Board.tsx"
 import { loadOnBoard } from "./loadOnBoard.ts"
 import { formatIntermediateRange } from "./format.ts"
 import { CHAPTER_PRESETS, CHAPTERS, XENON_TABLE } from "./procedure.ts"
+import { useProcedure } from "./useProcedure.ts"
 
 const send = vi.fn()
 const snapshot = createEngine().snapshot()
@@ -33,13 +34,14 @@ const contains = (number: number, figures: readonly string[]) => {
 const scramOf = (limit: string) => SCRAMS.find((scram) => scram.limit === limit)
 
 describe("the text of the procedure", () => {
-  it("has five chapters, each with start, steps, watch and end", () => {
+  it("has six chapters, each with start, steps, watch and end", () => {
     expect(CHAPTERS.map(({ title }) => title)).toEqual([
       "Heat-up",
       "Approach to critical",
       "To 1 % power",
       "To 10 % power",
       "To about 30 % on the bypass",
+      "Cool down",
     ])
     for (const [index, chapter] of CHAPTERS.entries()) {
       for (const part of [chapter.start, chapter.steps, chapter.watch, chapter.end])
@@ -90,6 +92,19 @@ describe("the text of the procedure", () => {
       `about ${hot.coolantAverage.toFixed(0)} °C`,
       `Steam pressure ${BYPASS_SETPOINT.toFixed(0)} bar`,
       `holds at ${hot.steamGeneratorLevel.toFixed(0)} %`,
+    ])
+  })
+
+  it("has the figures of the engine in the cool down", () => {
+    const hot = createEngine("hot-standby").snapshot()
+    const cold = createEngine("cold-shutdown").snapshot()
+    contains(6, [
+      `from ${BYPASS_SETPOINT.toFixed(0)} bar to 69, 62, 56`,
+      "below 177 °C and primary pressure below 30 bar",
+      "below 8 bar of steam",
+      `${hot.boron.toFixed(0)} ppm`,
+      `settles at ${cold.coolantAverage.toFixed(0)} °C`,
+      `primary pressure about ${cold.pressure.toFixed(0)} bar`,
     ])
   })
 
@@ -301,6 +316,11 @@ describe("the procedure on the board", () => {
     expect(panel()).toBeNull()
     fireEvent.click(button("Procedure"))
     expect(title()).toBe("3. To 1 % power")
+  })
+
+  it("shows the chapter up to the highest power for a preset that none starts from", () => {
+    const { result } = renderHook(() => useProcedure("power-100"))
+    expect(CHAPTERS[result.current.chapter]?.title).toBe("To about 30 % on the bypass")
   })
 
   it("leaves the page keys working with a tick box in focus", () => {

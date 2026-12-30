@@ -53,7 +53,7 @@ For our model (A):
 - **Heaters:** one low pressure and one high pressure heater group instead of seven stages. The deaerator of M2.3 takes its steam at its own extraction.
 - **Reheat:** one stage, heated by main steam, unless M3.4 finds that two give the operator something.
 - **Feed pumps** stay electric ([condensate-and-feedwater.md](condensate-and-feedwater.md)).
-- **Target output:** M3.4 chooses it from the model with our condenser, not from GEN.
+- **Target output:** M3.4 chooses it from the model with our condenser, not from GEN. Researched since in [extraction-steam-and-full-power.md](extraction-steam-and-full-power.md).
 
 ## 3. Engine model
 
@@ -121,7 +121,7 @@ Trips by the trip oil: low lube oil pressure, low vacuum, thrust bearing wear, o
 
 ## 5. Found for M3.2
 
-Researched since in [turbine-run-up.md](turbine-run-up.md).
+Researched since in [turbine-run-up.md](turbine-run-up.md), and the generator and load of M3.3 in [generator-and-load.md](generator-and-load.md).
 
 - **Overspeed trip** at about 110 to 112 % of rated speed [C1, module 7].
 - **Vacuum while running up** (CANDU, 1800 rpm): start below 500 mbar, below 150 mbar at about half speed, below 80 mbar near full speed [C1, module 11].

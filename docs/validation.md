@@ -8,7 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018, those of #170 in ADR 0021. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **Q157.1** The ticket calls 1e-10 A the block point of the source range (P-6). In the engine it is 1 × 10⁻⁴ % power (A), which is 1.0e-9 A, and the board gives that. Keep it, or a ticket to move the block point?
@@ -18,19 +18,71 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 - **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
 - **Q163.1** On the page "Turbine" the speed reading is named "Rotor speed", under the heading "Turbine speed"; the secondary overview says "Turbine speed". Good enough?
-- **Q170.1** Main steam isolation valves: shut at cold shutdown, with the gland steam taken after them? Proposal: both, as in a Westinghouse plant.
-- **Q170.2** A turbine valve by hand beside the speed control? Proposal: no, by hand it is too coarse.
-- **Q170.3** Run-up rate and metal temperature? Proposal: one rate of 300 rpm/min, so 10 minutes to 3000 rpm, and no metal temperature.
-- **Q170.4** Hold points and critical speeds? Proposal: 500, 1500 and 3000 rpm to choose from, no critical speeds.
-- **Q170.5** Steam to hold 3000 rpm without load? Proposal: 22 kg/s, from 18 MW of losses (A).
-- **Q170.6** Does a scram trip the turbine already in M3.2? Proposal: yes.
-- **Q170.7** Coast-down of about 80 minutes, or 44? Proposal: 80, which fits the 30 s from 5 rpm that is built.
-- **Q170.8** Does the turbine start tripped in every preset? Proposal: yes, so that RESET is the first step of a run-up.
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
 - **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
+- **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 6 says it is expected.
+- **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
+- **Q165.3** After chapter 6 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
+- **Q173.1** How much of synchronising (M3.3)? Proposal: trim the speed to 3001 to 3003 rpm and press CLOSE; a check relay closes the breaker at 12 o'clock or says why not. No damage from a bad closure.
+- **Q173.2** Voltage, excitation, reactive power and generator cooling? Proposal: all left out. The alternative is one voltage knob to match before CLOSE.
+- **Q173.3** Load rates? Proposal: 1, 3 or 5 %/min, chosen by the operator, without a fuel or metal limit. A real limit on new fuel would cost 8 to 10 hours.
+- **Q173.4** Highest load in M3.3? Proposal: 60 %, about 65 % reactor power, as a chosen limit. The alternative is no limit, up to 100 %.
+- **Q173.5** Reference temperature and its warning? Proposal: 291.7 to 309 °C with the load, a warning beyond 2.8 K, only while the bypass is shut.
+- **Q173.6** Without extraction steam the electrical output reads about 11 % too high at full load. Proposal: show it as computed until M3.4, no correction factor.
+- **Q173.7** Opening the generator breaker by hand at load? Proposal: refused above 10 % load, so no overspeed control is needed.
+- **Q173.8** Scram on a turbine trip above 50 % reactor power, and no other new turbine trips? Proposal: yes.
+- **Q173.9** Procedure chapter 5, to about 30 % on the bypass? Proposal: replace it by a chapter "Turbine and load"; the golden run on the bypass stays.
+- **Q174.1** Feed heating (M3.4): one low pressure heater, the deaerator and one high pressure heater on extraction steam, drains to the deaerator, no drain pumps? Proposal: yes.
+- **Q174.2** The reheater as one switch, with a rise of 10 minutes? Proposal: yes. A real one takes an hour.
+- **Q174.3** The deaerator heating at low load stays from outside, up to 105 °C? Proposal: yes. The alternative, main steam, moves that step later in the heat-up.
+- **Q174.4** One TEMPERATURE mode of the bypass, chosen by the operator, that opens by itself and needs no arming? Proposal: yes.
+- **Q174.5** The limit of the bypass on low steam generator level, which ADR 0012 puts in M3.4? Proposal: move it to "Nice to have", as it changes nothing that shows.
+- **Q174.6** A scram on steam flow above feedwater flow by 756 kg/s with the level below 25.5 %, without knowing whether Sizewell B has it? Proposal: yes.
+- **Q174.7** The start-up feed pump from 30 to 60 kg/s (A)? Proposal: yes. 30 is enough after a scram from full power, but the level is then off the scale for 2 hours.
+- **Q174.8** "A large load drop" in "Done when" is a step from 100 to 50 %? Proposal: yes, the design value of a real plant.
+- **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
+- **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
+- **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
 
 ## To check per ticket
+
+### #174 Research M3.4: extraction steam and full power
+
+- [The research](research/extraction-steam-and-full-power.md) and the eleven questions Q174.1 to Q174.11 above. An ADR with your answers comes before the tickets; section 14 proposes seven.
+- Two criteria are not ticked, as no source was found: a heat balance of Sizewell B, and whether it scrams on steam flow above feedwater flow. The balance is closed against a generic four-loop plant instead. The paper of Hesketh and Muscroft (1990), named under Gaps, may help.
+
+Good to know:
+
+- The load drops and the lost feed come from a throwaway copy of the engine with a simplified turbine: they are to be run again on the built one.
+- With the bypass in TEMPERATURE mode a turbine trip from part load was not tried. Ticket 3 has to.
+- M3.4 changes what M3.3 builds: 100 % load becomes 1743 kg/s of steam to the turbine instead of 1908, and the electrical output falls.
+- Two of the tickets, the new scram and the larger start-up feed pump, need no turbine and could go first.
+- Manual 19.0 warms the reheaters with auxiliary steam during the heat-up. Neither this research nor the one for M3.2 takes that step.
+
+### #173 Research M3.3: generator and load
+
+- [The research](research/generator-and-load.md) and the nine questions Q173.1 to Q173.9 above. An ADR with your answers comes before the tickets; section 9 proposes five.
+
+Good to know:
+
+- Results marked HACK come from a throwaway copy of the engine with a simplified turbine, not from code that will be built.
+- The layout of the new page "Generator" was not tried in a browser: a prototype at 1920 and 1280 px comes before the tickets.
+- It assumes the recommended answers to the questions of #170, which ADR 0021 has taken over.
+- Nothing in the manual sections it read contradicts the research on M3.2. Section 7.3 was read only in part.
+- The manual asks for at least an hour on turning gear before the turbine rolls; ADR 0020 has no such time.
+
+### #165 Procedure and run from cold with the turbine support systems
+
+- The procedure, chapter 6 "Cool down", followed on the board from "Hot standby": 9 steps, about 7.5 hours of plant time without decay heat.
+- Loading "Hot standby" shows chapter 2, although chapter 6 starts from it too.
+
+Good to know:
+
+- The end state of M3.1 is shown by the golden run `heat-up`, with added expectations instead of a new run: turning gear at 5 rpm, both oil pressures, sealed and under vacuum.
+- Two new golden tests follow chapter 6 as written, one of them two hours after a scram from full power. The residual heat removal then takes about 12 hours instead of 4, and "Bypass near its limit" comes on.
+- No engine change and no recorded run changed.
+- No method has a CRAP score above 6.
 
 ### #164 Gland steam and the air leak of open glands
 
@@ -45,18 +97,6 @@ Good to know:
 - The plant guide has one changed text, on the vacuum pumps.
 - The air leak now stops at the atmosphere also with a vacuum pump running.
 - No method has a CRAP score above 6.
-
-### #170 Research M3.2: turbine run-up
-
-- [The research](research/turbine-run-up.md) and the eight questions Q170.1 to Q170.8 above. An ADR with your answers comes before the tickets; section 9 proposes six.
-
-Good to know:
-
-- The gland steam branches off after the isolation valves in a Westinghouse plant. The research for M3.1 said before them. #164 needs no change until the valves exist.
-- The model does not raise the condenser pressure when steam arrives without cooling water. So the turbine gets a trip on the cooling water pumps.
-- Until the separator of M3.4 the exhaust of the turbine is about 24 % water, which no real machine takes at full load.
-- The board layout was not tried in a browser. The column Shaft gets four plates, so 1280 px is the first thing to try.
-- No critical speeds of a comparable turbine were found, and the figures of the Westinghouse manual were not seen.
 
 ### #169 Turbine oil pumps and turning gear run up and down
 

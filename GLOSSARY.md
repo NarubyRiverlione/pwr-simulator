@@ -219,7 +219,7 @@ The reading of reactor power over its decades, between the source range and full
 A condition under which rods can be inserted but not withdrawn.
 
 **Alarm**:
-A red call on the annunciator, for what is as serious as a scram, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
+A red call on the annunciator, for a scram, a turbine trip or what is as serious, which the operator has to acknowledge. The engine and the event log call warnings alarms as well.
 
 **Warning**:
 A yellow call on the annunciator, less serious than an alarm, which the operator has to acknowledge.
@@ -378,7 +378,7 @@ A table the operator can open beside the instruments or controls it is about.
 _Avoid_: Cheatsheet, popup
 
 **Procedure**:
-The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from.
+The operating procedure of the plant, which the operator opens over the pages and follows step by step: a chapter for each preset the plant can be run on from, and one for the cool down from hot standby to cold shutdown.
 _Avoid_: Manual, which is a mode of the valves
 
 ### Testing
