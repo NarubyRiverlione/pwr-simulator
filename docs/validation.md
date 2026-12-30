@@ -18,8 +18,28 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 - **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
 - **Q163.1** On the page "Turbine" the speed reading is named "Rotor speed", under the heading "Turbine speed"; the secondary overview says "Turbine speed". Good enough?
+- **Q170.1** Main steam isolation valves: shut at cold shutdown, with the gland steam taken after them? Proposal: both, as in a Westinghouse plant.
+- **Q170.2** A turbine valve by hand beside the speed control? Proposal: no, by hand it is too coarse.
+- **Q170.3** Run-up rate and metal temperature? Proposal: one rate of 300 rpm/min, so 10 minutes to 3000 rpm, and no metal temperature.
+- **Q170.4** Hold points and critical speeds? Proposal: 500, 1500 and 3000 rpm to choose from, no critical speeds.
+- **Q170.5** Steam to hold 3000 rpm without load? Proposal: 22 kg/s, from 18 MW of losses (A).
+- **Q170.6** Does a scram trip the turbine already in M3.2? Proposal: yes.
+- **Q170.7** Coast-down of about 80 minutes, or 44? Proposal: 80, which fits the 30 s from 5 rpm that is built.
+- **Q170.8** Does the turbine start tripped in every preset? Proposal: yes, so that RESET is the first step of a run-up.
 
 ## To check per ticket
+
+### #170 Research M3.2: turbine run-up
+
+- [The research](research/turbine-run-up.md) and the eight questions Q170.1 to Q170.8 above. An ADR with your answers comes before the tickets; section 9 proposes six.
+
+Good to know:
+
+- The gland steam branches off after the isolation valves in a Westinghouse plant. The research for M3.1 said before them. #164 needs no change until the valves exist.
+- The model does not raise the condenser pressure when steam arrives without cooling water. So the turbine gets a trip on the cooling water pumps.
+- Until the separator of M3.4 the exhaust of the turbine is about 24 % water, which no real machine takes at full load.
+- The board layout was not tried in a browser. The column Shaft gets four plates, so 1280 px is the first thing to try.
+- No critical speeds of a comparable turbine were found, and the figures of the Westinghouse manual were not seen.
 
 ### #169 Turbine oil pumps and turning gear run up and down
 
