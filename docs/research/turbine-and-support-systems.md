@@ -53,7 +53,7 @@ For our model (A):
 - **Heaters:** one low pressure and one high pressure heater group instead of seven stages. The deaerator of M2.3 takes its steam at its own extraction.
 - **Reheat:** one stage, heated by main steam, unless M3.4 finds that two give the operator something.
 - **Feed pumps** stay electric ([condensate-and-feedwater.md](condensate-and-feedwater.md)).
-- **Target output:** M3.4 chooses it from the model with our condenser, not from GEN.
+- **Target output:** M3.4 chooses it from the model with our condenser, not from GEN. Researched since in [extraction-steam-and-full-power.md](extraction-steam-and-full-power.md).
 
 ## 3. Engine model
 
