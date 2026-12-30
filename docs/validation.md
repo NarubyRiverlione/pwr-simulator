@@ -20,9 +20,9 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
 - **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
-- **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 6 says it is expected.
+- **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 7 says it is expected.
 - **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
-- **Q165.3** After chapter 6 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
+- **Q165.3** After chapter 7 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
 - **Q173.1** How much of synchronising (M3.3)? Proposal: trim the speed to 3001 to 3003 rpm and press CLOSE; a check relay closes the breaker at 12 o'clock or says why not. No damage from a bad closure.
 - **Q173.2** Voltage, excitation, reactive power and generator cooling? Proposal: all left out. The alternative is one voltage knob to match before CLOSE.
 - **Q173.3** Load rates? Proposal: 1, 3 or 5 %/min, chosen by the operator, without a fuel or metal limit. A real limit on new fuel would cost 8 to 10 hours.
@@ -45,8 +45,24 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
+- **Q181.1** The diagram of the complete plant, on the landing page and in the plant guide, still greys out the isolation valve, the turbine valve and the turbines as "Not installed yet". That is untrue now. A small ticket, or with #152? Proposal: a small ticket, as the landing page is the first thing a player sees.
+- **Q181.2** Loading "10 % power" shows chapter 5 of the procedure, though chapter 6 starts from it too. Keep? Proposal: keep until M3.3 decides on chapter 5 (Q173.9).
+- **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
 
 ## To check per ticket
+
+### #181 Procedure, overview and golden runs for the turbine run-up
+
+- Chapter 6 "Turbine run-up" of the procedure, followed on the board from "10 % power", with the overspeed test. The cool down is chapter 7 now.
+- The lamp "Turbine trip" on the secondary overview, under the turbine speed.
+- The Start of the cool down: after a run-up, TRIP first and wait about 80 minutes for the turning gear.
+- The short part "Turbine" in chapter 3 of the plant guide. The full manual is #152.
+
+Good to know:
+
+- Two new golden runs, `run-up` and `turbine-trip`, and the edge run `run-up-without-power`. No existing recorded run changed.
+- At 10 % power the bypass goes from 20.8 to 18.0 % when the turbine is at 3000 rpm; the steam flow of the plant stays 158 kg/s.
+- From hot standby without reactor power the turbine holds 3000 rpm for the 30 minutes of the run, while the coolant falls to 270.5 °C and the steam pressure to 55 bar.
 
 ### #180 Coast-down: standby and shaft oil pump, jacking oil
 
@@ -158,13 +174,13 @@ Good to know:
 
 ### #165 Procedure and run from cold with the turbine support systems
 
-- The procedure, chapter 6 "Cool down", followed on the board from "Hot standby": 9 steps, about 7.5 hours of plant time without decay heat.
-- Loading "Hot standby" shows chapter 2, although chapter 6 starts from it too.
+- The procedure, chapter 7 "Cool down", followed on the board from "Hot standby": 9 steps, about 7.5 hours of plant time without decay heat.
+- Loading "Hot standby" shows chapter 2, although chapter 7 starts from it too.
 
 Good to know:
 
 - The end state of M3.1 is shown by the golden run `heat-up`, with added expectations instead of a new run: turning gear at 5 rpm, both oil pressures, sealed and under vacuum.
-- Two new golden tests follow chapter 6 as written, one of them two hours after a scram from full power. The residual heat removal then takes about 12 hours instead of 4, and "Bypass near its limit" comes on.
+- Two new golden tests follow chapter 7 as written, one of them two hours after a scram from full power. The residual heat removal then takes about 12 hours instead of 4, and "Bypass near its limit" comes on.
 - No engine change and no recorded run changed.
 - No method has a CRAP score above 6.
 
