@@ -24,6 +24,8 @@ import type { ProtectionSnapshot } from "./protection/protection.ts"
 import type { StartUpFeedMode, StartUpFeedSwitch } from "./startUpFeedPump.ts"
 import { createTurbineOil } from "./turbineOil.ts"
 import type { TurbineOilReadout } from "./turbineOil.ts"
+import { createTurningGear } from "./turningGear.ts"
+import type { TurningGearReadout } from "./turningGear.ts"
 import type { ScramId, Readings } from "./protection/scrams.ts"
 import { createRodDrive } from "./rods/drive.ts"
 import type { RodSelection, RodSnapshot } from "./rods/drive.ts"
@@ -73,6 +75,7 @@ export type Command =
   | { readonly type: "setFeedwaterValveMode"; readonly mode: FeedwaterValveMode }
   | { readonly type: "switchLubeOilPump"; readonly on: boolean }
   | { readonly type: "switchJackingOilPump"; readonly on: boolean }
+  | { readonly type: "switchTurningGear"; readonly on: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
@@ -108,7 +111,8 @@ export type Snapshot = PlantState &
   PrimaryReadout &
   CoreSnapshot &
   ProtectionSnapshot &
-  TurbineOilReadout & {
+  TurbineOilReadout &
+  TurningGearReadout & {
     // For the bands on the oil pressure gauges
     readonly turbineOilZones: readonly TurbineOilZone[]
     // The running injection, or null
@@ -164,6 +168,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
 
   const createOil = () => createTurbineOil(plant, (text) => record("action", text))
   let oil = createOil()
+  const createGear = () => createTurningGear(plant, oil.readout, (text) => record("action", text))
+  let gear = createGear()
 
   const createProtections = () => createProtection(plant.blockedScrams, record, plant.pumps.every(Boolean))
   const createRods = () =>
@@ -208,6 +214,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     core = createCore(plant)
     boron = createCoolantBoron()
     oil = createOil()
+    gear = createGear()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
     if (plant.history) {
       const { power, hours } = plant.history
@@ -251,8 +258,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     residualHeatRemoval: primary.inService(),
     allPumpsRunning: primary.runningPumps() === PUMP_COUNT,
     lubeOilPressure: oil.readout().lubeOilPressure,
-    // rpm. The rotor stands until the turning gear turns it
-    rotorSpeed: 0,
+    rotorSpeed: gear.readout().rotorSpeed,
+    turningGearTripped: gear.tripped(),
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
@@ -539,13 +546,21 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  // Without its oil the turning gear stops at once
+  const oilSwitched = (reason: string | null): CommandResult => {
+    gear.protect()
+    return answer(reason)
+  }
+
   // What the turbine needs before it can roll
   const turbineCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       case "switchLubeOilPump":
-        return answer(oil.switchLubeOilPump(command.on))
+        return oilSwitched(oil.switchLubeOilPump(command.on))
       case "switchJackingOilPump":
-        return answer(oil.switchJackingOilPump(command.on))
+        return oilSwitched(oil.switchJackingOilPump(command.on))
+      case "switchTurningGear":
+        return answer(gear.switch(command.on))
       default:
         return undefined
     }
@@ -586,6 +601,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
       core.step(coreConditions(), STEP_SECONDS)
+      gear.step(STEP_SECONDS)
       protect()
       endPastLimit()
     },
@@ -601,6 +617,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         ...equipment,
         ...boronNow,
         ...oil.readout(),
+        ...gear.readout(),
         turbineOilZones: TURBINE_OIL_ZONES,
         ...protection.snapshot(readings()),
         ...own,

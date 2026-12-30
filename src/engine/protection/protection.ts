@@ -177,6 +177,7 @@ export function createProtection(
         readings.rotorSpeed,
         alarms.standing("lube-oil-low"),
       ),
+      "turning-gear-tripped": readings.turningGearTripped,
     }
   }
 

@@ -119,6 +119,10 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         <path className="body" d="M1000 70 L1065 90 L1130 70 V130 L1065 110 L1000 130 Z" />
         <Name x={1065} y={18} lines={["Low pressure", "turbine"]} />
       </PartLink>
+      {/* Under the low pressure turbine, right of the pipe down to the condenser */}
+      <Value x={1082.5} y={160} name="Turbine speed">
+        {`${Math.ceil(snapshot.rotorSpeed)} rpm`}
+      </Value>
       {/* One lamp for both turbines and what serves them */}
       <PartLamp part="turbine" name="Turbine" x={1135} y={62} alarms={alarms} />
       <Absent name="Generator" x={1240} y={96}>

@@ -31,13 +31,30 @@ describe("turbine panel", () => {
     )
     expect(columns).toEqual([
       ["Lube oil pump", "Jacking oil pump"],
-      ["Turbine speed", "Turbine valve"],
+      ["Turbine speed", "Turning gear", "Turbine valve"],
       ["Condenser"],
     ])
-    for (const name of ["Turbine speed", "Turbine valve"]) {
-      expect(screen.getByRole("region", { name }).textContent).toContain("Not installed yet")
-      expect(plate(name).queryByRole("button")).toBeNull()
-    }
+    expect(screen.getByRole("region", { name: "Turbine valve" }).textContent).toContain("Not installed yet")
+    expect(plate("Turbine valve").queryByRole("button")).toBeNull()
+  })
+
+  it("reads the rotor speed and the turning gear", () => {
+    show()
+    expect(plate("Turbine speed").getByLabelText("Rotor speed").textContent).toBe("5 rpm")
+    expect(text("Turning gear lamp")).toBe("Turning")
+    expect(pressed("Turning gear")).toEqual([
+      ["OFF", "false"],
+      ["ON", "true"],
+    ])
+  })
+
+  it("reads a gear that is off, with the rotor still running down and then standing", () => {
+    show({ turningGear: false, rotorSpeed: 0.2 })
+    expect(text("Turning gear lamp")).toBe("Off")
+    expect(text("Rotor speed")).toBe("1 rpm")
+    cleanup()
+    show({ turningGear: false, rotorSpeed: 0 })
+    expect(text("Rotor speed")).toBe("0 rpm")
   })
 
   it("reads the pumps and their pressures", () => {
@@ -64,26 +81,28 @@ describe("turbine panel", () => {
     ])
   })
 
-  it("has the warning limit on the scale of the lube oil pressure, and none on that of the jacking oil", () => {
+  it("has the limit of each oil pressure on its scale", () => {
     show()
     const bands = (name: string) =>
       [...screen.getByRole("img", { name }).querySelectorAll("[data-at]")].map((band) =>
         band.getAttribute("data-at"),
       )
     expect(bands("lubeOilPressure scale")).toEqual(["0.8"])
-    expect(bands("jackingOilPressure scale")).toEqual([])
+    expect(bands("jackingOilPressure scale")).toEqual(["60"])
   })
 
-  it("switches each pump", () => {
+  it("switches each pump and the turning gear", () => {
     show()
     for (const [name, label] of [
       ["Lube oil pump", "OFF"],
       ["Jacking oil pump", "ON"],
+      ["Turning gear", "OFF"],
     ] as const)
       fireEvent.click(plate(name).getByRole("button", { name: label }))
     expect(send.mock.calls.map(([command]) => command)).toEqual([
       { type: "switchLubeOilPump", on: false },
       { type: "switchJackingOilPump", on: true },
+      { type: "switchTurningGear", on: false },
     ])
   })
 })

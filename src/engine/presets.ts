@@ -68,6 +68,7 @@ export type PlantState = {
   // The oil pumps of the turbine
   readonly lubeOilPump: boolean
   readonly jackingOilPump: boolean
+  readonly turningGear: boolean
   readonly pressureControl: boolean
   // Energy since the preset was loaded in MJ, for the energy balance; no heat flows yet
   readonly energy: { readonly added: number; readonly removed: number; readonly stored: number }
@@ -126,6 +127,7 @@ const HOT = {
   residualHeatRemoval: false,
   lubeOilPump: true,
   jackingOilPump: true,
+  turningGear: true,
 }
 
 // The state with the boron that makes it critical: its rods stand on whole steps, so a fraction of a ppm makes up the rest
@@ -167,6 +169,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     residualHeatRemoval: true,
     lubeOilPump: false,
     jackingOilPump: false,
+    turningGear: false,
   },
   "hot-standby": { ...HOT, rods: rods(0, 0, 0, 0, 0), power: 0 },
   // Bank C is solved for zero reactivity

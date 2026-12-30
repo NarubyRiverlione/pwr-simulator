@@ -160,6 +160,13 @@ The shaft of the turbine with its blades, which turns in its bearings.
 The pump that sends oil to the bearings of the turbine. The control and trip oil of the turbine valves comes with it. Its pressure, the lube oil pressure, is read in bar above the atmosphere.
 _Avoid_: Oil pump (without saying which)
 
+**Turbine speed**:
+How fast the rotor turns, in rpm.
+
+**Turning gear**:
+The motor that turns the rotor slowly, at 5 rpm, so that it does not sag while the turbine is warm or waits to roll. It needs lube oil and jacking oil, and a protection stops it without them.
+_Avoid_: Barring gear
+
 **Jacking oil pump**:
 The pump whose oil at high pressure lifts the rotor off its bearings at low speed. It needs the lube oil pump.
 _Avoid_: Lift pump, lift oil pump

@@ -271,9 +271,24 @@ export type TurbineOilZone = {
   readonly at: number
 }
 
-// The yellow zone of the lube oil pressure gauge
+// bar on the bearings and of the lift oil that the turning gear needs
+const GEAR_LUBE_OIL: Setpoint = { side: "below", at: 0.3 } // (A)
+const GEAR_JACKING_OIL: Setpoint = { side: "below", at: 60 } // (A)
+
+// Which oil the turning gear lacks, or null when it has both
+export function turningGearOilMissing(oil: {
+  readonly lubeOilPressure: number
+  readonly jackingOilPressure: number
+}): string | null {
+  if (past(GEAR_LUBE_OIL, oil.lubeOilPressure)) return "lube oil pressure too low"
+  if (past(GEAR_JACKING_OIL, oil.jackingOilPressure)) return "jacking oil pressure too low"
+  return null
+}
+
+// The yellow zones of the oil pressure gauges: the warning on the lube oil and what the turning gear needs of the lift oil
 export const TURBINE_OIL_ZONES: readonly TurbineOilZone[] = [
   { gauge: "lubeOilPressure", level: "alarm", side: LUBE_OIL_LOW.side, at: LUBE_OIL_LOW.at },
+  { gauge: "jackingOilPressure", level: "alarm", side: GEAR_JACKING_OIL.side, at: GEAR_JACKING_OIL.at },
 ]
 
 // The heat to the steam generators in percent of what the bypass can take now

@@ -1,0 +1,69 @@
+/**
+ * The turning gear and the rotor it turns (ADR 0020). The gear needs bearing oil and lift oil: without them a start is
+ * refused, and a running gear is stopped, which is a protection that puts the switch back to off. The rotor turns with
+ * the gear and runs down when the gear stops.
+ */
+import { turningGearOilMissing } from "./protection/limits.ts"
+
+// rpm the gear turns the rotor at, and the speed above which it does not engage
+const GEAR_SPEED = 5 // (A)
+const ENGAGES_UP_TO = 100 // (A)
+// Seconds the rotor takes to come to rest from the gear speed, so that a loss of oil is warned of on a turning rotor
+const RUN_DOWN_SECONDS = 30 // (A)
+
+// bar, both
+type Oil = { readonly lubeOilPressure: number; readonly jackingOilPressure: number }
+
+export type TurningGearReadout = {
+  readonly turningGear: boolean
+  // rpm
+  readonly rotorSpeed: number
+}
+
+// Answers why the gear does not start, or null when it may
+export function turningGearRefusal(oil: Oil, rotorSpeed: number): string | null {
+  const missing = turningGearOilMissing(oil)
+  if (missing !== null) return `Turning gear start refused: ${missing}`
+  if (rotorSpeed > ENGAGES_UP_TO) return `Turning gear start refused: rotor above ${ENGAGES_UP_TO} rpm`
+  return null
+}
+
+// Takes whether the gear is on at the start, the oil as it is by now, and where it logs what was switched
+export function createTurningGear(
+  start: { readonly turningGear: boolean },
+  oil: () => Oil,
+  record: (text: string) => void = () => undefined,
+) {
+  let on = start.turningGear
+  let speed = on ? GEAR_SPEED : 0
+  // A protection stopped the gear, and it has not been switched on since
+  let tripped = false
+  return {
+    // Answers with a refusal reason, or null when accepted
+    switch: (next: boolean): string | null => {
+      if (next === on) return null
+      const reason = next ? turningGearRefusal(oil(), speed) : null
+      if (reason !== null) return reason
+      on = next
+      if (on) {
+        speed = GEAR_SPEED
+        tripped = false
+      }
+      record(`${on ? "Started" : "Stopped"} turning gear`)
+      return null
+    },
+    // Stops the gear when an oil pressure is lost
+    protect: (): void => {
+      const missing = turningGearOilMissing(oil())
+      if (!on || missing === null) return
+      on = false
+      tripped = true
+      record(`Turning gear stopped: ${missing}`)
+    },
+    step: (seconds: number): void => {
+      if (!on) speed = Math.max(0, speed - (GEAR_SPEED / RUN_DOWN_SECONDS) * seconds)
+    },
+    tripped: (): boolean => tripped,
+    readout: (): TurningGearReadout => ({ turningGear: on, rotorSpeed: speed }),
+  }
+}

@@ -33,6 +33,7 @@ const calm: Readings = {
   bypassWarmEnough: true,
   lubeOilPressure: 1.1,
   rotorSpeed: 0,
+  turningGearTripped: false,
 }
 
 // No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly

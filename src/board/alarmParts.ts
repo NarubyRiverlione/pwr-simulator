@@ -46,6 +46,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "deaerator-high": "deaerator",
   "feed-pumps-tripped": "feedPumps",
   "lube-oil-low": "turbine",
+  "turning-gear-tripped": "turbine",
 }
 
 // As serious as a scram. A choice of the board: the engine has no severity

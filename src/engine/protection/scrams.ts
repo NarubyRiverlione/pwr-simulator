@@ -58,6 +58,8 @@ export type Readings = {
   // bar on the bearings of the turbine, and rpm of its rotor
   readonly lubeOilPressure: number
   readonly rotorSpeed: number
+  // A protection stopped the turning gear and it has not been switched on since
+  readonly turningGearTripped: boolean
 }
 
 export type ScramId =

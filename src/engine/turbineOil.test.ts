@@ -51,9 +51,10 @@ describe("the oil of the turbine", () => {
     const engine = createEngine("hot-standby")
     engine.send(lube(false))
     expect(oil(engine)).toEqual(STOPPED)
-    expect(actions(engine).slice(-2)).toEqual([
+    expect(actions(engine).slice(-3)).toEqual([
       "Stopped lube oil pump",
       "Jacking oil pump stopped: lube oil pump off",
+      "Turning gear stopped: lube oil pressure too low",
     ])
     engine.send(lube(true))
     expect(oil(engine).jackingOilPump).toBe(false)
@@ -67,9 +68,10 @@ describe("the oil of the turbine", () => {
     expect(oil(engine)).toEqual(STOPPED)
   })
 
-  it("has the yellow zone of the lube oil pressure below 0.8 bar", () => {
+  it("has the yellow zones of the lube oil pressure below 0.8 bar and the jacking oil pressure below 60 bar", () => {
     expect(createEngine().snapshot().turbineOilZones).toEqual([
       { gauge: "lubeOilPressure", level: "alarm", side: "below", at: 0.8 },
+      { gauge: "jackingOilPressure", level: "alarm", side: "below", at: 60 },
     ])
   })
 })
@@ -82,6 +84,9 @@ describe("the warning on the lube oil pressure", () => {
     cold.step()
     expect(warned(cold)).toBe(false)
     const hot = createEngine("hot-standby")
+    hot.send({ type: "switchTurningGear", on: false })
+    // Past the run-down of the rotor
+    for (let second = 0; second < 40; second += STEP_SECONDS) hot.step()
     hot.send(lube(false))
     for (let second = 0; second < 10; second += STEP_SECONDS) hot.step()
     expect(warned(hot)).toBe(false)

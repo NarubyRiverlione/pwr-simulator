@@ -1,28 +1,33 @@
 /**
  * The turbine page (ADR 0020), a plate per system in three columns: the two oil pumps, each with its pressure under its
- * switch; the shaft, whose speed and valve are placeholders; and the seals, so far the condenser pressure. The lower
- * half stays free for the run-up.
+ * switch; the shaft, with its speed, the turning gear and a placeholder for the valve; and the seals, so far the
+ * condenser pressure. The lower half stays free for the run-up.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
 import { Scale } from "./Scale.tsx"
 
-// A pump with its lamp and switch
-function PumpSwitch({
+// A pump or the turning gear with its lamp and switch
+function OnOffSwitch({
   name,
+  kind = "Pump",
+  state = ["Running", "Off"],
   running,
-  switchPump,
+  switchTo,
 }: {
   name: string
+  kind?: string
+  // What the lamp reads when running and when not
+  state?: [string, string]
   running: boolean
-  switchPump: (on: boolean) => void
+  switchTo: (on: boolean) => void
 }) {
   return (
-    <div role="group" aria-label="Pump" className="controls pump-row">
-      <Lamp name={`${name} lamp`} lit={running} state={["Running", "Off"]} />
+    <div role="group" aria-label={kind} className="controls pump-row">
+      <Lamp name={`${name} lamp`} lit={running} state={state} />
       {[false, true].map((on) => (
-        <button key={String(on)} type="button" aria-pressed={running === on} onClick={() => switchPump(on)}>
+        <button key={String(on)} type="button" aria-pressed={running === on} onClick={() => switchTo(on)}>
           {on ? "ON" : "OFF"}
         </button>
       ))}
@@ -36,10 +41,10 @@ export function TurbinePanel({ snapshot, send }: { snapshot: Snapshot; send: (co
       <div className="plate-column">
         <section aria-label="Lube oil pump" className="plate">
           <h2>Lube oil pump</h2>
-          <PumpSwitch
+          <OnOffSwitch
             name="Lube oil pump"
             running={snapshot.lubeOilPump}
-            switchPump={(on) => send({ type: "switchLubeOilPump", on })}
+            switchTo={(on) => send({ type: "switchLubeOilPump", on })}
           />
           <div className="readings stacked">
             <Reading name="Lube oil pressure" value={`${snapshot.lubeOilPressure.toFixed(1)} bar`}>
@@ -53,10 +58,10 @@ export function TurbinePanel({ snapshot, send }: { snapshot: Snapshot; send: (co
         </section>
         <section aria-label="Jacking oil pump" className="plate">
           <h2>Jacking oil pump</h2>
-          <PumpSwitch
+          <OnOffSwitch
             name="Jacking oil pump"
             running={snapshot.jackingOilPump}
-            switchPump={(on) => send({ type: "switchJackingOilPump", on })}
+            switchTo={(on) => send({ type: "switchJackingOilPump", on })}
           />
           <div className="readings stacked">
             <Reading name="Jacking oil pressure" value={`${snapshot.jackingOilPressure.toFixed(0)} bar`}>
@@ -72,7 +77,20 @@ export function TurbinePanel({ snapshot, send }: { snapshot: Snapshot; send: (co
       <div className="plate-column">
         <section aria-label="Turbine speed" className="plate">
           <h2>Turbine speed</h2>
-          <p className="placeholder">Not installed yet</p>
+          <div className="readings stacked">
+            {/* Rounded up, so that 0 means a standing rotor */}
+            <Reading name="Rotor speed" value={`${Math.ceil(snapshot.rotorSpeed)} rpm`} />
+          </div>
+        </section>
+        <section aria-label="Turning gear" className="plate">
+          <h2>Turning gear</h2>
+          <OnOffSwitch
+            name="Turning gear"
+            kind="Gear"
+            state={["Turning", "Off"]}
+            running={snapshot.turningGear}
+            switchTo={(on) => send({ type: "switchTurningGear", on })}
+          />
         </section>
         <section aria-label="Turbine valve" className="plate">
           <h2>Turbine valve</h2>

@@ -156,6 +156,11 @@ describe("secondary overview", () => {
       expect(value(name)).toBe(text)
   })
 
+  it("reads the turbine speed", () => {
+    show(SECONDARY, { rotorSpeed: 5 })
+    expect(value("Turbine speed")).toBe("Turbine speed5 rpm")
+  })
+
   it.each(["Isolation valve", "Turbine valve", "Separator and reheater", "Generator", "Grid"])(
     "greys out the part %s, not installed yet",
     (name) => {

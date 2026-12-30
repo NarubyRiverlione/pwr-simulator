@@ -1,6 +1,6 @@
 # Turbine support systems: oil, turning gear and gland steam
 
-**Status: accepted, partly built. Built ([#162](https://github.com/NarubyRiverlione/pwr-simulator/issues/162)): the lube oil and jacking oil pumps, the warning "Lube oil pressure low", which stays dark until something turns the rotor, the page "Turbine", the turbines and their lamp on the secondary overview, and the new place of the bypass limit card. Not built: the turning gear and the turbine speed, the gland steam and the air leak of open glands, their two warnings, and the procedure.** Decided by the owner on 29 December 2026, for M3.1 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Changes [ADR 0014](0014-condenser-vacuum-and-hotwell.md), which counts the turbine glands as sealed and lets the vacuum be pulled from cold; it stays in force until the gland steam is built. Values and sources are in [the research](../research/turbine-support-systems.md); (A) marks an assumed value.
+**Status: accepted, partly built. Built ([#162](https://github.com/NarubyRiverlione/pwr-simulator/issues/162), [#163](https://github.com/NarubyRiverlione/pwr-simulator/issues/163)): the lube oil and jacking oil pumps, the turning gear and the turbine speed, the warnings "Lube oil pressure low" and "Turning gear tripped", the page "Turbine", the turbines with their lamp and speed on the secondary overview, and the new place of the bypass limit card. Not built: the gland steam and the air leak of open glands, their warning, the refusal to stop the turning gear while gland steam is open, and the procedure.** Decided by the owner on 29 December 2026, for M3.1 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Changes [ADR 0014](0014-condenser-vacuum-and-hotwell.md), which counts the turbine glands as sealed and lets the vacuum be pulled from cold; it stays in force until the gland steam is built. Values and sources are in [the research](../research/turbine-support-systems.md); (A) marks an assumed value.
 
 The turbine needs oil on its bearings, a rotor that turns slowly and sealed shaft ends before it can roll. M3.1 gives the operator those three systems. The control and trip oil of the valves comes with the lube oil and has no control of its own.
 
@@ -15,7 +15,7 @@ The interlocks are enforced by the plant, as protections: a start that is not al
 | Turning gear | OFF, ON | without lube and jacking oil pressure; above 100 rpm (A) | loss of either oil pressure |
 | Gland steam valve | SHUT, OPEN | on a stopped rotor; without a condensate pump | the rotor stopping (A) |
 
-- The turning gear cannot be stopped while gland steam is open (A). It turns the rotor at 5 rpm (A).
+- The turning gear cannot be stopped while gland steam is open (A). It turns the rotor at 5 rpm (A), from which the rotor runs down in 30 s (A) when the gear stops.
 - With these no order of switching leaves hot seal steam on a stopped rotor. So there is **no rotor bow and no minimum time on turning gear**.
 - **No standby and no emergency oil pumps** in M3.1. A standby position comes in M3.2, when the rotor can coast down. There is no DC pump.
 - The jacking oil pump stopping by itself above 600 rpm, and the turning gear letting go, come in M3.2.
