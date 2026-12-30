@@ -31,7 +31,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M3.1 Turbine support systems](https://github.com/NarubyRiverlione/pwr-simulator/milestone/17) | ◐ tickets closed: close the milestone or draft more | 7/7 |  |
+| [M3.1 Turbine support systems](https://github.com/NarubyRiverlione/pwr-simulator/milestone/17) | ✔ done | 7/7 |  |
 | [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | ◐ tickets closed: close the milestone or draft more | 1/1 |  |
 | [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | · not drafted | 0/0 |  |
 | [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | · not drafted | 0/0 |  |
@@ -116,6 +116,7 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#162](https://github.com/NarubyRiverlione/pwr-simulator/issues/162) Lube oil and jacking oil, with the page Turbine | M3.1 Turbine support systems |
 | [#163](https://github.com/NarubyRiverlione/pwr-simulator/issues/163) Turning gear | M3.1 Turbine support systems |
 | [#164](https://github.com/NarubyRiverlione/pwr-simulator/issues/164) Gland steam and the air leak of open glands | M3.1 Turbine support systems |
+| [#165](https://github.com/NarubyRiverlione/pwr-simulator/issues/165) Procedure and run from cold with the turbine support systems | M3.1 Turbine support systems |
 | [#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167) "Back to main" in the header, and a welcome text on the landing page | M2.7 Landing page and plant guide |
 | [#169](https://github.com/NarubyRiverlione/pwr-simulator/issues/169) Turbine oil pumps and turning gear run up and down instead of at once | M3.1 Turbine support systems |
 | [#170](https://github.com/NarubyRiverlione/pwr-simulator/issues/170) Research M3.2: turbine run-up | M3.2 Turbine run-up |
