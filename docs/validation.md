@@ -39,8 +39,24 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
+- **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
 
 ## To check per ticket
+
+### #187 Procedure, overview and golden runs for generator and load
+
+- Follow chapter 6 "Synchronising and load" on the board, from the end of chapter 5, which is "Turbine run-up" now. So far it was only followed on the engine, by a test.
+- The secondary overview at 1920 and 1280 px, with the breaker open and on load: the generator with the breaker lamp and the electrical output, and the grid. A click on the generator opens its page.
+- The diagram of the complete plant: only the separator and reheater still say "Not installed yet". A click on the generator opens its new part in the plant guide.
+
+Good to know:
+
+- Step 12 borates 1000 L to bring the rods out, decided by the owner: from 745 to 776 ppm, bank C from 76 to 99 % and D from 20 to 43 %. The switch has no 1000 L, so the step presses "Stop" at 1000 L. The research (`docs/research/generator-and-load.md`, section 5) still says that boron brings the rods out after diluting, which is wrong.
+- Moving rods in while the bypass is still open can bring reactor power below 10 %. The two startup blocks then come off and the reactor scrams at 25 %. Chapter 6 warns of it.
+- Held at 60 %, the rods stand for about three hours and then go out about 6 % an hour, for the xenon.
+- Golden `load-up`: bypass shut at about 12 % load, coolant at most 1.2 K off the reference, 865 MWe at 64.8 % reactor power, no alarm. `trip-low-load`: trip at 20 % load, no scram, steam at most 78.1 bar. `trip-high-load`: trip at 60 %, scram, at most 78.2 bar.
+- A test cools down a plant that comes from the end of chapter 6.
+- M3.4 changes figures in chapter 6, the plant guide and the three golden runs.
 
 ### #156 Long engine tests run close to their timeout
 
