@@ -8,7 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018, those of #170 in ADR 0021. Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018, those of #170 in ADR 0021, those of #173 and Q181.2 in ADR 0022, and Q181.1 is [#188](https://github.com/NarubyRiverlione/pwr-simulator/issues/188). Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **Q157.1** The ticket calls 1e-10 A the block point of the source range (P-6). In the engine it is 1 × 10⁻⁴ % power (A), which is 1.0e-9 A, and the board gives that. Keep it, or a ticket to move the block point?
@@ -23,15 +23,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 7 says it is expected.
 - **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
 - **Q165.3** After chapter 7 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
-- **Q173.1** How much of synchronising (M3.3)? Proposal: trim the speed to 3001 to 3003 rpm and press CLOSE; a check relay closes the breaker at 12 o'clock or says why not. No damage from a bad closure.
-- **Q173.2** Voltage, excitation, reactive power and generator cooling? Proposal: all left out. The alternative is one voltage knob to match before CLOSE.
-- **Q173.3** Load rates? Proposal: 1, 3 or 5 %/min, chosen by the operator, without a fuel or metal limit. A real limit on new fuel would cost 8 to 10 hours.
-- **Q173.4** Highest load in M3.3? Proposal: 60 %, about 65 % reactor power, as a chosen limit. The alternative is no limit, up to 100 %.
-- **Q173.5** Reference temperature and its warning? Proposal: 291.7 to 309 °C with the load, a warning beyond 2.8 K, only while the bypass is shut.
-- **Q173.6** Without extraction steam the electrical output reads about 11 % too high at full load. Proposal: show it as computed until M3.4, no correction factor.
-- **Q173.7** Opening the generator breaker by hand at load? Proposal: refused above 10 % load, as a load rejection belongs to M3.4, with its bypass. The built turbine valve moves at once, so overspeed is no longer the reason.
-- **Q173.8** Scram on a turbine trip above 50 % reactor power, and no other new turbine trips? Proposal: yes, at the moment of the trip, by hand included, as every preset starts with the turbine tripped. After a trip on shut isolation valves or without cooling water there is no bypass: from 30 to 49 % power one or two safety valves then open, without a scram. Accept that? Proposal: yes.
-- **Q173.9** Procedure chapter 5, to about 30 % on the bypass? Proposal: drop it. The run-up becomes chapter 5, a new chapter 6 "Synchronising and load" takes over the two startup scram blocks, and the cool down stays 7; the golden run on the bypass stays.
 - **Q174.1** Feed heating (M3.4): one low pressure heater, the deaerator and one high pressure heater on extraction steam, drains to the deaerator, no drain pumps? Proposal: yes.
 - **Q174.2** The reheater as one switch, with a rise of 10 minutes? Proposal: yes. A real one takes an hour.
 - **Q174.3** The deaerator heating at low load stays from outside, up to 105 °C? Proposal: yes. The alternative, main steam, moves that step later in the heat-up.
@@ -45,8 +36,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
-- **Q181.1** The diagram of the complete plant, on the landing page and in the plant guide, still greys out the isolation valve, the turbine valve and the turbines as "Not installed yet". That is untrue now. A small ticket, or with #152? Proposal: a small ticket, as the landing page is the first thing a player sees.
-- **Q181.2** Loading "10 % power" shows chapter 5 of the procedure, though chapter 6 starts from it too. Keep? Proposal: keep until M3.3 decides on chapter 5 (Q173.9).
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
 
 ## To check per ticket
@@ -162,12 +151,12 @@ Good to know:
 
 ### #173 Research M3.3: generator and load
 
-- [The research](research/generator-and-load.md) and the nine questions Q173.1 to Q173.9 above. An ADR with your answers comes before the tickets; section 9 proposes five.
+- Nothing left to check: the nine questions are answered in [ADR 0022](adr/0022-generator-and-load.md), and #182 to #187 build it.
 
 Good to know:
 
 - Results marked HACK come from a throwaway copy of the engine with a simplified turbine, not from code that will be built.
-- The layout of the new page "Generator" was not tried in a browser: a prototype at 1920 and 1280 px comes before the tickets.
+- The layout of the new page "Generator" was not tried in a browser: the prototype #182 does that at 1920 and 1280 px.
 - It assumes the recommended answers to the questions of #170, which ADR 0021 has taken over.
 - Nothing in the manual sections it read contradicts the research on M3.2. Section 7.3 was read only in part.
 - The manual asks for at least an hour on turning gear before the turbine rolls; ADR 0020 has no such time.

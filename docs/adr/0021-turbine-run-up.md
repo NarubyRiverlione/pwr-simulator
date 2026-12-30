@@ -30,7 +30,7 @@ M3.2 takes the turbine from the turning gear to 3000 rpm on steam from the react
 
 ## Trips
 
-A trip shuts the turbine valve at once, clears the chosen speed and stays until RESET. The bypass takes the steam back. The reactor does not scram on it before M3.3.
+A trip shuts the turbine valve at once, clears the chosen speed and stays until RESET. The bypass takes the steam back. The reactor does not scram on it before M3.3 ([ADR 0022](0022-generator-and-load.md)).
 
 | Trip | Setpoint |
 |---|---|

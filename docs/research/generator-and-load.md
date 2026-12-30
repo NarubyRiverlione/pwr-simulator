@@ -339,6 +339,8 @@ An ADR with the owner's answers comes before ticket 1.
 
 ## Open questions
 
+Answered by the owner on 30 December 2026 in [ADR 0022](../adr/0022-generator-and-load.md), all as recommended.
+
 1. **How much of synchronising?** Recommended: speed trim, synchroscope and check relay (option B).
 2. **Voltage, excitation, reactive power, generator cooling?** Recommended: all left out. The alternative is one voltage knob with a kV reading to match before CLOSE.
 3. **Load rates?** Recommended: 1, 3 and 5 %/min chosen by the operator, no fuel or metal limit.
