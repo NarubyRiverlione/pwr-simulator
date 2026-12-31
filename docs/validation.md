@@ -28,6 +28,9 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
 - **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
+- **Q200.1** The ticket asks for a lamp on the page "Reactor protection", but there is no such page and no other scram has a lamp. The lamp "Feedwater below steam flow" now stands on the Protections panel of the page Reactor, which became 20 px taller. Keep it, or is the scram tile with the event log enough? Proposal: keep.
+- **Q200.2** Should the level gauge show the 25.5 % of this scram? Proposal: no, the level alone does not scram there, and the yellow warning at 25 % is next to it.
+- **Q200.3** The start-up feed pump does not count as feedwater for this scram, as the flow instruments of the main feedwater do not see it. So the scram counts up to 30 kg/s less (60 after #201) than "Feedwater flow" on the board shows. Good? Proposal: yes.
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
@@ -36,6 +39,17 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
 
 ## To check per ticket
+
+### #200 Scram on steam flow above feedwater flow
+
+- The lamp "Feedwater below steam flow" on the Protections panel of the page Reactor, at 1920 and 1280 px. The panel is 20 px taller: at 1280 px Boron and Coolant stand 20 px lower, at 1920 px the startup blocks move by up to 10 px.
+- The reference card with the scram limits: one more row and the note on Sizewell B. Its type is smaller in windows up to 800 px high and on an upright iPad.
+
+Good to know:
+
+- No golden run, expected value or band changed. The closest any scenario comes is `feed-pump-lost`: 651 kg/s short of the steam flow with the level below 25.5 %, against the limit of 756 kg/s. Those figures were made before #197.
+- The steam flow is all that leaves the steam generators, relief and safety valves included.
+- With both feed pumps lost at 100 % it comes before the scram at 11.5 %. The runs on that come with #203.
 
 ### #199 Bypass on the coolant temperature
 
