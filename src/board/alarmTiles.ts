@@ -43,6 +43,7 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "startup-scram-near": { text: "Startup scram near", system: "reactor" },
   "count-rate-rising": { text: "Neutrons rising", system: "reactor" },
   "cold-margin-low": { text: "Shutdown margin low", system: "reactor" },
+  "exhaust-moisture-high": { text: "Exhaust moisture high", system: "turbine" },
   "lube-oil-low": { text: "Lube oil low", system: "turbine" },
   "turning-gear-tripped": { text: "Gear tripped", system: "turbine" },
   "gland-seal-lost": { text: "Seal lost", system: "turbine" },

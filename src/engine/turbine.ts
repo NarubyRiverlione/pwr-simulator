@@ -2,13 +2,16 @@
  * The high and low pressure turbine (ADR 0021, ADR 0023) as pure functions, in bar absolute, kg/s and kJ/kg. Each
  * section expands at constant entropy to its outlet pressure and keeps a share of that enthalpy drop. Steam leaves on
  * the way for the high pressure heater, the deaerator and the low pressure heater; between the sections the moisture
- * separator takes most of the water out, and inside the low pressure turbine a part of its inlet drains to the
- * condenser. The shaft work per kg at the inlet is what the steam brought less what every stream carries away. Values
- * are in docs/research/extraction-steam-and-full-power.md, sections 1 to 3. There is no reheater yet: the low pressure
- * turbine takes the steam as the separator leaves it.
+ * separator takes most of the water out, the reheater heats the rest with main steam, and inside the low pressure
+ * turbine a part of its inlet drains to the condenser. The main steam of the reheater does not pass the high pressure
+ * turbine: its flow follows from the heat it has to give, and it leaves as water at its own pressure. The shaft work per
+ * kg at the inlet is what the steam brought, that of the reheater included, less what every stream carries away. Values
+ * are in docs/research/extraction-steam-and-full-power.md, sections 1 to 3.
  */
 import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
-import { type Steam, steamWith, waterWith } from "./steamTable.ts"
+import { atPressure } from "./saturation.ts"
+import { type Steam, steamWith, temperatureWith, waterWith } from "./steamTable.ts"
+import { steam } from "./water/index.ts"
 
 export const HIGH_PRESSURE_EFFICIENCY = 0.77 // (A)
 export const LOW_PRESSURE_EFFICIENCY = 0.73 // (A)
@@ -22,6 +25,8 @@ export const LOW_PRESSURE_EXTRACTION = 4 // (A)
 export const SEPARATOR_SHARE = 0.95
 // Part of the low pressure inlet that drains as water to the condenser (A)
 export const LOW_PRESSURE_DRAIN = 0.07 // (A)
+// °C at the low pressure inlet with the reheater at full, at every load
+export const REHEATED_TEMPERATURE = 263
 // kJ/kg of that water, as the published balance has it (A)
 const DRAIN_ENTHALPY = 1000 // (A)
 // Dryness at which the low pressure turbine has its own efficiency (A)
@@ -63,6 +68,10 @@ export type Expansion = {
   readonly exhaust: Steam
   // kJ to the shaft for each kg at the inlet
   readonly drop: number
+  // Main steam of the reheater for each kg at the inlet, beside that kg, and the kJ/kg of its drain
+  readonly reheater: Stream
+  // °C at the inlet of the low pressure turbine
+  readonly lowPressureInlet: number
   readonly streams: {
     readonly highPressureHeater: Stream
     readonly deaerator: Stream
@@ -100,12 +109,25 @@ function lowPressure(
   }
 }
 
+// The steam behind the reheater at this share, 0 to 1, of its full heating. The main steam cannot heat past its own
+// temperature, and steam that is as warm as it would be heated stays as it is
+function reheat(dried: Steam, main: Steam, share: number): Steam {
+  if (share <= 0) return dried
+  const target = Math.min(REHEATED_TEMPERATURE, atPressure(main.pressure).temperature)
+  if (target <= atPressure(dried.pressure).temperature) return dried
+  const full = steam(target, dried.pressure)
+  if (full === null) return dried
+  const heat = share * Math.max(full.enthalpy - dried.enthalpy, 0)
+  return steamWith(dried.pressure, "enthalpy", dried.enthalpy + heat)
+}
+
 // Both sections in a row, at this flow of steam in kg/s. With no flow the pressure between them is that of the condenser
 export function expandTurbine(
   inlet: Steam,
   flow: number,
   condenserPressure: number,
   bleed: Bleed = NO_BLEED,
+  reheaterShare = 0,
 ): Expansion {
   const betweenAt = betweenPressure(flow, condenserPressure)
   const drawAt = Math.min(
@@ -126,10 +148,14 @@ export function expandTurbine(
     (between.enthalpy * toSeparator - water * separatorDrain.flow) / onward,
   )
   const pressure = extractionPressure(LOW_PRESSURE_EXTRACTION, flow)
+  const reheated = reheat(dried, inlet, reheaterShare)
+  const condensed = waterWith(inlet.pressure)
+  const heating = onward * (reheated.enthalpy - dried.enthalpy)
+  const reheater = { flow: heating / (inlet.enthalpy - condensed), enthalpy: condensed }
   const run = (efficiency: number) =>
-    lowPressure(dried, onward, pressure, condenserPressure, bleed.lowPressure, efficiency)
+    lowPressure(reheated, onward, pressure, condenserPressure, bleed.lowPressure, efficiency)
   // Moisture costs efficiency: that of the outlet at the efficiency of dry steam is close enough to the one it ends at
-  const moisture = (dried.moisture + run(LOW_PRESSURE_EFFICIENCY).exhaust.moisture) / 2
+  const moisture = (reheated.moisture + run(LOW_PRESSURE_EFFICIENCY).exhaust.moisture) / 2
   const low = run((LOW_PRESSURE_EFFICIENCY * (1 - moisture)) / RATED_DRYNESS)
   const streams = {
     highPressureHeater,
@@ -140,5 +166,12 @@ export function expandTurbine(
     exhaust: low.out,
   }
   const carried = Object.values(streams).reduce((sum, stream) => sum + stream.flow * stream.enthalpy, 0)
-  return { between, exhaust: low.exhaust, drop: inlet.enthalpy - carried, streams }
+  return {
+    between,
+    exhaust: low.exhaust,
+    drop: inlet.enthalpy + heating - carried,
+    reheater,
+    lowPressureInlet: temperatureWith(between.pressure, reheated.enthalpy),
+    streams,
+  }
 }

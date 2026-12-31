@@ -130,6 +130,12 @@ Steam taken from the turbine before it has done all its work, to warm the feedwa
 **Moisture separator**:
 What takes the water out of the exhaust of the high pressure turbine, by itself, and drains it into the deaerator.
 
+**Reheater**:
+What heats the steam between the moisture separator and the low pressure turbine to 263 °C, with main steam from behind the main steam isolation valves, taken beside the steam of the turbine. Its switch is "Reheater steam", OFF or ON, and it rises and falls over 10 minutes; without turbine steam it has none. Its drain goes to the high pressure heater.
+
+**Exhaust moisture**:
+The part of water, in percent, in the steam that leaves the low pressure turbine into the condenser. The warning "Exhaust moisture high" comes on from 13 %. Without turbine steam there is none.
+
 **Deaerator valve**:
 The valve that lets condensate into the deaerator.
 

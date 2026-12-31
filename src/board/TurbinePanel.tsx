@@ -1,8 +1,8 @@
 /**
  * The turbine page (ADR 0020, 0021) in two rows. Above, the support systems, a plate each: the two oil pumps and the
  * turning gear, the gland steam valve, and the condenser pressure. Below, the run-up from left to right: the turbine
- * trip with its reset and first cause, the turbine speed with the choice of speed and the overspeed test, and the turbine
- * valve, which has no control.
+ * trip with its reset and first cause, the turbine speed with the choice of speed and the overspeed test, the turbine
+ * valve, which has no control, and the reheater with its switch (ADR 0023).
  */
 import { TURBINE_SPEEDS } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
@@ -237,7 +237,42 @@ function RunUp({ snapshot, send }: PanelProps) {
           <Reading name="Turbine steam flow" value={`${snapshot.turbineSteamFlow.toFixed(0)} kg/s`} />
         </div>
       </section>
+      <Reheater snapshot={snapshot} send={send} />
     </div>
+  )
+}
+
+function Reheater({ snapshot, send }: PanelProps) {
+  const { lowPressureInletTemperature: temperature, exhaustMoisture: moisture } = snapshot
+  return (
+    <section aria-label="Reheater" className="plate">
+      <h2>Reheater</h2>
+      <OnOffSwitch
+        name="Reheater steam"
+        kind="Valve"
+        lamp={["Steam", "Off"]}
+        switched={snapshot.reheaterSteam}
+        running={snapshot.reheaterFlow > 0}
+        switchTo={(on) => send({ type: "switchReheaterSteam", on })}
+      />
+      <div className="readings">
+        <Reading
+          name="LP inlet temperature"
+          value={temperature === null ? "--- °C" : `${temperature.toFixed(0)} °C`}
+        />
+        <Reading
+          name="Exhaust moisture"
+          value={moisture === null ? "--- %" : `${formatFixed(moisture, 1)} %`}
+        >
+          <Scale
+            gauge="exhaustMoisture"
+            value={moisture ?? 0}
+            off={moisture === null}
+            limits={snapshot.exhaustMoistureZones}
+          />
+        </Reading>
+      </div>
+    </section>
   )
 }
 

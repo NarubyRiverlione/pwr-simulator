@@ -55,6 +55,7 @@ const calm: Readings = {
   rotorSpeed: 0,
   turningGearTripped: false,
   glandSealLost: false,
+  exhaustMoisture: null,
   turbineTrip: null,
   breakerClosed: false,
   referenceTemperature: 291.7,

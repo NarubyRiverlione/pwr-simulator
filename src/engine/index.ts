@@ -24,6 +24,7 @@ export type {
   CondensateZone,
   CondenserPressureZone,
   SteamGeneratorZone,
+  ExhaustMoistureZone,
   TurbineOilZone,
   Gauge,
   Limit,

@@ -115,7 +115,7 @@ describe("Annunciator", () => {
           "Deaerator high",
           "Feed pumps tripped",
         ],
-        ["Lube oil low", "Gear tripped", "Seal lost"],
+        ["Lube oil low", "Gear tripped", "Seal lost", "Exhaust moisture high"],
       ])
       expect(lamps("Alarms")).toEqual(red())
       fireEvent.click(button("All"))

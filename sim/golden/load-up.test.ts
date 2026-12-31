@@ -29,12 +29,15 @@ describe("golden: synchronise and load to 60 %", () => {
     expect(shut - closed).toBeLessThan(5 * 60)
     expect((loaded - closed) / 60).toBeCloseTo(55, 0)
 
-    // The bypass stays shut, the coolant within the band of the reference, and no warning at all
+    // The bypass stays shut, the coolant within the band of the reference, and no warning but that on the moisture
     for (const s of seen.slice(shut)) {
       expect(s.bypassOpening).toBe(0)
       expect(Math.abs(s.coolantAverage - s.referenceTemperature)).toBeLessThan(BAND)
     }
-    expect(final.log.filter((entry) => entry.kind !== "action")).toEqual([])
+    // The reheater stays off, so the exhaust is wet from about 23 % turbine load
+    expect(final.log.filter((entry) => entry.kind !== "action").map((entry) => entry.text)).toEqual([
+      "Alarm: Exhaust moisture high",
+    ])
 
     expect(seen.length - loaded).toBeGreaterThan(600)
     expect(final.turbineLoad).toBeCloseTo(60, 1)

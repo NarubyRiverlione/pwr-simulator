@@ -698,7 +698,7 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     const { required } = runUpSteps()
     const { steps, done } = loadSteps()
     const { final, shown, troubles } = follow("power-10", [...required, ...steps], done, 6 * HOUR)
-    expect(troubles).toEqual([])
+    expect(troubles).toEqual(["Alarm: Exhaust moisture high"])
     // ARM waits at most a minute for 12 o'clock
     const at = shown.slice(required.length)
     const [, , , , raised = 0, closed = 0] = at
@@ -761,7 +761,11 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     ]
     const steps = [...required, ...load.steps, ...start, ...cool.steps]
     const { final, troubles } = follow("power-10", steps, cool.done, 30 * HOUR, undefined, true)
-    expect([...new Set(troubles)]).toEqual(["SCRAM: manual", "Alarm: Pressurizer pressure low"])
+    expect([...new Set(troubles)]).toEqual([
+      "Alarm: Exhaust moisture high",
+      "SCRAM: manual",
+      "Alarm: Pressurizer pressure low",
+    ])
     expect(Math.round(final.coolantAverage)).toBe(50)
     expect(final.residualHeatRemoval).toBe(true)
   })

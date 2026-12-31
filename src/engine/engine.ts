@@ -23,8 +23,8 @@ import { PRESET_NAMES, PRESETS, presetState } from "./presets.ts"
 import type { PlantState, PresetId, Start } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
-import { TURBINE_OIL_ZONES } from "./protection/limits.ts"
-import type { TurbineOilZone } from "./protection/limits.ts"
+import { EXHAUST_MOISTURE_ZONES, TURBINE_OIL_ZONES } from "./protection/limits.ts"
+import type { ExhaustMoistureZone, TurbineOilZone } from "./protection/limits.ts"
 import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
 import { turbineTripCause } from "./protection/turbineTrips.ts"
@@ -74,6 +74,7 @@ export type Command =
   | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorValve"; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorHeating"; readonly on: boolean }
+  | { readonly type: "switchReheaterSteam"; readonly on: boolean }
   | { readonly type: "switchFeedPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchStartUpFeedPump"; readonly position: StartUpFeedSwitch }
   // kg/s. Held while the knob turns, as for the bypass
@@ -154,6 +155,7 @@ export type Snapshot = PlantState &
     readonly rotorEnergy: RotorEnergy
     // For the bands on the oil pressure gauges
     readonly turbineOilZones: readonly TurbineOilZone[]
+    readonly exhaustMoistureZones: readonly ExhaustMoistureZone[]
     // The running injection, or null
     readonly injection: Injection | null
     // Why something is blocked or was refused; empty when there is nothing to report
@@ -349,6 +351,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     lubeOilPressure: oil.readout().lubeOilPressure,
     rotorSpeed: rotor.speed(),
     turningGearTripped: gear.tripped(),
+    exhaustMoisture: primary.exhaustMoisture(),
     glandSealLost: glands.lost(primary.steamPressureBehindIsolation()),
     turbineTrip: control.protectionTrip(),
     breakerClosed: generator.closed(),
@@ -455,6 +458,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     const changed = primary.deaeratorHeatingOn() !== on
     primary.switchDeaeratorHeating(on)
     return switched(null, changed, `Deaerator heating switched ${on ? "on" : "off"}`)
+  }
+
+  const switchReheaterSteam = (on: boolean): CommandResult => {
+    const changed = primary.reheaterSteamOn() !== on
+    primary.switchReheaterSteam(on)
+    return switched(null, changed, `Reheater steam switched ${on ? "on" : "off"}`)
   }
 
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
@@ -677,6 +686,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const reheaterCommand = (command: Command): CommandResult | undefined =>
+    command.type === "switchReheaterSteam" ? switchReheaterSteam(command.on) : undefined
+
   const speedCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       // At once, as it can scram
@@ -737,6 +749,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     bypassCommand,
     steamReliefCommand,
     turbineCommand,
+    reheaterCommand,
     speedCommand,
     generatorCommand,
   ]
@@ -799,6 +812,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         coolantProgramme: COOLANT_PROGRAMME,
         ...glands.readout(primary.steamPressureBehindIsolation()),
         turbineOilZones: TURBINE_OIL_ZONES,
+        exhaustMoistureZones: EXHAUST_MOISTURE_ZONES,
         ...protection.snapshot(readings()),
         ...own,
       })

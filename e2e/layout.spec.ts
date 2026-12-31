@@ -1,7 +1,7 @@
 /**
  * The header and the pages hold their places: nothing runs off the window or wraps.
  */
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 import { box, open, overlaps } from "./board.ts"
 
 const PAGES = [
@@ -425,3 +425,18 @@ for (const name of ["reactor", "primary"]) {
     expect(await sticksOut(page)).toEqual([])
   })
 }
+
+// Parts side by side have the same top, give or take the shadow of a pressed button
+const tops = async (parts: Locator) => {
+  const boxes = await Promise.all((await parts.all()).map(box))
+  return Math.max(...boxes.map(({ y }) => y)) - Math.min(...boxes.map(({ y }) => y))
+}
+
+test("the lower plates of the turbine page keep their buttons and readings on one line", async ({ page }) => {
+  await open(page, "turbine", "Critical")
+  const plate = (name: string) => page.getByRole("region", { name, exact: true })
+  expect(await tops(plate("Turbine speed").getByRole("button"))).toBeLessThanOrEqual(3)
+  expect(await tops(plate("Turbine valve").locator(".lcd"))).toBeLessThanOrEqual(1)
+  expect(await tops(plate("Reheater").locator(".lcd"))).toBeLessThanOrEqual(1)
+  expect(await tops(plate("Reheater").getByRole("button"))).toBeLessThanOrEqual(3)
+})

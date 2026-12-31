@@ -37,6 +37,8 @@ export type Readings = {
   // Percent of the hotwell, and m³ in the storage tank
   readonly hotwellLevel: number
   readonly tankContent: number
+  // Percent of water in the exhaust of the low pressure turbine, null without turbine steam
+  readonly exhaustMoisture: number | null
   readonly steamReliefValveOpen: boolean
   readonly steamSafetyValveOpen: boolean
   // Percent of full power: the heat to the steam generators, and the most the bypass can take of it now

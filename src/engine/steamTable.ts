@@ -83,8 +83,8 @@ export function saturatedSteam(pressure: number): Steam {
 // K, the step at which the search for a superheated temperature ends
 const TEMPERATURE_STEP = 1e-6
 
-// Newton's method from saturation, with dh/dT = cp and ds/dT = cp/T
-function superheated(line: Row, known: "enthalpy" | "entropy", value: number): Steam {
+// K of superheated steam. Newton's method from saturation, with dh/dT = cp and ds/dT = cp/T
+function temperatureOf(line: Row, known: "enthalpy" | "entropy", value: number): number {
   const p = line.pressure / BAR_PER_MPA
   let temperature = line.temperature
   let state = region2(temperature, p)
@@ -94,7 +94,19 @@ function superheated(line: Row, known: "enthalpy" | "entropy", value: number): S
     temperature += step
     state = region2(temperature, p)
   }
+  return temperature
+}
+
+function superheated(line: Row, known: "enthalpy" | "entropy", value: number): Steam {
+  const state = region2(temperatureOf(line, known, value), line.pressure / BAR_PER_MPA)
   return { pressure: line.pressure, enthalpy: state.enthalpy, entropy: state.entropy, moisture: 0 }
+}
+
+// °C of steam at a pressure that has this enthalpy: that of saturation where it is wet
+export function temperatureWith(pressure: number, enthalpy: number): number {
+  const line = saturation(pressure)
+  if (enthalpy <= line.steamEnthalpy) return line.temperature - ZERO_C
+  return temperatureOf(line, "enthalpy", enthalpy) - ZERO_C
 }
 
 // The steam at a pressure that has this enthalpy or this entropy, not less than that of saturated water

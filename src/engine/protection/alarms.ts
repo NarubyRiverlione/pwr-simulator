@@ -38,6 +38,7 @@ export const ALARMS = [
   { id: "lube-oil-low", name: "Lube oil pressure low" },
   { id: "turning-gear-tripped", name: "Turning gear tripped" },
   { id: "gland-seal-lost", name: "Gland seal lost" },
+  { id: "exhaust-moisture-high", name: "Exhaust moisture high" },
 ] as const
 
 export type AlarmId = (typeof ALARMS)[number]["id"]

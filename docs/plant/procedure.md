@@ -252,6 +252,7 @@ From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
 - A turbine trip above 50 % reactor power scrams the reactor, also TRIP by hand. Below it the bypass takes the steam and the reactor runs on.
 - ARM is refused if the speed is not 3001 to 3003 rpm: trim again.
 - The turbine never matches the grid exactly: at 3000 rpm the synchroscope creeps round, once in a few minutes. After one RAISE ARM can wait up to 100 s.
+- "Exhaust moisture high": expected from about 23 % turbine load, as long as the reheater is off.
 - One condensate pump is still enough at 60 % turbine load, as part of the steam goes from the turbine to the deaerator.
 - When the load is held for many hours, xenon builds up from about three hours on: the rods go further out, and then dilute.
 - A new alarm or warning brings the playback speed back to 1×.

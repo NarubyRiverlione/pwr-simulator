@@ -31,8 +31,37 @@ describe("turbine panel", () => {
     )
     expect(rows).toEqual([
       ["Lube oil pump", "Jacking oil pump", "Turning gear", "Gland steam", "Condenser"],
-      ["Turbine trip", "Turbine speed", "Turbine valve"],
+      ["Turbine trip", "Turbine speed", "Turbine valve", "Reheater"],
     ])
+  })
+
+  it("switches the reheater steam and lights its lamp while steam flows", () => {
+    show({ reheaterSteam: true, reheaterFlow: 0 })
+    expect(text("Reheater steam lamp")).toBe("Off")
+    expect(pressed("Reheater")).toEqual([
+      ["OFF", "false"],
+      ["ON", "true"],
+    ])
+    fireEvent.click(plate("Reheater").getByRole("button", { name: "OFF" }))
+    expect(send).toHaveBeenCalledWith({ type: "switchReheaterSteam", on: false })
+    cleanup()
+    show({ reheaterSteam: false, reheaterFlow: 12 })
+    expect(text("Reheater steam lamp")).toBe("Steam")
+  })
+
+  it("reads the LP inlet temperature and the exhaust moisture, yellow from 13 %", () => {
+    show({ lowPressureInletTemperature: 262.6, exhaustMoisture: 8.66 })
+    expect(text("LP inlet temperature")).toBe("263 °C")
+    expect(text("Exhaust moisture")).toBe("8.7 %")
+    const scale = plate("Reheater").getByRole("img", { name: "exhaustMoisture scale" })
+    expect(scale.querySelector(".band-alarm")?.getAttribute("data-at")).toBe("13")
+  })
+
+  it("reads neither without turbine steam", () => {
+    show({ lowPressureInletTemperature: null, exhaustMoisture: null })
+    expect(text("LP inlet temperature")).toBe("--- °C")
+    expect(text("Exhaust moisture")).toBe("--- %")
+    expect(plate("Reheater").getByRole("img", { name: "exhaustMoisture scale" }).className).toContain("off")
   })
 
   it("reads the turbine speed and the turning gear", () => {

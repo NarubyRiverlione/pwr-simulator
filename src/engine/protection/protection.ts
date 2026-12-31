@@ -16,6 +16,7 @@ import {
   deaeratorLevelHigh,
   deaeratorLevelLow,
   exceeded,
+  exhaustMoistureHigh,
   glandSealLost,
   hotwellLevelHigh,
   hotwellLevelLow,
@@ -210,6 +211,10 @@ export function createProtection(
         alarms.standing("lube-oil-low"),
       ),
       "turning-gear-tripped": readings.turningGearTripped,
+      "exhaust-moisture-high": exhaustMoistureHigh(
+        readings.exhaustMoisture,
+        alarms.standing("exhaust-moisture-high"),
+      ),
       "gland-seal-lost": glandSealLost(readings.glandSealLost, readings.condenserPressure),
     }
   }

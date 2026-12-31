@@ -1,23 +1,11 @@
 /**
  * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
  * hotwell through the deaerator, the feed pumps, the high pressure heater and the feedwater valve, the start-up feed pump from the storage tank, the
- * turbine valve, the turbines and the generator, which open their page, the grid, and greyed out what epic 3 still brings.
+ * turbine valve, the turbines with the reheater between them and the generator, which open their page, and the grid.
  */
-import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
 import { formatFixed, formatReactorPower, formatTurbineSpeed } from "./format.ts"
 import { Diagram, Name, PartLamp, PartLink, Pump, StateLamp, Valve, Value } from "./overviewParts.tsx"
-
-// A part of epic 3: greyed out, with its name and that it is not there, and nothing to open
-function Absent(props: { name: string; lines?: string[]; x: number; y: number; children?: ReactNode }) {
-  const { name, lines = [name], x, y, children } = props
-  return (
-    <g className="absent" role="group" aria-label={name}>
-      {children}
-      <Name x={x} y={y} lines={[...lines, "Not installed yet"]} />
-    </g>
-  )
-}
 
 export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
   const { alarms } = snapshot
@@ -117,9 +105,10 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         <path className="body" d="M760 80 L850 60 V140 L760 120 Z" />
         <Name x={805} y={18} lines={["High pressure", "turbine"]} />
       </PartLink>
-      <Absent name="Reheater" x={932.5} y={195}>
+      <PartLink page="turbine" name="Reheater">
         <rect className="body" x={865} y={172} width={135} height={56} rx={6} />
-      </Absent>
+        <Name x={932.5} y={200} lines={["Reheater"]} />
+      </PartLink>
       <PartLink page="turbine" name="Low pressure turbine">
         <path className="body" d="M1000 70 L1065 90 L1130 70 V130 L1065 110 L1000 130 Z" />
         <Name x={1065} y={18} lines={["Low pressure", "turbine"]} />

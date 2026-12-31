@@ -48,6 +48,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "deaerator-low": "deaerator",
   "deaerator-high": "deaerator",
   "feed-pumps-tripped": "feedPumps",
+  "exhaust-moisture-high": "turbine",
   "lube-oil-low": "turbine",
   "turning-gear-tripped": "turbine",
   "gland-seal-lost": "turbine",

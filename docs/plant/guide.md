@@ -124,6 +124,8 @@ The deaerator is a heated tank between the condensate pumps and the feed pumps. 
 
 Two heaters warm the water with steam taken from the turbine, called **extraction steam**. The **low pressure heater** is before the deaerator. The **high pressure heater** is after the feed pumps, just before the steam generators, and brings the water up to 227 °C at full load. The more steam the turbine takes, the warmer the water. They work by themselves, a little behind, and have no switch. Without the turbine they add nothing, and the feedwater is as warm as the deaerator. Between the two parts of the turbine, the **moisture separator** takes the water out of the steam and sends it to the deaerator.
 
+Behind the moisture separator the **reheater** heats the steam again, before it goes into the low pressure part of the turbine. It does so with main steam, straight from the steam generators, beside the steam of the turbine, so the reactor has to give more for the same turbine load. You switch **Reheater steam** on, on the page Turbine, and it rises to full in 10 minutes, to 263 °C. Its use is to keep the **exhaust moisture**, the part of water in the steam that leaves the turbine, low: water wears the blades. A warning comes on from 13 percent. Its water goes to the high pressure heater. Without turbine steam it takes none.
+
 #### Feed pumps
 
 Two large pumps send water from the deaerator to the steam generators. One pump can give about two thirds of the full power flow. At power, without them the steam generator level falls, and at last the reactor scrams. A **pump trip** is a stop by protection. The feed pumps trip when the steam generator level is too high or the deaerator level too low.

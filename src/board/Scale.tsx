@@ -10,6 +10,7 @@ import type {
   BypassHeatZone,
   CondensateZone,
   CondenserPressureZone,
+  ExhaustMoistureZone,
   Gauge,
   Limit,
   SteamGeneratorZone,
@@ -33,6 +34,7 @@ type SteamGauge =
   | "glandSteamPressure"
   | "turbineLoad"
   | "electricalOutput"
+  | "exhaustMoisture"
   | "temperatureDifference"
 
 // The yellow zones of the difference from the reference temperature; the board makes them from the band of the engine
@@ -66,6 +68,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   // Percent of the steam flow at full load, and MWe past what that gives (A)
   turbineLoad: { min: 0, max: 100 },
   electricalOutput: { min: 0, max: 1500 }, // (A)
+  // Percent of water, past the 15 % at full load without the reheater (A)
+  exhaustMoisture: { min: 0, max: 20 }, // (A)
   // K off the reference temperature, past the 15.4 K at which the bypass trips open (ADR 0023)
   temperatureDifference: { min: -6, max: 18 }, // (A)
   power: { min: 0, max: 120 },
@@ -99,6 +103,7 @@ type Props = {
     | CondensateZone
     | SteamGeneratorZone
     | TurbineOilZone
+    | ExhaustMoistureZone
     | TemperatureDifferenceZone
   )[]
   off?: boolean

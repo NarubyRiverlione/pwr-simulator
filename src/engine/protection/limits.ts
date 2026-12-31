@@ -338,6 +338,25 @@ export const TURBINE_OIL_ZONES: readonly TurbineOilZone[] = [
   { gauge: "jackingOilPressure", level: "alarm", side: GEAR_JACKING_OIL.side, at: GEAR_JACKING_OIL.at },
 ]
 
+// Percent of water in the exhaust of the low pressure turbine
+const EXHAUST_MOISTURE_HIGH: Setpoint = { side: "above", at: 13, inclusive: true, clearsAt: 12 } // (A)
+
+// Watched only while steam flows through the turbine: without it there is no exhaust, and the moisture is null
+export const exhaustMoistureHigh = (moisture: number | null, on: boolean) =>
+  moisture !== null && holds(EXHAUST_MOISTURE_HIGH, moisture, on)
+
+export type ExhaustMoistureZone = {
+  readonly gauge: "exhaustMoisture"
+  readonly level: "alarm"
+  readonly side: "above"
+  // Percent
+  readonly at: number
+}
+
+export const EXHAUST_MOISTURE_ZONES: readonly ExhaustMoistureZone[] = [
+  { gauge: "exhaustMoisture", level: "alarm", side: "above", at: EXHAUST_MOISTURE_HIGH.at },
+]
+
 // K the coolant average is off the reference temperature, either way (ADR 0022)
 const COOLANT_OFF: Setpoint = { side: "above", at: 2.8, clearsAt: 2 } // (A)
 export const COOLANT_OFF_BAND = COOLANT_OFF.at
