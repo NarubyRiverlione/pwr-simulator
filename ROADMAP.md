@@ -49,15 +49,15 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197) Extraction steam: feedwater heaters, deaerator and moisture separator
+Next: [#200](https://github.com/NarubyRiverlione/pwr-simulator/issues/200) Scram on steam flow above feedwater flow
 
 ### M3.4 Extraction steam and full power
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197) Extraction steam: feedwater heaters, deaerator and moisture separator | ready-for-agent |  |  | [#198](https://github.com/NarubyRiverlione/pwr-simulator/issues/198) [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) |
+| 1 | [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197) Extraction steam: feedwater heaters, deaerator and moisture separator | ready-for-agent | NarubyRiverlione |  | [#198](https://github.com/NarubyRiverlione/pwr-simulator/issues/198) [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) |
 | 2 | [#198](https://github.com/NarubyRiverlione/pwr-simulator/issues/198) Reheater with its switch, readings and moisture warning | ready-for-agent |  | [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197) | [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) |
-| 3 | [#199](https://github.com/NarubyRiverlione/pwr-simulator/issues/199) Bypass on the coolant temperature: TEMPERATURE mode | ready-for-agent |  |  | [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) |
+| 3 | [#199](https://github.com/NarubyRiverlione/pwr-simulator/issues/199) Bypass on the coolant temperature: TEMPERATURE mode | ready-for-agent | NarubyRiverlione |  | [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) |
 | 4 | [#200](https://github.com/NarubyRiverlione/pwr-simulator/issues/200) Scram on steam flow above feedwater flow | ready-for-agent |  |  | [#203](https://github.com/NarubyRiverlione/pwr-simulator/issues/203) |
 | 5 | [#201](https://github.com/NarubyRiverlione/pwr-simulator/issues/201) Start-up feed pump to 60 kg/s | ready-for-agent |  |  | [#203](https://github.com/NarubyRiverlione/pwr-simulator/issues/203) |
 | 6 | [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) Full power: turbine load to 100 % and the 100 % preset | ready-for-agent |  | [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197) [#198](https://github.com/NarubyRiverlione/pwr-simulator/issues/198) [#199](https://github.com/NarubyRiverlione/pwr-simulator/issues/199) | [#203](https://github.com/NarubyRiverlione/pwr-simulator/issues/203) |
@@ -149,4 +149,5 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) Synchroscope keeps turning at 3000 rpm: a small random speed offset | M3.4 Extraction steam and full power |
 | [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) Startup scrams: warning before the scram, block zone in its own colour | Nice to have |
 | [#193](https://github.com/NarubyRiverlione/pwr-simulator/issues/193) Reactivity and period in the header | Nice to have |
+| [#196](https://github.com/NarubyRiverlione/pwr-simulator/issues/196) Prototype: the board additions of M3.4 | M3.4 Extraction steam and full power |
 | [#205](https://github.com/NarubyRiverlione/pwr-simulator/issues/205) Visitor statistics with Umami: heartbeat and privacy notice | Nice to have |
