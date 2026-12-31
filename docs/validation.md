@@ -39,6 +39,18 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #196 Prototype: the board additions of M3.4
+
+- Nothing left to check: the layouts are chosen, and ADR 0023 has them. #197, #198 and #199 build them.
+
+Good to know:
+
+- The page "Turbine" was not full, as the ticket feared: the generator has a page of its own since M3.3.
+- The fourth plate is tight at 1280 px, where two readings wrapped in the prototype. #198 checks it.
+- The scales "Heat to steam generators" and "Difference" are too short for full power and for the bypass in TEMPERATURE mode (ADR 0023).
+- No criterion of #197 or #198 names the secondary overview; the layout in ADR 0023 does.
+- The values in the prototype were made up, and only the look was tried.
+
 ### #192 Warning before the startup scrams, block zone in blue
 
 - The blue of the block zone, beside green, yellow and red, and the gauges of the source range, the intermediate range and reactor power, at 1920 and 1280 px, with their scrams blocked and not blocked.

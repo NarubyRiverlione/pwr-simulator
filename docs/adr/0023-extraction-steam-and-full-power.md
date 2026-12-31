@@ -40,10 +40,18 @@ M3.4 heats the feedwater with steam from the turbine, dries and reheats the stea
 - **`hold-power-100` runs again** and expects the warning "Cold shutdown margin low", which is true at that boron. [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) looks at the warning itself.
 - **The procedure gets the chapter "To 100 %".** The way down stays with M3.6.
 
+## Layout on the board
+
+Chosen by the owner on 31 December 2026 from the prototype [#196](https://github.com/NarubyRiverlione/pwr-simulator/issues/196), at 1920 and 1280 px.
+
+- **Page "Turbine":** a plate "Reheater" as the fourth of the lower row, after turbine trip, turbine speed and turbine valve. It has the lamp and the switch, and under them the low pressure turbine inlet temperature and the exhaust moisture side by side, the moisture with a scale that is yellow from 13 %. The plates are tight at 1280 px: in the prototype the overspeed test button and the turbine steam flow wrapped to a second line.
+- **Page "Steam generation":** the bypass plate keeps Automatic and Manual. The bypass opening and the opening by hand stand side by side, and below them two columns: PRESSURE above the pressure setpoint and its knob, TEMPERATURE above the reference temperature and the difference with its scale. All readings stay in view and in place, whatever is selected.
+- **Secondary overview:** the low pressure heater between the condensate pumps and the deaerator valve, the high pressure heater between the feed pumps and the feedwater valve as now, and the separator and reheater under the turbines, each with its outlet temperature. The steam to the reheater is drawn, with a valve that is green when it is on. The extraction steam and the separator drain are short arrows that name the other end, not lines across the diagram. The deaerator, the feed pumps and the high pressure heater move a little to the left for it.
+- **Two scales are too short.** "Heat to steam generators" ends at 60 %, so at full power its needle stands at the end and its zones are off the scale. "Difference" ends at 6 K, while the bypass trips open at up to 9.1 K on load and 15.4 K with the turbine tripped.
+
 ## Still open
 
 - **How a scenario makes the load drop.** The operator has no control for it: the load moves at most 5 %/min, and OPEN is refused above 10 %. Q174.12 in [validation.md](../validation.md) asks it.
-- **The layout**, which the prototype [#196](https://github.com/NarubyRiverlione/pwr-simulator/issues/196) settles.
 - **The load drop and lost feed figures** come from a throwaway engine with a simplified turbine, and are run again on the built one.
 
 ## Considered options
@@ -53,3 +61,6 @@ M3.4 heats the feedwater with steam from the turbine, dries and reheats the stea
 - **No reheater:** rejected, it is the one step M3.4 gives the operator on the turbine side.
 - **A start-up feed pump of 111 kg/s,** as the real auxiliary pumps: not chosen, 60 kg/s takes most of the waiting away.
 - **Taking the stop at 60 % away first:** rejected, the output would read far too high and the work above 60 % would be done twice.
+- **On the page "Turbine", a third row in the order of the steam, or a drawing of the steam path:** not chosen.
+- **On the bypass plate, readings that change with the selector, or one selector PRESSURE / TEMPERATURE / MANUAL:** not chosen, as the difference is then out of view before the change to TEMPERATURE.
+- **Extraction lines drawn in full on the overview:** not chosen, they cross the bypass and the steam to the reheater.
