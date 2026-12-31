@@ -345,8 +345,9 @@
   margin-top: 4px;
 }
 
+/* Room for "100 %", so that a group fully out moves nothing */
 .rod-group {
-  min-width: 2.4rem;
+  min-width: 5ch;
 }
 
 .rods {
@@ -450,7 +451,6 @@
   }
 
   .rod-group {
-    min-width: 1.9rem;
     font-size: 11px;
   }
 }

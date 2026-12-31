@@ -322,6 +322,25 @@ test("the primary overview has a steam generator in each corner, each pump at it
   }
 })
 
+test("a rod group fully out moves nothing in the core display", async ({ page }) => {
+  await open(page, "reactor")
+  const groups = page.locator(".core-display .rod-group")
+  // Pulling the rods takes too long here, so the positions are written in
+  const placesAt = async (position: string) => {
+    await groups.evaluateAll((all, text) => {
+      for (const group of all) if (group.lastElementChild) group.lastElementChild.textContent = text
+    }, position)
+    return Promise.all((await groups.all()).map(box))
+  }
+  const before = await placesAt("99 %")
+  const after = await placesAt("100 %")
+  expect(before.length).toBeGreaterThan(0)
+  for (const [i, place] of after.entries()) {
+    expect(Math.abs(place.x - (before[i]?.x ?? 0))).toBeLessThan(0.5)
+    expect(Math.abs(place.y - (before[i]?.y ?? 0))).toBeLessThan(0.5)
+  }
+})
+
 test("the 1/M plot takes the room of the core display, its parts side by side", async ({ page }) => {
   await open(page, "reactor")
   const plate = page.locator(".core-plate")
