@@ -225,11 +225,12 @@ describe("the text of the procedure", () => {
   })
 
   it("has the figures of the engine for synchronising and loading", () => {
-    const [low, high] = LOAD_SETPOINT_RANGE
+    const [low] = LOAD_SETPOINT_RANGE
+    // The chapter ends at 60 %; the way on to full load is a chapter of its own, still to come
     contains(6, [
       `at 25 % power`,
       `load rate ${LOAD_RATES[0]} %/min`,
-      `to ${high} %`,
+      `to 60 %`,
       `to ${low} %`,
       `more than ${COOLANT_PROGRAMME.band} K`,
       `Below ${COOLANT_PROGRAMME.withdrawalBlock} °C`,

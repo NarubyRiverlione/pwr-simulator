@@ -21,6 +21,13 @@ The table is without the turbine, with the deaerator at 105 °C. With the turbin
 
 The figures come from the engine with its water data; a test compares the card with it.
 
+## Warnings
+
+- "Bypass near its limit": the heat to the steam generators, less what the turbine takes, is at 80 % of the bypass limit (A).
+- "Bypass at its limit": the valve is fully open and that is not enough. In manual and on PRESSURE: with the steam pressure above the setpoint. In automatic on TEMPERATURE, where the valve has no use for that setpoint: as soon as it is fully open.
+- With the turbine at full load neither stands, as the turbine takes the heat and the bypass is shut.
+- On the board the scale "Heat to steam generators" runs to 150 %: it is yellow from the near point and red from the limit, both moved up by what the turbine takes.
+
 ## Per bar
 
 Without the turbine the limit is about 0.68 % of full power per bar, as the feedwater is then as warm at every flow.

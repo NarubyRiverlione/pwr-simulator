@@ -24,8 +24,8 @@ const SCOPE_RANGE = 10 // (A)
 const SCOPE_REST = 0.5 // (A)
 // Percent turbine load that the breaker picks up at once
 const MINIMUM_LOAD = 5 // (A)
-// The highest setpoint: a choice of the owner (ADR 0022), which M3.4 takes away
-const MOST_LOAD = 60 // (A)
+// Percent: full load, the highest setpoint (ADR 0023)
+const MOST_LOAD = 100
 export const LOAD_SETPOINT_RANGE = [MINIMUM_LOAD, MOST_LOAD] as const
 // Percent turbine load each minute, up and down
 export const LOAD_RATES = [1, 3, 5] as const // (A)
@@ -88,16 +88,18 @@ export function createGenerator(
   turbine: GeneratorTurbine,
   rotor: GeneratorRotor,
   record: (text: string) => void = () => undefined,
+  // Percent turbine load it starts with on the grid; 0 with the breaker open
+  onLoad = 0,
 ) {
-  let closed = false
+  let closed = onLoad > 0
   let waiting = false
   let refusal: string | null = null
   // A cancel that the next step still has to report
   let cancelled: string | null = null
-  let phase = SCOPE_REST
+  let phase = closed ? 0 : SCOPE_REST
   // Percent the load control asks for, on its way to the setpoint
-  let demand = 0
-  let setpoint: number = MINIMUM_LOAD
+  let demand = onLoad
+  let setpoint: number = closed ? onLoad : MINIMUM_LOAD
   let rate: LoadRate = LOAD_RATES[0]
   const log = createKnobLog(record)
 

@@ -2,6 +2,7 @@
  * The scrams and their startup blocks (ADR 0007). A later scram is added as an entry in SCRAMS with its setpoint in
  * limits.ts, or as a function there when it needs more than one reading; a later startup block as a `blockAbovePower` on its entry, which also puts its blue zone on the gauge.
  */
+import type { BypassMode, BypassSignal } from "../bypass.ts"
 import { countRateAt } from "../core/core.ts"
 import { exceeded, feedwaterBelowSteam, LIMITS } from "./limits.ts"
 import type { Arming, Limit, LimitId } from "./limits.ts"
@@ -48,6 +49,9 @@ export type Readings = {
   // Whether the generator is on the grid, the turbine load in percent and the °C that belong to it
   readonly breakerClosed: boolean
   readonly referenceTemperature: number
+  // Whether it is in automatic, and what that works on
+  readonly bypassMode: BypassMode
+  readonly bypassSignal: BypassSignal
   // Percent open, and the most the valve may open now
   readonly bypassOpening: number
   readonly bypassMaxOpening: number

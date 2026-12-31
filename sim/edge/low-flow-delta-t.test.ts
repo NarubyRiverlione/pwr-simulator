@@ -16,9 +16,9 @@ describe("edge: power raised on natural circulation", () => {
     const scrams = final.log.filter((entry) => entry.kind === "scram")
     expect(scrams.map(({ text }) => text)).toEqual(["SCRAM: overpower delta T"])
     const warning = final.log.find((entry) => entry.text === "Alarm: Delta T high")
-    // Measured: the warning after 550 s, the scram after 576 s at 5 % power
-    expect(warning?.time).toBeCloseTo(550, -1)
-    expect(scrams[0]?.time).toBeCloseTo(576, -1)
+    // Measured: the warning after 566 s, the scram after 594 s at 4.5 % power
+    expect(warning?.time).toBeCloseTo(566, -1)
+    expect(scrams[0]?.time).toBeCloseTo(594, -1)
     expect(warning?.time).toBeLessThan(scrams[0]?.time as number)
 
     // The first whole second after the scram

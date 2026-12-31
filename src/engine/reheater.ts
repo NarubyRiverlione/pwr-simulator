@@ -9,9 +9,10 @@ import { approach } from "./approach.ts"
 // Seconds from nothing to the full share (A); a real one takes an hour
 export const REHEATER_RISE_SECONDS = 600 // (A)
 
-export function createReheater() {
-  let on = false
-  let share = 0
+// Takes whether it starts switched on at its full share, as with a turbine on load
+export function createReheater(full = false) {
+  let on = full
+  let share = full ? 1 : 0
   return {
     // Takes whether steam flows through the turbine, over dt seconds, and answers with the share now
     step: (dt: number, flowing: boolean): number => {

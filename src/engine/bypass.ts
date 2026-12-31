@@ -95,10 +95,14 @@ const outside = (value: number, [low, high]: readonly [number, number]) => !(val
 const windsUp = (asked: number, error: number, most: number) =>
   (asked <= 0 && error < 0) || (asked >= most && error > 0)
 
-// Starts in automatic, balanced at its setpoint: the integral holds the opening
-export function createBypass(start: number, record: (text: string) => void = () => undefined): Bypass {
+// Starts in automatic, balanced at its setpoint: the integral holds the opening. On load it starts on the temperature
+export function createBypass(
+  start: number,
+  record: (text: string) => void = () => undefined,
+  from: BypassSignal = "pressure",
+): Bypass {
   let mode: BypassMode = "automatic"
-  let signal: BypassSignal = "pressure"
+  let signal = from
   const temperature = createTemperatureControl()
   // The opening the temperature asks for, by the last sense
   let onTemperature = 0

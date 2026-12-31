@@ -78,12 +78,12 @@ describe("condensate pumps", () => {
   })
 
   it("never let the deaerator valve, also while the deaerator runs low, above what they pass", () => {
-    // At full load one pump cannot keep up, and the deaerator trips the feed pumps within about 9 minutes
+    // At full load one pump cannot keep up, and the deaerator trips the feed pumps within about 10 minutes
     const engine = createEngine("power-100")
     // So that nothing feeds once the trip has stopped the feed pumps
     engine.send({ type: "switchStartUpFeedPump", position: "off" })
     engine.send({ type: "switchCondensatePump", pump: 1, on: false })
-    for (let second = 0; second < 540; second++) {
+    for (let second = 0; second < 600; second++) {
       expect(run(engine, 1).deaeratorFlow).toBeLessThanOrEqual(HALF)
     }
     expect(engine.snapshot()).toMatchObject({ feedPumps: [false, false], feedwaterFlow: 0 })
@@ -99,7 +99,7 @@ describe("condensate pumps", () => {
 
   // Makeup open gives the full tank room for what is rejected
   it.each([
-    // On two pumps at full load on the bypass, up to what the reject valve passes
+    // On two pumps at full load, up to what the reject valve passes
     ["power-100", (deaerator: number) => Math.min(2 * HALF - deaerator, VALVE_FLOW)],
     ["power-10", () => VALVE_FLOW],
   ] as const)("give reject what the deaerator valve leaves, at %s", (preset, expected) => {

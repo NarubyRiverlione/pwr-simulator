@@ -41,6 +41,8 @@ const calm: Readings = {
   steamGeneratorHeat: 20,
   turbineHeat: 0,
   bypassLimit: 40,
+  bypassMode: "automatic",
+  bypassSignal: "pressure",
   bypassOpening: 50,
   bypassMaxOpening: 100,
   steamPressure: 76.3,
@@ -90,10 +92,10 @@ describe("pressure, flow and margin setpoints", () => {
     [{ marginToBoiling: 14.9 }, null, ["margin-low"]],
     [{ marginToBoiling: 8 }, null, ["margin-low"]],
     [{ marginToBoiling: 7.9 }, "margin to boiling low", ["margin-low"]],
-    [{ deltaT: 33.6 }, null, []],
-    [{ deltaT: 33.7 }, null, ["delta-t-high"]],
-    [{ deltaT: 35.6 }, null, ["delta-t-high"]],
-    [{ deltaT: 35.7 }, "overpower delta T", ["delta-t-high"]],
+    [{ deltaT: 34.8 }, null, []],
+    [{ deltaT: 34.9 }, null, ["delta-t-high"]],
+    [{ deltaT: 36.8 }, null, ["delta-t-high"]],
+    [{ deltaT: 36.9 }, "overpower delta T", ["delta-t-high"]],
   ])("at %j", (changes, scram, alarms) => {
     expect(seen(changes)).toMatchObject({ scram, alarms })
   })
@@ -111,12 +113,12 @@ describe("pressure, flow and margin setpoints", () => {
 
   it("watches delta T at any power, with no startup block", () => {
     for (const blocked of [BLOCKED, []])
-      expect(seen({ deltaT: 36, power: 0 }, blocked).scram).toBe("overpower delta T")
+      expect(seen({ deltaT: 37, power: 0 }, blocked).scram).toBe("overpower delta T")
   })
 
   it("has the delta T setpoints at 103 %, 102 % and 109 % of the engine's at full power and full flow", () => {
     const { power, flow, deltaT } = createEngine("power-100").snapshot()
-    expect(power).toBe(100)
+    expect(power).toBeCloseTo(100, 1)
     expect(flow).toBe(100)
     expect(LIMITS.deltaTAlarm.at / deltaT).toBeCloseTo(1.03, 3)
     expect((LIMITS.deltaTAlarm.clearsAt as number) / deltaT).toBeCloseTo(1.02, 3)
@@ -146,7 +148,7 @@ describe("clearing points", () => {
     ["margin-low", "marginToBoiling", 14.9, 15.9, 16],
     ["flow-low", "flow", 94.9, 95.9, 96],
     ["power-high", "power", 103.1, 102.1, 102],
-    ["delta-t-high", "deltaT", 33.7, 33.4, 33.35],
+    ["delta-t-high", "deltaT", 34.9, 34.5, 34.47],
     // The lowest count rate is 100, with all rods in
     ["count-rate-rising", "countRate", 200, 181, 180],
     ["cold-margin-low", "coldShutdownMargin", 999, 1099, 1100],

@@ -27,6 +27,8 @@ The bands are loose enough for a believable plant and tight enough to catch a br
 | Heat-up on pump heat | 14 ± 3 hours |
 | 1 hour after a full-power scram: decay heat | 1.3 ± 0.3 % |
 
+Since [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) the plant holds full power again: the hour at the 100 % preset checks the coolant, leg, steam and fuel targets above ([ADR 0023](0023-extraction-steam-and-full-power.md)).
+
 **When a check fails:** only values marked as assumed may be tuned. Sourced values stay, nothing is added to speed a process up, and a band is widened only by the owner's decision.
 
 **In every scenario:** no invalid numbers, pressure and temperatures within physical range, energy balance closing within 1 %, the same result at every playback speed. A scenario is run once directly and once as a replay whose speed changes every second of plant time (1×, 10×, 60×, 300×, and round again), and the two are compared each second. One replay at mixed speeds takes far less time than one at each speed; the clock's own test holds each speed for ten minutes. Long runs may be stepped once, with a shorter run of the same operator that is replayed: the start-up from cold shutdown (the shorter one starts in hot standby and goes through the approach to critical and the raise to power) and pressure control switched off (the shorter one switches it on again after 20 minutes, through the refused pump start and the recovery). The scram follows three hours at power, not the 48 it takes for the slowest decay heat to build up: the decay heat unit test checks the band after two days instead, and no scenario holds the plant at power that long. One extra test checks that the fastest rod withdrawal stays well short of prompt critical.

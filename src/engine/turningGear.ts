@@ -45,7 +45,8 @@ export function createTurningGear(
   record: (text: string) => void = () => undefined,
 ) {
   let on = start.turningGear
-  let engaged = on
+  // At speed it has let go, with its switch on
+  let engaged = on && rotor.speed() <= GEAR_SPEED
   // A protection stopped the gear, and it has not been switched on since
   let tripped = false
   // Why the operator may not switch the gear over, or null

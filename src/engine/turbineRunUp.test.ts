@@ -48,7 +48,9 @@ function balances(before: Snapshot, now: Snapshot) {
 }
 
 describe("the turbine of a preset", () => {
-  it.each(Object.keys(PRESETS) as PresetId[])("starts tripped in %s, with the valve shut", (preset) => {
+  const AT_REST = (Object.keys(PRESETS) as PresetId[]).filter((id) => id !== "power-100")
+
+  it.each(AT_REST)("starts tripped in %s, with the valve shut", (preset) => {
     const engine = createEngine(preset)
     run(engine, 10)
     expect(engine.snapshot()).toMatchObject({

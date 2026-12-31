@@ -57,6 +57,8 @@ const calmReadings = {
   steamGeneratorHeat: 20,
   turbineHeat: 0,
   bypassLimit: 40,
+  bypassMode: "automatic" as const,
+  bypassSignal: "pressure" as const,
   bypassOpening: 50,
   bypassMaxOpening: 100,
   steamPressure: 76.3,
@@ -342,10 +344,8 @@ describe("scrams and alarm on power", () => {
   })
 
   it("alarms above 103 % and scrams at 109 % as rods keep coming out at power", () => {
-    // From the full power preset, as the bypass takes only 40 % and power cannot be raised there (ADR 0012)
-    // Fast rods, as the warming coolant holds back slow ones
+    // From the full power preset, where the turbine holds its load while the rods come out
     const engine = createEngine("power-100")
-    engine.send({ type: "setRodSpeed", fast: true })
     engine.send({ type: "selectRods", selection: "sequence" })
     engine.send({ type: "moveRods", direction: "out" })
     until(engine, () => alarm(engine, "power-high") === "new")

@@ -99,9 +99,9 @@ describe("exhaust moisture high", () => {
 })
 
 describe("the command", () => {
-  it("is off in every preset", () => {
+  it("is on only in the preset with the turbine on load", () => {
     for (const preset of Object.keys(PRESET_NAMES) as PresetId[])
-      expect(createEngine(preset).snapshot().reheaterSteam).toBe(false)
+      expect(createEngine(preset).snapshot().reheaterSteam).toBe(preset === "power-100")
   })
 
   it("has a log line for each change, and takes no steam without the turbine", () => {

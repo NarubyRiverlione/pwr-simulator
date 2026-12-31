@@ -12,6 +12,8 @@ import { criticalBoron, REFERENCE_BORON_PPM } from "./core/reactivity.ts"
 import { steadyIodineXenon } from "./core/xenon.ts"
 import type { IodineXenon } from "./core/xenon.ts"
 import { flowTarget, fuelConductance, PUMP_COUNT, PUMP_HEAT_MW } from "./loop.ts"
+import { secondaryOnLoad } from "./onLoad.ts"
+import { referenceTemperature } from "./reference.ts"
 import type { Alarm } from "./protection/alarms.ts"
 import type { ScramId } from "./protection/scrams.ts"
 import type { StartUpFeedSwitch } from "./startUpFeedPump.ts"
@@ -72,6 +74,9 @@ export type PlantState = {
   readonly lubeOilSwitch: LubeOilSwitch
   readonly jackingOilPump: boolean
   readonly turningGear: boolean
+  // Percent the turbine takes on the grid; 0 with the turbine tripped and the breaker open. A preset on load starts with
+  // the turbine at 3000 rpm, the reheater on and the bypass shut in automatic on the coolant temperature
+  readonly turbineLoad: number
   // Whether the gland steam valve is open
   readonly glandSteam: boolean
   // Whether the main steam isolation valves are open
@@ -109,6 +114,7 @@ const COMMON = {
   xenon: 0,
   history: null,
   speedOffset: 0,
+  turbineLoad: 0,
   pressureControl: true,
   energy: { added: 0, removed: 0, stored: 0 },
   alarms: [],
@@ -144,10 +150,14 @@ const HOT = {
 const balanced = (state: PlantState): PlantState => ({ ...state, boron: criticalBoron(state) })
 
 // Critical and steady as after a long run at this percent of full power, with the decay heat, iodine and xenon that go
-// with it. The rods are solved without xenon and the boron with it, as if it had been diluted against it
-function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
+// with it. The rods are solved without xenon and the boron with it, as if it had been diluted against it. On the bypass
+// the coolant is as warm as the heat asks of it
+function atPower(
+  power: number,
+  blockedScrams: readonly ScramId[],
+  coolant = coolantPassing(PUMP_HEAT + (power / 100) * FULL_POWER_MW),
+): PlantState {
   const fromCore = (power / 100) * FULL_POWER_MW
-  const coolant = coolantPassing(PUMP_HEAT + fromCore)
   const fuel = coolant + fromCore / fuelConductance(1)
   const state = { ...HOT, ...atRest(coolant), fuel, rods: rods(100, 0, 0, 0, 0) }
   return balanced({
@@ -160,7 +170,22 @@ function atPower(power: number, blockedScrams: readonly ScramId[]): PlantState {
   })
 }
 
-const atFullPower = atPower(100, ["source-range", "intermediate-range", "power-range-low"])
+// On the turbine at full load the coolant is on its reference temperature, and the reactor makes what the steam
+// generators then pass on: 100 % within a few hundredths
+function atFullLoad(): PlantState {
+  const coolant = referenceTemperature(100)
+  const { heat } = secondaryOnLoad(100, coolant, HOT.vacuumSwitches)
+  const power = ((heat - PUMP_HEAT) / FULL_POWER_MW) * 100
+  return {
+    ...atPower(power, ["source-range", "intermediate-range", "power-range-low"], coolant),
+    turbineLoad: 100,
+    lubeOilSwitch: "standby",
+    // Full load takes two condensate pumps and both feed pumps
+    condensatePumps: [true, true, false],
+    feedPumps: [true, true],
+    startUpFeedSwitch: "standby",
+  }
+}
 
 export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
   "cold-shutdown": {
@@ -198,13 +223,7 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     feedPumps: [true, false],
     startUpFeedSwitch: "standby",
   },
-  // Full load takes two condensate pumps and both feed pumps
-  "power-100": {
-    ...atFullPower,
-    condensatePumps: [true, true, false],
-    feedPumps: [true, true],
-    startUpFeedSwitch: "standby",
-  },
+  "power-100": atFullLoad(),
 }
 
 const HISTORY_PRESETS: readonly PresetId[] = ["cold-shutdown", "hot-standby", "critical"]

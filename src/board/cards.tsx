@@ -73,7 +73,7 @@ const BYPASS_LIMIT = (
     />
     <p>
       Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks when the
-      pressure falls, even at constant power.
+      pressure falls, even at constant power. At its limit: fully open (PRESSURE: and above the setpoint).
     </p>
     <p>Low temperature shut-off, coolant below 289.4 °C: the limit is nothing.</p>
     <p>
@@ -103,7 +103,7 @@ const SCRAM_LIMITS = (
         ["Pressurizer pressure high", "above 165.5 bar", "always", "no"],
         ["Coolant flow low", "below 90 %", "above 10 % power", "no"],
         ["Margin to boiling low", "below 8 K", "always", "no"],
-        ["Overpower delta T", "above 35.6 K", "always", "no"],
+        ["Overpower delta T", "above 36.8 K", "always", "no"],
         ["Steam generator level low", "below 11.5 %", "always", "no"],
         ["Feedwater below steam flow", "over 756 kg/s short, level below 25.5 %", "always", "no"],
         ["Turbine trip", "above 50 % power", "at a trip", "no"],

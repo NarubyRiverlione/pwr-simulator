@@ -14,7 +14,7 @@ The **secondary side** is the second loop. In the steam generators, the hot cool
 
 The two loops are kept apart. Only heat goes through the walls of the tubes, not water. The coolant passes through the core and becomes radioactive. Because the loops do not mix, that stays in the primary loop, and the steam and the machines of the secondary side stay clean.
 
-In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a **generator** to make electricity. In this simulator the turbine takes up to 60 percent of the steam it takes at full load. Steam that the turbine does not take goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
+In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a **generator** to make electricity. In this simulator the turbine takes up to 100 percent of the steam it takes at full load. Steam that the turbine does not take goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
 
 So the heat goes one way: from the fuel to the coolant, from the coolant to the steam, and from the steam to the sea water that cools the condenser. Your work is to keep that chain whole. The heat that the core makes must always have somewhere to go.
 
@@ -86,7 +86,7 @@ The **generator** sits on the shaft of the turbine and makes electricity. The **
 
 To **synchronise**, on the page Generator, you trim the speed to 3001 to 3003 rpm and press ARM. A check relay closes the breaker when the **synchroscope** passes 12 o'clock, so that generator and grid are in step. You cannot close it out of step.
 
-The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 60 percent, and how fast it moves. At 60 percent the generator gives about 715 **MWe**, megawatts of electricity. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
+The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 100 percent, and how fast it moves. At 60 percent the generator gives about 715 **MWe**, megawatts of electricity, and at 100 percent about 1216. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
 
 ### Condenser
 

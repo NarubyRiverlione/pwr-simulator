@@ -48,8 +48,8 @@ export type TemperatureDifferenceZone = {
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
-  // Percent of full power, about half again what the bypass takes (A)
-  bypassHeat: { min: 0, max: 60 },
+  // Percent of full power, past the limit at full load, where the turbine takes all the heat and the bypass 40 % more (A)
+  bypassHeat: { min: 0, max: 150 }, // (A)
   // Past the highest steam safety valve (A)
   steamPressure: { min: 0, max: 100 },
   bypassOpening: { min: 0, max: 100 },
@@ -65,8 +65,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   jackingOilPressure: { min: 0, max: 150 }, // (A)
   // mbar above the atmosphere (A)
   glandSteamPressure: { min: 0, max: 200 }, // (A)
-  // Percent of the steam flow at full load, and MWe past what that gives (A)
-  turbineLoad: { min: 0, max: 100 },
+  // Percent of the steam flow at full load, past the highest setpoint, and MWe past what that gives (A)
+  turbineLoad: { min: 0, max: 110 }, // (A)
   electricalOutput: { min: 0, max: 1500 }, // (A)
   // Percent of water, past the 15 % at full load without the reheater (A)
   exhaustMoisture: { min: 0, max: 20 }, // (A)

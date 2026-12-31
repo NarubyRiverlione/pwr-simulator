@@ -13,6 +13,7 @@
  * The trips of the feed pumps are here too, with where they end, for feedTrips.ts and the red bands on the level gauges.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
+import type { BypassMode, BypassSignal } from "../bypass.ts"
 import { TANK_VOLUME } from "../hotwell.ts"
 import type { Readings, ScramId } from "./scrams.ts"
 
@@ -72,7 +73,7 @@ const AT_POWER = 10
 export const WORKING_PRESSURE = 154
 
 // K, hot leg less cold leg at full power and full flow: what the engine has at the start of the 100 % preset
-const FULL_POWER_DELTA_T = 32.7
+const FULL_POWER_DELTA_T = 33.8 // (A)
 
 const atPower = ({ power }: Arming) => power > AT_POWER
 const unblocked = (id: ScramId) => {
@@ -380,6 +381,8 @@ export function bypassNearLimit(heat: number, limit: number, on: boolean): boole
 }
 
 type BypassValve = {
+  readonly bypassMode: BypassMode
+  readonly bypassSignal: BypassSignal
   // Percent, both
   readonly bypassOpening: number
   readonly bypassMaxOpening: number
@@ -390,12 +393,15 @@ type BypassValve = {
   readonly bypassSetpoint: number
 }
 
-// Whether the fully open valve leaves the pressure above the setpoint. Watched only with the full range allowed: not
+// Whether the valve is fully open and that is not enough: on the pressure when it leaves the pressure above the setpoint,
+// and in automatic on the coolant temperature, which has no use for that setpoint, as soon as it is fully open. Watched only with the full range allowed: not
 // shut off, and not held by the override to a part of it, where this is how a cooldown goes
 export function bypassAtItsLimit(valve: BypassValve, on: boolean): boolean {
   const { bypassOpening, bypassMaxOpening, bypassLimit, steamPressure, bypassSetpoint } = valve
   // A limit of 0 with the full range allowed: the isolation valves are not open
-  if (bypassMaxOpening < 100 || bypassLimit <= 0 || steamPressure <= bypassSetpoint) return false
+  if (bypassMaxOpening < 100 || bypassLimit <= 0) return false
+  const onTemperature = valve.bypassMode === "automatic" && valve.bypassSignal === "temperature"
+  if (!onTemperature && steamPressure <= bypassSetpoint) return false
   return holds(BYPASS_AT, (bypassOpening / bypassMaxOpening) * 100, on)
 }
 

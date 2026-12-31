@@ -25,6 +25,8 @@ const calm: Readings = {
   steamGeneratorHeat: 20,
   turbineHeat: 0,
   bypassLimit: 40,
+  bypassMode: "automatic",
+  bypassSignal: "pressure",
   bypassOpening: 50,
   bypassMaxOpening: 100,
   steamPressure: 76.3,

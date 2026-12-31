@@ -43,11 +43,12 @@ export type RotorEnergy = {
   readonly losses: number
 }
 
-export function createRotor(start: number) {
+// Takes the rpm at the start, and whether the grid holds it there
+export function createRotor(start: number, onGrid = false) {
   let speed = start
   let stored = 0
   let losses = 0
-  let locked = false
+  let locked = onGrid
   let grid = 0
   const move = (next: number, work: number) => {
     const held = rotorEnergyAt(next) - rotorEnergyAt(speed)

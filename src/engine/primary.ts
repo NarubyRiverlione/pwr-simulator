@@ -15,14 +15,19 @@ import { FULL_POWER_MW } from "./core/core.ts"
 import { longRunLevel } from "./core/decayHeat.ts"
 import { createDeaerator, OUTSIDE_TEMPERATURE, warming } from "./deaerator.ts"
 import type { DeaeratorReadout } from "./deaerator.ts"
+import { createHeater, FULL_LOAD_STEAM, steamFlowFor, tabledFeedwaterEnthalpy } from "./feedwater.ts"
 import {
-  createHeater,
-  DRAIN_APPROACH,
-  FULL_LOAD_STEAM,
-  saturationAt,
-  steamFlowFor,
-  tabledFeedwaterEnthalpy,
-} from "./feedwater.ts"
+  bled,
+  fromReheaterDrain,
+  heaterDrains,
+  heaterTarget,
+  highPressureDuty,
+  MOST_BLEED,
+  turbineAt,
+} from "./extraction.ts"
+import type { TurbineOut } from "./extraction.ts"
+import { secondaryOnLoad } from "./onLoad.ts"
+import type { OnLoad } from "./onLoad.ts"
 import { createFeedPumps } from "./feedPumps.ts"
 import { createFeedTrips } from "./feedTrips.ts"
 import { createReheater } from "./reheater.ts"
@@ -51,15 +56,8 @@ import { createPressurizer } from "./pressurizer.ts"
 import type { PressurizerReadout } from "./pressurizer.ts"
 import type { VacuumSwitch } from "./vacuum.ts"
 import { atPressure, atTemperature } from "./saturation.ts"
-import { saturatedSteam } from "./steamTable.ts"
-import {
-  expandTurbine,
-  extractionPressure,
-  HIGH_PRESSURE_EXTRACTION,
-  LOW_PRESSURE_EXTRACTION,
-  NO_BLEED,
-} from "./turbine.ts"
-import type { Bleed, Expansion, Stream } from "./turbine.ts"
+import { HIGH_PRESSURE_EXTRACTION, LOW_PRESSURE_EXTRACTION, NO_BLEED } from "./turbine.ts"
+import type { Bleed, Stream } from "./turbine.ts"
 import { createStartUpFeedPump, START_UP_FEED_MOST } from "./startUpFeedPump.ts"
 import type { StartUpFeedMode, StartUpFeedReadout, StartUpFeedSwitch } from "./startUpFeedPump.ts"
 import { createSteamGenerator, steamGeneratorConductance } from "./steamGenerator.ts"
@@ -151,20 +149,6 @@ export type TurbineStreams = {
   readonly exhaust: number
 }
 
-// The reheater's steam in kg/s, the °C behind it and the percent of water in the exhaust, at this turbine flow
-function reheatOf(expansion: Expansion | null, flow: number) {
-  if (expansion === null)
-    return { reheater: { flow: 0, enthalpy: 0 }, lowPressureInlet: null, exhaustMoisture: null }
-  return {
-    reheater: { flow: expansion.reheater.flow * flow, enthalpy: expansion.reheater.enthalpy },
-    lowPressureInlet: expansion.lowPressureInlet,
-    exhaustMoisture: expansion.exhaust.moisture * 100,
-  }
-}
-
-// The most of the turbine steam that an extraction takes (A)
-const MOST_BLEED = 0.25 // (A)
-
 const NO_STREAMS: TurbineStreams = {
   highPressureHeater: 0,
   deaerator: 0,
@@ -247,6 +231,15 @@ const NO_HEAT: Heat = { core: 0, pumps: 0, residualHeatRemoval: 0, steamGenerato
 // kg of coolant in the loop; its change is what surges into or out of the pressurizer
 const loopMass = (coolant: number) => LOOP_VOLUME * atTemperature(coolant).waterDensity
 
+const flowsOf = (out: TurbineOut): TurbineStreams => ({
+  highPressureHeater: out.highPressureHeater.flow,
+  deaerator: out.deaerator.flow,
+  separatorDrain: out.separatorDrain.flow,
+  lowPressureHeater: out.lowPressureHeater.flow,
+  lowPressureDrain: out.lowPressureDrain.flow,
+  exhaust: out.exhaust.flow,
+})
+
 // Pumps are numbered from 0
 function isPump(pump: number): boolean {
   return Number.isInteger(pump) && pump >= 0 && pump < PUMP_COUNT
@@ -260,9 +253,63 @@ const coreAtRest = (start: PlantState) => {
 
 // kg/s the path that runs gives at rest: the small pump all that is wanted, else the valve where a feed pump runs
 const feedAtRest = (start: PlantState, wanted: number) => {
+  if (start.turbineLoad > 0) return { bySmallPump: 0, byValve: wanted }
   if (start.startUpFeedSwitch === "on") return { bySmallPump: wanted, byValve: 0 }
   const byValve = start.feedPumps.includes(true) ? Math.min(wanted, FULL_LOAD_STEAM) : 0
   return { bySmallPump: 0, byValve }
+}
+
+// The secondary side with the turbine on load at the start, or null with the turbine at rest
+const onLoadAtStart = (start: PlantState): OnLoad | null =>
+  start.turbineLoad > 0
+    ? secondaryOnLoad(start.turbineLoad, start.coolantAverage, start.vacuumSwitches)
+    : null
+
+// °C at which the steam generator boils at rest: on load where the turbine takes the heat, else no warmer than the
+// bypass holds it
+const boilingAtStart = (start: PlantState, loaded: OnLoad | null) =>
+  loaded
+    ? atPressure(loaded.pressure).temperature
+    : Math.min(start.coolantAverage, atPressure(BYPASS_SETPOINT).temperature)
+
+// What the turbine gives and is asked for at the start; nothing at rest
+const turbineSideAtStart = (loaded: OnLoad | null) =>
+  loaded
+    ? {
+        bleed: loaded.bleed,
+        streams: flowsOf(loaded.out),
+        reheaterFlow: loaded.out.reheater.flow,
+        lowPressureInlet: loaded.out.lowPressureInlet,
+        exhaustMoisture: loaded.out.exhaustMoisture,
+        highPressureWanted: loaded.highPressureWanted,
+      }
+    : {
+        bleed: NO_BLEED,
+        streams: NO_STREAMS,
+        reheaterFlow: 0,
+        lowPressureInlet: null,
+        exhaustMoisture: null,
+        highPressureWanted: 0,
+      }
+
+// The deaerator and the two heaters at the start. At rest a heated deaerator is at the temperature that the heating from
+// outside holds, and an unheated one as warm as the condensate that comes into it
+function deaeratorAndHeaters(start: PlantState, loaded: OnLoad | null, condenser: number, hotwell: number) {
+  const heating = start.deaeratorHeating
+  if (loaded) {
+    const flows = { flow: loaded.inflow, turbine: loaded.turbineFlow }
+    return {
+      deaerator: createDeaerator(loaded.deaerator, { heating, ...flows }),
+      highPressureHeater: createHeater(loaded.feedTemperature),
+      lowPressureHeater: createHeater(loaded.lowPressureTemperature),
+    }
+  }
+  const temperature = heating ? OUTSIDE_TEMPERATURE : condenser
+  return {
+    deaerator: createDeaerator(temperature, { heating }),
+    highPressureHeater: createHeater(temperature),
+    lowPressureHeater: createHeater(hotwell),
+  }
 }
 
 // Takes where the plant starts, where to log, and the kg/s through the turbine and whether it is tripped, as they are by now
@@ -279,23 +326,26 @@ export function createPrimaryLoop(
   // At rest the steam generator is as warm as the coolant, or held at the bypass setpoint with the heat arriving
   const fromCore = coreAtRest(start)
   const held = atPressure(BYPASS_SETPOINT)
-  const boiling = Math.min(start.coolantAverage, held.temperature)
+  const loaded = onLoadAtStart(start)
+  const boiling = boilingAtStart(start, loaded)
   const atStart = steamGeneratorConductance(flowTarget(running())) * (start.coolantAverage - boiling)
   // A heated deaerator starts at the temperature that the heating from outside holds
   const heatedTo = start.deaeratorHeating ? OUTSIDE_TEMPERATURE : null
   // kJ/kg of the water of the start-up feed pump
   const startUpEnthalpy = WATER_HEAT * TANK_TEMPERATURE
   // Where the setpoint is reached, the bypass stands open enough to take what arrives, as far as it can
-  const wanted = smallPumpFeeds
-    ? (atStart * 1000) / (held.steamEnthalpy - startUpEnthalpy)
-    : steamFlowFor(atStart, held.steamEnthalpy, heatedTo ?? SEA_TEMPERATURE)
-  const needed = wanted / BYPASS_RATED_FLOW
-  const bypass = createBypass(boiling < start.coolantAverage ? needed : 0, record)
+  const onBypass = () =>
+    smallPumpFeeds
+      ? (atStart * 1000) / (held.steamEnthalpy - startUpEnthalpy)
+      : steamFlowFor(atStart, held.steamEnthalpy, heatedTo ?? SEA_TEMPERATURE)
+  const wanted = loaded ? loaded.steam : onBypass()
+  const needed = !loaded && boiling < start.coolantAverage ? wanted / BYPASS_RATED_FLOW : 0
+  const bypass = createBypass(needed, record, loaded ? "temperature" : "pressure")
   bypass.sense(start.coolantAverage)
   const isolationValves = createIsolationValves(start.isolationValves, record)
   // kg/s through the bypass: the isolation valves before it pass their part
   const bypassSteam = (pressure: number) => isolationValves.opening() * bypassFlow(bypass.opening(), pressure)
-  const leaving = bypassSteam(atTemperature(boiling).pressure)
+  const leaving = loaded ? loaded.steam : bypassSteam(atTemperature(boiling).pressure)
   const steamGenerator = createSteamGenerator(boiling, leaving, smallPumpFeeds)
   // The bypass valve takes no heat out of the steam; what comes from the turbine is mixed with it
   const toCondenser = (pressure: number, fromTurbine: readonly Stream[] = []) => {
@@ -309,7 +359,8 @@ export function createPrimaryLoop(
     )
     return { flow, enthalpy: power / flow }
   }
-  const condenser = createCondenser(start.coolingWaterPumps, toCondenser(atTemperature(boiling).pressure), {
+  const arriving = loaded ? loaded.condensate : toCondenser(atTemperature(boiling).pressure)
+  const condenser = createCondenser(start.coolingWaterPumps, arriving, {
     switches: start.vacuumSwitches,
     record,
   })
@@ -319,9 +370,12 @@ export function createPrimaryLoop(
   const hotwell = createHotwell(condenser.temperature())
   const condensatePumps = createCondensatePumps(start.condensatePumps)
   // Unheated it starts as warm as the condensate that comes into it
-  const deaerator = createDeaerator(heatedTo ?? condenser.temperature(), {
-    heating: start.deaeratorHeating,
-  })
+  const { deaerator, highPressureHeater, lowPressureHeater } = deaeratorAndHeaters(
+    start,
+    loaded,
+    condenser.temperature(),
+    hotwell.temperature(),
+  )
   const feedPumps = createFeedPumps(start.feedPumps)
   // At rest the path that runs gives the steam that the heat arriving makes, off the steps of its knob, so that the flows
   // are in balance. That is what leaves, but at full load, where the bypass alone cannot take it: there the valve gives the
@@ -332,8 +386,6 @@ export function createPrimaryLoop(
   let startUpFeedFlow = bySmallPump
   const { steamGeneratorLevel, programmedLevel } = steamGenerator.readout()
   const levelControl = createLevelControl(steamGeneratorLevel, programmedLevel)
-  const highPressureHeater = createHeater(deaerator.temperature())
-  const lowPressureHeater = createHeater(hotwell.temperature())
   const steamValves = createSteamValves(record)
   const feedTrips = createFeedTrips()
   let loop: LoopState = loopAtRest(
@@ -356,17 +408,16 @@ export function createPrimaryLoop(
   let feedTemperature = highPressureHeater.outlet(deaerator.temperature())
   let lowPressureTemperature = lowPressureHeater.outlet(hotwell.temperature())
   // Where steam leaves the turbine, as the heaters and the deaerator asked at the last step
-  let bleed: Bleed = NO_BLEED
-  let streams = NO_STREAMS
-  const reheater = createReheater()
-  let reheaterFlow = 0
-  let lowPressureInlet: number | null = null
-  let exhaustMoisture: number | null = null
-  // MW the high pressure heater asked for at the last step
-  let highPressureWanted = 0
-  // At rest the heating from outside warms what comes in
+  const atRest = turbineSideAtStart(loaded)
+  let bleed: Bleed = atRest.bleed
+  let streams = atRest.streams
+  const reheater = createReheater(loaded !== null)
+  let { reheaterFlow, lowPressureInlet, exhaustMoisture, highPressureWanted } = atRest
+  // At rest the heating from outside warms what comes in, unless the turbine does it
   let heating =
-    heatedTo === null ? 0 : warming(steamGenerator.readout().feedPumpFlow, condenser.temperature(), heatedTo)
+    heatedTo === null || loaded
+      ? 0
+      : warming(steamGenerator.readout().feedPumpFlow, condenser.temperature(), heatedTo)
   let heat = NO_HEAT
   let pressureControl = start.pressureControl
   const pressurizer = createPressurizer(start.pressure, start.coolantAverage)
@@ -424,38 +475,6 @@ export function createPrimaryLoop(
     if (automatic) switchStartUpFeedMode("automatic")
   }
 
-  // What leaves the turbine at this flow and inlet, in kg/s, and the kJ/kg of each drain
-  const turbineAt = (flow: number, pressure: number, condenserPressure: number, share: number) => {
-    const expansion: Expansion | null =
-      flow > 0 ? expandTurbine(saturatedSteam(pressure), flow, condenserPressure / 1000, bleed, share) : null
-    const stream = (name: keyof Expansion["streams"]): Stream => {
-      const of = expansion?.streams[name]
-      return of ? { flow: of.flow * flow, enthalpy: of.enthalpy } : { flow: 0, enthalpy: 0 }
-    }
-    // A drain leaves a little warmer than the water that cools it, and no warmer than the steam it comes from
-    const cooled = (full: number, inlet: number) =>
-      WATER_HEAT * Math.min(inlet + DRAIN_APPROACH, saturationAt(extractionPressure(full, flow)))
-    return {
-      highPressureHeater: stream("highPressureHeater"),
-      ...reheatOf(expansion, flow),
-      deaerator: stream("deaerator"),
-      separatorDrain: stream("separatorDrain"),
-      lowPressureHeater: stream("lowPressureHeater"),
-      lowPressureDrain: stream("lowPressureDrain"),
-      exhaust: stream("exhaust"),
-      highPressureDrain: cooled(HIGH_PRESSURE_EXTRACTION, deaerator.temperature()),
-      lowPressureCooled: cooled(LOW_PRESSURE_EXTRACTION, hotwell.temperature()),
-    }
-  }
-
-  // °C a heater with this extraction at full load would bring water at this °C to
-  const heaterTarget = (full: number, flow: number, inlet: number) =>
-    flow > 0 ? Math.max(saturationAt(extractionPressure(full, flow)), inlet) : inlet
-
-  // The part of the turbine flow that carries these MW to a heater, in steam that gives this many kJ/kg
-  const bled = (flow: number, power: number, gives: number) =>
-    flow > 0 && gives > 0 ? Math.min((power * 1000) / gives / flow, MOST_BLEED) : 0
-
   const demandPercent = () => {
     const demand = bypass.demand()
     return demand === null ? null : demand * 100
@@ -495,6 +514,14 @@ export function createPrimaryLoop(
   }
 
   return {
+    // The steam at the turbine valve as it is now, for a turbine that starts on load
+    turbineInlet: (): TurbineInlet => ({
+      pressure: steamGenerator.pressure(),
+      condenserPressure: condenser.pressure(),
+      isolation: isolationValves.opening(),
+      bleed,
+      reheaterShare: loaded ? 1 : 0,
+    }),
     // Takes the MW the core produces, whether the turbine glands are sealed against air, and what the turbine draws of
     // the steam at its valve
     step: (
@@ -533,7 +560,10 @@ export function createPrimaryLoop(
         bleed,
         reheaterShare: share,
       })
-      const out = turbineAt(drawn.flow, inSteam, behind, share)
+      const out = turbineAt(
+        { flow: drawn.flow, pressure: inSteam, condenserPressure: behind, share, bleed },
+        { deaerator: deaerator.temperature(), hotwell: hotwell.temperature() },
+      )
       reheaterFlow = out.reheater.flow
       lowPressureInlet = out.lowPressureInlet
       exhaustMoisture = out.exhaustMoisture
@@ -549,16 +579,9 @@ export function createPrimaryLoop(
       const released = steamValves.step(inSteam)
       // The reheater's drain condenses on in the high pressure heater. What the heater does not ask for of its heat
       // leaves with the drain, which is then warmer
-      const fromReheater = (out.reheater.flow * (out.reheater.enthalpy - out.highPressureDrain)) / 1000
+      const fromReheater = fromReheaterDrain(out)
       const passedOn = Math.max(fromReheater - highPressureWanted, 0)
-      const highPressureDrained = out.highPressureHeater.flow + out.reheater.flow
-      const besideSteam = {
-        flow: highPressureDrained + out.separatorDrain.flow,
-        power:
-          highPressureDrained * out.highPressureDrain +
-          passedOn * 1000 +
-          out.separatorDrain.flow * out.separatorDrain.enthalpy,
-      }
+      const besideSteam = heaterDrains(out, passedOn)
       const drains = {
         flow: besideSteam.flow + out.deaerator.flow,
         power: besideSteam.power + out.deaerator.flow * out.deaerator.enthalpy,
@@ -644,11 +667,7 @@ export function createPrimaryLoop(
         (steamed.feedPumps * (enthalpy - WATER_HEAT * deaerator.temperature())) / 1000 - toFeedwater
       heating = warmed
       // What the heaters and the deaerator ask of the turbine at the next step
-      const wanted =
-        (steamed.feedPumps *
-          (tabledFeedwaterEnthalpy(highPressureTarget) - tabledFeedwaterEnthalpy(deaerator.temperature()))) /
-        1000
-      highPressureWanted = Math.max(wanted, 0)
+      highPressureWanted = highPressureDuty(steamed.feedPumps, deaerator.temperature(), highPressureTarget)
       const toExhaust = deaerator.steamDemand(
         drawn.flow,
         out.deaerator.enthalpy,
@@ -662,14 +681,7 @@ export function createPrimaryLoop(
         deaerator: drawn.flow > 0 ? Math.min(toExhaust / drawn.flow, MOST_BLEED) : 0,
         lowPressure: bled(drawn.flow, warming(inflow, cold, lowPressureTarget), lowPressureGives),
       }
-      streams = {
-        highPressureHeater: out.highPressureHeater.flow,
-        deaerator: out.deaerator.flow,
-        separatorDrain: out.separatorDrain.flow,
-        lowPressureHeater: out.lowPressureHeater.flow,
-        lowPressureDrain: out.lowPressureDrain.flow,
-        exhaust: out.exhaust.flow,
-      }
+      streams = flowsOf(out)
       const toSeaHeat = condenser.condensingHeat()
       secondary = {
         primary: secondary.primary + heat.steamGenerator * dt,

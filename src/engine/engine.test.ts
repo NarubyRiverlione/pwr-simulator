@@ -102,20 +102,56 @@ describe("power presets", () => {
   it.each([
     ["power-1", 1],
     ["power-10", 10],
-  ] as const)("%s opens critical and steady at %i %", opensSteady)
+    ["power-100", 100],
+  ] as const)("%s opens critical and steady at %i %%", opensSteady)
 
-  // Parked: the bypass takes only 40 %, and full power waits for the turbine of epic 3 (ADR 0012)
-  it.skip.each([["power-100", 100]] as const)(
-    "%s opens critical and steady at %i %% (parked until epic 3, ADR 0012)",
-    opensSteady,
-  )
-
-  it("power-100 starts critical at 100 %, with the bypass fully open at its setpoint", () => {
+  it("power-100 starts on the turbine at full load, with the reheater on and the bypass shut", () => {
     const snapshot = createEngine("power-100").snapshot()
-    expect(Math.abs(snapshot.reactivity)).toBeLessThan(0.5)
-    expect(snapshot.power).toBe(100)
-    expect(snapshot.steamPressure).toBeCloseTo(76.3, 6)
-    expect(snapshot.bypassOpening).toBe(100)
+    expect(snapshot).toMatchObject({
+      turbineTripped: false,
+      breakerClosed: true,
+      loadSetpoint: 100,
+      rotorSpeed: 3000,
+      synchroscopePhase: 0,
+      reheaterSteam: true,
+      bypassMode: "automatic",
+      bypassSignal: "temperature",
+      bypassOpening: 0,
+      condensatePumps: [true, true, false],
+      feedPumps: [true, true],
+      startUpFeedSwitch: "standby",
+    })
+    expect(snapshot.turbineLoad).toBeCloseTo(100, 9)
+    expect(snapshot.coolantAverage).toBeCloseTo(snapshot.referenceTemperature, 9)
+    expect(snapshot.steamPressure).toBeCloseTo(70.35, 1)
+    expect(snapshot.electricalOutput).toBeCloseTo(1216, -1)
+    expect(snapshot.deltaT).toBeCloseTo(33.8, 1)
+  })
+
+  it("power-100 moves nothing in its first minute, and warns only of the cold shutdown margin", () => {
+    const engine = createEngine("power-100")
+    const start = engine.snapshot()
+    for (let i = 0; i < 600; i++) engine.step()
+    const later = engine.snapshot()
+    const values = [
+      "steamPressure",
+      "turbineLoad",
+      "turbineValveOpening",
+      "electricalOutput",
+      "reheaterFlow",
+      "feedwaterTemperature",
+      "condenserPressure",
+      "steamGeneratorLevel",
+      "deaeratorLevel",
+      "hotwellLevel",
+      "lubeOilPressure",
+      "jackingOilPressure",
+      "synchroscopePhase",
+      "rotorSpeed",
+    ] as const
+    for (const value of values) expect(later[value], value).toBeCloseTo(start[value], 3)
+    expect(later.alarms.map(({ id }) => id)).toEqual(["cold-margin-low"])
+    expect(later.log.filter(({ kind }) => kind === "action")).toEqual([])
   })
 
   function opensSteady(preset: "power-1" | "power-10" | "power-100", power: number) {

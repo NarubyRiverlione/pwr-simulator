@@ -96,8 +96,8 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 
 ## Consequences
 
-- **Presets:** 100 % power is hidden during epic 2. It may return in epic 3 for testing; some presets are test aids and go away in the final version. The 1 % and 10 % presets fit within the bypass, but need a new balanced state.
-- **Scenarios:** `hold-power-100` is parked. `raise-power`, `scram-restart` and `start-up` get a target of about 30 % until epic 3. The full power targets of the spec are untested in the meantime. Other recorded runs may change with the new steam generator; each is recorded anew only with the owner's approval.
+- **Presets:** 100 % power is hidden during epic 2. It returned in M3.4 ([#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202)), on the turbine at full load; some presets are test aids and go away in the final version. The 1 % and 10 % presets fit within the bypass, but need a new balanced state.
+- **Scenarios:** `hold-power-100` was parked until M3.4 and runs again since [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202). `raise-power`, `scram-restart` and `start-up` get a target of about 30 % until epic 3. The full power targets of the spec are untested in the meantime. Other recorded runs may change with the new steam generator; each is recorded anew only with the owner's approval.
 - **Electrical output:** without a turbine there is none, so the estimate of #53 leaves the overview in M2.1.
 - **Releases:** not tied to a milestone or epic; the owner merges to `main` when it suits. The live site may be without full power for a while.
 - **ADRs:** M2.1 replaces the steam generator parts of ADR 0003 and ADR 0006 with ADR 0013. M2.4 rewrites ADR 0007, which leaves the level scrams out because the levels are automatic. ADR 0002 stays as the record of the MVP.

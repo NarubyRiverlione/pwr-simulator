@@ -35,6 +35,51 @@ const log = (engine: Engine) =>
 
 const lit = (engine: Engine) => engine.snapshot().alarms.map(({ id }) => id)
 
+// Calm readings at this reactor power, in percent
+const atPower = (power: number): Readings => ({
+  countRate: 100,
+  period: null,
+  power,
+  coolantAverage: 300,
+  pressure: 155,
+  flow: 100,
+  deltaT: 20,
+  marginToBoiling: 50,
+  pressurizerValveOpen: false,
+  steamReliefValveOpen: false,
+  steamSafetyValveOpen: false,
+  steamGeneratorLevel: 40,
+  deaeratorLevel: 50,
+  steamFlow: 400,
+  mainFeedwaterFlow: 400,
+  feedPumpsTripped: null,
+  hotwellLevel: 50,
+  tankContent: 1700,
+  steamGeneratorHeat: 20,
+  turbineHeat: 0,
+  bypassLimit: 40,
+  bypassMode: "automatic",
+  bypassSignal: "pressure",
+  bypassOpening: 50,
+  bypassMaxOpening: 100,
+  steamPressure: 76.3,
+  bypassSetpoint: 76.3,
+  coldShutdownMargin: 5000,
+  rodsIn: false,
+  residualHeatRemoval: false,
+  allPumpsRunning: true,
+  condenserPressure: 20,
+  bypassWarmEnough: true,
+  lubeOilPressure: 1.1,
+  rotorSpeed: 0,
+  turningGearTripped: false,
+  glandSealLost: false,
+  exhaustMoisture: null,
+  turbineTrip: null,
+  breakerClosed: false,
+  referenceTemperature: 291.7,
+})
+
 describe("a turbine trip above 50 % reactor power", () => {
   it("scrams at once on a trip by hand, also while paused, with only the scram alarm", () => {
     const engine = ready()
@@ -84,10 +129,14 @@ describe("a turbine trip above 50 % reactor power", () => {
   })
 
   it("does not scram on a turbine that stands tripped", () => {
-    const engine = createEngine("power-100")
-    send(engine, trip)
-    run(engine, 30)
-    expect(engine.snapshot()).toMatchObject({ scram: null, turbineTripped: true })
+    // No preset has more than half power with the turbine tripped, so the protections alone are asked
+    const protection = createProtection(
+      ["source-range", "intermediate-range", "power-range-low"],
+      () => undefined,
+    )
+    const standing = { ...atPower(100), turbineTrip: "isolation valves shut" as const }
+    protection.update(standing, false)
+    expect(protection.snapshot(standing).scram).toBeNull()
   })
 })
 
@@ -100,16 +149,7 @@ describe("the limit of the scram on a turbine trip", () => {
       ["source-range", "intermediate-range", "power-range-low"],
       () => undefined,
     )
-    const readings = {
-      power,
-      period: null,
-      countRate: 0,
-      pressure: 155,
-      flow: 100,
-      deltaT: 0,
-      marginToBoiling: 30,
-      steamGeneratorLevel: 50,
-    } as Readings
+    const readings = atPower(power)
     protection.turbineTripped(readings)
     expect(protection.snapshot(readings).scram).toBe(cause)
   })

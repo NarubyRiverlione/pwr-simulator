@@ -11,6 +11,7 @@ import type { CoreSnapshot } from "./core/core.ts"
 import { coldShutdownMargin } from "./core/reactivity.ts"
 import type { Conditions } from "./core/reactivity.ts"
 import type { FeedwaterValveMode } from "./feedwaterValve.ts"
+import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
 import { createGenerator } from "./generator.ts"
 import type { GeneratorReadout, LoadRate } from "./generator.ts"
 import { COOLANT_PROGRAMME, referenceTemperature } from "./reference.ts"
@@ -29,7 +30,7 @@ import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
 import { turbineTripCause } from "./protection/turbineTrips.ts"
 import type { StartUpFeedMode, StartUpFeedSwitch } from "./startUpFeedPump.ts"
-import { createRotor } from "./rotor.ts"
+import { createRotor, RATED_SPEED } from "./rotor.ts"
 import type { RotorEnergy } from "./rotor.ts"
 import { createSpeedControl } from "./speedControl.ts"
 import type { SpeedControlReadout, TurbineSetting } from "./speedControl.ts"
@@ -214,11 +215,14 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     log = [...log, { time: plantTime(), kind, text }]
   }
 
-  const createOil = () => createTurbineOil(plant, (text) => record("action", text))
+  // With the turbine on load the grid holds the rotor at its rated speed; else it is on the turning gear or at rest
+  const onLoad = () => plant.turbineLoad > 0
+  const startSpeed = () => (onLoad() ? RATED_SPEED : plant.turningGear ? GEAR_SPEED : 0)
+  const createOil = () => createTurbineOil(plant, (text) => record("action", text), startSpeed())
   let oil = createOil()
   const createGlands = () => createGlandSteam(plant, (text) => record("action", text))
   let glands = createGlands()
-  const createShaft = () => createRotor(plant.turningGear ? GEAR_SPEED : 0)
+  const createShaft = () => createRotor(startSpeed(), onLoad())
   let rotor = createShaft()
   const standingTurbineTrip = () =>
     turbineTripCause({
@@ -244,9 +248,15 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       },
       plant.speedOffset,
     )
-  let control = createControl()
+  const startTurbine = () => {
+    const next = createControl()
+    const flow = (plant.turbineLoad / 100) * FULL_LOAD_TURBINE_STEAM
+    if (onLoad()) next.startOnLoad(flow, primary.turbineInlet())
+    return next
+  }
+  let control = startTurbine()
   const createBreaker = (): ReturnType<typeof createGenerator> =>
-    createGenerator(control, rotor, (text) => record("action", text))
+    createGenerator(control, rotor, (text) => record("action", text), plant.turbineLoad)
   let generator = createBreaker()
   const createGear = () =>
     createTurningGear(
@@ -302,7 +312,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     oil = createOil()
     glands = createGlands()
     rotor = createShaft()
-    control = createControl()
+    control = startTurbine()
     generator = createBreaker()
     gear = createGear()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)

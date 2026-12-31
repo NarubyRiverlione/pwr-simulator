@@ -408,7 +408,7 @@ The preset with a cold, subcritical reactor and the pumps off.
 The preset at working temperature and pressure with all rods in.
 
 **Power preset**:
-A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The board does not offer 100 % until the turbine is built.
+A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The 1 % and 10 % presets run on the bypass; the 100 % preset runs on the turbine at full load, with the bypass shut.
 
 **Xenon**:
 Xenon-135, which fission leaves behind, mostly through iodine, and which takes reactivity. Neutrons burn it away and it decays. Measured in pcm of the reactivity it holds down.

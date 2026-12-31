@@ -66,8 +66,16 @@ const OFF_THE_GRID = {
 } as const
 
 describe("the breaker", () => {
-  it.each(Object.keys(PRESETS) as PresetId[])("is open in the preset %s, with 5 % at 1 %%/min", (preset) => {
-    expect(createEngine(preset).snapshot()).toMatchObject(OFF_THE_GRID)
+  it.each((Object.keys(PRESETS) as PresetId[]).filter((id) => id !== "power-100"))(
+    "is open in the preset %s, with 5 % at 1 %%/min",
+    (preset) => {
+      expect(createEngine(preset).snapshot()).toMatchObject(OFF_THE_GRID)
+    },
+  )
+
+  it("is closed in the preset power-100, with 100 % at 1 %/min", () => {
+    const closed = { breakerClosed: true, loadSetpoint: 100, loadRate: 1, slip: 0 }
+    expect(createEngine("power-100").snapshot()).toMatchObject(closed)
   })
 
   it("is refused with the turbine tripped, and off 3001 to 3003 rpm", () => {
@@ -281,14 +289,14 @@ describe("the turbine load", () => {
     expect(now.turbineValveOpening).toBeGreaterThan(before.turbineValveOpening)
   })
 
-  it("takes setpoints from 5 to 60 % in whole steps, and the rates 1, 3 and 5", () => {
+  it("takes setpoints from 5 to 100 % in whole steps, and the rates 1, 3 and 5", () => {
     const engine = createEngine("power-10")
-    for (const percent of [4, 61, Number.NaN])
-      expect(engine.send(setpoint(percent))).toEqual(refused("Load setpoint refused: not from 5 to 60 %"))
+    for (const percent of [4, 101, Number.NaN])
+      expect(engine.send(setpoint(percent))).toEqual(refused("Load setpoint refused: not from 5 to 100 %"))
     expect(engine.send(rate(2 as 1))).toEqual(refused("No load rate 2 %/min"))
-    send(engine, setpoint(59.6), rate(3), rate(3))
-    expect(engine.snapshot()).toMatchObject({ loadSetpoint: 60, loadRate: 3 })
-    expect(texts(engine)).toContain("Turbine load setpoint 60 %")
+    send(engine, setpoint(99.6), rate(3), rate(3))
+    expect(engine.snapshot()).toMatchObject({ loadSetpoint: 100, loadRate: 3 })
+    expect(texts(engine)).toContain("Turbine load setpoint 100 %")
     expect(texts(engine).filter((text) => text === "Turbine load rate 3 %/min")).toHaveLength(1)
   })
 

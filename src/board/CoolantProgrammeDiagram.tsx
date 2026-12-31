@@ -65,7 +65,14 @@ export function CoolantProgrammeDiagram({ snapshot }: { snapshot: Snapshot }) {
         stroke="#7fb2e5"
         strokeDasharray="2 4"
       />
-      <text x={x(loadSetpoint) + 5} y={TOP + 14} fontSize="12" fill="#7fb2e5">
+      {/* On the left of its line near the right edge, where the text would run off the diagram */}
+      <text
+        x={x(loadSetpoint) + (loadSetpoint > 80 ? -5 : 5)}
+        y={TOP + 14}
+        textAnchor={loadSetpoint > 80 ? "end" : "start"}
+        fontSize="12"
+        fill="#7fb2e5"
+      >
         setpoint {loadSetpoint} %
       </text>
       <g fontSize="12">

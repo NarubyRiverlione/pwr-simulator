@@ -15,7 +15,7 @@ Every scram with its limit, the withdrawal blocks and the scram reset. ADR 0007 
 | Pressurizer pressure high     | above 165.5 bar          | always           | no                                       |
 | Coolant flow low              | below 90 %               | above 10 % power | no                                       |
 | Margin to boiling low         | below 8 K                | always           | no                                       |
-| Overpower delta T             | above 35.6 K             | always           | no                                       |
+| Overpower delta T             | above 36.8 K             | always           | no                                       |
 | Steam generator level low     | below 11.5 %             | always           | no                                       |
 | Feedwater below steam flow    | steam more than 756 kg/s above feedwater, level below 25.5 % | always | no |
 | Turbine trip                  | above 50 % power         | at a trip        | no                                       |
@@ -55,7 +55,7 @@ Only with all rods in and no active scram past its limit.
 
 ## In the simulator
 
-- 35.6 K is 109 % of delta T at full power.
+- 36.8 K is 109 % of delta T at full power.
 - The intermediate range reads detector current in amps: 100 % power is 1e-3 A, linear (A), and below 1e-10 A it reads 0 A. Its gauge is logarithmic. Reactor power, and the other limits on it, are in % of full power.
 
 The figures come from the engine; a test compares the card with it.

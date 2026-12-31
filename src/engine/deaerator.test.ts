@@ -99,14 +99,17 @@ describe("deaerator in the engine", () => {
       const engine = createEngine(preset)
       expect(engine.snapshot().deaeratorLevel).toBe(50)
       const snapshot = run(engine, 1)
-      const { deaeratorFlow, feedPumpFlow, deaeratorLevel } = snapshot
-      expect(deaeratorFlow).toBeCloseTo(feedPumpFlow, 6)
+      const { deaeratorFlow, feedPumpFlow, deaeratorLevel, turbineStreams, reheaterFlow } = snapshot
+      // With the turbine on load its drains and the steam of the tank come in beside the condensate
+      const { highPressureHeater, deaerator, separatorDrain } = turbineStreams
+      const drains = highPressureHeater + deaerator + separatorDrain + reheaterFlow
+      expect(deaeratorFlow + drains).toBeCloseTo(feedPumpFlow, 6)
       expect(deaeratorLevel).toBeCloseTo(50, 6)
       expect(warnings(snapshot)).toEqual([])
     },
   )
 
-  // At full load the hotwell runs low after five minutes, as the bypass cannot take all the steam
+  // Five minutes at full load, ten on the bypass
   it.each([
     ["power-1", 600],
     ["power-10", 600],
@@ -274,21 +277,25 @@ describe("deaerator heating in the engine", () => {
     ["critical", true, 105],
     ["power-1", true, 105],
     ["power-10", true, 105],
-    ["power-100", true, 105],
+    // At full load the turbine steam takes over, at the temperature of its 7 bar
+    ["power-100", true, 165],
   ] as const)("starts %s with the heating %s", (preset, on, temperature) => {
     const snapshot = createEngine(preset).snapshot()
     expect(snapshot.deaeratorHeating).toBe(on)
     expect(snapshot.deaeratorTemperature).toBeCloseTo(temperature ?? snapshot.condenserTemperature, 0)
   })
 
-  it.each(["hot-standby", "critical", "power-1", "power-10"] as const)("starts %s at rest", (preset) => {
-    const engine = createEngine(preset)
-    const start = engine.snapshot()
-    const later = run(engine, 60)
-    expect(later.deaeratorTemperature).toBeCloseTo(start.deaeratorTemperature, 3)
-    expect(later.feedwaterTemperature).toBeCloseTo(start.feedwaterTemperature, 1)
-    expect(later.feedwaterHeating).toBeCloseTo(start.feedwaterHeating, 1)
-  })
+  it.each(["hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
+    "starts %s at rest",
+    (preset) => {
+      const engine = createEngine(preset)
+      const start = engine.snapshot()
+      const later = run(engine, 60)
+      expect(later.deaeratorTemperature).toBeCloseTo(start.deaeratorTemperature, 3)
+      expect(later.feedwaterTemperature).toBeCloseTo(start.feedwaterTemperature, 1)
+      expect(later.feedwaterHeating).toBeCloseTo(start.feedwaterHeating, 1)
+    },
+  )
 
   it.each(["power-1", "power-10"] as const)(
     "feeds at %s on the bypass with water of the deaerator",

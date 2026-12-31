@@ -27,6 +27,8 @@ const calm: Readings = {
   steamGeneratorHeat: 20,
   turbineHeat: 0,
   bypassLimit: 40,
+  bypassMode: "automatic",
+  bypassSignal: "pressure",
   bypassOpening: 50,
   bypassMaxOpening: 100,
   steamPressure: 76.3,
@@ -139,5 +141,16 @@ describe("bypass at its limit", () => {
     expect(step({ steamPressure: 76.3 }, id)).toBe("cleared")
     expect(step(above, id)).toBe("new")
     expect(step(SHUT, id)).toBe("cleared")
+  })
+
+  // On the temperature the pressure setpoint says nothing: fully open is all it has
+  it.each([
+    ["automatic", "temperature", "new"],
+    ["manual", "temperature", "off"],
+    ["automatic", "pressure", "off"],
+  ] as const)("fully open below the setpoint, in %s on %s, is %s", (bypassMode, bypassSignal, state) => {
+    const step = watch()
+    const open = { bypassOpening: 100, bypassMaxOpening: 100, steamPressure: 70, bypassSetpoint: 76.3 }
+    expect(step({ ...open, bypassLimit: 40, bypassMode, bypassSignal }, id)).toBe(state)
   })
 })

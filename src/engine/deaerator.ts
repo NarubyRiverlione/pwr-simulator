@@ -76,19 +76,26 @@ export type DeaeratorReadout = {
 
 const CAPACITY = DEAERATOR_VOLUME * CONDENSATE_DENSITY
 
-type Start = { readonly mass?: number; readonly heating?: boolean }
+// kg/s through the valve and through the turbine, for a tank that starts with the turbine on load
+type Start = {
+  readonly mass?: number
+  readonly heating?: boolean
+  readonly flow?: number
+  readonly turbine?: number
+}
 
-// Takes the °C of the water at the start, its kg where that is not the normal level, and whether the heating is on
+// Takes the °C of the water at the start, its kg where that is not the normal level, whether the heating is on, and the
+// flows of a turbine on load
 export function createDeaerator(temperature: number, start: Start = {}) {
   let mass = start.mass ?? (NORMAL_LEVEL / 100) * CAPACITY
   let heating = start.heating ?? false
   let water = temperature
-  let flow = 0
+  let flow = start.flow ?? 0
   let position: ValveSwitch = "auto"
 
   const level = () => (mass / CAPACITY) * 100
   // kg/s of turbine steam at the last step
-  let turbine = 0
+  let turbine = start.turbine ?? 0
   // Part open, 0 to 1, while this many kg/s are drawn that the drains do not bring
   const opening = (drawn: number) => {
     if (position !== "auto") return position === "open" ? 1 : 0

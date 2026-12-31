@@ -181,6 +181,11 @@ export function createSpeedControl(
   }
 
   return {
+    // Starts reset, passing the kg/s of a turbine on load
+    startOnLoad: (flow: number, inlet: TurbineInlet): void => {
+      tripped = false
+      admit(flow, inlet)
+    },
     trip: (): null => {
       if (tripBy("by hand")) {
         record("Turbine tripped by hand")
