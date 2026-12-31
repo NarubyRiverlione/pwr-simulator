@@ -42,8 +42,19 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
+- **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
 
 ## To check per ticket
+
+### #191 Random speed offset of the turbine
+
+- The page "Generator" with the turbine at 3000 rpm: at 1× the light of the synchroscope creeps round, and the slip reads 0.2 to 0.4 rpm, fast or slow. ARM after one and after two presses of RAISE.
+
+Good to know:
+
+- After one RAISE with an offset of -0.4 rpm the longest wait for ARM is about 101 s, where the documents say up to 100 s: the speed control stands about 0.008 rpm under its target, as before.
+- "Restart this preset" keeps the offset, every other start draws a new one. Scenarios have none, so no golden run changed.
+- CRAP above 6: `speedCommand` 8 and `generatorCommand` 7 in `src/engine/engine.ts`, neither changed by this ticket.
 
 ### #159 Smaller screens and iPad layout
 
