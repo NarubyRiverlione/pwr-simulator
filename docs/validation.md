@@ -40,8 +40,24 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
 - **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
+- **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
+- **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 
 ## To check per ticket
+
+### #159 Smaller screens and iPad layout
+
+- On a real iPad in Safari, held both ways. So far it was only seen in Chromium with emulated touch, at 1180 × 745 and 820 × 1105.
+- The reactor page at 1280 px: the marker "Shutdown banks: all out" beside the control banks, and the 1/M plot with its buttons below the readouts.
+
+Good to know:
+
+- Opened by hand with all rods out, the shutdown banks stay open until they are folded by hand. A rod that goes in ends that, so they fold again once all are out.
+- The 1/M chart went from 301 to 453 px wide at 1280 px, and from 216 to 368 px on the iPad in landscape. The reactor page there went from 1154 to 948 px high with the banks folded; at 1280 px its height is the same.
+- On touch, "?" and "Show plot" / "Show core" look 28 px high but take a touch over about 48 px. The litre positions of the boron switch are unchanged, and small.
+- The upright layout applies to every window from 700 to 1099 px wide, with a mouse too.
+- Corrected with it, as they broke at the iPad sizes: the place of `ρ` and `T` in the header, the plates of the turbine page and the reference cards.
+- In landscape the card with the scram limits ends below the window, so the page has to scroll for it.
 
 ### #193 Reactivity and period in the header
 
