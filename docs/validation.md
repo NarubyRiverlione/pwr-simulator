@@ -28,6 +28,8 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
 - **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
+- **Q202.1** At 1280 × 720 the page "Primary loop" scrolls 25 px and "Secondary loop" 51 px, with the 10 % preset too. Good enough, or a ticket? Proposal: good enough, the layout tests pass.
+- **Q202.2** The needles of the coolant flow at 100 %, of an infinite reactor period and of a full storage tank stand at the end of their scale, as they did before. Keep? Proposal: keep.
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
@@ -36,6 +38,23 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
 
 ## To check per ticket
+
+### #202 Full power
+
+- The preset "100 % power", now offered on the landing page and at the end of a session: load it and look at the pages Reactor, Steam generation, Secondary loop, Turbine and Generator. Only "Cold shutdown margin low" stands.
+- The landing page between 1200 and 1399 px: the buttons of the presets and the history are smaller, so that six presets fit.
+- The turbine load goes to 100 %, also from 60 % by hand. The label of the setpoint on the diagram of the reference temperature stands left of its line above 80 %.
+- "Heat to steam generators" now runs to 150 %, and the turbine load scale to 110 %.
+- Until #203 the procedure panel opens chapter 6 after loading this preset, though that chapter starts at 10 %.
+
+Good to know:
+
+- Balanced on the built engine, not fitted: 1216 MWe, coolant 309.0 °C, steam 70.35 bar and 1908 kg/s, exhaust moisture 10.4 %, condenser 42.6 mbar, delta T 33.8 K, boron 578 ppm, bank D 58 % out, reactor power 99.98 %.
+- The turbine valve needs 70 bar for full load. With the coolant a few tenths of a degree below its reference the load slips just under 100 %.
+- "Delta T high" now comes on at 34.8 K and the scram at 36.8 K, for every state.
+- In TEMPERATURE mode "Bypass at its limit" is on as soon as the valve is fully open.
+- Recorded again, approved: `hold-power-100`. In the edge scenarios the times of `low-flow-delta-t` and the peak of `pumps-tripped` changed.
+- On load an engine step takes about nine times as long as on the bypass, which makes the tests at full power slow.
 
 ### #198 Reheater
 
