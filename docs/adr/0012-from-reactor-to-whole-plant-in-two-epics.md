@@ -63,6 +63,17 @@ Run-up, synchronising, load and trips, with the bypass taking over when the turb
 
 As in epic 2, only the next milestone gets detailed tickets, after its research.
 
+### Epic 4: release ready
+
+Added by the owner on 31 December 2026, after the two epics of this plan. It adds nothing to the plant: it makes the simulator fit to release. It follows M3.6.
+
+- **M4.1, save and resume:** a session is kept across a reload or restart.
+- **M4.2, exercises with goals:** the simulator says when an exercise is done, and there are turbine and generator exercises.
+- **M4.3, first-time player:** the manual complete, the credits in the app, and what the feedback on the announcement video brings up.
+- **M4.4, publish:** an itch.io page, then the decision on Steam; if yes, a desktop build and a store page.
+
+Where it is published, its price and license, its version number and the place of Faults are still open ([questions](../raise_questions.md)).
+
 ### After the epics
 
 - **Faults:** pumps that fail, valves that stick, loss of the grid with the emergency diesels, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.

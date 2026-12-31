@@ -13,7 +13,7 @@ Browser only. The plant up to M2.2 is live at <https://pwr-sim.naruby.link/>, `d
 
 - **Screen sizes**: verify a layout change in the browser on both a big and a small screen: at 1920px wide and on a laptop at 1280px. Unit tests do not see a panel that wraps; the layout tests in `e2e/` do, and `.github/workflows/e2e.yml` runs them after a push to `dev`, without holding back `test`.
 
-- **Scope**: the whole plant, built in epics: the reactor (1), the secondary loop (2), the turbine and generator (3) (`docs/adr/0012`). A milestone is named `M<epic>.<step> <name>`. Ideas and equations may come from `../steamboiler`, never its code or constants. It is independent of `../ReactorSim` (the RBMK plan).
+- **Scope**: the whole plant, built in epics: the reactor (1), the secondary loop (2), the turbine and generator (3), then getting release ready (4) (`docs/adr/0012`). A milestone is named `M<epic>.<step> <name>`. Ideas and equations may come from `../steamboiler`, never its code or constants. It is independent of `../ReactorSim` (the RBMK plan).
 
 ## Only the owner's issues and comments
 

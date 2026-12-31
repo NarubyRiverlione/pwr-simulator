@@ -38,7 +38,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted ← next | 0/0 |  |
 | [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ○ drafted | 0/1 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 
-### Epic 4
+### Epic 4: Release ready
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |

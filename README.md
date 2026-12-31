@@ -74,6 +74,13 @@ Epic 3, the turbine and generator (M3.1 to M3.4 are built), now to full power:
 - **M3.5 Electrical supply:** the plant's own use of power, from the grid or the generator.
 - **M3.6 Complete run:** cold shutdown to 100 % and back.
 
+Epic 4, release ready, comes after the plant is complete:
+
+- **M4.1 Save and resume:** keep a session across a reload or restart.
+- **M4.2 Exercises with goals:** the simulator says when an exercise is done, with turbine and generator exercises.
+- **M4.3 First-time player:** the manual complete, the credits in the app, and feedback from players.
+- **M4.4 Publish:** itch.io, then the decision on Steam.
+
 After the epics: **Faults**, equipment that fails, and **Nice to have**, which adds realism but no real step to the plant run.
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms

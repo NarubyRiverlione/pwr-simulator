@@ -37,6 +37,7 @@ const EPICS = new Map([
   [1, "Reactor"],
   [2, "Secondary loop"],
   [3, "Turbine and generator"],
+  [4, "Release ready"],
 ])
 const AFTER = Number.MAX_SAFE_INTEGER
 
