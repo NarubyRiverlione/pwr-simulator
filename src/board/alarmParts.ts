@@ -24,6 +24,7 @@ const ALARM_PARTS: Readonly<Record<AlarmId, Part>> = {
   "coolant-cold": "reactor",
   "off-programme": "reactor",
   "power-high": "reactor",
+  "startup-scram-near": "reactor",
   "count-rate-rising": "reactor",
   "cold-margin-low": "reactor",
   "delta-t-high": "reactor",

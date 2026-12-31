@@ -1,6 +1,6 @@
 /**
  * The scrams and their startup blocks (ADR 0007). A later scram is added as an entry in SCRAMS with its setpoint in
- * limits.ts; a later startup block as a `blockAbovePower` on its entry, which also puts its yellow zone on the gauge.
+ * limits.ts; a later startup block as a `blockAbovePower` on its entry, which also puts its blue zone on the gauge.
  */
 import { countRateAt } from "../core/core.ts"
 import { exceeded, LIMITS } from "./limits.ts"
@@ -137,7 +137,7 @@ export const TURBINE_TRIP_SCRAM = { name: "turbine trip", abovePower: 50 } as co
 // The scrams the operator can block during startup
 export const STARTUP_BLOCKS: readonly Scram[] = SCRAMS.filter((scram) => scram.blockAbovePower !== undefined)
 
-// Where the unblocked startup scrams can be blocked, on the gauge of each, for the yellow zones
+// Where the unblocked startup scrams can be blocked, on the gauge of each, for the blue zones
 export function blockZones(blocked: ReadonlySet<ScramId>): Limit[] {
   return STARTUP_BLOCKS.filter(({ id }) => !blocked.has(id)).map(({ limit, blockAbovePower }) => {
     const { gauge } = LIMITS[limit]

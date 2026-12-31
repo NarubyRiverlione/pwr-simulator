@@ -38,8 +38,8 @@ describe("report data", () => {
   })
 
   it("draws the intermediate range on the power graph, and no block point anywhere", () => {
-    expect(SETPOINTS.filter((s) => s.gauge === "power").map((s) => s.at)).toEqual([25, 109, 103])
-    expect(SETPOINTS.filter((s) => s.gauge === "countRate").map((s) => s.at)).toEqual([1e5])
+    expect(SETPOINTS.filter((s) => s.gauge === "power").map((s) => s.at)).toEqual([25, 109, 103, 20])
+    expect(SETPOINTS.filter((s) => s.gauge === "countRate").map((s) => s.at)).toEqual([1e5, 5e4])
     // Still watched with only the low setting blocked
     const engine = createEngine("hot-standby")
     const low = setpoint("scram", "power", LIMITS.intermediateRange.at)

@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Engine, Snapshot } from "../engine/index.ts"
+import type { ScramId } from "../engine/protection/scrams.ts"
 import { watchedLimits } from "../engine/protection/limits.ts"
 import { blockZones } from "../engine/protection/scrams.ts"
 import { Board } from "./Board.tsx"
@@ -71,6 +72,30 @@ describe("gauges", () => {
     expect(read()).toEqual([[], low, [...low, high]])
   })
 
+  it("shows the warning zones until the scram is blocked, keeping the 103 % and 109 % bands", () => {
+    const warnings = (blockedScrams: ReadonlySet<ScramId>) => {
+      cleanup()
+      const limits = watchedLimits({ power: 50, blockedScrams, atWorkingPressure: true })
+      show("#reactor", { limits })
+      return ["countRate", "intermediateRange", "power"].map((gauge) =>
+        bands(gauge)
+          .filter((band) => band.startsWith("alarm"))
+          .sort(),
+      )
+    }
+    expect(warnings(new Set())).toEqual([
+      ["alarm above 50000"],
+      ["alarm above 20"],
+      ["alarm above 103", "alarm above 20"],
+    ])
+    expect(warnings(new Set(["source-range", "intermediate-range", "power-range-low"]))).toEqual([
+      [],
+      [],
+      ["alarm above 103"],
+    ])
+    expect(bands("power")).toContain("scram above 109")
+  })
+
   const sourceRange = (engine: Engine) => {
     cleanup()
     show("#reactor", engine.snapshot())
@@ -83,7 +108,7 @@ describe("gauges", () => {
     }
   }
   const OFF = { text: "OFF", needles: 0, bands: 0, off: true }
-  const ON = { text: expect.stringContaining("counts/s"), needles: 1, bands: 2, off: false }
+  const ON = { text: expect.stringContaining("counts/s"), needles: 1, bands: 3, off: false }
 
   it("shows the source range as off while blocked, and reading again once unblocked by hand", () => {
     const engine = createEngine("critical")

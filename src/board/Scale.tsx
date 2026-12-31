@@ -1,7 +1,7 @@
 /**
  * The scale of a gauge: green, with a yellow band past each alarm setpoint and a red one past each scram setpoint,
- * and a needle at the value. A yellow zone also runs from the point where a startup scram can be blocked up to its red
- * band. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
+ * and a needle at the value. A blue zone runs from the point where a startup scram can be blocked, under the yellow band
+ * of its warning and the red one. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
  * negative or zero is not a short one, as to the protections, and sits at the long end. The scale of an
  * instrument that is off is grey, with no needle and no bands, and keeps its place. A scale can also be red from the most
  * the equipment can take, and have a mark under it for where the value belongs.

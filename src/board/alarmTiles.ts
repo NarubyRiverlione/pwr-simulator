@@ -40,6 +40,7 @@ export const ALARM_TILES: Readonly<Record<AlarmId, Tile>> = {
   "delta-t-high": { text: "Delta T high", system: "primary" },
   "rhr-on": { text: "RHR on", system: "primary" },
   "power-high": { text: "Power high", system: "reactor" },
+  "startup-scram-near": { text: "Startup scram near", system: "reactor" },
   "count-rate-rising": { text: "Neutrons rising", system: "reactor" },
   "cold-margin-low": { text: "Shutdown margin low", system: "reactor" },
   "lube-oil-low": { text: "Lube oil low", system: "turbine" },

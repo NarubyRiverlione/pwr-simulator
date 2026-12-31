@@ -177,6 +177,10 @@
     margin-top: 4px;
   }
 
+  .reference-card.scram-limits :is(th, td) {
+    padding-block: 0;
+  }
+
   /* Raised above the lower edge of boron control, which is itself below the window */
   .reference-card.boron-dosing {
     bottom: 44px;
@@ -207,6 +211,11 @@
   /* Above the protections, which are now at the bottom left */
   .reference-card.scram-limits {
     inset: auto auto calc(100% + 8px) 0;
+  }
+
+  /* Lower rows, so that it ends under rod control */
+  .reference-card.scram-limits :is(th, td) {
+    padding-block: 0;
   }
 
   /* As wide as the neutron plate, so that rod control stays free */

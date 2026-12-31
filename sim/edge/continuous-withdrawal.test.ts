@@ -27,6 +27,11 @@ describe("edge: continuous rod withdrawal", () => {
     const events = final.log.map((entry) => entry.text)
     expect(events).toContain("Alarm: Short period, withdrawal blocked")
     expect(events.indexOf("SCRAM: source range high")).toBeGreaterThan(-1)
+    // Nobody blocks the source range here, so its warning comes first
+    expect(events).toContain("Alarm: Startup scram near")
+    expect(events.indexOf("Alarm: Startup scram near")).toBeLessThan(
+      events.indexOf("SCRAM: source range high"),
+    )
     expect(events.indexOf("Scram reset")).toBeGreaterThan(events.indexOf("SCRAM: source range high"))
   })
 })

@@ -94,6 +94,7 @@ describe("Annunciator", () => {
           "Coolant cold",
           "Coolant off programme",
           "Power high",
+          "Startup scram near",
           "Neutrons rising",
           "Shutdown margin low",
         ],

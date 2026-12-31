@@ -109,6 +109,7 @@ const SCRAM_LIMITS = (
       ]}
     />
     <p>A scram block comes off by itself when power falls back to its block point.</p>
+    <p>Startup scram near: from 50 000 counts/s, 2.0e-4 A (20 % power) and 20 % power, until blocked.</p>
     <CardTable
       caption="Withdrawal blocks: rods can still be inserted"
       head={["Block", "Applies to"]}

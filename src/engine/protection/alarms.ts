@@ -32,6 +32,7 @@ export const ALARMS = [
   { id: "delta-t-high", name: "Delta T high" },
   { id: "rhr-on", name: "RHR on, no heat-up" },
   { id: "power-high", name: "Power high" },
+  { id: "startup-scram-near", name: "Startup scram near" },
   { id: "count-rate-rising", name: "Neutron level rising while shut down" },
   { id: "cold-margin-low", name: "Cold shutdown margin low" },
   { id: "lube-oil-low", name: "Lube oil pressure low" },

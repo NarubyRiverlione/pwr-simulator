@@ -1,6 +1,6 @@
 /**
  * The setpoints of the protections that a gauge can show, each written once (ADR 0007). The alarms, the scrams and the
- * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
+ * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The blue zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The warning on the lube oil pressure is not either: it is watched only while the rotor turns. Nor is that on the gland
@@ -106,6 +106,22 @@ export const LIMITS = {
   powerRangeLow: scram("power", "above", 25, { inclusive: true, armed: unblocked("power-range-low") }),
   powerRangeHigh: scram("power", "above", 109, { inclusive: true }),
   powerHigh: alarm("power", "above", 103, { clearsAt: 102 }), // (A)
+  // The warnings ahead of the three startup scrams, one alarm; counts/s, and percent of full power for the two others
+  sourceRangeNear: alarm("countRate", "above", 5e4, {
+    inclusive: true,
+    clearsAt: 4.5e4, // (A)
+    armed: unblocked("source-range"),
+  }), // (A)
+  intermediateRangeNear: alarm("intermediateRange", "above", 20, {
+    inclusive: true,
+    clearsAt: 19, // (A)
+    armed: unblocked("intermediate-range"),
+  }), // (A)
+  powerRangeLowNear: alarm("power", "above", 20, {
+    inclusive: true,
+    clearsAt: 19, // (A)
+    armed: unblocked("power-range-low"),
+  }), // (A)
   // bar
   pressureLowScram: scram("pressure", "below", 129.6, { armed: atPower }),
   pressureHighScram: scram("pressure", "above", 165.5),
@@ -135,6 +151,13 @@ export const LIMITS = {
 } satisfies Record<string, Watched>
 
 export type LimitId = keyof typeof LIMITS
+
+// The limits behind the one warning "Startup scram near"
+export const STARTUP_SCRAM_WARNINGS: readonly LimitId[] = [
+  "sourceRangeNear",
+  "intermediateRangeNear",
+  "powerRangeLowNear",
+]
 
 // The count rate as a multiple of its lowest with all rods in; no gauge shows it, so it is not in LIMITS
 const COUNT_RATE_RISEN: Setpoint = { side: "above", at: 2, inclusive: true, clearsAt: 1.8 } // (A)

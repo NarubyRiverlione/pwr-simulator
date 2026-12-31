@@ -92,9 +92,13 @@
   bottom: 0;
 }
 
-.scale .band-alarm,
-.scale .band-block {
+.scale .band-alarm {
   background: #ffd23f;
+}
+
+/* Where a startup scram can be blocked: not a warning, so not yellow */
+.scale .band-block {
+  background: #3d8bd9;
 }
 
 .scale .band-scram {

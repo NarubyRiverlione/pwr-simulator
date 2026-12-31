@@ -149,6 +149,14 @@ describe("Reference cards", () => {
     ])
   })
 
+  it("says where the warning before each startup scram comes on, as in the engine", () => {
+    fireEvent.click(button(SCRAM_LIMITS))
+    const { sourceRangeNear: source, intermediateRangeNear: inter, powerRangeLowNear: low } = LIMITS
+    expect(card(SCRAM_LIMITS)?.textContent).toContain(
+      `Startup scram near: from ${figure(source.at)} counts/s, ${formatIntermediateRange(inter.at)} (${inter.at} % power) and ${low.at} % power, until blocked.`,
+    )
+  })
+
   it("shows the withdrawal blocks with the setpoints of the engine, and the reset rule", () => {
     fireEvent.click(button(SCRAM_LIMITS))
     expect(tableRows(SCRAM_LIMITS, 1)).toEqual([

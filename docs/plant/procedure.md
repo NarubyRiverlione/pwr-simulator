@@ -93,7 +93,7 @@ The xenon to expect, in ppm of boron, the unit of "Boron concentration", for the
 ### Watch
 
 - "Short period, withdrawal blocked", below 30 s: wait, or hold IN. Below 15 s the reactor scrams.
-- "Source range high" scrams at 100 000 counts/s if it is not blocked in time.
+- "Source range high" scrams at 100 000 counts/s if it is not blocked in time. "Startup scram near" comes on at 50 000 counts/s.
 - "Coolant cold, withdrawal blocked": the coolant is below 288 °C.
 - After a scram: wait until all rods are in, turn the scram handle to RESET and begin again.
 - "Shutdown margin low" ("Cold shutdown margin low") comes on below about 682 ppm: expected when diluting against xenon. The xenon is gone in two or three days, and the cold core could then go critical with all rods in. Before that, and if you give up the start-up, put all rods in and borate to 825 ppm; the warning clears at 689 ppm.
@@ -160,7 +160,7 @@ From 1 % power to 10 % power.
 - "Steam generator level low" or "high": the level control has it, wait and do not move the rods.
 - "Feed pumps tripped": on a high steam generator level or a low deaerator level. On STANDBY the start-up feed pump starts by itself.
 - Above 10 % the scrams on low primary pressure and on low coolant flow come into force.
-- At 25 % power, 2.5e-4 A on the intermediate range, the intermediate range and power range low setting scram: stay below.
+- At 25 % power, 2.5e-4 A on the intermediate range, the intermediate range and power range low setting scram: stay below. "Startup scram near" comes on at 20 %, 2.0e-4 A.
 - Xenon from before the start goes on changing: hold the power with the rods, or with boron when they are far in or out.
 
 ### End

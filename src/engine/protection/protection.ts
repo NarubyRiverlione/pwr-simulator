@@ -21,6 +21,7 @@ import {
   hotwellLevelLow,
   lubeOilPressureLow,
   steamGeneratorLevelHigh,
+  STARTUP_SCRAM_WARNINGS,
   steamGeneratorLevelLow,
   storageTankLow,
   watchedLimits,
@@ -93,6 +94,13 @@ export function createProtection(
     if (!readings.breakerClosed || !bypassShut) return false
     const difference = readings.coolantAverage - readings.referenceTemperature
     return coolantOffProgramme(difference, alarms.standing("off-programme"))
+  }
+
+  // Each of the three warnings ahead of a startup scram holds back to its own clearing point, under one alarm
+  let near: ReadonlySet<LimitId> = new Set()
+  const startupScramNear = (readings: Readings, armed: Arming): boolean => {
+    near = new Set(STARTUP_SCRAM_WARNINGS.filter((id) => exceeded(id, readings, armed, near.has(id))))
+    return near.size > 0
   }
 
   let shortPeriod = false
@@ -186,6 +194,7 @@ export function createProtection(
       "delta-t-high": measured("delta-t-high", "deltaTAlarm"),
       "rhr-on": rhrHoldsCold,
       "power-high": measured("power-high", "powerHigh"),
+      "startup-scram-near": startupScramNear(readings, armed),
       "count-rate-rising": countRateRisen(
         readings.countRate,
         lowestCountRate,

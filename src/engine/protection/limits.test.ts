@@ -220,16 +220,104 @@ describe("setpoints that trip on the value itself", () => {
   })
 })
 
+describe("startup scram near", () => {
+  const WARNING: AlarmId = "startup-scram-near"
+  const except = (id: ScramId) => BLOCKED.filter((other) => other !== id)
+
+  // Below the warning point, on it, between it and the clearing point, and the clearing point
+  const CASES: [ScramId, "countRate" | "power", number, number, number, number][] = [
+    ["source-range", "countRate", 49_999, 5e4, 45_001, 4.5e4],
+    ["intermediate-range", "power", 19.99, 20, 19.01, 19],
+    ["power-range-low", "power", 19.99, 20, 19.01, 19],
+  ]
+
+  // Only this startup scram is watched unless other blocks are given
+  const start = (blocked: readonly ScramId[]) => {
+    const protection = createProtection(blocked, () => undefined)
+    let readings: Readings = { ...calm, power: 15 }
+    const step = (changes: Partial<Readings> = {}) => {
+      readings = { ...readings, ...changes }
+      const came = protection.update(readings, false)
+      return { came, lit: protection.snapshot(readings).alarms.map(({ id, state }) => `${id} ${state}`) }
+    }
+    const block = (id: ScramId) => {
+      protection.block(id, true, readings)
+      return step()
+    }
+    step()
+    return { protection, step, block }
+  }
+
+  it.each(CASES)(
+    "%s warns on its point and holds to its clearing point",
+    (id, value, below, on, between, clears) => {
+      const { step } = start(except(id))
+      expect(step({ [value]: below })).toEqual({ came: false, lit: [] })
+      expect(step({ [value]: on })).toEqual({ came: true, lit: [`${WARNING} new`] })
+      expect(step({ [value]: between })).toEqual({ came: false, lit: [`${WARNING} new`] })
+      expect(step({ [value]: clears }).lit).toEqual([`${WARNING} cleared`])
+      expect(step({ [value]: between })).toEqual({ came: false, lit: [`${WARNING} cleared`] })
+    },
+  )
+
+  it.each(CASES)("%s warning ends when that scram is blocked", (id, value, _, on) => {
+    const { protection, step, block } = start(except(id))
+    step({ [value]: on })
+    protection.acknowledge()
+    expect(block(id).lit).toEqual([])
+  })
+
+  it.each(CASES)("%s warning stays when only another scram is blocked", (id, value, _, on) => {
+    const other: ScramId = id === "source-range" ? "intermediate-range" : "source-range"
+    const { step, block } = start(except(id).filter((blocked) => blocked !== other))
+    step({ [value]: on })
+    expect(block(other).lit).toEqual([`${WARNING} new`])
+  })
+
+  it("is one alarm when two are past their point, until both are blocked", () => {
+    const { protection, step, block } = start(["source-range"])
+    expect(step({ power: 20 })).toEqual({ came: true, lit: [`${WARNING} new`] })
+    protection.acknowledge()
+    expect(block("intermediate-range").lit).toEqual([`${WARNING} acknowledged`])
+    expect(block("power-range-low").lit).toEqual([])
+  })
+
+  it("does not count one that is between its clearing and warning points as on, after another one", () => {
+    const { step } = start([])
+    step({ countRate: 5e4 })
+    expect(step({ power: 19.5 }).lit).toEqual([`${WARNING} new`])
+    // Only the source range was on: the two on power stay off
+    expect(step({ countRate: 4.5e4 }).lit).toEqual([`${WARNING} cleared`])
+  })
+
+  it("has a zone on each gauge at the value it warns from, until that scram is blocked", () => {
+    const points = (blocked: readonly ScramId[]) =>
+      seen({}, blocked, { power: 15 })
+        .limits.filter(({ gauge, level, at }) => level === "alarm" && (gauge === "power" ? at < 100 : true))
+        .filter(({ gauge }) => gauge === "countRate" || gauge === "intermediateRange" || gauge === "power")
+        .map(({ gauge, side, at }) => `${gauge} ${side} ${at}`)
+    expect(points([])).toEqual(["countRate above 50000", "intermediateRange above 20", "power above 20"])
+    expect(points(BLOCKED)).toEqual([])
+    expect(points(["intermediate-range"])).toEqual(["countRate above 50000", "power above 20"])
+  })
+})
+
 // The alarm or scram each gauge limit stands for
 const WARNS: Readonly<
   Record<Gauge, Partial<Record<Limit["level"], (result: ReturnType<typeof seen>) => boolean>>>
 > = {
   power: {
-    alarm: ({ alarms }) => alarms.includes("power-high"),
+    alarm: ({ alarms }) => alarms.includes("power-high") || alarms.includes("startup-scram-near"),
     scram: ({ scram }) => scram !== null,
   },
-  intermediateRange: { scram: ({ scram }) => scram === "intermediate range high" },
-  countRate: { scram: ({ scram }) => scram === "source range high" },
+  intermediateRange: {
+    alarm: ({ alarms }) => alarms.includes("startup-scram-near"),
+    scram: ({ scram }) => scram === "intermediate range high",
+  },
+  countRate: {
+    alarm: ({ alarms }) => alarms.includes("startup-scram-near"),
+    scram: ({ scram }) => scram === "source range high",
+  },
   coolantAverage: {},
   pressure: {
     alarm: ({ alarms }) => alarms.some((id) => id.startsWith("pressure")),
@@ -310,7 +398,7 @@ describe("block zones", () => {
   })
 
   it("trip nothing and bring no alarm", () => {
-    const result = seen({ countRate: 5e4, power: 20 }, [])
+    const result = seen({ countRate: 4e4, power: 19 }, [], { power: 19 })
     expect(result).toMatchObject({ scram: null, alarms: [] })
   })
 })
