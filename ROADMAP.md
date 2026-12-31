@@ -25,7 +25,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M2.4 Control and protection](https://github.com/NarubyRiverlione/pwr-simulator/milestone/7) | ✔ done | 9/9 |  |
 | [M2.5 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/8) | ✔ done | 2/2 |  |
 | [M2.6 Xenon](https://github.com/NarubyRiverlione/pwr-simulator/milestone/3) | ✔ done | 7/7 |  |
-| [M2.7 Landing page and plant guide](https://github.com/NarubyRiverlione/pwr-simulator/milestone/16) | ◐ tickets closed: close the milestone or draft more ← next | 9/9 |  |
+| [M2.7 Landing page and plant guide](https://github.com/NarubyRiverlione/pwr-simulator/milestone/16) | ✔ done | 9/9 |  |
 
 ### Epic 3: Turbine and generator
 
@@ -35,7 +35,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | ✔ done | 8/8 |  |
 | [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | ✔ done | 7/7 |  |
 | [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | ✔ done | 2/2 |  |
-| [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted | 0/0 |  |
+| [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted ← next | 0/0 |  |
 | [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ○ drafted | 0/1 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 
 ### After the epics
