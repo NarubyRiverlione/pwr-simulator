@@ -33,6 +33,8 @@ const calm: Readings = {
   steamSafetyValveOpen: false,
   steamGeneratorLevel: 40,
   deaeratorLevel: 50,
+  steamFlow: 400,
+  mainFeedwaterFlow: 400,
   feedPumpsTripped: null,
   hotwellLevel: 50,
   tankContent: 1700,

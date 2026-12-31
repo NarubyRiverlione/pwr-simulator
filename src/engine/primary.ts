@@ -624,6 +624,11 @@ export function createPrimaryLoop(
     steamPressure: steamGenerator.pressure,
     steamGeneratorWater: steamGenerator.water,
     steamGeneratorLevel: steamGenerator.level,
+    // kg/s, for the protections
+    steamGeneratorFlows: () => {
+      const { steamFlow, feedPumpFlow } = steamGenerator.readout()
+      return { steamFlow, mainFeedwaterFlow: feedPumpFlow }
+    },
     condenserPressure: condenser.pressure,
     condensate: hotwell.readout,
     bypassWarmEnough: bypass.warmEnough,

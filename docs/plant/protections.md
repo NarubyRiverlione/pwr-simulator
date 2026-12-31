@@ -17,9 +17,12 @@ Every scram with its limit, the withdrawal blocks and the scram reset. ADR 0007 
 | Margin to boiling low         | below 8 K                | always           | no                                       |
 | Overpower delta T             | above 35.6 K             | always           | no                                       |
 | Steam generator level low     | below 11.5 %             | always           | no                                       |
+| Feedwater below steam flow    | steam more than 756 kg/s above feedwater, level below 25.5 % | always | no |
 | Turbine trip                  | above 50 % power         | at a trip        | no                                       |
 
 A scram block comes off by itself when power falls back to its block point.
+
+The scram "feedwater below steam flow" needs both: either one alone does not scram. Steam flow is all the steam that leaves the steam generators, relief and safety valves included; feedwater is that through the feedwater valve, without the start-up feed pump. It is the scram of a Westinghouse plant; no source shows whether Sizewell B has it.
 
 The scram on a turbine trip acts at the moment of the trip, by hand or by a protection, not while the turbine stands tripped: a preset with a tripped turbine, or raising power past 50 % on the bypass, does not scram, and the scram reset is not refused for it. A scram trips the turbine; each keeps its own first cause.
 

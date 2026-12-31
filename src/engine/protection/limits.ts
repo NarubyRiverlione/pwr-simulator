@@ -9,6 +9,7 @@
  * another one, so they are not in the
  * table either, and no gauge shows the cold shutdown margin. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
+ * The scram on feedwater below steam flow is not: it needs two readings together, and no gauge shows the difference in flow.
  * The trips of the feed pumps are here too, with where they end, for feedTrips.ts and the red bands on the level gauges.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
@@ -212,6 +213,15 @@ export const CONDENSER_PRESSURE_ZONES: readonly CondenserPressureZone[] = [
   { gauge: "condenserPressure", level: "alarm", side: "above", at: CONDENSER_HIGH.at },
   { gauge: "condenserPressure", level: "scram", side: "above", at: CONDENSER_SHUT_OFF },
 ]
+
+// The scram on feedwater below steam flow: kg/s the steam is above the feedwater, and percent of the narrow range
+export const FEEDWATER_LOW_SETPOINTS = { mismatch: 756, level: 25.5 } as const
+const FEED_MISMATCH: Setpoint = { side: "above", at: FEEDWATER_LOW_SETPOINTS.mismatch }
+const FEED_MISMATCH_LEVEL: Setpoint = { side: "below", at: FEEDWATER_LOW_SETPOINTS.level }
+
+// Both together; either one alone does nothing
+export const feedwaterBelowSteam = (steamFlow: number, feedwaterFlow: number, level: number) =>
+  past(FEED_MISMATCH, steamFlow - feedwaterFlow) && past(FEED_MISMATCH_LEVEL, level)
 
 // Percent of the narrow range
 const STEAM_GENERATOR_LOW: Setpoint = { side: "below", at: 25, clearsAt: 27 } // (A)

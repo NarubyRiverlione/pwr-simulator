@@ -5,7 +5,7 @@ import { bypassFlow } from "../engine/bypass.ts"
 import { countRateAt, FULL_POWER_MW } from "../engine/core/core.ts"
 import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
-import { LIMITS } from "../engine/protection/limits.ts"
+import { FEEDWATER_LOW_SETPOINTS, LIMITS } from "../engine/protection/limits.ts"
 import type { Arming, Gauge, Limit } from "../engine/protection/limits.ts"
 import { SCRAMS, TURBINE_TRIP_SCRAM } from "../engine/protection/scrams.ts"
 import type { Scram } from "../engine/protection/scrams.ts"
@@ -49,6 +49,8 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 // The power in percent above which the engine watches the limit, found by halving; 0 is always
 const armedAbove = ({ limit }: Scram) => {
+  // Without a setpoint on a gauge it is always watched
+  if (limit === undefined) return 0
   const watched: { armed?: (arming: Arming) => boolean } = LIMITS[limit]
   const armed = (power: number) =>
     watched.armed?.({ power, blockedScrams: new Set(), atWorkingPressure: false }) ?? true
@@ -63,6 +65,11 @@ const armedAbove = ({ limit }: Scram) => {
 }
 
 const limitText = ({ limit }: Scram) => {
+  // The one scram without a setpoint on a gauge needs two readings together
+  if (limit === undefined) {
+    const { mismatch, level } = FEEDWATER_LOW_SETPOINTS
+    return `over ${mismatch} kg/s short, level below ${level} %`
+  }
   const { gauge, side, at, inclusive }: Limit & { inclusive?: boolean } = LIMITS[limit]
   // The intermediate range setpoint is in amps, with the power beside it
   const value =
@@ -80,7 +87,7 @@ const activeText = (scram: Scram) => {
 
 // A block point under 1 % is written as a power of ten
 const blockText = ({ limit, blockAbovePower: power }: Scram) => {
-  if (power === undefined) return "no"
+  if (power === undefined || limit === undefined) return "no"
   if (power >= 1) return `above ${power} % power`
   const [digit, exponent] = power.toExponential().split("e-") as [string, string]
   const superscript = exponent

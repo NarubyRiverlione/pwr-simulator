@@ -1,9 +1,9 @@
 /**
  * The scrams and their startup blocks (ADR 0007). A later scram is added as an entry in SCRAMS with its setpoint in
- * limits.ts; a later startup block as a `blockAbovePower` on its entry, which also puts its blue zone on the gauge.
+ * limits.ts, or as a function there when it needs more than one reading; a later startup block as a `blockAbovePower` on its entry, which also puts its blue zone on the gauge.
  */
 import { countRateAt } from "../core/core.ts"
-import { exceeded, LIMITS } from "./limits.ts"
+import { exceeded, feedwaterBelowSteam, LIMITS } from "./limits.ts"
 import type { Arming, Limit, LimitId } from "./limits.ts"
 
 // What the protections read from the plant
@@ -29,6 +29,9 @@ export type Readings = {
   // Percent of the narrow range
   readonly steamGeneratorLevel: number
   readonly deaeratorLevel: number
+  // kg/s: all the steam that leaves the steam generators, and the feedwater through the feedwater valve
+  readonly steamFlow: number
+  readonly mainFeedwaterFlow: number
   // The cause while the warning of the pump trips stands, otherwise null
   readonly feedPumpsTripped: string | null
   // Percent of the hotwell, and m³ in the storage tank
@@ -82,12 +85,13 @@ export type ScramId =
   | "margin-low"
   | "overpower-delta-t"
   | "level-low"
+  | "feed-low"
 
 export type Scram = {
   readonly id: ScramId
   readonly name: string
-  // Its setpoint in limits.ts
-  readonly limit: LimitId
+  // Its setpoint in limits.ts, where a gauge can show it
+  readonly limit?: LimitId
   readonly trips: (readings: Readings, arming: Arming) => boolean
   // With a startup block: it can be blocked above this power in percent, and comes back below it
   readonly blockAbovePower?: number
@@ -101,6 +105,9 @@ const on = (limit: LimitId) => ({
   limit,
   trips: (readings: Readings, arming: Arming) => exceeded(limit, readings, arming),
 })
+
+// The first cause of the scram on feedwater below steam flow, which has a lamp of its own on the board
+export const FEEDWATER_LOW_SCRAM = "feedwater below steam flow"
 
 export const SCRAMS: readonly Scram[] = [
   {
@@ -129,6 +136,13 @@ export const SCRAMS: readonly Scram[] = [
   { id: "margin-low", name: "margin to boiling low", ...on("marginLowScram") },
   { id: "overpower-delta-t", name: "overpower delta T", ...on("deltaTScram") },
   { id: "level-low", name: "steam generator level low", ...on("levelLowScram") },
+  // Only the main feedwater counts, as its flow instruments do not see what the start-up feed pump adds
+  {
+    id: "feed-low",
+    name: FEEDWATER_LOW_SCRAM,
+    trips: ({ steamFlow, mainFeedwaterFlow, steamGeneratorLevel }) =>
+      feedwaterBelowSteam(steamFlow, mainFeedwaterFlow, steamGeneratorLevel),
+  },
 ]
 
 // The scram on a turbine trip: it acts on the event, so it is not in SCRAMS. Percent reactor power (A)
@@ -140,7 +154,8 @@ export const STARTUP_BLOCKS: readonly Scram[] = SCRAMS.filter((scram) => scram.b
 // Where the unblocked startup scrams can be blocked, on the gauge of each, for the blue zones
 export function blockZones(blocked: ReadonlySet<ScramId>): Limit[] {
   return STARTUP_BLOCKS.filter(({ id }) => !blocked.has(id)).map(({ limit, blockAbovePower }) => {
-    const { gauge } = LIMITS[limit]
+    // A scram with a block point has a gauge
+    const { gauge } = LIMITS[limit as LimitId]
     const power = blockAbovePower as number
     return { gauge, level: "block", side: "above", at: gauge === "countRate" ? countRateAt(power) : power }
   })

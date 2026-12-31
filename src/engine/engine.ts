@@ -339,6 +339,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     ...primary.condensate(),
     steamGeneratorLevel: primary.steamGeneratorLevel(),
     deaeratorLevel: primary.deaeratorLevel(),
+    ...primary.steamGeneratorFlows(),
     feedPumpsTripped: primary.feedPumpsTripped(),
     bypassWarmEnough: primary.bypassWarmEnough(),
     coldShutdownMargin: coldShutdownMargin(boron.concentration()),

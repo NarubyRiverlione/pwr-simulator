@@ -105,10 +105,12 @@ const SCRAM_LIMITS = (
         ["Margin to boiling low", "below 8 K", "always", "no"],
         ["Overpower delta T", "above 35.6 K", "always", "no"],
         ["Steam generator level low", "below 11.5 %", "always", "no"],
+        ["Feedwater below steam flow", "over 756 kg/s short, level below 25.5 %", "always", "no"],
         ["Turbine trip", "above 50 % power", "at a trip", "no"],
       ]}
     />
     <p>A scram block comes off by itself when power falls back to its block point.</p>
+    <p>No source shows whether Sizewell B has the scram on feedwater below steam flow.</p>
     <p>Startup scram near: from 50 000 counts/s, 2.0e-4 A (20 % power) and 20 % power, until blocked.</p>
     <CardTable
       caption="Withdrawal blocks: rods can still be inserted"

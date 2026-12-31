@@ -270,6 +270,9 @@ What supplies neutrons so a subcritical core still has a level to measure.
 The automatic or manual insertion of all control rods.
 _Avoid_: Trip (for the insertion itself)
 
+**Feedwater below steam flow**:
+The scram on more steam leaving the steam generators than feedwater through the feedwater valve adds, together with a low steam generator level. It is the scram of a Westinghouse plant; no source shows whether Sizewell B has it.
+
 **Scram block**:
 The operator's switching off of one startup scram while raising power.
 

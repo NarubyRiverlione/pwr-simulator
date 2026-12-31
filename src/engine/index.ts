@@ -28,7 +28,7 @@ export type {
   Gauge,
   Limit,
 } from "./protection/limits.ts"
-export { STARTUP_BLOCKS } from "./protection/scrams.ts"
+export { FEEDWATER_LOW_SCRAM, STARTUP_BLOCKS } from "./protection/scrams.ts"
 export type { ScramId } from "./protection/scrams.ts"
 export { CLUSTERS, CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "./rods/banks.ts"
 export type { RodSelection } from "./rods/drive.ts"
