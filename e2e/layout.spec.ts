@@ -408,7 +408,9 @@ test("the 1/M plot takes the room of the core display, its parts side by side", 
   const last = await box(page.getByRole("button", { name: "Against boron" }))
   expect(chart.height).toBeCloseTo(plot.height, 0)
   expect(readout.x + readout.width).toBeLessThanOrEqual(chart.x)
-  expect(last.x).toBeGreaterThanOrEqual(chart.x + chart.width)
+  // Beside the chart on a big screen, below the readouts on a smaller one
+  if ((page.viewportSize()?.width ?? 0) >= 1600) expect(last.x).toBeGreaterThanOrEqual(chart.x + chart.width)
+  else expect(last.x + last.width).toBeLessThanOrEqual(chart.x)
   expect(last.y + last.height).toBeLessThanOrEqual(plot.y + plot.height)
 })
 

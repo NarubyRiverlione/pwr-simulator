@@ -194,3 +194,35 @@
     margin-top: 1px;
   }
 }
+
+/* A tablet on its side: the middle column is narrower than the card, which keeps clear of rod control */
+@media (1100px <= width < 1250px) {
+  .reference-card.scram-limits {
+    width: 34rem;
+  }
+}
+
+/* A tablet held upright: the columns have moved, and each card opens where it keeps inside the window */
+@media (700px <= width < 1100px) {
+  /* Above the protections, which are now at the bottom left */
+  .reference-card.scram-limits {
+    inset: auto auto calc(100% + 8px) 0;
+  }
+
+  /* As wide as the neutron plate, so that rod control stays free */
+  .reference-card.startup-rate {
+    inset: calc(100% + 8px) auto auto 0;
+    box-sizing: border-box;
+    width: 100%;
+    translate: none;
+  }
+
+  /* Below the 1/M plot and below boron control */
+  .reference-card.inverse-m {
+    inset: calc(100% + 8px) auto auto 0;
+  }
+
+  .reference-card.boron-dosing {
+    inset: calc(100% + 8px) 0 auto auto;
+  }
+}

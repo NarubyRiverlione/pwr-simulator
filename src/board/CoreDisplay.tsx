@@ -1,10 +1,14 @@
 /**
  * The core display: the shutdown and control banks apart and in their own colour, with a segmented line per rod of
  * each rod group and the group's position. While a group moves, the next dash on each of its rods blinks.
+ * In a narrow window the shutdown banks fold to a marker while every shutdown rod is fully out; the marker opens them
+ * again. That is state of the board only, not of the engine.
  */
+import { useState } from "react"
 import { CLUSTERS, CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
 import { formatWithdrawn } from "./format.ts"
+import { useWideScreen } from "./useWideScreen.ts"
 
 const SECTIONS = [
   ["Shutdown banks", SHUTDOWN_BANKS, "shutdown-banks"],
@@ -18,13 +22,28 @@ const DASH_PITCH = 6
 type Props = Pick<Snapshot, "rods" | "moving" | "movingOut">
 
 export function CoreDisplay({ rods, moving, movingOut }: Props) {
+  const wide = useWideScreen()
+  const allOut = SHUTDOWN_BANKS.every((bank) => rods[bank].every((percent) => percent >= 100))
+  const [opened, setOpened] = useState(false)
+  // A rod going in ends the opening by hand, so the banks fold again once all are out
+  if (opened && !allOut) setOpened(false)
+  const foldable = !wide && allOut
+  const folded = foldable && !opened
   return (
     <section aria-label="Core display" className="core-display">
       {SECTIONS.map(([title, banks, kind]) => (
-        <div key={title} className={kind}>
-          <h3>{title}</h3>
+        <div key={title} className={folded && banks === SHUTDOWN_BANKS ? `${kind} folded` : kind}>
+          <h3>
+            {foldable && banks === SHUTDOWN_BANKS ? (
+              <button type="button" aria-expanded={!folded} onClick={() => setOpened(folded)}>
+                {title}: all out
+              </button>
+            ) : (
+              title
+            )}
+          </h3>
           <div className="banks">
-            {banks.map((bank) => (
+            {(folded && banks === SHUTDOWN_BANKS ? [] : banks).map((bank) => (
               <div key={bank} className="bank">
                 <div>{bank}</div>
                 <div className="groups">

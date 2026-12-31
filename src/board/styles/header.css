@@ -68,6 +68,23 @@ header fieldset {
   width: calc(8ch + 20px);
 }
 
+/* A tablet: centred, the readouts would run into the alarm tiles. On its side they start with the playback speed */
+@media (width < 1250px) {
+  .header-readings {
+    left: 4px;
+    gap: 8px;
+    translate: none;
+  }
+}
+
+/* Held upright they end with it, at the right edge */
+@media (width < 1100px) {
+  .header-readings {
+    right: 0;
+    left: auto;
+  }
+}
+
 header h1 {
   margin: 0;
   font-size: 1rem;

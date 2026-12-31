@@ -101,7 +101,8 @@ describe("App", () => {
     app()
     const position = () => screen.getByRole("meter", { name: "SC withdrawn" }).getAttribute("aria-valuenow")
     load("Critical")
-    expect(position()).toBe("100")
+    // Folded in this narrow window, which is all shutdown rods at 100 %
+    expect(screen.getByRole("button", { name: "Shutdown banks: all out" })).toBeDefined()
     click("SCRAM")
     pass(3000)
     expect(position()).toBe("0")

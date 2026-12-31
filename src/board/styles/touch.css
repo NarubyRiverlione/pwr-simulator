@@ -1,0 +1,34 @@
+/* Touch screens: buttons of 44 px at the least on their smaller side. A mouse sees none of this. */
+
+@media (pointer: coarse) {
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* In the title line of a plate: small enough to cover nothing below it, and touched in a wider area around it */
+  .plate > .card-toggle,
+  .core-plate > .swap {
+    min-width: 0;
+    height: 1.75rem;
+    min-height: 0;
+  }
+
+  .plate > .card-toggle {
+    width: 1.75rem;
+  }
+
+  /* Over the core display, which comes after it, so that the area around it is its own */
+  .core-plate > .swap {
+    z-index: 1;
+  }
+
+  .plate > .card-toggle::before,
+  .core-plate > .swap::before {
+    inset: -10px;
+  }
+
+  .core-display .shutdown-banks:not(.folded) h3 button::before {
+    inset: -16px 0;
+  }
+}

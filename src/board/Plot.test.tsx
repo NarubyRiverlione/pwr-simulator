@@ -139,6 +139,17 @@ describe("1/M plot", () => {
     expect(screen.getByLabelText("1/M plot").textContent).toContain("the source range is off")
   })
 
+  it.each([
+    ["a wide window, among its buttons", false, "plot-controls"],
+    ["a narrow one, apart from them", true, "plot"],
+  ])("puts the note on the source range, in %s", (_, narrow, parent) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: narrow }))
+    open({ ...at(10), blockedScrams: ["source-range"] })
+    press("Show plot")
+    expect(screen.getByText(/the source range is off/).parentElement?.className).toBe(parent)
+    vi.unstubAllGlobals()
+  })
+
   it("draws the chart to the size it gets", () => {
     let resize: (width: number, height: number) => void = vi.fn()
     const disconnect = vi.fn()
