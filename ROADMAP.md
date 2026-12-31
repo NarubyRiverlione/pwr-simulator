@@ -38,6 +38,15 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted ← next | 0/0 |  |
 | [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ○ drafted | 0/1 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 
+### Epic 4
+
+| Milestone | Status | Closed/total | Open tickets |
+| --------- | ------ | ------------ | ------------ |
+| [M4.1 Save and resume](https://github.com/NarubyRiverlione/pwr-simulator/milestone/18) | · not drafted | 0/0 |  |
+| [M4.2 Exercises with goals](https://github.com/NarubyRiverlione/pwr-simulator/milestone/19) | · not drafted | 0/0 |  |
+| [M4.3 First-time player](https://github.com/NarubyRiverlione/pwr-simulator/milestone/20) | · not drafted | 0/0 |  |
+| [M4.4 Publish](https://github.com/NarubyRiverlione/pwr-simulator/milestone/21) | · not drafted | 0/0 |  |
+
 ### After the epics
 
 | Milestone | Status | Closed/total | Open tickets |
