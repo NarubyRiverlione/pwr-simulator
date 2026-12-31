@@ -99,7 +99,7 @@ Good to know:
 ### #184 Synchronising: speed trim, synchroscope and check relay
 
 - The page "Generator" (key 8) at 1920 and 1280 px, from "10 % power": RESET, 3000, RAISE twice, ARM. The breaker closes at the next 12 o'clock.
-- The dial, dimmed on the grid with the needle at 12 o'clock, and the wording of the refusals on the LCD, the same as in the header.
+- The ring of 24 LEDs, with only the green one at 12 o'clock lit on the grid, and the wording of the refusals on the LCD, the same as in the header.
 
 Good to know:
 

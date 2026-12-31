@@ -11,7 +11,7 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 - **The operator** trims the speed by 1 rpm a press, 2995 to 3005 rpm (A), until the synchroscope turns slowly, and presses ARM, which arms the check relay. The button was called CLOSE until 30 December 2026, but it does not close the breaker itself.
 - **A check relay** closes the breaker at the next 12 o'clock, if the speed is 3001 to 3003 rpm (A) and the turbine is reset; otherwise ARM is refused with the reason. If that changes during the wait of 20 to 60 s, ARM is cancelled with the reason and has to be pressed again.
 - **No damage from a bad closure**, as the relay does not allow one. The moment to hit would be a second or so, too short at any playback above 1×.
-- **The synchroscope** follows up to 10 rpm of slip (A). Further off it rests at 6 o'clock (A), where it also starts with a preset. On the grid it stands at 12 o'clock with a slip of 0, and it starts from there after OPEN.
+- **The synchroscope** follows up to 10 rpm of slip (A). Further off it rests at 6 o'clock (A), where it also starts with a preset. On the grid it stands at 12 o'clock with a slip of 0, and it starts from there after OPEN. Its face is a ring of 24 LEDs, one every 15°, of which only the nearest is lit: green at 12 o'clock, red elsewhere. The owner chose it on 31 December 2026 instead of a dial with a needle.
 - **The speed trim** is taken only with the speed control set to 3000 rpm. OPEN gives up a waiting ARM.
 - **No voltage, excitation, reactive power or generator cooling.** On a grid with a fixed voltage they give one match before ARM and nothing after it. They can come later as an extension.
 

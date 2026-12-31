@@ -11,6 +11,10 @@ const show = (changes: Partial<Snapshot> = {}) =>
   render(<Board snapshot={{ ...snapshot, ...changes }} send={send} />)
 const plate = (name: string) => within(screen.getByRole("region", { name }))
 const text = (name: string) => screen.getByRole("status", { name }).textContent
+const leds = (selector: string) => [
+  ...screen.getByRole("img", { name: "Synchroscope" }).querySelectorAll(selector),
+]
+const place = (led: Element) => led.getAttribute("transform")
 const commands = () => send.mock.calls.map(([command]) => command)
 
 describe("generator page", () => {
@@ -34,9 +38,34 @@ describe("generator page", () => {
     expect(text("Electrical output")).toBe("0 MWe")
   })
 
-  it("turns the needle of the synchroscope, with the turbine speed and the slip", () => {
-    show({ synchroscopePhase: 0.25, rotorSpeed: 3002, slip: 2 })
-    expect(screen.getByTestId("synchroscope-needle").getAttribute("transform")).toBe("rotate(90)")
+  it("has a ring of 24 LEDs on the synchroscope, green at 12 o'clock and red elsewhere", () => {
+    show()
+    expect(leds(".led")).toHaveLength(24)
+    expect(leds(".red")).toHaveLength(23)
+    expect(leds(".green").map(place)).toEqual(["rotate(0)"])
+  })
+
+  it.each([
+    [0, 0],
+    [0.02, 0],
+    [0.022, 15],
+    [0.25, 90],
+    [0.5, 180],
+    [0.978, 345],
+    [0.98, 0],
+    [0.999, 0],
+  ])("lights only the LED nearest to a phase of %f, at %i degrees", (synchroscopePhase, degrees) => {
+    show({ synchroscopePhase })
+    expect(leds(".lit").map(place)).toEqual([`rotate(${degrees})`])
+  })
+
+  it("keeps the green LED lit on the grid", () => {
+    show({ synchroscopePhase: 0, breakerClosed: true })
+    expect(leds(".green.lit")).toHaveLength(1)
+  })
+
+  it("shows the turbine speed and the slip beside the synchroscope", () => {
+    show({ rotorSpeed: 3002, slip: 2 })
     expect(text("Turbine speed")).toBe("3002 rpm")
     expect(text("Slip")).toBe("+2.0 rpm")
     cleanup()
