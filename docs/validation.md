@@ -8,7 +8,7 @@ What the owner still has to check or decide about finished work. The tickets the
 
 ## Open questions
 
-The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018, those of #170 in ADR 0021, those of #173 and Q181.2 in ADR 0022, and Q181.1 is [#188](https://github.com/NarubyRiverlione/pwr-simulator/issues/188). Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
+The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiverlione/pwr-simulator/issues/35), those of #76, #78 and #79 in ADR 0007 and ADR 0013, those of #86, #90, #91 and #93 in #97, #100, #99 and #98, those of #102 in ADR 0014, that of #104 in #111, that of #103 in [#112](https://github.com/NarubyRiverlione/pwr-simulator/issues/112), and those of #105 in ADR 0014, with one part left for M2.3 in ADR 0012. That of #149 is in ADR 0018, those of #170 in ADR 0021, those of #173 and Q181.2 in ADR 0022, Q174.1 to Q174.11 in ADR 0023, and Q181.1 is [#188](https://github.com/NarubyRiverlione/pwr-simulator/issues/188). Those of #115, #116, #118, #119 and #120 are answered under their Good to know. New ones are listed here.
 
 - **Q58.1** At 1280 px with the Procedure panel open, the 1/M plot needs about 80 px of scrolling (the core display there needs about 400 px too). Good enough?
 - **Q157.1** The ticket calls 1e-10 A the block point of the source range (P-6). In the engine it is 1 × 10⁻⁴ % power (A), which is 1.0e-9 A, and the board gives that. Keep it, or a ticket to move the block point?
@@ -22,17 +22,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 7 says it is expected.
 - **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
 - **Q165.3** After chapter 7 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
-- **Q174.1** Feed heating (M3.4): one low pressure heater, the deaerator and one high pressure heater on extraction steam, drains to the deaerator, no drain pumps? Proposal: yes.
-- **Q174.2** The reheater as one switch, with a rise of 10 minutes? Proposal: yes. A real one takes an hour.
-- **Q174.3** The deaerator heating at low load stays from outside, up to 105 °C? Proposal: yes. The alternative, main steam, moves that step later in the heat-up.
-- **Q174.4** One TEMPERATURE mode of the bypass, chosen by the operator, that opens by itself and needs no arming? Proposal: yes.
-- **Q174.5** The limit of the bypass on low steam generator level, which ADR 0012 puts in M3.4? Proposal: move it to "Nice to have", as it changes nothing that shows.
-- **Q174.6** A scram on steam flow above feedwater flow by 756 kg/s with the level below 25.5 %, without knowing whether Sizewell B has it? Proposal: yes.
-- **Q174.7** The start-up feed pump from 30 to 60 kg/s (A)? Proposal: yes. 30 is enough after a scram from full power, but the level is then off the scale for 2 hours.
-- **Q174.8** "A large load drop" in "Done when" is a step from 100 to 50 %? Proposal: yes, the design value of a real plant.
-- **Q174.9** "Cold shutdown margin low" stands at 100 % power, and `hold-power-100` expects it? Proposal: yes, it is true there. #172 looks at this warning.
-- **Q174.10** 1217 MWe gross, as computed, not fitted to the figures of Sizewell B? Proposal: yes.
-- **Q174.11** From 60 to 100 % at 3 %/min in the procedure, without a new limit in the engine? Proposal: yes.
+- **Q174.12** The golden run `load-drop-50` needs a step from 100 to 50 % turbine load, but the operator has no control that makes one: at most 5 %/min, and OPEN is refused above 10 %. A command for scenarios only, not on the board? Proposal: yes. #203 needs the answer.
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
@@ -292,7 +282,7 @@ Good to know:
 
 ### #174 Research M3.4: extraction steam and full power
 
-- [The research](research/extraction-steam-and-full-power.md) and the eleven questions Q174.1 to Q174.11 above. An ADR with your answers comes before the tickets; section 14 proposes seven.
+- The eleven questions are answered in [ADR 0023](adr/0023-extraction-steam-and-full-power.md), and #196 to #203 build it. Q174.12 above is new.
 - Two criteria are not ticked, as no source was found: a heat balance of Sizewell B, and whether it scrams on steam flow above feedwater flow. The balance is closed against a generic four-loop plant instead. The paper of Hesketh and Muscroft (1990), named under Gaps, may help.
 
 Good to know:

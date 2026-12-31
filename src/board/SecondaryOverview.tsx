@@ -141,6 +141,13 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         <rect className="body" x={1170} y={62} width={140} height={76} rx={30} />
         <Name x={1240} y={105} lines={["Generator"]} />
       </PartLink>
+      {/* Above the generator, and beside it above the grid */}
+      <Value x={1182.5} y={24} name="Turbine load">
+        {`${formatFixed(snapshot.turbineLoad, 1)} %`}
+      </Value>
+      <Value x={1314.5} y={24} name="Electrical output">
+        {`${snapshot.electricalOutput.toFixed(0)} MWe`}
+      </Value>
       {/* Right of the turbine speed and above the pumps */}
       <StateLamp
         name="Generator breaker"
@@ -149,9 +156,6 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         lit={snapshot.breakerClosed}
         state={["Closed", "Open"]}
       />
-      <Value x={1212.5} y={198} name="Electrical output">
-        {`${snapshot.electricalOutput.toFixed(0)} MWe`}
-      </Value>
       <path className="body" d="M1360 80 L1385 100 L1360 120 Z" />
       <Name x={1380} y={140} lines={["Grid"]} />
 

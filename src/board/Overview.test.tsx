@@ -170,17 +170,21 @@ describe("secondary overview", () => {
   })
 
   it.each([
-    [false, "Open", 0, "0 MWe"],
-    [true, "Closed", 865.6, "866 MWe"],
-  ])("shows the generator, breaker closed %s, and opens its page", (breakerClosed, reads, mw, written) => {
-    show(SECONDARY, { breakerClosed, electricalOutput: mw })
-    const link = screen.getByRole("link", { name: "Generator" })
-    expect(link.getAttribute("href")).toBe("#generator")
-    const lamp = screen.getByRole("status", { name: "Generator breaker lamp" })
-    expect(lamp.textContent).toBe(`Generator breaker${reads}`)
-    expect(lamp.classList.contains("lit")).toBe(breakerClosed)
-    expect(value("Electrical output")).toBe(`Electrical output${written}`)
-  })
+    [false, "Open", 0, "0 MWe", 1.04, "1.0 %"],
+    [true, "Closed", 865.6, "866 MWe", 60, "60.0 %"],
+  ])(
+    "shows the generator, breaker closed %s, and opens its page",
+    (breakerClosed, reads, mw, written, turbineLoad, load) => {
+      show(SECONDARY, { breakerClosed, electricalOutput: mw, turbineLoad })
+      const link = screen.getByRole("link", { name: "Generator" })
+      expect(link.getAttribute("href")).toBe("#generator")
+      const lamp = screen.getByRole("status", { name: "Generator breaker lamp" })
+      expect(lamp.textContent).toBe(`Generator breaker${reads}`)
+      expect(lamp.classList.contains("lit")).toBe(breakerClosed)
+      expect(value("Electrical output")).toBe(`Electrical output${written}`)
+      expect(value("Turbine load")).toBe(`Turbine load${load}`)
+    },
+  )
 
   it.each([
     ["shut", 0],
