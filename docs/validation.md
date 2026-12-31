@@ -37,6 +37,20 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #198 Reheater
+
+- The page "Turbine" at 1920 and 1280 px: the plate "Reheater" as the fourth of the lower row, with the lamp, the switch, the low pressure turbine inlet temperature and the exhaust moisture. At 1280 px the names in that row are smaller, and the first cause of a trip has a smaller type. Below 1250 px the row is two by two.
+- Switch "Reheater steam" on at load: it rises to full in 10 minutes, and falls as slowly when switched off. A turbine trip ends it at once, and the switch stays where it is.
+- The warning "Exhaust moisture high", which stands from about 23 % turbine load until the reheater is on, and its new line in the Watch list of chapter 6.
+
+Good to know:
+
+- At 60 % turbine load, off and on: 715 and 803 MWe, exhaust moisture 14.6 and 8.7 %, reactor power 59 and 66 %. The reheater steam comes on top of the turbine steam, so the reactor gives more for the same turbine load. For the same heat it is worth only a few MWe.
+- Its steam follows from the heat that 263 °C asks: 163 kg/s at full load, and about 20 % more for each kg of low pressure steam at 60 %.
+- The warning ends below 12 % (A).
+- No golden run was recorded again. Four tests now expect the warning in their log.
+- On the secondary overview the reheater is a plain link to the page "Turbine". #203 draws it.
+
 ### #197 Extraction steam
 
 - The page "Secondary loop" at 1920 and 1280 px: the low pressure heater outlet, the feedwater temperature, and the source of the deaerator heating (outside or extraction), an LCD without a name beside the Heating lamp. "Feedwater heating" is now "Outside heating".
