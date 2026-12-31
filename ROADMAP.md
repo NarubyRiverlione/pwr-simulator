@@ -88,7 +88,7 @@ Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: 
 | 16 | [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) Research: is the warning "Cold shutdown margin low" realistic? | ready-for-agent |  |  |  |
 | 17 | [#190](https://github.com/NarubyRiverlione/pwr-simulator/issues/190) Review the comparison of the ADRs with the Westinghouse manual | needs-triage |  |  |  |
 | 18 | [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) Startup scrams: warning before the scram, block zone in its own colour | ready-for-agent |  |  |  |
-| 19 | [#193](https://github.com/NarubyRiverlione/pwr-simulator/issues/193) Reactivity and period in the header | ready-for-agent |  |  |  |
+| 19 | [#193](https://github.com/NarubyRiverlione/pwr-simulator/issues/193) Reactivity and period in the header | ready-for-agent | NarubyRiverlione |  |  |
 
 ## Needs validation
 
