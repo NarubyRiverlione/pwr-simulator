@@ -4,6 +4,7 @@
  * stands. Every figure comes from the snapshot. A coolant off the diagram holds the dot at its edge.
  */
 import type { Snapshot } from "../engine/index.ts"
+import { offProgramme } from "./referenceDifference.ts"
 
 // K shown below the block on rod withdrawal and above the reference at full load (A)
 const UNDER = 4
@@ -17,8 +18,7 @@ const TOP = 14
 const BOTTOM = 262
 
 export function CoolantProgrammeDiagram({ snapshot }: { snapshot: Snapshot }) {
-  const { coolantProgramme, turbineLoad, loadSetpoint, coolantAverage, referenceTemperature, alarms } =
-    snapshot
+  const { coolantProgramme, turbineLoad, loadSetpoint, coolantAverage, referenceTemperature } = snapshot
   const { atNoLoad, atFullLoad, band, withdrawalBlock } = coolantProgramme
   const low = withdrawalBlock - UNDER
   const high = atFullLoad + OVER
@@ -28,7 +28,7 @@ export function CoolantProgrammeDiagram({ snapshot }: { snapshot: Snapshot }) {
     BOTTOM - ((clamp(temperature, low, high) - low) / (high - low)) * (BOTTOM - TOP)
   const line = (off: number) => [`${x(0)},${y(atNoLoad + off)}`, `${x(100)},${y(atFullLoad + off)}`]
   const [below, above] = [line(-band), line(band)]
-  const warned = alarms.some(({ id, state }) => id === "off-programme" && state !== "cleared")
+  const warned = offProgramme(snapshot)
   const first = Math.ceil(low / EVERY) * EVERY
   const marks = Array.from({ length: Math.floor((high - first) / EVERY) + 1 }, (_, i) => first + i * EVERY)
   return (

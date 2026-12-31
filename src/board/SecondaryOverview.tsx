@@ -34,7 +34,7 @@ import {
   Value,
 } from "./overviewParts.tsx"
 import type { Page } from "./pages.ts"
-import { referenceDifference } from "./referenceDifference.ts"
+import { offProgramme, referenceDifference } from "./referenceDifference.ts"
 import { CondenserPressureBar, LevelStrip } from "./zoneStrips.tsx"
 
 type Props = { snapshot: Snapshot }
@@ -202,8 +202,7 @@ function TurbineSide({ snapshot }: Props) {
 }
 
 function GeneratorSide({ snapshot }: Props) {
-  const { breakerClosed, coolantProgramme } = snapshot
-  const { difference, text } = referenceDifference(snapshot)
+  const { breakerClosed } = snapshot
   return (
     <>
       <PartLink page="generator" name="Generator">
@@ -216,16 +215,16 @@ function GeneratorSide({ snapshot }: Props) {
       </PartLink>
       <Pylon />
       <Name x={1394} y={168} lines={["Grid"]} />
-      {/* Off load the reference says nothing, as on a cold plant, so it warns with the breaker closed only */}
+      {/* Off load or on the bypass the reference says nothing, so it is yellow only while the warning stands */}
       <PartLink page="generator" name="Off reference">
         <Value
           x={1182.5}
           y={28}
           name="Off reference"
           label="Difference to reference temperature"
-          warning={breakerClosed && Math.abs(difference) > coolantProgramme.band}
+          warning={offProgramme(snapshot)}
         >
-          {text}
+          {referenceDifference(snapshot).text}
         </Value>
       </PartLink>
       <Value x={1314.5} y={28} name="Electrical output">

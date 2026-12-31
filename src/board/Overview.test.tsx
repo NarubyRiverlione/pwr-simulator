@@ -256,19 +256,29 @@ describe("secondary overview", () => {
   })
 
   it.each([
-    [306.3, 309, true, "-2.7 K", false],
-    [306.1, 309, true, "-2.9 K", true],
-    [311.9, 309, true, "+2.9 K", true],
-    [308.99, 309, true, "0.0 K", false],
-    [50, 291.7, false, "-241.7 K", false],
-  ])(
-    "reads the coolant at %f °C against %f °C, breaker closed %s, as %s, yellow %s",
-    (coolantAverage, referenceTemperature, breakerClosed, reads, yellow) => {
-      show(SECONDARY, { coolantAverage, referenceTemperature, breakerClosed })
-      expect(value("Difference to reference temperature")).toBe(`Off reference${reads}`)
+    [306.1, 309, "-2.9 K"],
+    [311.9, 309, "+2.9 K"],
+    [308.99, 309, "0.0 K"],
+    [50, 291.7, "-241.7 K"],
+  ])("reads the coolant at %f °C against %f °C as %s", (coolantAverage, referenceTemperature, reads) => {
+    show(SECONDARY, { coolantAverage, referenceTemperature })
+    expect(value("Difference to reference temperature")).toBe(`Off reference${reads}`)
+    expect(screen.getByRole("link", { name: "Off reference" }).getAttribute("href")).toBe("#generator")
+  })
+
+  // The engine decides, which watches it with the breaker closed and the bypass shut only
+  it.each([
+    ["no warning", [], false],
+    ["a new warning", [["off-programme", "new"]], true],
+    ["an acknowledged warning", [["off-programme", "acknowledged"]], true],
+    ["a warning that cleared", [["off-programme", "cleared"]], false],
+    ["another warning", [["coolant-cold", "new"]], false],
+  ] as [string, [AlarmId, AlarmState][], boolean][])(
+    "has a coolant far off its reference yellow with %s: %s",
+    (_, list, yellow) => {
+      show(SECONDARY, { coolantAverage: 300, referenceTemperature: 309, alarms: alarms(...list) })
       const readout = screen.getByRole("group", { name: "Difference to reference temperature" })
       expect(readout.classList.contains("warning")).toBe(yellow)
-      expect(screen.getByRole("link", { name: "Off reference" }).getAttribute("href")).toBe("#generator")
     },
   )
 
