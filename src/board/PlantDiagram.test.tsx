@@ -35,9 +35,19 @@ describe("the plant diagram", () => {
     expect(loose.map((name) => name.textContent)).toEqual([])
   })
 
-  it("has one turbine, no separator and reheater, and as valves only makeup and reject", () => {
+  it("has one turbine, the separator, reheater and heaters as built, and as valves only makeup and reject", () => {
     const container = draw()
-    for (const gone of ["pressure turbine", "Separator", "not installed", "relief", "safety", "Isolation"])
+    for (const name of ["Moisture separator", "Reheater", "Low pressure heater", "High pressure heater"])
+      expect(screen.getByRole("button", { name })).toBeTruthy()
+    expect(screen.getByText("Extraction steam")).toBeTruthy()
+    for (const gone of [
+      "pressure turbine",
+      "not installed",
+      "Not installed",
+      "relief",
+      "safety",
+      "Isolation",
+    ])
       expect(container.textContent).not.toContain(gone)
     expect(screen.getByRole("button", { name: "Turbine" }).textContent).toBe("Turbine")
     const valves = [...container.querySelectorAll(".valve")].map((valve) =>

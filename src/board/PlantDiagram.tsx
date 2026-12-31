@@ -1,8 +1,9 @@
 /**
  * The plant diagram (#123, ADR 0015): the complete plant without readings, on the landing page and in chapter 3 of the
  * plant guide. One primary loop stands for the four, pumps are drawn once with their number, the pipes have the colour
- * of what flows in them. It is an overview at a high level: one turbine, and of the valves only makeup and reject. It
- * takes no snapshot of the plant.
+ * of what flows in them. It is an overview at a high level: one turbine, and of the valves only makeup and reject. The
+ * extraction lines from the turbine to the heaters and the deaerator are dashed; the drains are left out. It takes no
+ * snapshot of the plant.
  *
  * What can be chosen gives the name of its text in chapter 3, or that of the reactor in chapter 2. Makeup and reject
  * have their text under the hotwell, and the bypass pipe under the bypass valve.
@@ -118,6 +119,28 @@ function Bypass() {
   )
 }
 
+// The turbine's steam past its sections: through the separator and the reheater, which takes main steam
+function ReheatSide() {
+  return (
+    <>
+      <Steam d="M1060 90 V122 H915 V150" />
+      <Steam d="M976 175 H1002" />
+      <Steam d="M1122 175 H1134 V98" />
+      <Steam d="M840 70 V222 H1055 V200" />
+      <Arrow x={870} y={122} to="left" dark />
+      <Arrow x={950} y={222} to="right" dark />
+      <Part name="Moisture separator">
+        <rect className="body" x={848} y={148} width={124} height={58} rx={8} />
+        <Label x={908} y={177} lines={["Moisture", "separator"]} />
+      </Part>
+      <Part name="Reheater">
+        <rect className="body" x={1004} y={148} width={116} height={58} rx={8} />
+        <Label x={1062} y={183} lines={["Reheater"]} />
+      </Part>
+    </>
+  )
+}
+
 // Under the parts, so that a part hides the end of its pipe
 function Pipes() {
   return (
@@ -128,6 +151,11 @@ function Pipes() {
       {/* Steam: to the turbine, and from it to the condenser */}
       <Steam d="M390 160 V70 H1045" />
       <Steam d="M1165 98 V246" />
+      {/* Extraction steam from the turbine to the two heaters and the deaerator */}
+      <path className="extraction" d="M1148 102 V238 H975 V342 H600 V406 M819 342 V386 M924 342 V406" />
+      <Arrow x={600} y={376} to="down" dark />
+      <Arrow x={819} y={368} to="down" dark />
+      <Arrow x={924} y={376} to="down" dark />
       {/* Condensate and feedwater, and the water of the storage tank */}
       <Flow of="feed" d="M1140 400 V412" />
       <Flow of="feed" d="M1090 430 H450" />
@@ -146,7 +174,7 @@ function Pipes() {
       <Arrow x={470} y={70} to="right" dark />
       <Arrow x={930} y={70} to="right" dark />
       <Arrow x={1165} y={175} to="down" dark />
-      <Arrow x={965} y={430} to="left" />
+      <Arrow x={983} y={430} to="left" />
       <Arrow x={484} y={430} to="left" />
       <Arrow x={1325} y={433} to="right" />
       <Arrow x={1222} y={464} to="left" />
@@ -255,8 +283,8 @@ function FeedwaterSide() {
   return (
     <>
       <Part name="Condensate pumps">
-        <Pump x={1013} y={430} r={19} running={false} to="left" />
-        <Label x={1013} y={468} lines={["Condensate", "pumps ×3"]} />
+        <Pump x={1025} y={430} r={19} running={false} to="left" />
+        <Label x={1025} y={468} lines={["Condensate", "pumps ×3"]} />
       </Part>
       <Part name="Deaerator">
         <rect className="body" x={756} y={384} width={126} height={94} rx={44} />
@@ -267,10 +295,15 @@ function FeedwaterSide() {
         <Pump x={701} y={430} r={19} running={false} to="left" />
         <Label x={701} y={468} lines={["Feed", "pumps ×2"]} />
       </Part>
+      <Part name="Low pressure heater">
+        <rect className="body" x={890} y={406} width={68} height={48} rx={8} />
+        <path className="detail" d="M898 430 l8 -12 l11 24 l11 -24 l11 24 l11 -12" />
+        <Label x={924} y={474} lines={["Low", "pressure", "heater"]} />
+      </Part>
       <Part name="High pressure heater">
-        <rect className="body" x={598} y={406} width={76} height={48} rx={8} />
-        <path className="detail" d="M608 430 l9 -12 l12 24 l12 -24 l12 24 l11 -12" />
-        <Label x={636} y={375} lines={["High pressure", "heater"]} />
+        <rect className="body" x={562} y={406} width={76} height={48} rx={8} />
+        <path className="detail" d="M572 430 l9 -12 l12 24 l12 -24 l12 24 l11 -12" />
+        <Label x={600} y={474} lines={["High", "pressure", "heater"]} />
       </Part>
       <Part name="Start-up feed pump">
         <Pump x={860} y={560} r={19} running={false} to="left" />
@@ -291,7 +324,11 @@ const LEGEND = [
 function Legend() {
   return (
     <g className="legend">
-      <rect className="key" x={478} y={118} width={300} height={162} rx={8} />
+      <rect className="key" x={478} y={118} width={300} height={191} rx={8} />
+      <path className="extraction" d="M492 286 h34" />
+      <text x={536} y={292}>
+        Extraction steam
+      </text>
       {LEGEND.map(([of, text], index) => (
         <g key={of}>
           {of === "steam" ? (
@@ -316,6 +353,7 @@ export function PlantDiagram({ onOpen, marked }: Props) {
       <svg className="mimic plant" viewBox="0 -14 1440 626" role="group" aria-label="Plant diagram">
         <Pipes />
         <Bypass />
+        <ReheatSide />
         <PrimaryLoop />
         <TurbineSide />
         <GeneratorSide />

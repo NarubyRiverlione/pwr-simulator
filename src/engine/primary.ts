@@ -113,7 +113,8 @@ export type PrimaryReadout = Pick<
     readonly reheaterSteam: boolean
     // kg/s of main steam the reheater took at the last step
     readonly reheaterFlow: number
-    // °C at the low pressure turbine inlet and percent of water in its exhaust; null without turbine steam
+    // °C behind the separator and at the low pressure turbine inlet, and percent of water in its exhaust; null without turbine steam
+    readonly separatorOutletTemperature: number | null
     readonly lowPressureInletTemperature: number | null
     readonly exhaustMoisture: number | null
     // kg/s the start-up feed pump gave at the last step
@@ -279,6 +280,7 @@ const turbineSideAtStart = (loaded: OnLoad | null) =>
         bleed: loaded.bleed,
         streams: flowsOf(loaded.out),
         reheaterFlow: loaded.out.reheater.flow,
+        separatorOutlet: loaded.out.separatorOutlet,
         lowPressureInlet: loaded.out.lowPressureInlet,
         exhaustMoisture: loaded.out.exhaustMoisture,
         highPressureWanted: loaded.highPressureWanted,
@@ -287,6 +289,7 @@ const turbineSideAtStart = (loaded: OnLoad | null) =>
         bleed: NO_BLEED,
         streams: NO_STREAMS,
         reheaterFlow: 0,
+        separatorOutlet: null,
         lowPressureInlet: null,
         exhaustMoisture: null,
         highPressureWanted: 0,
@@ -412,7 +415,7 @@ export function createPrimaryLoop(
   let bleed: Bleed = atRest.bleed
   let streams = atRest.streams
   const reheater = createReheater(loaded !== null)
-  let { reheaterFlow, lowPressureInlet, exhaustMoisture, highPressureWanted } = atRest
+  let { reheaterFlow, separatorOutlet, lowPressureInlet, exhaustMoisture, highPressureWanted } = atRest
   // At rest the heating from outside warms what comes in, unless the turbine does it
   let heating =
     heatedTo === null || loaded
@@ -565,6 +568,7 @@ export function createPrimaryLoop(
         { deaerator: deaerator.temperature(), hotwell: hotwell.temperature() },
       )
       reheaterFlow = out.reheater.flow
+      separatorOutlet = out.separatorOutlet
       lowPressureInlet = out.lowPressureInlet
       exhaustMoisture = out.exhaustMoisture
       const lowPressureDrained = { flow: out.lowPressureHeater.flow, enthalpy: out.lowPressureCooled }
@@ -859,6 +863,7 @@ export function createPrimaryLoop(
         turbineStreams: streams,
         reheaterSteam: reheater.switchedOn(),
         reheaterFlow,
+        separatorOutletTemperature: separatorOutlet,
         lowPressureInletTemperature: lowPressureInlet,
         exhaustMoisture,
         secondaryEnergy: secondary,

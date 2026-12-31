@@ -31,8 +31,11 @@ function Items({ title, items }: { title: string; items: readonly string[] }) {
   )
 }
 
+// Puts the end of a chapter in view as it appears
+const intoView = (element: HTMLDivElement | null) => element?.scrollIntoView?.({ block: "nearest" })
+
 export function ProcedurePanel({ procedure }: { procedure: ProcedureState }) {
-  const { chapter, show, ticks, tick, setOpen, place, move } = procedure
+  const { chapter, atEnd, show, ticks, tick, setOpen, place, move } = procedure
   // From the pointer to the corner of the panel, while it is dragged
   const grip = useRef<{ x: number; y: number } | null>(null)
   const shown = CHAPTERS[chapter]
@@ -127,7 +130,9 @@ export function ProcedurePanel({ procedure }: { procedure: ProcedureState }) {
           </>
         )}
         <Items title="Watch" items={shown.watch} />
-        <Items title="End" items={shown.end} />
+        <div ref={atEnd ? intoView : undefined}>
+          <Items title="End" items={shown.end} />
+        </div>
       </div>
     </section>
   )

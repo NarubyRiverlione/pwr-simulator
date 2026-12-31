@@ -79,7 +79,8 @@ export type Expansion = {
   readonly drop: number
   // Main steam of the reheater for each kg at the inlet, beside that kg, and the kJ/kg of its drain
   readonly reheater: Stream
-  // °C at the inlet of the low pressure turbine
+  // °C of the steam that leaves the separator, and at the inlet of the low pressure turbine behind the reheater
+  readonly separatorOutlet: number
   readonly lowPressureInlet: number
   readonly streams: {
     readonly highPressureHeater: Stream
@@ -181,6 +182,7 @@ function expandSections(
     exhaust: low.exhaust,
     drop: inlet.enthalpy + heating - carried,
     reheater,
+    separatorOutlet: temperatureWith(between.pressure, dried.enthalpy),
     lowPressureInlet: temperatureWith(between.pressure, reheated.enthalpy),
     streams,
   }

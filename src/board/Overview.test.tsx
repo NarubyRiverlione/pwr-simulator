@@ -168,6 +168,48 @@ describe("secondary overview", () => {
     expect(link.textContent).toBe("Reheater")
   })
 
+  it("shows the outlet temperatures of the heaters, the separator and the reheater", () => {
+    show(SECONDARY, {
+      lowPressureHeaterTemperature: 143.62,
+      feedwaterTemperature: 227.14,
+      lowPressureInletTemperature: 263.2,
+      separatorOutletTemperature: 189.8,
+    })
+    expect(value("Separator outlet temperature")).toBe("Outlet190 °C")
+    expect(value("Low pressure heater outlet temperature")).toBe("143.6 °C")
+    expect(value("High pressure heater outlet temperature")).toBe("227.1 °C")
+    expect(value("Reheater outlet temperature")).toBe("Outlet263 °C")
+  })
+
+  it("has no separator or reheater temperature without steam to the turbine", () => {
+    show(SECONDARY, { separatorOutletTemperature: null, lowPressureInletTemperature: null })
+    expect(value("Separator outlet temperature")).toBe("Outlet--- °C")
+    expect(value("Reheater outlet temperature")).toBe("Outlet--- °C")
+  })
+
+  it.each([
+    ["shut", false],
+    ["open", true],
+  ])("shows the reheater steam valve %s, green when on, and opens the turbine page from it", (state, on) => {
+    show(SECONDARY, { reheaterSteam: on })
+    const link = screen.getByRole("link", { name: `Reheater steam valve: ${state}` })
+    expect(link.getAttribute("href")).toBe("#turbine")
+    expect(link.querySelector(".valve")?.classList.contains("open")).toBe(on)
+  })
+
+  it("names the other end of each extraction and of the separator drain", () => {
+    show(SECONDARY)
+    const diagram = screen.getByTitle("Secondary side of the plant").parentElement as HTMLElement
+    const named = [...diagram.querySelectorAll("text")].map((text) => text.textContent)
+    expect(named.filter((text) => text?.startsWith("from "))).toEqual([
+      "from HP turbine",
+      "from HP turbine",
+      "from LP turbine",
+    ])
+    expect(named).toContain("to deaerator")
+    expect(diagram.querySelectorAll("[marker-end]")).toHaveLength(4)
+  })
+
   it.each([
     [false, "Open", 0, "0 MWe", 1.04, "1.0 %"],
     [true, "Closed", 865.6, "866 MWe", 60, "60.0 %"],
@@ -244,9 +286,9 @@ describe("secondary overview", () => {
     const pump = (name: string) => screen.getByRole("link", { name }).querySelector(".pump")
     const circle = (name: string) => pump(name)?.querySelector("circle")
     const at = (name: string) => [circle(name)?.getAttribute("cx"), circle(name)?.getAttribute("cy")]
-    expect(at("Feed pump 1: running")).toEqual(["555", "494"])
-    expect(at("Feed pump 2: off")).toEqual(["585", "494"])
-    expect(at("Start-up feed pump: off")).toEqual(["570", "562"])
+    expect(at("Feed pump 1: running")).toEqual(["500", "494"])
+    expect(at("Feed pump 2: off")).toEqual(["530", "494"])
+    expect(at("Start-up feed pump: off")).toEqual(["545", "562"])
     expect(pump("Feed pump 1: running")?.classList).toContain("running")
     expect(pump("Start-up feed pump: off")?.classList).not.toContain("running")
     expect(document.querySelector('path[d="M1360 485 V562 H60 V465"]')).not.toBeNull()

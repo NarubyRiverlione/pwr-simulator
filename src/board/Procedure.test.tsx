@@ -42,7 +42,7 @@ const contains = (number: number, figures: readonly string[]) => {
 const scramOf = (limit: string) => SCRAMS.find((scram) => scram.limit === limit)
 
 describe("the text of the procedure", () => {
-  it("has seven chapters, each with start, steps, watch and end", () => {
+  it("has eight chapters, each with start, steps, watch and end", () => {
     expect(CHAPTERS.map(({ title }) => title)).toEqual([
       "Heat-up",
       "Approach to critical",
@@ -50,6 +50,7 @@ describe("the text of the procedure", () => {
       "To 10 % power",
       "Turbine run-up",
       "Synchronising and load",
+      "To 100 %",
       "Cool down",
     ])
     for (const [index, chapter] of CHAPTERS.entries()) {
@@ -107,7 +108,7 @@ describe("the text of the procedure", () => {
   it("has the figures of the engine in the cool down", () => {
     const hot = createEngine("hot-standby").snapshot()
     const cold = createEngine("cold-shutdown").snapshot()
-    contains(7, [
+    contains(8, [
       `from ${BYPASS_SETPOINT.toFixed(0)} bar to 69, 62, 56`,
       "below 177 °C and primary pressure below 30 bar",
       "below 8 bar of steam",
@@ -224,9 +225,31 @@ describe("the text of the procedure", () => {
       expect(SCRAMS.find((scram) => scram.id === id)?.blockAbovePower).toBe(10)
   })
 
+  it("has the figures of the engine for the way to 100 %", () => {
+    const [, high] = LOAD_SETPOINT_RANGE
+    const full = createEngine("power-100").snapshot()
+    contains(7, [
+      `load rate ${LOAD_RATES[1]} %/min`,
+      `setpoint to ${high} %`,
+      `more than ${COOLANT_PROGRAMME.band} K`,
+      `about ${full.coolantAverage.toFixed(0)} °C`,
+      `${full.steamPressure.toFixed(1)} bar`,
+      `steam pressure about ${full.steamPressure.toFixed(0)} bar`,
+      `above ${TURBINE_TRIP_SCRAM.abovePower} % reactor power`,
+      "needs 70 bar",
+      "below about 682 ppm",
+      "5000 L of water",
+      '\\"Reheater steam\\"',
+      '\\"Feedwater below steam flow\\"',
+    ])
+    expect(full.turbineLoad).toBeCloseTo(high, 0)
+    contains(6, ["leave this chapter after step 12", "follow chapter 7", "follow chapter 8"])
+    contains(7, ["The way down from 100 % is not in the procedure yet"])
+  })
+
   it("has the figures of the engine for synchronising and loading", () => {
     const [low] = LOAD_SETPOINT_RANGE
-    // The chapter ends at 60 %; the way on to full load is a chapter of its own, still to come
+    // The load of this chapter ends at 60 %; the way on to full load is chapter 7
     contains(6, [
       `at 25 % power`,
       `load rate ${LOAD_RATES[0]} %/min`,
@@ -357,9 +380,24 @@ describe("the procedure on the board", () => {
     expect(title()).toBe("3. To 1 % power")
   })
 
-  it("shows the chapter up to the highest power for a preset that none starts from", () => {
+  it("shows the chapter up to the highest power for a preset that none starts from, at its end", () => {
     const { result } = renderHook(() => useProcedure("power-100"))
-    expect(CHAPTERS[result.current.chapter]?.title).toBe("Synchronising and load")
+    expect(CHAPTERS[result.current.chapter]?.title).toBe("To 100 %")
+    expect(result.current.atEnd).toBe(true)
+  })
+
+  it("scrolls to the end of chapter 7 on loading 100 % power, and not after another chapter", () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    load("100 % power")
+    fireEvent.click(button("Procedure"))
+    expect(title()).toBe("7. To 100 %")
+    expect((scroll.mock.contexts[0] as Element).textContent).toMatch(/^End/)
+    scroll.mockClear()
+    fireEvent.click(button("Chapter 1: Heat-up"))
+    fireEvent.click(button("Chapter 7: To 100 %"))
+    expect(scroll).not.toHaveBeenCalled()
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView")
   })
 
   it("leaves the page keys working with a tick box in focus", () => {

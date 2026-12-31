@@ -20,9 +20,15 @@ export const MOST_BLEED = 0.25 // (A)
 // The reheater's steam in kg/s, the °C behind it and the percent of water in the exhaust, at this turbine flow
 function reheatOf(expansion: Expansion | null, flow: number) {
   if (expansion === null)
-    return { reheater: { flow: 0, enthalpy: 0 }, lowPressureInlet: null, exhaustMoisture: null }
+    return {
+      reheater: { flow: 0, enthalpy: 0 },
+      separatorOutlet: null,
+      lowPressureInlet: null,
+      exhaustMoisture: null,
+    }
   return {
     reheater: { flow: expansion.reheater.flow * flow, enthalpy: expansion.reheater.enthalpy },
+    separatorOutlet: expansion.separatorOutlet,
     lowPressureInlet: expansion.lowPressureInlet,
     exhaustMoisture: expansion.exhaust.moisture * 100,
   }

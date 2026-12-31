@@ -54,11 +54,8 @@ describe("golden: hold each preset for 1 hour", () => {
         expect(sample[key] / (recorded[preset][key][i] as number)).toBeCloseTo(1, 3)
   }
 
-  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10"] as const)(
+  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
     "%s does not drift",
     holds,
   )
-
-  // Longer: an engine step on load takes about nine times as long as on the bypass
-  it("power-100 does not drift", () => holds("power-100"), 120_000)
 })

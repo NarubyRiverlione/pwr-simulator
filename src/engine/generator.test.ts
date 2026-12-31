@@ -379,3 +379,25 @@ describe("the room on the bypass", () => {
     expect(now.bypassHeatZones[0]?.at).toBeCloseTo(now.turbineHeat + 0.8 * now.bypassLimit, 9)
   })
 })
+
+describe("the load drop for scenarios", () => {
+  const drop = (percent: number) => ({ type: "scenarioLoadDrop", percent }) as const
+
+  it("steps the turbine load down at once, and load control keeps it there", () => {
+    const engine = createEngine("power-100")
+    send(engine, drop(50))
+    run(engine, 1)
+    expect(engine.snapshot().turbineLoad).toBeCloseTo(50, 0)
+    run(engine, 120)
+    expect(engine.snapshot()).toMatchObject({ loadSetpoint: 50, breakerClosed: true })
+    expect(engine.snapshot().turbineLoad).toBeCloseTo(50, 0)
+    expect(texts(engine)).toContain("Turbine load dropped to 50 % by a scenario")
+  })
+
+  it("is refused upwards, below the minimum load and with the breaker open", () => {
+    const engine = createEngine("power-100")
+    for (const percent of [100, 4, Number.NaN])
+      expect(engine.send(drop(percent))).toEqual(refused("Load drop refused: not from 5 % to below the load"))
+    expect(createEngine("power-10").send(drop(5))).toEqual(refused("Load drop refused: breaker open"))
+  })
+})

@@ -24,6 +24,18 @@ export function Diagram({ title, children }: { title: string; children: ReactNod
           <stop offset="0" stopColor="#000" stopOpacity="0.4" />
           <stop offset="1" stopColor="#000" stopOpacity="0" />
         </linearGradient>
+        <marker
+          id="arrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerUnits="userSpaceOnUse"
+          markerWidth="14"
+          markerHeight="14"
+          orient="auto"
+        >
+          <path className="arrow-head" d="M0 0 L10 5 L0 10 Z" />
+        </marker>
       </defs>
       {children}
     </svg>

@@ -101,6 +101,8 @@ export type Command =
   | { readonly type: "openBreaker" }
   // Percent turbine load. Held while the knob turns, as for the bypass
   | { readonly type: "setLoadSetpoint"; readonly percent: number; readonly held?: boolean }
+  // For scenarios only, never on the board: a step of the turbine load down to this percent (ADR 0023)
+  | { readonly type: "scenarioLoadDrop"; readonly percent: number }
   | { readonly type: "releaseLoadKnob" }
   // The setpoint becomes the present turbine load
   | { readonly type: "holdLoad" }
@@ -745,6 +747,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const scenarioCommand = (command: Command): CommandResult | undefined =>
+    command.type === "scenarioLoadDrop" ? answer(generator.scenarioLoadDrop(command.percent)) : undefined
+
   // Asked in this order; the first answer wins
   const commandGroups = [
     sessionCommand,
@@ -762,6 +767,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     reheaterCommand,
     speedCommand,
     generatorCommand,
+    scenarioCommand,
   ]
 
   const perform = (command: Command): CommandResult => {

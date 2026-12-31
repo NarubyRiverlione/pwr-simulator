@@ -169,3 +169,12 @@
     fill: #666;
   }
 }
+
+.mimic .name.end {
+  text-anchor: end;
+}
+
+/* The head of an extraction or drain arrow, in the colour of a branch pipe */
+.mimic .arrow-head {
+  fill: #999;
+}

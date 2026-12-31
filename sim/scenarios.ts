@@ -67,6 +67,14 @@ import {
   withdrawCold,
   withdrawContinuously,
   withFeedPump,
+  raiseToFull,
+  disturbed,
+  dropLoad,
+  dropLoadAndRods,
+  stopBothFeedPumps,
+  stopOneFeedPump,
+  reheaterOffAndOn,
+  DISTURBED_AT,
 } from "./operators.ts"
 import { chosenHistory } from "../src/drawStart.ts"
 import { CRITICAL_AT_THE_PEAK } from "../src/exercises.ts"
@@ -114,6 +122,11 @@ export const LOAD_UP_SECONDS = 77 * 60
 export const TRIP_AT_LOW_LOAD = 30 * 60
 export const TRIP_AT_HIGH_LOAD = 70 * 60
 export const AFTER_TRIP = 10 * 60
+
+// 14 minutes of load raise from 60 % and 10 held at 100 %
+export const RAISE_TO_100_SECONDS = 115 * 60
+// The plant has settled on the bypass some five minutes after a load drop
+export const LOAD_DROP_SECONDS = 15 * 60
 
 // Plant time at which the only feed pump is lost, at about 30 %, and how long the run then goes on
 export const FEED_PUMP_LOST_AT = HOUR
@@ -284,6 +297,46 @@ export const SCENARIOS = {
     preset: "power-10",
     seconds: TRIP_AT_HIGH_LOAD + AFTER_TRIP,
     operate: tripOnLoad(60, TRIP_AT_HIGH_LOAD),
+  }),
+  "raise-to-100": named("raise-to-100", "Golden: from 60 % turbine load to 100 % as the procedure does", {
+    preset: "power-10",
+    seconds: RAISE_TO_100_SECONDS,
+    operate: raiseToFull,
+  }),
+  "load-drop-50": named("load-drop-50", "Golden: the load steps from 100 to 50 %, left to the bypass", {
+    preset: "power-100",
+    seconds: LOAD_DROP_SECONDS,
+    operate: disturbed(dropLoad(50)),
+  }),
+  "load-drop-40": named("load-drop-40", "Edge: the load steps to 40 %, rods in after a minute", {
+    preset: "power-100",
+    seconds: 30 * 60,
+    operate: dropLoadAndRods(40, 60),
+  }),
+  "load-drop-40-slow": named("load-drop-40-slow", "Edge: the load steps to 40 %, rods in after 5 minutes", {
+    preset: "power-100",
+    seconds: 30 * 60,
+    operate: dropLoadAndRods(40, 5 * 60),
+  }),
+  "feed-pumps-lost-full": named("feed-pumps-lost-full", "Edge: both feed pumps lost at 100 %", {
+    preset: "power-100",
+    seconds: DISTURBED_AT + 45 * 60,
+    operate: disturbed(stopBothFeedPumps),
+  }),
+  "feed-pump-lost-full": named("feed-pump-lost-full", "Edge: one feed pump lost at 100 %", {
+    preset: "power-100",
+    seconds: DISTURBED_AT + 10 * 60,
+    operate: disturbed(stopOneFeedPump),
+  }),
+  "reheater-off-on": named("reheater-off-on", "Edge: the reheater off and on again at 100 %", {
+    preset: "power-100",
+    seconds: 40 * 60,
+    operate: reheaterOffAndOn,
+  }),
+  "cooling-water-lost-full": named("cooling-water-lost-full", "Edge: all cooling water lost at 100 %", {
+    preset: "power-100",
+    seconds: DISTURBED_AT + 15 * 60,
+    operate: disturbed(stopCoolingWater),
   }),
   "run-up-without-power": named(
     "run-up-without-power",

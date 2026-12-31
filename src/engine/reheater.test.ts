@@ -88,6 +88,28 @@ describe("at full load", () => {
   })
 })
 
+describe("the separator outlet temperature", () => {
+  it("is that at the low pressure turbine inlet with the reheater off, and below it with it on", () => {
+    const off = createEngine("power-100")
+    off.send({ type: "switchReheaterSteam", on: false })
+    // Past the fall of the share, of 10 minutes
+    for (let step = 0; step < 12_000; step++) off.step()
+    const without = off.snapshot()
+    expect(without.reheaterFlow).toBe(0)
+    expect(without.separatorOutletTemperature).toBe(without.lowPressureInletTemperature)
+    const on = createEngine("power-100").snapshot()
+    expect(on.separatorOutletTemperature).toBeCloseTo(without.separatorOutletTemperature as number, 0)
+    expect(on.separatorOutletTemperature).toBeLessThan((on.lowPressureInletTemperature as number) - 50)
+  })
+
+  it("has no value without steam through the turbine", () => {
+    const engine = createEngine("power-10")
+    expect(engine.snapshot().separatorOutletTemperature).toBeNull()
+    engine.step()
+    expect(engine.snapshot().separatorOutletTemperature).toBeNull()
+  })
+})
+
 describe("exhaust moisture high", () => {
   it("comes on from 13 %, ends below 12 %, and is not watched without turbine steam", () => {
     expect(exhaustMoistureHigh(12.9, false)).toBe(false)

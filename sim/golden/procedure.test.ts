@@ -171,7 +171,7 @@ function approach(history?: PowerHistory) {
   return follow("hot-standby", steps, history ? still : levelled, (history ? 24 : 4) * HOUR, history)
 }
 
-// The steps of chapter 7 as written
+// The steps of chapter 8 as written
 function coolDownSteps() {
   // Seconds since the override was pressed: a new setpoint every ten minutes
   let seconds = 0
@@ -249,7 +249,7 @@ function coolDownSteps() {
   return { steps, done }
 }
 
-// Chapter 7 as written, from its preset
+// Chapter 8 as written, from its preset
 function coolDown(history?: PowerHistory) {
   const { steps, done } = coolDownSteps()
   const run = follow("hot-standby", steps, done, 24 * HOUR, history)
@@ -449,6 +449,102 @@ function loadSteps() {
   ]
   const done = (s: Snapshot) =>
     !s.breakerClosed && about(s.power, 10, 1) && about(s.rotorSpeed, 3000, 1) && s.bypassOpening > 0
+  return { steps, done }
+}
+
+// Chapter 7 as written, from the end of the load part of chapter 6
+function fullLoadSteps() {
+  const follows = onReference()
+  const about = (value: number, figure: number, within: number) => Math.abs(value - figure) <= within
+  const two = (pumps: readonly boolean[]) => pumps.filter(Boolean).length === 2
+  // The boron before the dilution that makes room, and before the one against the xenon
+  let room: number | null = null
+  let started = false
+  let stopped = false
+  let before: number | null = null
+  let diluted = false
+  const steps: readonly Step[] = [
+    {
+      act: (s, send) => {
+        follows(s, send)
+        expect(s.turbineLoad).toBeLessThan(65)
+        if (!s.feedPumps[1]) send({ type: "switchFeedPump", pump: 1, on: true })
+      },
+      shows: (s) => two(s.feedPumps) && two(s.condensatePumps) && about(s.feedwaterFlow, 1050, 30),
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        if (s.bypassSignal !== "temperature") send({ type: "setBypassSignal", signal: "temperature" })
+      },
+      shows: (s) => s.bypassSignal === "temperature" && s.bypassMode === "automatic" && s.bypassOpening === 0,
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        if (!s.reheaterSteam) send({ type: "switchReheaterSteam", on: true })
+      },
+      shows: (s) => s.reheaterSteam && s.exhaustMoisture !== null && s.exhaustMoisture < 12,
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        room ??= s.boron
+        if (!started) send({ type: "startInjection", kind: "dilute", litres: 5000 })
+        started = true
+        if (s.injection && s.injection.injected >= 1500) {
+          send({ type: "stopInjection" })
+          stopped = true
+        }
+      },
+      shows: (s) => stopped && !s.injection && about((room ?? 0) - s.boron, 6, 1.5),
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        if (s.loadRate !== 3) send({ type: "setLoadRate", rate: 3 })
+        if (s.loadSetpoint !== 100) send({ type: "setLoadSetpoint", percent: 100 })
+      },
+      shows: (s) => s.turbineLoad > 61,
+    },
+    {
+      act: follows,
+      shows: (s) =>
+        s.turbineLoad >= 99 &&
+        about(s.electricalOutput, 1210, 10) &&
+        about(s.power, 101, 1) &&
+        about(s.coolantAverage, 308, 1),
+    },
+    {
+      act: follows,
+      shows: (s) =>
+        about(s.deltaT, 34, 0.5) &&
+        about(s.pressure, 155, 3) &&
+        s.rods.C[0] === 100 &&
+        about(s.rods.D[0] as number, 77, 3) &&
+        !s.alarms.some(({ id }) => id === "delta-t-high"),
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        if (before === null && (s.rods.D[0] as number) >= 90) {
+          before = s.boron
+          send({ type: "startInjection", kind: "dilute", litres: 5000 })
+        }
+        if (s.injection && s.injection.injected >= 2500) {
+          send({ type: "stopInjection" })
+          diluted = true
+        }
+      },
+      shows: (s) =>
+        diluted &&
+        !s.injection &&
+        about((before ?? 0) - s.boron, 10, 2) &&
+        about(s.rods.D[0] as number, 80, 3),
+    },
+  ]
+  const done = (s: Snapshot) =>
+    s.turbineLoad >= 99 && s.breakerClosed && about(s.coolantAverage, 309, 1.5) && s.reheaterSteam
   return { steps, done }
 }
 
@@ -709,7 +805,28 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(final.startUpFeedSwitch).toBe("standby")
   })
 
-  it("7. cools down from hot standby to cold shutdown", { timeout: 300_000 }, () => {
+  it("7. loads from 60 % to 100 % turbine load", { timeout: 600_000 }, () => {
+    const { required } = runUpSteps()
+    const load = loadSteps().steps.slice(0, 12)
+    const full = fullLoadSteps()
+    const steps = [...required, ...load, ...full.steps]
+    const { final, shown, troubles } = follow("power-10", steps, full.done, 12 * HOUR)
+    expect(troubles).toEqual(["Alarm: Exhaust moisture high"])
+    expect(final.alarms.find(({ id }) => id === "exhaust-moisture-high")?.state).not.toBe("new")
+    const at = shown.slice(required.length + load.length)
+    const [, , reheating = 0, , loading = 0, loaded = 0] = at
+    // "In about 4 minutes", "in about 14 minutes" and about 20 minutes from step 1 to full load
+    expect(Math.abs((reheating - (at[1] as number)) / 60 - 4)).toBeLessThan(1.5)
+    expect(Math.abs((loaded - loading) / 60 - 14)).toBeLessThan(2)
+    expect(Math.abs((loaded - (shown[required.length + load.length - 1] as number)) / 60 - 25)).toBeLessThan(
+      4,
+    )
+    expect(final.feedPumps).toEqual([true, true])
+    expect(final.bypassOpening).toBe(0)
+    expect(final.bypassSignal).toBe("temperature")
+  })
+
+  it("8. cools down from hot standby to cold shutdown", { timeout: 300_000 }, () => {
     const { final, troubles, cooling, onRhr } = coolDown()
     // The one alarm the chapter says to expect
     expect(troubles).toEqual(["Alarm: Pressurizer pressure low"])
@@ -723,11 +840,11 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(Object.values(final.rods).every((groups) => all(groups, 0))).toBe(true)
   })
 
-  it("7. cools down a plant that comes from the end of chapter 6", { timeout: 600_000 }, () => {
+  it("8. cools down a plant that comes from the end of chapter 6", { timeout: 600_000 }, () => {
     const { required } = runUpSteps()
     const load = loadSteps()
     const cool = coolDownSteps()
-    // What the start of chapter 7 asks of such a plant
+    // What the start of chapter 8 asks of such a plant
     const start: readonly Step[] = [
       {
         act: (s, send) => {
@@ -770,7 +887,7 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(final.residualHeatRemoval).toBe(true)
   })
 
-  it("7. cools down two hours after a scram from full power", { timeout: 600_000 }, () => {
+  it("8. cools down two hours after a scram from full power", { timeout: 600_000 }, () => {
     const { final, troubles, onRhr } = coolDown({ power: 100, hours: 2 })
     // What the chapter says to expect of decay heat, and no warning of the turbine
     expect([...new Set(troubles)]).toEqual([

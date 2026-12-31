@@ -207,6 +207,18 @@ export function createGenerator(
       return null
     },
     release: log.release,
+    // For scenarios only and never sent by the board (ADR 0023): the load steps down at once, as when the grid takes far
+    // less. The setpoint goes with it, so that load control does not undo the step
+    scenarioLoadDrop: (percent: number): string | null => {
+      if (!closed) return "Load drop refused: breaker open"
+      if (!(percent >= MINIMUM_LOAD && percent < load()))
+        return `Load drop refused: not from ${MINIMUM_LOAD} % to below the load`
+      log.release()
+      setpoint = Math.round(percent)
+      demand = setpoint
+      record(`Turbine load dropped to ${setpoint} % by a scenario`)
+      return null
+    },
     // The setpoint becomes the load there is; with the breaker open there is none to hold
     hold: (): void => {
       if (!closed) return

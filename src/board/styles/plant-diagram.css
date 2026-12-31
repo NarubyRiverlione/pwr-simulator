@@ -163,3 +163,11 @@
 .mimic.plant .part.marked .name {
   text-decoration: underline;
 }
+
+/* Extraction steam: thinner and dashed, so that it is not read as main steam */
+.plant .extraction {
+  fill: none;
+  stroke: #777;
+  stroke-width: 6;
+  stroke-dasharray: 12 5;
+}
