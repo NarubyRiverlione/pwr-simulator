@@ -34,14 +34,32 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q205.1** The notice names no person or organisation behind the site, only the mail address. The GDPR asks for the identity of who is responsible. Add a name? Proposal: yes, the name you want to be public.
 - **Q205.2** Several browsers no longer have "Do Not Track", so the notice also names a content blocker as a way to opt out. Good enough, or a switch "Do not count my visits" on the privacy page? Proposal: good enough for now.
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
+- **Q208.1** The separator outlet temperature was on the secondary overview only, so the board no longer shows it. Leave it out, or add it to the plate "Reheater" of the page "Turbine"? Proposal: leave it out, there is nothing to act on.
+- **Q208.2** "Off reference" turns yellow with the breaker closed, also while the bypass is open. The warning "Coolant off programme" waits until the bypass is shut. Make them the same? Proposal: yes, yellow only when the warning can come.
 
 ## To check per ticket
+
+### #208 Secondary overview: real shapes, level strips and fewer readouts
+
+- The secondary overview at 1920 and 1280 px against the prototype, at 100 % power and in cold shutdown. The water is a little greyer than in the prototype: it has the colour of the plant diagram.
+- A ramp up and down on this page: do the strips and "Off reference" draw the eye soon enough, and do you miss a number?
+- The breaker: lifted and grey before synchronising, flat and green after it.
+- The steam relief valve open: a plume on its vent.
+- The plant diagram on the landing page and in the guide looks as before; its pipes now share their style with the overview.
+
+Good to know:
+
+- The overview no longer shows whether the reheater steam is on. The page "Turbine" does.
+- On an iPad held upright the drawing is small, as before: it is as wide as the window.
+- An open safety valve is green, as every open valve; the lamp of the steam generators and the red tile in the header give the alarm.
+- The prototype stays on the local branch `poc/secondary-shapes`.
+- No CRAP score is above the threshold.
 
 ### #203 Procedure, overview and scenarios for 100 % power
 
 - Chapter 7 "To 100 %": follow it on the board, from the end of the load part of chapter 6. From step 1 to full load is about 25 minutes of plant time. "Cool down" is now chapter 8.
 - Load the preset "100 % power" and open the procedure: it shows chapter 7 at its End.
-- Secondary overview, on the bypass and at 100 %: the two heaters, the separator and the reheater with their outlet temperatures, the reheater steam with its valve, and the short arrows that name the other end. The steam to the reheater leaves the main line behind the isolation valve and hops over the bypass.
+- (Redrawn in #208, check it there.) Secondary overview, on the bypass and at 100 %: the two heaters, the separator and the reheater with their outlet temperatures, the reheater steam with its valve, and the short arrows that name the other end. The steam to the reheater leaves the main line behind the isolation valve and hops over the bypass.
 - The diagram of the complete plant, on the landing page and in the plant guide: the separator, the reheater, both heaters and the dashed extraction lines. Click the new parts: each has its heading in the guide.
 - README: what it says about the live version and the `dev` branch.
 
