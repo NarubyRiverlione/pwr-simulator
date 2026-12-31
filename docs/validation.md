@@ -37,6 +37,25 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #207 Engine on load
+
+- Load the preset "100 % power" and play it at the highest speed: it runs smoothly, and the plant behaves as before.
+
+Good to know:
+
+- An engine step at 100 % power now takes two to three times as long as at 10 %, where it was about ten times. The turbine was worked out three times in each step; now once.
+- No value changed: over 90 minutes with load changes, the reheater and a trip, old and new differ by less than one part in a hundred million. Nothing was recorded again.
+
+### #201 Start-up feed pump to 60 kg/s
+
+- The knob "Start-up flow" on the page Steam generation goes to 60 kg/s. It turns as fast as before, so from 0 to 60 takes about 14 seconds with a held arrow key.
+- Scram at about 30 % power and lose the feed pumps: the coolant dips to about 275 °C. Try to limit that with the flow by hand.
+
+Good to know:
+
+- Recorded again, approved: `feed-pump-lost`. The level is back above 11.5 % after about 13 minutes, where it was 27.
+- The golden test of the 100 % preset got a time limit of 120 s. Since #207 it no longer needs it; #203 takes it out again.
+
 ### #202 Full power
 
 - The preset "100 % power", now offered on the landing page and at the end of a session: load it and look at the pages Reactor, Steam generation, Secondary loop, Turbine and Generator. Only "Cold shutdown margin low" stands.
@@ -52,7 +71,6 @@ Good to know:
 - "Delta T high" now comes on at 34.8 K and the scram at 36.8 K, for every state.
 - In TEMPERATURE mode "Bypass at its limit" is on as soon as the valve is fully open.
 - Recorded again, approved: `hold-power-100`. In the edge scenarios the times of `low-flow-delta-t` and the peak of `pumps-tripped` changed.
-- On load an engine step takes about nine times as long as on the bypass, which makes the tests at full power slow. [#207](https://github.com/NarubyRiverlione/pwr-simulator/issues/207) makes it faster.
 - Accepted (Q202.1): at 1280 × 720 the pages "Primary loop" and "Secondary loop" scroll 25 and 51 px.
 - Accepted (Q202.2): the needles of full coolant flow, an infinite reactor period and a full storage tank stand at the end of their scale.
 
