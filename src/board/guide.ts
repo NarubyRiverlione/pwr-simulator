@@ -40,3 +40,21 @@ export const GUIDE: readonly Block[] = text
   .map(block)
 
 export const GUIDE_CHAPTERS = GUIDE.filter(({ level }) => level === 2)
+
+// The blocks in runs that each begin at a heading of this level; what stands before the first one is a run of its own
+export function splitAt(blocks: readonly Block[], level: number): Block[][] {
+  const runs: Block[][] = []
+  for (const block of blocks) {
+    if (block.level === level || runs.length === 0) runs.push([])
+    runs[runs.length - 1]?.push(block)
+  }
+  return runs
+}
+
+// The chapter whose components the diagram and the list of chapters lead to
+export const COMPONENTS_CHAPTER = "the-components"
+
+export const GUIDE_COMPONENTS =
+  splitAt(GUIDE, 2)
+    .find(([heading]) => heading?.id === COMPONENTS_CHAPTER)
+    ?.filter(({ level }) => level === 4) ?? []

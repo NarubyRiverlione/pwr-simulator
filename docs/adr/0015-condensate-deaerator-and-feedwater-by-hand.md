@@ -120,6 +120,8 @@ The single overview becomes two diagrams: it had no room for the whole path of t
 
 Beside the two stands the **plant diagram** ([#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123)): the complete plant **without readings**, on the landing page and at the top of chapter 3 of the plant guide, to show a new player how the parts fit together. It is no third overview: it has no values, lamps or colours of state and is not a page of the board, so nothing is shown twice. One primary loop stands for the four, pumps are drawn once with their number, and the pipes have the colour of what flows in them.
 
+Since [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) it is an overview at a high level: **one turbine** for the high and low pressure turbine, no separator and reheater, and as **only valves makeup and reject**, which both open the text of the hotwell. The other valves are left out; the bypass stays as a pipe named "Bypass", which opens the text of the bypass valve. Steam is near-white with a dark edge and dark arrows. What is left out keeps its text in the guide.
+
 **Primary overview**
 
 - The reactor is in the centre, with the pressurizer above it and residual heat removal below it. The four steam generators are in the corners, 1 and 2 on the left, 3 and 4 on the right.
@@ -135,7 +137,7 @@ Beside the two stands the **plant diagram** ([#123](https://github.com/NarubyRiv
 
 - The four steam generators are one vessel, with steam pressure, steam flow and level. The reactor power is beside it, so that the main value of the other half is in sight.
 - **The steam line runs from there to the turbine.** The steam relief and safety valves branch off upwards, and the bypass goes round the turbine into the condenser.
-- **What epic 3 brings is greyed out with "Not installed yet":** the isolation valve, the turbine valve, the high and low pressure turbine with the separator and reheater between them, the generator and the grid. The diagram keeps its shape and shows why all steam takes the bypass. The isolation valves have since come in ([ADR 0021](0021-turbine-run-up.md)).
+- **What epic 3 brings is greyed out with "Not installed yet":** the isolation valve, the turbine valve, the high and low pressure turbine with the separator and reheater between them, the generator and the grid. The diagram keeps its shape and shows why all steam takes the bypass. The isolation valves, the turbine valve and both turbines have since come in ([ADR 0021](0021-turbine-run-up.md)), here and in the diagram of the complete plant. The generator and the grid came in with M3.3 ([ADR 0022](0022-generator-and-load.md)); the separator and reheater are still to come.
 - **The whole path of the water is on it:** condenser, hotwell, condensate pumps, deaerator valve, deaerator, feed pumps, high pressure heater and feedwater valve, and the start-up feed pump on its own line from the storage tank. Also the storage tank with makeup and reject, the cooling water pumps and the vacuum pumps.
 - The deaerator gets a lamp for its warnings; those of the steam generator level use the lamp of the steam generators. The lamps of the bypass valve, condenser, hotwell and deaerator are on this overview only; from the start page their alarms show in the header.
 

@@ -5,6 +5,9 @@ import packageJson from "./package.json" with { type: "json" }
 
 const UI_TESTS: string[] = ["src/App.test.tsx", "src/board/**/*.test.tsx"]
 
+// The scenarios that come too close to their time limit beside the others, so they run after them
+const GOLDEN_ALONE: string[] = ["sim/golden/pull-vacuum.test.ts", "sim/golden/long/xenon.test.ts"]
+
 // The short commit, with a + when a tracked file has uncommitted changes. A copy without git still builds
 function commit(): string {
   try {
@@ -17,8 +20,8 @@ function commit(): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-  // The app is published to GitHub Pages under the repository name
-  base: "/pwr-simulator/",
+  // GitHub Pages serves the app at the root of its own domain, pwr-sim.naruby.link
+  base: "/",
   // Shown in the header, to tell builds apart (ADR 0017)
   define: { __BUILD__: JSON.stringify(`${packageJson.version} (${commit()})`) },
   plugins: [react()],
@@ -57,7 +60,15 @@ export default defineConfig({
       // Board components (jsdom): a snapshot goes in, commands come out, no physics
       { extends: true, test: { name: "ui", environment: "jsdom", globals: true, include: UI_TESTS } },
       // Scripted runs through commands and snapshots, compared with recorded runs
-      { extends: true, test: { name: "golden", include: ["sim/golden/**/*.test.ts"] } },
+      {
+        extends: true,
+        test: {
+          name: "golden",
+          include: ["sim/golden/**/*.test.ts"],
+          exclude: [...configDefaults.exclude, ...GOLDEN_ALONE],
+        },
+      },
+      { extends: true, test: { name: "golden-alone", include: GOLDEN_ALONE, sequence: { groupOrder: 1 } } },
       { extends: true, test: { name: "edge", include: ["sim/edge/**/*.test.ts"] } },
     ],
   },

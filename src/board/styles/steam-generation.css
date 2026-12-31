@@ -45,3 +45,10 @@
   display: flex;
   gap: 5px;
 }
+
+/* A tablet on its side: narrower columns than a laptop has */
+@media (1100px <= width < 1250px) {
+  .note {
+    font-size: 0.68rem;
+  }
+}

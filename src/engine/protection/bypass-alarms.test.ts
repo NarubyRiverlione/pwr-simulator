@@ -23,6 +23,7 @@ const calm: Readings = {
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
+  turbineHeat: 0,
   bypassLimit: 40,
   bypassOpening: 50,
   bypassMaxOpening: 100,
@@ -39,6 +40,8 @@ const calm: Readings = {
   turningGearTripped: false,
   glandSealLost: false,
   turbineTrip: null,
+  breakerClosed: false,
+  referenceTemperature: 291.7,
 }
 // The bypass as the engine gives it while shut off
 const SHUT: Partial<Readings> = { bypassLimit: 0, bypassOpening: 0, bypassMaxOpening: 0 }

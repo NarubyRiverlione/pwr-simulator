@@ -4,6 +4,7 @@ import {
   formatIntermediateRange,
   formatPeriod,
   formatPower,
+  formatReactivityTenths,
   formatReactorPower,
 } from "./format.ts"
 
@@ -66,5 +67,20 @@ describe("a value that rounds to zero", () => {
   it("reads a period just below zero without a sign", () => {
     expect(formatPeriod(-0.2)).toBe("0 s")
     expect(formatPeriod(-80)).toBe("-80 s")
+  })
+})
+
+describe("reactivity in tenths", () => {
+  it.each([
+    [0, "0.0 pcm"],
+    [-0, "0.0 pcm"],
+    [0.04, "0.0 pcm"],
+    [-0.04, "0.0 pcm"],
+    [0.06, "+0.1 pcm"],
+    [-0.06, "-0.1 pcm"],
+    [0.4, "+0.4 pcm"],
+    [-5055.46, "-5055.5 pcm"],
+  ])("reads %f as %s", (pcm, text) => {
+    expect(formatReactivityTenths(pcm)).toBe(text)
   })
 })

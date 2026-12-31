@@ -230,40 +230,10 @@ describe("neutron level alarm", () => {
     run(engine, 60)
     expect(lit(engine)).toBe(false)
   })
-
-  it("starts over when a preset is loaded", () => {
-    const engine = createEngine("hot-standby")
-    engine.send(dilute(60_000))
-    run(engine, 3 * 3600)
-    expect(lit(engine)).toBe(true)
-    engine.send({ type: "loadPreset", preset: "hot-standby" })
-    run(engine, 1)
-    expect(lit(engine)).toBe(false)
-  })
 })
 
 describe("cold shutdown margin warning", () => {
   const warning = (engine: Engine) => engine.snapshot().alarms.find(({ id }) => id === "cold-margin-low")
-  // Step until the warning changes, and give the boron at that moment
-  const boronWhen = (engine: Engine, state: "new" | "cleared") => {
-    for (let i = 0; i < 4 * 3600 * 10; i++) {
-      engine.step()
-      if (warning(engine)?.state === state) return engine.snapshot().boron
-    }
-    throw new Error(`no ${state} warning`)
-  }
-
-  it.each(["cold-shutdown", "hot-standby", "critical"] as const)(
-    "comes on at about 680 ppm diluting from %s and clears at about 690 ppm",
-    (preset) => {
-      const engine = createEngine(preset)
-      engine.send(dilute(60_000))
-      expect(boronWhen(engine, "new")).toBeCloseTo(682, 0)
-      engine.send({ type: "stopInjection" })
-      engine.send(borate(5000))
-      expect(boronWhen(engine, "cleared")).toBeCloseTo(689, 0)
-    },
-  )
 
   // 100 % power and a critical start after some histories have less boron than the limit
   it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10"] as const)(

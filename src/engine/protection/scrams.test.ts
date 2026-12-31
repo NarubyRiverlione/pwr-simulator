@@ -20,6 +20,7 @@ const calm: Readings = {
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
+  turbineHeat: 0,
   bypassLimit: 40,
   bypassOpening: 50,
   bypassMaxOpening: 100,
@@ -36,6 +37,8 @@ const calm: Readings = {
   turningGearTripped: false,
   glandSealLost: false,
   turbineTrip: null,
+  breakerClosed: false,
+  referenceTemperature: 291.7,
 }
 
 // No rod movement reaches a 15 s period past the block at 30 s, so the protections are read directly

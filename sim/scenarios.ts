@@ -5,11 +5,24 @@
  * hold the level by hand (ADR 0015).
  */
 import {
+  closeOutOfSpeed,
   atSpeed,
+  bypassByHand,
+  loadOnReference,
+  loadTo,
+  loadUp,
+  tripOnLoad,
+  LOADED,
+  openBreaker,
+  unloadAndOpen,
+  withdrawControlBanks,
   runUp,
   runUpAndWithdraw,
   tripAtSpeed,
   scramByHand,
+  settledOnLoad,
+  SETTLED,
+  tripByHand,
   shutGlandSteam,
   shutIsolationValves,
   testOverspeed,
@@ -94,6 +107,12 @@ export const PAST_BYPASS_SECONDS = 6000
 export const RUN_UP_SECONDS = 21 * 60
 // The trip by hand, and the coast-down of about 81 minutes until the turning gear has the rotor again
 export const TURBINE_TRIP_SECONDS = AT_SPEED + 90 * 60
+// 11 minutes to the closed breaker, 55 to 60 % turbine load at 1 %/min and 10 held there
+export const LOAD_UP_SECONDS = 77 * 60
+// Plant times of the trips at 20 and at 60 % turbine load, five minutes after the load is there, and the time watched after
+export const TRIP_AT_LOW_LOAD = 30 * 60
+export const TRIP_AT_HIGH_LOAD = 70 * 60
+export const AFTER_TRIP = 10 * 60
 
 // Plant time at which the only feed pump is lost, at about 30 %, and how long the run then goes on
 export const FEED_PUMP_LOST_AT = HOUR
@@ -249,6 +268,21 @@ export const SCENARIOS = {
     preset: "power-10",
     seconds: TURBINE_TRIP_SECONDS,
     operate: tripAtSpeed,
+  }),
+  "load-up": named("load-up", "Golden: synchronise at 10 % and load to 60 % with the rods", {
+    preset: "power-10",
+    seconds: LOAD_UP_SECONDS,
+    operate: loadUp(60),
+  }),
+  "trip-low-load": named("trip-low-load", "Golden: a trip by hand at 20 % turbine load", {
+    preset: "power-10",
+    seconds: TRIP_AT_LOW_LOAD + AFTER_TRIP,
+    operate: tripOnLoad(20, TRIP_AT_LOW_LOAD),
+  }),
+  "trip-high-load": named("trip-high-load", "Golden: a trip by hand at 60 % turbine load", {
+    preset: "power-10",
+    seconds: TRIP_AT_HIGH_LOAD + AFTER_TRIP,
+    operate: tripOnLoad(60, TRIP_AT_HIGH_LOAD),
   }),
   "run-up-without-power": named(
     "run-up-without-power",
@@ -444,6 +478,51 @@ export const SCENARIOS = {
     "Edge: the isolation valves shut with the turbine at 3000 rpm",
     { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(shutIsolationValves) },
   ),
+  "close-out-of-speed": named(
+    "close-out-of-speed",
+    "Edge: ARM refused out of speed, and cancelled while it waits",
+    { preset: "power-10", seconds: AT_SPEED + 120, operate: closeOutOfSpeed },
+  ),
+  "open-at-load": named("open-at-load", "Edge: OPEN of the generator breaker refused at load", {
+    preset: "power-10",
+    seconds: LOADED + 300,
+    operate: loadTo(20, openBreaker),
+  }),
+  "isolation-shut-on-load": named(
+    "isolation-shut-on-load",
+    "Edge: the isolation valves shut with the turbine on load, below 50 % reactor power",
+    { preset: "power-10", seconds: LOADED + 900, operate: loadTo(30, shutIsolationValves) },
+  ),
+  "trip-below-half": named("trip-below-half", "Edge: a turbine trip just below 50 % reactor power", {
+    preset: "power-10",
+    seconds: SETTLED + 900,
+    operate: settledOnLoad(44, tripByHand),
+  }),
+  "isolation-shut-below-half": named(
+    "isolation-shut-below-half",
+    "Edge: the isolation valves shut with the turbine on load, just below 50 % reactor power",
+    { preset: "power-10", seconds: SETTLED + 900, operate: settledOnLoad(44, shutIsolationValves) },
+  ),
+  "isolation-shut-above-half": named(
+    "isolation-shut-above-half",
+    "Edge: the isolation valves shut with the turbine on load, above 50 % reactor power",
+    { preset: "power-10", seconds: SETTLED + 900, operate: settledOnLoad(52, shutIsolationValves) },
+  ),
+  "bypass-manual-loading": named("bypass-manual-loading", "Edge: the bypass left in manual while loading", {
+    preset: "power-10",
+    seconds: LOADED + 600,
+    operate: loadOnReference(20, bypassByHand),
+  }),
+  "loading-without-rods": named("loading-without-rods", "Edge: loading without moving the rods", {
+    preset: "power-10",
+    seconds: LOADED + 60,
+    operate: loadTo(30, withdrawControlBanks),
+  }),
+  "unload-and-open": named("unload-and-open", "Edge: the turbine unloaded and the breaker opened", {
+    preset: "power-10",
+    seconds: LOADED + 900,
+    operate: unloadAndOpen(20),
+  }),
   "scram-at-speed": named("scram-at-speed", "Edge: a scram with the turbine at 3000 rpm", {
     preset: "power-10",
     seconds: AT_SPEED + 600,

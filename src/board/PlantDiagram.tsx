@@ -1,10 +1,11 @@
 /**
  * The plant diagram (#123, ADR 0015): the complete plant without readings, on the landing page and in chapter 3 of the
  * plant guide. One primary loop stands for the four, pumps are drawn once with their number, the pipes have the colour
- * of what flows in them and what is not built yet is greyed out. It takes no snapshot of the plant.
+ * of what flows in them. It is an overview at a high level: one turbine, and of the valves only makeup and reject. It
+ * takes no snapshot of the plant.
  *
- * Every component with a heading in chapter 3, and the reactor, can be chosen: it gives the name of its text in the
- * guide. What has no heading of its own is drawn as such, with "Unheaded".
+ * What can be chosen gives the name of its text in chapter 3, or that of the reactor in chapter 2. Makeup and reject
+ * have their text under the hotwell, and the bypass pipe under the bypass valve.
  */
 import { createContext, useContext } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
@@ -56,49 +57,64 @@ function Part({
   )
 }
 
-// What the guide tells of under another heading, and so has nothing to choose
-type Unheading = "Deaerator valve" | "Makeup" | "Reject"
-
-function Unheaded({ name, children }: { name: Unheading; children: ReactNode }) {
-  return <g data-unheaded={name}>{children}</g>
-}
-
 const Flow = ({ of, d }: { of: string; d: string }) => <path className={`flow ${of}`} d={d} />
+
+// Near-white, so it has a dark edge: the pipe drawn twice
+const Steam = ({ d }: { d: string }) => (
+  <>
+    <Flow of="edge" d={d} />
+    <Flow of="steam" d={d} />
+  </>
+)
 
 const TURNS = { right: 0, down: 90, left: 180, up: 270 }
 
-// Which way a pipe flows
-function Arrow({ x, y, to }: { x: number; y: number; to: keyof typeof TURNS }) {
+// Which way a pipe flows; dark on the light of steam
+function Arrow({ x, y, to, dark }: { x: number; y: number; to: keyof typeof TURNS; dark?: boolean }) {
   return (
-    <path className="arrow" transform={`translate(${x} ${y}) rotate(${TURNS[to]})`} d="M-4 -5 L3 0 L-4 5" />
+    <path
+      className={dark ? "arrow dark" : "arrow"}
+      transform={`translate(${x} ${y}) rotate(${TURNS[to]})`}
+      d="M-4 -5 L3 0 L-4 5"
+    />
   )
 }
 
-// The turbine side, greyed out under one "Not installed yet"
-function TurbineSide() {
+// The generator on the shaft of the turbine, and the grid it feeds, which has no heading of its own
+function GeneratorSide() {
   return (
-    <g className="absent" role="group" aria-label="Turbine side, not installed yet">
-      <rect className="frame" x={850} y={-12} width={584} height={236} rx={10} />
-      <text className="notyet" x={1424} y={214}>
-        Not installed yet
-      </text>
-      <path className="pipe absent" d="M798 70 H1015 M1085 85 V150 M1120 150 V70 H1150 M1190 90 V245" />
-      <path className="pipe absent" d="M1085 58 H1150 M1220 70 H1248 M1360 70 H1385" />
-      <path className="body" d="M899 70 l-18 -13 v26 l36 -26 v26 Z" />
-      <Label x={899} y={104} lines={["Isolation", "valve"]} />
-      <path className="body" d="M975 70 l-18 -13 v26 l36 -26 v26 Z" />
-      <Label x={975} y={104} lines={["Turbine", "valve"]} />
-      <path className="body" d="M1015 58 L1095 42 V98 L1015 82 Z" />
-      <Label x={1055} y={16} lines={["High pressure", "turbine"]} />
-      <path className="body" d="M1150 60 L1185 51 L1220 42 V98 L1185 89 L1150 80 Z" />
-      <Label x={1192} y={16} lines={["Low pressure", "turbine"]} />
-      <rect className="body" x={1032} y={142} width={140} height={46} rx={8} />
-      <Label x={1062} y={208} lines={["Separator and reheater"]} />
-      <rect className="body" x={1248} y={42} width={112} height={56} rx={24} />
-      <Label x={1304} y={76} lines={["Generator"]} />
+    <Part name="Generator">
+      <path className="shaft" d="M1180 70 H1236 M1368 70 H1385" />
+      <rect className="body" x={1236} y={42} width={132} height={56} rx={24} />
+      <Label x={1302} y={76} lines={["Generator"]} />
       <path className="body" d="M1385 52 L1412 70 L1385 88 Z" />
       <Label x={1398} y={112} lines={["Grid"]} />
-    </g>
+    </Part>
+  )
+}
+
+function TurbineSide() {
+  return (
+    <Part name="Turbine">
+      <path className="body" d="M1040 52 L1180 34 V106 L1040 88 Z" />
+      <Label x={1112} y={76} lines={["Turbine"]} />
+    </Part>
+  )
+}
+
+// Past the turbine. Its end in the steam line is covered again, so that no edge runs across that line
+function Bypass() {
+  return (
+    <>
+      <Part name="Bypass" guide="bypass-valve">
+        {/* Wider than the pipe, to be hit */}
+        <path className="hit pipe-hit" d="M800 90 V290 H984" />
+        <Steam d="M800 70 V290 H992" />
+        <Arrow x={800} y={175} to="down" dark />
+        <Label x={850} y={268} lines={["Bypass"]} />
+      </Part>
+      <Flow of="steam" d="M786 70 H814" />
+    </>
   )
 }
 
@@ -109,10 +125,9 @@ function Pipes() {
       {/* Primary water */}
       <Flow of="hot" d="M140 372 H332 M230 372 V290" />
       <Flow of="cold" d="M332 486 H140 M50 500 V545 M120 500 V545" />
-      {/* Steam: the relief and safety valves branch off before the bypass, to the air */}
-      <Flow of="steam" d="M390 160 V70 H800" />
-      <Flow of="steam" d="M556 70 V5 M606 70 V5" />
-      <Flow of="steam" d="M800 63 V290 H992" />
+      {/* Steam: to the turbine, and from it to the condenser */}
+      <Steam d="M390 160 V70 H1045" />
+      <Steam d="M1165 98 V246" />
       {/* Condensate and feedwater, and the water of the storage tank */}
       <Flow of="feed" d="M1140 400 V412" />
       <Flow of="feed" d="M1090 430 H450" />
@@ -128,10 +143,9 @@ function Pipes() {
 
       <Arrow x={290} y={372} to="right" />
       <Arrow x={160} y={486} to="left" />
-      <Arrow x={470} y={70} to="right" />
-      <Arrow x={800} y={175} to="down" />
-      <Arrow x={556} y={11} to="up" />
-      <Arrow x={606} y={11} to="up" />
+      <Arrow x={470} y={70} to="right" dark />
+      <Arrow x={930} y={70} to="right" dark />
+      <Arrow x={1165} y={175} to="down" dark />
       <Arrow x={965} y={430} to="left" />
       <Arrow x={484} y={430} to="left" />
       <Arrow x={1325} y={433} to="right" />
@@ -196,25 +210,6 @@ function PrimaryLoop() {
   )
 }
 
-function SteamValves() {
-  return (
-    <>
-      <Part name="Steam relief valves">
-        <Valve x={556} y={41} open={false} upright />
-        <Label x={536} y={46} lines={["Steam relief valves"]} className="name end" />
-      </Part>
-      <Part name="Steam safety valves">
-        <Valve x={606} y={41} open={false} upright />
-        <Label x={626} y={46} lines={["Steam safety valves"]} className="name start" />
-      </Part>
-      <Part name="Bypass valve">
-        <Valve x={800} y={262} open={false} upright />
-        <Label x={862} y={258} lines={["Bypass", "valve"]} />
-      </Part>
-    </>
-  )
-}
-
 // The condenser with its pumps and hotwell, and the storage tank with makeup and reject
 function CondenserSide() {
   return (
@@ -240,14 +235,17 @@ function CondenserSide() {
         <rect className="body" x={1255} y={505} width={145} height={101} rx={8} />
         <Label x={1327} y={537} lines={["Condensate", "storage", "tank"]} />
       </Part>
-      <Unheaded name="Reject">
+      {/* The two valves of the hotwell level: after it, so that it is the one that gets the focus */}
+      <Part name="Reject" guide="hotwell">
+        <rect className="hit" x={1216} y={398} width={56} height={48} />
         <Valve x={1244} y={433} open={false} />
         <Label x={1244} y={414} lines={["Reject"]} />
-      </Unheaded>
-      <Unheaded name="Makeup">
+      </Part>
+      <Part name="Makeup" guide="hotwell">
+        <rect className="hit" x={1216} y={451} width={56} height={52} />
         <Valve x={1244} y={464} open={false} />
         <Label x={1244} y={496} lines={["Makeup"]} />
-      </Unheaded>
+      </Part>
     </>
   )
 }
@@ -260,10 +258,6 @@ function FeedwaterSide() {
         <Pump x={1013} y={430} r={19} running={false} to="left" />
         <Label x={1013} y={468} lines={["Condensate", "pumps ×3"]} />
       </Part>
-      <Unheaded name="Deaerator valve">
-        <Valve x={937} y={430} open={false} />
-        <Label x={937} y={385} lines={["Deaerator", "valve"]} />
-      </Unheaded>
       <Part name="Deaerator">
         <rect className="body" x={756} y={384} width={126} height={94} rx={44} />
         <path className="water" d="M758 437 H880 C876 460 861 475 840 475 H798 C777 475 762 460 758 437 Z" />
@@ -277,10 +271,6 @@ function FeedwaterSide() {
         <rect className="body" x={598} y={406} width={76} height={48} rx={8} />
         <path className="detail" d="M608 430 l9 -12 l12 24 l12 -24 l12 24 l11 -12" />
         <Label x={636} y={375} lines={["High pressure", "heater"]} />
-      </Part>
-      <Part name="Feedwater valve">
-        <Valve x={545} y={430} open={false} />
-        <Label x={545} y={468} lines={["Feedwater", "valve"]} />
       </Part>
       <Part name="Start-up feed pump">
         <Pump x={860} y={560} r={19} running={false} to="left" />
@@ -304,7 +294,11 @@ function Legend() {
       <rect className="key" x={478} y={118} width={300} height={162} rx={8} />
       {LEGEND.map(([of, text], index) => (
         <g key={of}>
-          <Flow of={of} d={`M492 ${141 + index * 29} h34`} />
+          {of === "steam" ? (
+            <Steam d={`M492 ${141 + index * 29} h34`} />
+          ) : (
+            <Flow of={of} d={`M492 ${141 + index * 29} h34`} />
+          )}
           <text x={536} y={147 + index * 29}>
             {text}
           </text>
@@ -320,10 +314,11 @@ export function PlantDiagram({ onOpen, marked }: Props) {
   return (
     <Chosen value={{ onOpen, marked }}>
       <svg className="mimic plant" viewBox="0 -14 1440 626" role="group" aria-label="Plant diagram">
-        <TurbineSide />
         <Pipes />
+        <Bypass />
         <PrimaryLoop />
-        <SteamValves />
+        <TurbineSide />
+        <GeneratorSide />
         <CondenserSide />
         <FeedwaterSide />
         <Legend />

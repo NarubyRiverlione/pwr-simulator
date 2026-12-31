@@ -263,7 +263,7 @@ On the engine, with today's scram at 11.5 %. Water at the start is 197 t; dry is
 | `FULL_POWER_DELTA_T` | 32.7 K was taken at the hot bypass-only state. At 309 °C the engine shows 33.8 K, and "Delta T high" stands. New value 33.8 K (A) |
 | Balances | "feedwater heating" from outside shrinks to the deaerator at low load; turbine work and losses join |
 | Preset `power-100` | shown from now (the M3.3 research keeps it hidden until here), turbine loaded, reheater on, bypass shut in TEMPERATURE mode, coolant 309 °C instead of 314.6, steam 70.3 bar |
-| Other presets | unchanged. Above about 17 % on the bypass the deaerator stays at 105 °C instead of following the load, so chapter 5 of the procedure and its recorded runs move a little |
+| Other presets | unchanged. Above about 17 % on the bypass the deaerator stays at 105 °C instead of following the load, so the recorded runs on the bypass move a little |
 | ADR 0009 | full power targets hold: coolant 309, steam 70 bar, hot and cold leg 326 and 292 °C, fuel 850 °C |
 | ADRs | a new one for M3.4; it replaces the feedwater curve and "only the pressure mode" of 0013, the outside heating of 0015, answers the question of 0016 and adds a scram to 0007 |
 

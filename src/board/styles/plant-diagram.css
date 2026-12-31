@@ -8,14 +8,6 @@
   font-size: 18px;
 }
 
-.mimic.plant .name.end {
-  text-anchor: end;
-}
-
-.mimic.plant .name.start {
-  text-anchor: start;
-}
-
 .mimic.plant .name.loop {
   fill: #444;
   font-size: 17px;
@@ -57,8 +49,14 @@
   stroke: #2f62b5;
 }
 
+.plant .flow.edge {
+  stroke: #333;
+  stroke-width: 15;
+}
+
 .plant .flow.steam {
-  stroke: #9b59b6;
+  stroke: #f4f6f8;
+  stroke-width: 10;
 }
 
 .plant .flow.feed {
@@ -83,10 +81,25 @@
   stroke-width: 2.5;
 }
 
+.plant .arrow.dark {
+  stroke: #222;
+}
+
 .plant .airhead {
   fill: none;
   stroke: #555;
   stroke-width: 3;
+}
+
+/* Not seen: a larger area to hit than a small part has */
+.plant .hit {
+  fill: transparent;
+}
+
+.plant .pipe-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 32;
 }
 
 /* Neutral: no colour for running or open */
@@ -106,29 +119,16 @@
   fill: #9fb4c8;
 }
 
+.plant .shaft {
+  fill: none;
+  stroke: #555;
+  stroke-width: 6;
+}
+
 .plant .ghost * {
   fill: #cdcdcd;
   stroke: #8d8d8d;
   stroke-width: 2;
-}
-
-.plant .absent .frame {
-  fill: none;
-  stroke: #999;
-  stroke-width: 2;
-  stroke-dasharray: 8 6;
-}
-
-.mimic.plant .absent .name {
-  fill: #555;
-  font-size: 17px;
-}
-
-.plant .absent .notyet {
-  fill: #444;
-  font-size: 20px;
-  font-style: italic;
-  text-anchor: end;
 }
 
 .plant .part {
@@ -145,6 +145,17 @@
 .mimic.plant .part:focus-visible .body {
   stroke: #b35c00;
   stroke-width: 7;
+}
+
+/* A pipe that is a part has no body: its edge and its filling show it */
+.plant .part.marked .flow.steam {
+  stroke: #ffd566;
+}
+
+.plant .part:hover .flow.edge,
+.plant .part:focus-visible .flow.edge {
+  stroke: #b35c00;
+  stroke-width: 20;
 }
 
 .mimic.plant .part:hover .name,

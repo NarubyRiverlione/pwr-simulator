@@ -15,7 +15,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q157.2** The gauge of the intermediate range has no numbers on its scale, so it looks the same as before. Good enough, or marks in amps?
 - **Q123.1** Both lines of residual heat removal go to the reactor. In a real plant it draws from the hot leg. Keep it simple, or draw it from the hot leg? Proposal: keep, as on the primary overview.
 - **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
-- **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 - **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
@@ -37,8 +36,154 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
+- **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
+- **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
+- **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
+- **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
+- **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
+- **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
+- **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
 
 ## To check per ticket
+
+### #168 New layout of the landing page and the plant guide
+
+- Both pages at 1920 and 1280 px, beside the prototype. The coordinator compared screenshots of the two: the same layout, with the differences of Q168.1.
+- The cover of "Start": it lifts for the pointer and for the tab key, and one click starts.
+
+Good to know:
+
+- "First start-up" is preselected, so "Start" alone gives hot standby without xenon. "Choose" then opens at 100 % and 24 hours.
+- Makeup and reject both open the hotwell, which marks all three in the diagram. "To the diagram" goes back to the hotwell.
+- The pipes to the air at the steam relief and safety valves went with their valves.
+- Decided by the owner: the guide keeps its text on the high and low pressure part of the turbine, as it describes the plant, and the pressurizer relief and safety valves stay out of the diagram (Q168.2, Q168.3 and Q123.3).
+- The cover is a component of its own, `src/board/CoveredButton.tsx`, on "Start" only. #194 can use it.
+- The eight layout tests on "High pressure" that failed on the devboxes, for their wider font, are gone with the second turbine.
+
+### #191 Random speed offset of the turbine
+
+- The page "Generator" with the turbine at 3000 rpm: at 1× the light of the synchroscope creeps round, and the slip reads 0.2 to 0.4 rpm, fast or slow. ARM after one and after two presses of RAISE.
+
+Good to know:
+
+- After one RAISE with an offset of -0.4 rpm the longest wait for ARM is about 101 s, where the documents say up to 100 s: the speed control stands about 0.008 rpm under its target, as before.
+- "Restart this preset" keeps the offset, every other start draws a new one. Scenarios have none, so no golden run changed.
+- CRAP above 6: `speedCommand` 8 and `generatorCommand` 7 in `src/engine/engine.ts`, neither changed by this ticket.
+
+### #159 Smaller screens and iPad layout
+
+- On a real iPad in Safari, held both ways. So far it was only seen in Chromium with emulated touch, at 1180 × 745 and 820 × 1105.
+- The reactor page at 1280 px: the marker "Shutdown banks: all out" beside the control banks, and the 1/M plot with its buttons below the readouts.
+
+Good to know:
+
+- Opened by hand with all rods out, the shutdown banks stay open until they are folded by hand. A rod that goes in ends that, so they fold again once all are out.
+- The 1/M chart went from 301 to 453 px wide at 1280 px, and from 216 to 368 px on the iPad in landscape. The reactor page there went from 1154 to 948 px high with the banks folded; at 1280 px its height is the same.
+- On touch, "?" and "Show plot" / "Show core" look 28 px high but take a touch over about 48 px. The litre positions of the boron switch are unchanged, and small.
+- The upright layout applies to every window from 700 to 1099 px wide, with a mouse too.
+- Corrected with it, as they broke at the iPad sizes: the place of `ρ` and `T` in the header, the plates of the turbine page and the reference cards.
+- In landscape the card with the scram limits ends below the window, so the page has to scroll for it.
+
+### #193 Reactivity and period in the header
+
+- The readouts `ρ` and `T` in the header at 1920 and 1280 px, on the reactor page and on both overviews. They stand under the playback speed, in the empty middle of the row of alarm tiles: inside the first row they made the header 28 px higher, and pages no longer fitted at 1280 px.
+
+Good to know:
+
+- Their accessible names are "Current reactivity" and "Current reactor period", apart from those on the Neutrons plate. The tooltips are "Reactivity" and "Reactor period".
+- A sixth red alarm tile, or a window much narrower than 1280 px, could run into the readouts. A layout test fails when they overlap at 1920 or 1280 px.
+
+### #187 Procedure, overview and golden runs for generator and load
+
+- Follow chapter 6 "Synchronising and load" on the board, from the end of chapter 5, which is "Turbine run-up" now. So far it was only followed on the engine, by a test.
+- The secondary overview at 1920 and 1280 px, with the breaker open and on load: the generator with the breaker lamp and the electrical output, and the grid. A click on the generator opens its page.
+- The diagram of the complete plant: only the separator and reheater still say "Not installed yet". A click on the generator opens its new part in the plant guide.
+
+Good to know:
+
+- Step 12 borates 1000 L to bring the rods out, decided by the owner: from 745 to 776 ppm, bank C from 76 to 99 % and D from 20 to 43 %. The switch has no 1000 L, so the step presses "Stop" at 1000 L. The research (`docs/research/generator-and-load.md`, section 5) still says that boron brings the rods out after diluting, which is wrong.
+- Moving rods in while the bypass is still open can bring reactor power below 10 %. The two startup blocks then come off and the reactor scrams at 25 %. Chapter 6 warns of it.
+- Held at 60 %, the rods stand for about three hours and then go out about 6 % an hour, for the xenon.
+- Golden `load-up`: bypass shut at about 12 % load, coolant at most 1.2 K off the reference, 865 MWe at 64.8 % reactor power, no alarm. `trip-low-load`: trip at 20 % load, no scram, steam at most 78.1 bar. `trip-high-load`: trip at 60 %, scram, at most 78.2 bar.
+- A test cools down a plant that comes from the end of chapter 6.
+- M3.4 changes figures in chapter 6, the plant guide and the three golden runs.
+
+### #156 Long engine tests run close to their timeout
+
+- The xenon peaks of 4250 and 3040 pcm, after a trip from 80 and 50 %, are now checked on the iodine and xenon module, fed for ten minutes with the power of the engine. The peak after a scram from full power, 5030 pcm at 8.5 hours, is also still checked on a run of the whole engine. Module and engine differ by 3 pcm at most.
+- The test of the cold shutdown margin warning looks once a second instead of every step. The boron moves 0.02 ppm in that time, against a tolerance of 0.5.
+
+Good to know:
+
+- On the slowest machine `pnpm test` failed three times out of three in 210 to 243 s, and now passes three times in 103 s. `pull-vacuum` takes 34 s of its 60, was 56 to 73.
+- 21 long tests moved, with the same checks and limits. On GitHub they run beside the edge scenarios, and `test` moves only when both pass (decided by the owner). The golden runs take about 50 s longer there, 186 s in all.
+- `pull-vacuum` and the whole xenon run go after the other golden runs, by themselves.
+- The longest unit tests take 9 to 10 s there, so there is little room under the limit of about 10 s in the ticket.
+
+### #185 Reference temperature and the warning Coolant off programme
+
+- The plate "Reference temperature" on the page "Generator" (key 8) at 1920 and 1280 px: with the breaker open, on load, and with the warning, when the dot is yellow.
+- "Reactor" and "Primary loop" have the reference temperature beside the coolant average. On "Reactor" at 1280 px these two have smaller letters.
+- The warning tile "Coolant off programme" is in the row of the reactor.
+
+Good to know:
+
+- Loading to 30 % at 5 %/min without moving the rods: the warning at 15 % load, withdrawal blocked below 288 °C at 20 %, and 278.6 °C against a reference of 296.9 °C at the end, without a scram.
+- The scripted operator of the edge scenarios loads at 5 %/min and falls up to 3.2 K behind, so the warning comes in several of them. The owner approved it as the first of three alarms in `isolation-shut-above-half`.
+- A coolant that is off the diagram, as in a cold plant, holds the dot at its edge.
+- CRAP above 6: `speedCommand` 8, `generatorCommand` 7, both not changed here.
+
+### #186 Scram on a turbine trip above 50 %
+
+- The reference card of the scrams has a row "Turbine trip". At 1280 × 720 the card has 4 px less space above its tables and notes, to fit.
+- On load above 50 % reactor power, press TRIP: the reactor scrams at once, with the cause "turbine trip" and without the red "Turbine trip". Also while paused, which brings playback back to 1×.
+
+Good to know:
+
+- When a scram condition of the reactor stands at the moment of the trip, that one is the cause and not "turbine trip".
+- Just below 50 % there are two edge scenarios, both from 49.3 % and without a scram. By hand: relief valve 45 % open at most, 79.5 bar. Isolation valves shut, so no bypass: relief valve fully open, one safety valve, 82.6 bar.
+- Isolation valves shut at 57.4 %: scram, relief valve 58 % open at most, 79.8 bar, no safety valve.
+- Three tests in `src/engine/core/xenon.test.ts` take 31 to 36 s on a slow machine, over their limit of 30 s, also without this change. They pass on the laptop.
+- CRAP above 6: `speedCommand` 8, `generatorCommand` 7.
+
+### #184 Synchronising: speed trim, synchroscope and check relay
+
+- The page "Generator" (key 8) at 1920 and 1280 px, from "10 % power": RESET, 3000, RAISE twice, ARM. The breaker closes at the next 12 o'clock.
+- The ring of 24 LEDs, with only the green one at 12 o'clock lit on the grid, and the wording of the refusals on the LCD, the same as in the header.
+
+Good to know:
+
+- The synchroscope follows up to 10 rpm of slip (A). Further off, and at the start of every preset, it rests at 6 o'clock (A).
+- A speed within 0.05 rpm (A) of the band counts as in it, so that a trim to 3001 or 3003 rpm is accepted.
+- A trim past 2995 or 3005 rpm is refused with a message.
+- The eight tests of the plant diagram that fail on DevBox pass on GitHub.
+- CRAP above 6: `speedCommand` 8, `generatorCommand` 7.
+
+### #183 Generator breaker, turbine load and electrical output
+
+- The page "Generator" (key 8) at 1920 and 1280 px, with the breaker open and on load. Its plates "Generator breaker" and "Turbine load" stand in their places of the chosen layout.
+- From "10 % power": RESET, 3000, ARM, then load with the knob, the rate and HOLD LOAD. OPEN above 10 % load is refused with "unload first".
+- On "Heat to steam generators" the yellow and red marks move up with what the turbine takes.
+
+Good to know:
+
+- Electrical output is 61 MWe at 5 % and 866 MWe at 60 % turbine load, accepted by the owner. The ticket had 64 and 878, from the lower condenser pressures of the research.
+- Isolation valves shut at 30 % load, reactor at 35 %: the turbine trips and the breaker opens within a second, the relief valves open 53 % at most, 79.7 bar, no safety valve and no scram.
+- The bypass left in manual while loading to 20 %: the reactor goes to 31.1 %, against 23.6 % in automatic.
+- Loading without rods cools the coolant below 288 °C. A fast load to 60 % without rods ends in the scram on low pressurizer pressure.
+- With too little steam pressure the turbine valve goes fully open and the load stays below the setpoint.
+- HOLD LOAD does nothing with the breaker open; the setpoint and the rate can be set then. ARM clears the picked speed. While paused the turbine load follows ARM and OPEN only at the next step.
+- CRAP above 6: `PagePanel` and `generatorCommand`, both 7.
+
+### #188 Plant diagram: the turbine side is built
+
+- The diagram on the landing page and in the plant guide, at 1920 and 1280 px: the isolation valves, the turbine valve, both turbines and their steam are drawn as built. The separator and reheater, the generator and the grid stay grey with "Not installed yet".
+- A click on the turbine valve or a turbine opens "Turbine" in the plant guide.
+
+Good to know:
+
+- The turbine valve and both turbines are one part to click, as the guide has one text for them. That text now has a heading of its own, with "Back to the diagram".
+- The isolation valves moved: they are now before the branch to the bypass, as in the plant (ADR 0021). They cannot be clicked, as the guide has no heading for them.
 
 ### #182 Prototype: the page "Generator"
 
@@ -142,7 +287,6 @@ Good to know:
 
 Good to know:
 
-- The prototype is on the local branch `prototype/run-up` (`?variant=A` to `C`, with `&state=tripped`).
 - The row of support systems is narrow at 1280 px, and the longest first cause, "no cooling water pump running", was not tried in the prototype. #178 and #179 check it.
 - The switch of a pump and its lamp have to be told apart from now on: a pump can be switched ON while its motor is stopped (#178, #180).
 
@@ -237,7 +381,6 @@ Good to know:
 
 Good to know:
 
-- The prototype is on the owner's local branch `prototype/turbine-page` (`?variant=A` to `C`). It has no interlocks, and its warning tiles stay dark.
 - The fifth row "Turbine" of the warnings panel fits at 1280 px.
 
 ### #160 Research M3.1: turbine support systems

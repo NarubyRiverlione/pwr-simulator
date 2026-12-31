@@ -26,6 +26,65 @@ header fieldset {
   margin-inline: 0;
 }
 
+/*
+ * The readouts hang under the playback speed, out of the flow, so the first row grows neither higher nor wider. They
+ * stand in the empty middle of the annunciator row, and above it, so that the tooltips are reached
+ */
+.playback {
+  position: relative;
+  z-index: 1;
+}
+
+.header-readings,
+.header-readings > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.header-readings {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  gap: 16px;
+  translate: -50%;
+  white-space: nowrap;
+}
+
+/* Fixed, wide enough for the longest value, so that nothing moves as the values change */
+.header-readings .lcd {
+  height: 1.7rem;
+  font-size: 1rem;
+  line-height: 1.2rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.header-readings [title="Reactivity"] .lcd {
+  width: calc(13ch + 20px);
+}
+
+.header-readings [title="Reactor period"] .lcd {
+  width: calc(8ch + 20px);
+}
+
+/* A tablet: centred, the readouts would run into the alarm tiles. On its side they start with the playback speed */
+@media (width < 1250px) {
+  .header-readings {
+    left: 4px;
+    gap: 8px;
+    translate: none;
+  }
+}
+
+/* Held upright they end with it, at the right edge */
+@media (width < 1100px) {
+  .header-readings {
+    right: 0;
+    left: auto;
+  }
+}
+
 header h1 {
   margin: 0;
   font-size: 1rem;

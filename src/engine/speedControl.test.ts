@@ -129,6 +129,7 @@ describe("the speed control", () => {
       turbineTripped: true,
       turbineTripCause: "by hand",
       turbineSpeedSetting: null,
+      turbineSpeedTrim: 0,
       turbineValveOpening: 0,
       turbineSteamFlow: 0,
     })

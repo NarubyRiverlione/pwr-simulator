@@ -37,6 +37,7 @@ const calm: Readings = {
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
+  turbineHeat: 0,
   bypassLimit: 40,
   bypassOpening: 50,
   bypassMaxOpening: 100,
@@ -53,6 +54,8 @@ const calm: Readings = {
   turningGearTripped: false,
   glandSealLost: false,
   turbineTrip: null,
+  breakerClosed: false,
+  referenceTemperature: 291.7,
 }
 const BLOCKED: readonly ScramId[] = ["source-range", "intermediate-range", "power-range-low"]
 

@@ -31,22 +31,46 @@ describe("Board", () => {
   })
   afterEach(cleanup)
 
-  it.each(["", "#secondary-overview", "#reactor", "#primary", "#steam-generation", "#secondary", "#turbine"])(
-    "has the header on page '%s'",
-    (address) => {
-      window.location.hash = address
-      render(<Board snapshot={snapshot} send={send} />)
-      expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
-      expect(button("10×").getAttribute("aria-pressed")).toBe("true")
-      expect(button("Back to main")).toBeTruthy()
-      expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
-      expect(button("Primary")).toBeTruthy()
-      // The commit depends on where the tests run, the version on the milestones
-      expect(screen.getByTitle("Version and commit of this build").textContent).toMatch(
-        /^\d+\.\d+\.\d+ \(.+\)$/,
-      )
-    },
-  )
+  it.each([
+    "",
+    "#secondary-overview",
+    "#reactor",
+    "#primary",
+    "#steam-generation",
+    "#secondary",
+    "#turbine",
+    "#generator",
+  ])("has the header on page '%s'", (address) => {
+    window.location.hash = address
+    render(<Board snapshot={snapshot} send={send} />)
+    expect(screen.getByLabelText("Plant time").textContent).toBe("01:02:05")
+    expect(button("10×").getAttribute("aria-pressed")).toBe("true")
+    expect(button("Back to main")).toBeTruthy()
+    expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
+    expect(button("Primary")).toBeTruthy()
+    expect(screen.getByRole("status", { name: "Current reactivity" })).toBeTruthy()
+    expect(screen.getByRole("status", { name: "Current reactor period" })).toBeTruthy()
+    // The commit depends on where the tests run, the version on the milestones
+    expect(screen.getByTitle("Version and commit of this build").textContent).toMatch(
+      /^\d+\.\d+\.\d+ \(.+\)$/,
+    )
+  })
+
+  it.each([
+    [{ reactivity: 0.42, period: null }, "+0.4 pcm", "∞"],
+    [{ reactivity: -0.04, period: -2400.2 }, "0.0 pcm", "-2400 s"],
+  ])("reads reactivity and period in the header, named apart from the reactor page %#", (values, pcm, s) => {
+    window.location.hash = "#reactor"
+    render(<Board snapshot={{ ...snapshot, ...values }} send={send} />)
+    const read = (name: string) => screen.getByRole("status", { name })
+    expect(read("Current reactivity").textContent).toBe(pcm)
+    expect(read("Current reactor period").textContent).toBe(s)
+    expect(screen.getByTitle("Reactivity").textContent).toBe(`ρ${pcm}`)
+    expect(screen.getByTitle("Reactor period").textContent).toBe(`T${s}`)
+    // The readouts of the Neutrons plate are still found by their own names alone
+    expect(read("Reactivity ρ")).toBeTruthy()
+    expect(read("Reactor period")).toBeTruthy()
+  })
 
   it("sends playback speed and preset commands", () => {
     const view = render(<Board snapshot={snapshot} send={send} />)
@@ -91,8 +115,8 @@ describe("Board", () => {
   it.each([
     ["ArrowRight", "#secondary-overview"],
     ["PageDown", "#secondary-overview"],
-    ["ArrowLeft", "#turbine"],
-    ["PageUp", "#turbine"],
+    ["ArrowLeft", "#generator"],
+    ["PageUp", "#generator"],
   ])("moves with %s from the primary overview to %s", async (key, address) => {
     render(<Board snapshot={snapshot} send={send} />)
     await press(key)
@@ -102,7 +126,7 @@ describe("Board", () => {
   it("passes every page in order with the arrow keys", async () => {
     render(<Board snapshot={snapshot} send={send} />)
     const titles = []
-    for (let page = 0; page < 7; page++) {
+    for (let page = 0; page < 8; page++) {
       titles.push(heading())
       await press("ArrowRight")
     }
@@ -114,6 +138,7 @@ describe("Board", () => {
       "Steam generation",
       "Secondary loop",
       "Turbine",
+      "Generator",
     ])
     expect(heading()).toBe("Primary overview")
   })
@@ -156,6 +181,7 @@ describe("Board", () => {
     ["5", "Digit5", "Steam generation", "5"],
     ["6", "Digit6", "Secondary loop", "6"],
     ["7", "Digit7", "Turbine", "7"],
+    ["8", "Digit8", "Generator", "8"],
   ])("opens with the key %s (%s) the page %s, marked %s", async (key, code, title, mark) => {
     window.location.hash = "#nowhere"
     render(<Board snapshot={snapshot} send={send} />)

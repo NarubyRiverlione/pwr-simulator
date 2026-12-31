@@ -80,6 +80,52 @@
   text-align: center;
 }
 
+/* A small screen: the buttons in pairs below the readouts, so that the chart gets their width */
+@media (width < 1600px) {
+  .plot {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .plot .readings {
+    grid-area: 1 / 1;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  /* A column of fixed width beside the chart, so that the chart does not move as the axes are offered */
+  .plot-controls {
+    display: grid;
+    grid-area: 2 / 1 / 4 / 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 4px;
+    align-content: start;
+  }
+
+  .plot-controls button {
+    padding-inline: 1px;
+    font-size: 0.75rem;
+  }
+
+  .plot-controls > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .plot-controls .plot-axis {
+    margin-left: 0;
+  }
+
+  .plot-graph {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .plot-note {
+    grid-area: 3 / 2;
+    padding-top: 4px;
+  }
+}
+
 /* The chart is taken out of the flow, so that its drawn size does not feed back into the room it gets */
 .plot-graph {
   position: relative;

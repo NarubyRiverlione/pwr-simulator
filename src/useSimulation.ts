@@ -2,7 +2,7 @@
  * Runs the engine in the browser and gives the board snapshots and a way to send commands (ADR 0001, 0008).
  * Plant time stands still while the tab is hidden and while the session is not running, before the first start and
  * under the landing page. The same shape would fit an engine in a worker or on a server.
- * A preset that is loaded without a past of its own gets one drawn.
+ * A preset that is loaded without a past of its own gets one drawn, and one without a speed offset gets that too.
  */
 import { useCallback, useEffect, useState } from "react"
 import { createDraw } from "./drawStart.ts"
@@ -16,10 +16,12 @@ const SNAPSHOT_MILLISECONDS = 100
 // A sleeping computer or a stalled page must not be caught up in one go
 const MAX_ELAPSED_MILLISECONDS = 1000
 
-// A command that carries a past keeps it, as "Restart this preset" does
+// What a command carries it keeps, as "Restart this preset" does; a past of its own takes none of the drawn one
 function withStart(command: Command, draw: Draw): Command {
-  if (command.type !== "loadPreset" || command.history || command.iodineXenon) return command
-  return { ...command, ...draw(command.preset) }
+  if (command.type !== "loadPreset") return command
+  const drawn = draw(command.preset)
+  const { history, iodineXenon, ...besides } = drawn
+  return { ...(command.history || command.iodineXenon ? besides : drawn), ...command }
 }
 
 export function useSimulation(

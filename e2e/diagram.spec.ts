@@ -1,6 +1,6 @@
 /**
  * The layout of the plant diagram (#123): "Start" stays in view under it, no name runs through anything, and in the
- * plant guide it takes the room beside the chapters.
+ * plant guide it is as wide as the text.
  */
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
@@ -70,7 +70,7 @@ function misplaced(page: Page): Promise<string[]> {
   })
 }
 
-test("the diagram stands between the welcome text and the choices, its names clear", async ({ page }) => {
+test("the diagram stands between the header and the choices, its names clear", async ({ page }) => {
   await page.goto("")
   const welcome = await box(page.locator(".landing .welcome"))
   const diagram = await box(page.getByRole("group", { name: "Plant diagram" }))
@@ -84,15 +84,41 @@ test("the diagram stands between the welcome text and the choices, its names cle
   expect(await misplaced(page)).toEqual([])
 })
 
-test("Start stays in view with Back, with and without Choose open", async ({ page }) => {
+test("Start stays in view with Back to session, with and without Choose open", async ({ page }) => {
   await open(page, "reactor")
   await button(page, "Back to main").click()
-  await expect(button(page, "Back")).toBeInViewport({ ratio: 1 })
+  await expect(button(page, "Back to session")).toBeInViewport({ ratio: 1 })
   await inView(page)
   await button(page, "Choose").click()
-  await expect(button(page, "Back")).toBeInViewport({ ratio: 1 })
+  await expect(button(page, "Back to session")).toBeInViewport({ ratio: 1 })
   await inView(page)
   expect(await misplaced(page)).toEqual([])
+})
+
+// The label is the part of a pipe or a small valve that is surely hit
+const onDiagram = (page: Page, name: string) => page.locator("svg.plant text", { hasText: name }).click()
+
+for (const [name, heading] of [
+  ["Makeup", "Hotwell"],
+  ["Reject", "Hotwell"],
+  ["Bypass", "Bypass valve"],
+] as const) {
+  test(`${name} in the diagram opens the text of ${heading}`, async ({ page }) => {
+    await page.goto("")
+    await onDiagram(page, name)
+    await expect(page.getByRole("heading", { name: heading, exact: true, level: 4 })).toBeInViewport()
+  })
+}
+
+test("the bypass pipe itself can be clicked", async ({ page }) => {
+  await page.goto("")
+  // A point of its upright stretch, away from the name
+  const at = await page.locator("svg.plant .pipe-hit").evaluate((path: SVGPathElement) => {
+    const { x, y } = path.getPointAtLength(80).matrixTransform(path.getScreenCTM() ?? new DOMMatrix())
+    return { x, y }
+  })
+  await page.mouse.click(at.x, at.y)
+  await expect(page.getByRole("heading", { name: "Bypass valve", exact: true, level: 4 })).toBeInViewport()
 })
 
 // Also from a session on an overview, whose board stays behind the guide, hidden
@@ -102,16 +128,15 @@ for (const from of ["the landing page", "a session"]) {
       await open(page, "primary-overview")
       await button(page, "Back to main").click()
     } else await page.goto("")
-    await button(page, "Condenser").click()
+    await onDiagram(page, "Condenser")
     await expect(page.getByRole("heading", { name: "Condenser", exact: true, level: 4 })).toBeInViewport()
-    await page.getByRole("button", { name: "Back to the diagram" }).nth(9).click()
+    await button(page, "To the diagram").click()
     await expect(page.getByRole("group", { name: "Plant diagram" })).toBeInViewport({ ratio: 1 })
     const chapters = await box(page.getByRole("navigation", { name: "Chapters" }))
-    const figure = await box(page.locator("#plant-diagram"))
+    const figure = await box(page.getByRole("figure"))
     const text = await box(page.getByRole("article"))
     expect(overlaps(chapters, figure)).toBe(false)
     expect(chapters.x + chapters.width).toBeLessThanOrEqual(text.x)
-    expect(figure.width).toBeGreaterThan(text.width)
     const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(across).toBeLessThanOrEqual(0)
     expect(await misplaced(page)).toEqual([])

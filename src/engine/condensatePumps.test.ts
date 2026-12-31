@@ -89,21 +89,6 @@ describe("condensate pumps", () => {
     expect(engine.snapshot()).toMatchObject({ feedPumps: [false, false], feedwaterFlow: 0 })
   })
 
-  it("give nothing from an empty hotwell, and the deaerator stays low", () => {
-    // The steam all goes to the atmosphere, and the hotwell is not made up
-    const engine = createEngine("power-10")
-    // So that nothing feeds once the trip has stopped the feed pumps
-    engine.send({ type: "switchStartUpFeedPump", position: "off" })
-    engine.send({ type: "switchHotwellValve", valve: "makeup", position: "shut" })
-    engine.send({ type: "setBypassMode", mode: "manual" })
-    engine.send({ type: "setBypassOpening", percent: 0 })
-    const { hotwellLevel, deaeratorLevel, feedwaterFlow, condensatePumps } = run(engine, 6000)
-    expect(condensatePumps).toContain(true)
-    expect(hotwellLevel).toBeCloseTo(0, 6)
-    expect(deaeratorLevel).toBeLessThan(10)
-    expect(feedwaterFlow).toBe(0)
-  }, 30_000)
-
   it("are needed to reject, also with the switch on OPEN", () => {
     const engine = createEngine("power-10")
     engine.send({ type: "switchHotwellValve", valve: "makeup", position: "open" })

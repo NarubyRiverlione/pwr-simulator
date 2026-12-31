@@ -28,9 +28,16 @@ Added with [#149](https://github.com/NarubyRiverlione/pwr-simulator/issues/149),
 - The preset, and for cold shutdown, hot standby and critical the history: **"Surprise me"** (default, the draw), **"Choose"** (power and hours, within the ranges of the draw) or **"No xenon"**, a start without a past. A power preset keeps the steady xenon of its power.
 - `?xenon=` stays. "Surprise me" follows it; it does not fill in the "Choose" fields, as it takes values outside their ranges.
 - Without a session, the address of a page shows the landing page, and "Start" opens that page. The board's keys do nothing there.
-- "Back to main" in the header ([#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167)) opens the landing page and pauses the plant. "Back" returns to the session as it was; only "Start" replaces it.
-- "Plant guide" opens the text for new players ([#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151)) as a full page, with a list of its chapters and "Back". As with the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)), the text is written in one place, `docs/plant/guide.md`, and shown as it stands. The header gets no button.
-- The plant diagram ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123)) stands between the welcome text and the choices; a component of it opens the guide at its text. The welcome text, the diagram and the choices fit the window together, and the exercises come below them.
+- "Back to main" in the header ([#167](https://github.com/NarubyRiverlione/pwr-simulator/issues/167)) opens the landing page and pauses the plant. "Back to session" returns to the session as it was; only "Start" replaces it.
+- "Plant guide" opens the text for new players ([#151](https://github.com/NarubyRiverlione/pwr-simulator/issues/151)) as a full page. As with the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)), the text is written in one place, `docs/plant/guide.md`, and shown as it stands. The header gets no button.
+
+The layout of both pages ([#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168), chosen on a prototype):
+
+- **All plates are as wide as the window**, and the landing page fits 1920 × 1080 and 1280 × 720 without scrolling. From top to bottom: a header with the title, the version and one sentence of welcome; the plant diagram ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md), [#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123)) with "Plant guide" in its empty top left corner; one plate with the exercises and the text of the chosen one, the preset and the history below them, and "Start" in a column of its own on the right, with "Back to session" above it.
+- **"First start-up" is preselected**, so that "Start" alone is a goal to try. A choice that is no exercise is told to be a start of the player's own.
+- **Nothing moves or changes size with a choice.** What does not apply keeps its room, hidden and out of reach.
+- **"Start" sits under a clear cover** in a hazard frame, which lifts for the pointer and the focus and never takes a click itself.
+- **The guide fills the window** beside its list of chapters, in two columns, or three from 1600 px. The list is a table of contents that stays in view; chapter 3 folds its components in and out. "To the diagram" stands beside "Back".
 
 ## Board
 

@@ -12,6 +12,7 @@ const PAGES = [
   "steam-generation",
   "secondary",
   "turbine",
+  "generator",
 ]
 
 for (const address of PAGES) {
@@ -33,6 +34,60 @@ for (const address of PAGES) {
     expect(scram.x + scram.width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
     const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(across).toBeLessThanOrEqual(0)
+  })
+}
+
+for (const address of PAGES) {
+  test(`reactivity and period under the playback speed of ${address}`, async ({ page }) => {
+    await open(page, address, "Hot standby")
+    const readings = ["Current reactivity", "Current reactor period"].map((name) =>
+      page.getByRole("status", { name, exact: true }),
+    )
+    for (const reading of readings) await expect(reading).toBeInViewport({ ratio: 1 })
+    const speed = page.getByRole("group", { name: "Playback speed" })
+    const scram = page.getByRole("button", { name: "SCRAM", exact: true })
+    const places = () => Promise.all([speed, scram, ...readings, page.locator("header")].map(box))
+    const [fieldset, , rho, period] = await places()
+    if (!fieldset || !rho || !period) throw new Error("Not in the header")
+    expect(rho.y).toBeGreaterThanOrEqual(fieldset.y + fieldset.height)
+    expect(period.y).toBeCloseTo(rho.y, 0)
+    expect(period.x).toBeGreaterThanOrEqual(rho.x + rho.width)
+    // In the annunciator row, clear of its tiles and buttons, and not under it, so that the tooltip is reached
+    const annunciator = page.locator(".annunciator").locator("li, button")
+    for (const part of await annunciator.all()) {
+      const place = await box(part)
+      for (const reading of [rho, period]) expect(overlaps(reading, place)).toBe(false)
+    }
+    for (const reading of readings) await reading.hover({ trial: true })
+    // The longest values, which the board cannot bring about on demand, move nothing and stay whole
+    for (const texts of [
+      ["-15000.0 pcm", "-3600 s"],
+      ["0.0 pcm", "∞"],
+    ]) {
+      const before = await places()
+      for (const [i, reading] of readings.entries()) {
+        await reading.evaluate((output, text) => {
+          output.textContent = text
+        }, texts[i] ?? "")
+        const over = await reading.evaluate((output) => [
+          output.scrollWidth - output.clientWidth,
+          output.scrollHeight - output.clientHeight,
+        ])
+        for (const past of over) expect(past).toBeLessThanOrEqual(0)
+      }
+      expect(await places()).toEqual(before)
+    }
+  })
+}
+
+for (const address of ["primary-overview", "secondary-overview"]) {
+  test(`${address} fits the window`, async ({ page }) => {
+    await open(page, address, "Hot standby")
+    const over = await page.evaluate(() => [
+      document.documentElement.scrollWidth - window.innerWidth,
+      document.documentElement.scrollHeight - window.innerHeight,
+    ])
+    for (const past of over) expect(past).toBeLessThanOrEqual(0)
   })
 }
 
@@ -145,6 +200,62 @@ test("the lamp and the three buttons of the lube oil pump stand on one line in i
   expect(parts[0]?.x).toBeGreaterThanOrEqual(own.x)
 })
 
+for (const preset of [undefined, "10 % power"]) {
+  test(`the plates of the generator page, ${preset ?? "cold"}, in their places without scrolling`, async ({
+    page,
+  }) => {
+    await open(page, "generator", preset)
+    const [scope, trim, breaker, load, main, reference] = await Promise.all(
+      [
+        page.getByRole("region", { name: "Synchroscope", exact: true }),
+        page.getByRole("region", { name: "Speed trim", exact: true }),
+        page.getByRole("region", { name: "Generator breaker", exact: true }),
+        page.getByRole("region", { name: "Turbine load", exact: true }),
+        page.locator("main .generator-page"),
+        page.getByRole("region", { name: "Reference temperature", exact: true }),
+      ].map(box),
+    )
+    // Synchroscope, speed trim and breaker side by side in thirds
+    for (const next of [trim, breaker]) expect(next.y).toBeCloseTo(scope.y, 0)
+    expect(trim.x).toBeGreaterThanOrEqual(scope.x + scope.width)
+    expect(breaker.x).toBeGreaterThanOrEqual(trim.x + trim.width)
+    // The breaker above the turbine load, both in the right third
+    expect(load.y).toBeGreaterThanOrEqual(breaker.y + breaker.height)
+    expect(load.x).toBeCloseTo(breaker.x, -1)
+    expect(breaker.x).toBeGreaterThan(main.x + main.width / 2)
+    // The reference temperature in the other two thirds of the lower row
+    expect(reference.y).toBeCloseTo(load.y, 0)
+    expect(reference.x).toBeCloseTo(scope.x, 0)
+    expect(reference.x + reference.width).toBeLessThanOrEqual(load.x)
+    const over = await page.evaluate(() => [
+      document.documentElement.scrollWidth - window.innerWidth,
+      document.documentElement.scrollHeight - window.innerHeight,
+    ])
+    for (const past of over) expect(past).toBeLessThanOrEqual(0)
+    expect(await sticksOut(page)).toEqual([])
+  })
+}
+
+test("the longest message of the synchronising stays on its LCD and moves nothing", async ({ page }) => {
+  await open(page, "generator", "10 % power")
+  const lcd = page.getByLabel("Synchronising", { exact: true })
+  const places = () =>
+    Promise.all(
+      [
+        lcd,
+        page.getByRole("region", { name: "Speed trim", exact: true }),
+        page.getByRole("region", { name: "Turbine load", exact: true }),
+      ].map(box),
+    )
+  const before = await places()
+  // The board cannot bring it about on demand
+  await lcd.evaluate((output) => {
+    output.textContent = "Breaker close cancelled: turbine not at 3001 to 3003 rpm"
+  })
+  expect(await places()).toEqual(before)
+  expect(await lcd.evaluate((output) => output.scrollHeight - output.clientHeight)).toBeLessThanOrEqual(0)
+})
+
 test("each pressure stands under its own switch", async ({ page }) => {
   await open(page, "turbine", "Hot standby")
   for (const [name, button] of [
@@ -159,12 +270,18 @@ test("each pressure stands under its own switch", async ({ page }) => {
   }
 })
 
-for (const name of ["Turbine speed", "Turbine valve", "Bypass valve"]) {
+for (const [role, name] of [
+  ["group", "Turbine speed"],
+  ["group", "Turbine valve"],
+  ["group", "Bypass valve"],
+  ["group", "Electrical output"],
+  ["status", "Generator breaker lamp"],
+] as const) {
   test(`the ${name.toLowerCase()} on the secondary overview lies over no name, value or pipe`, async ({
     page,
   }) => {
     await open(page, "secondary-overview", "Hot standby")
-    const reading = page.getByRole("group", { name, exact: true })
+    const reading = page.getByRole(role, { name, exact: true })
     const hits = await reading.evaluate((value) => {
       const own = value.getBoundingClientRect()
       const over = (x: number, y: number) => x > own.left && x < own.right && y > own.top && y < own.bottom
@@ -259,6 +376,25 @@ test("the primary overview has a steam generator in each corner, each pump at it
   }
 })
 
+test("a rod group fully out moves nothing in the core display", async ({ page }) => {
+  await open(page, "reactor")
+  const groups = page.locator(".core-display .rod-group")
+  // Pulling the rods takes too long here, so the positions are written in
+  const placesAt = async (position: string) => {
+    await groups.evaluateAll((all, text) => {
+      for (const group of all) if (group.lastElementChild) group.lastElementChild.textContent = text
+    }, position)
+    return Promise.all((await groups.all()).map(box))
+  }
+  const before = await placesAt("99 %")
+  const after = await placesAt("100 %")
+  expect(before.length).toBeGreaterThan(0)
+  for (const [i, place] of after.entries()) {
+    expect(Math.abs(place.x - (before[i]?.x ?? 0))).toBeLessThan(0.5)
+    expect(Math.abs(place.y - (before[i]?.y ?? 0))).toBeLessThan(0.5)
+  }
+})
+
 test("the 1/M plot takes the room of the core display, its parts side by side", async ({ page }) => {
   await open(page, "reactor")
   const plate = page.locator(".core-plate")
@@ -272,95 +408,19 @@ test("the 1/M plot takes the room of the core display, its parts side by side", 
   const last = await box(page.getByRole("button", { name: "Against boron" }))
   expect(chart.height).toBeCloseTo(plot.height, 0)
   expect(readout.x + readout.width).toBeLessThanOrEqual(chart.x)
-  expect(last.x).toBeGreaterThanOrEqual(chart.x + chart.width)
+  // Beside the chart on a big screen, below the readouts on a smaller one
+  if ((page.viewportSize()?.width ?? 0) >= 1600) expect(last.x).toBeGreaterThanOrEqual(chart.x + chart.width)
+  else expect(last.x + last.width).toBeLessThanOrEqual(chart.x)
   expect(last.y + last.height).toBeLessThanOrEqual(plot.y + plot.height)
 })
 
-test("the landing page is one column, the exercises below the choices", async ({ page }) => {
-  await page.goto("")
-  const title = await box(page.getByRole("heading", { level: 1 }))
-  const presets = await box(page.getByRole("group", { name: "Preset" }))
-  const choices = await box(page.locator(".landing .session"))
-  const exercises = await box(page.getByRole("region", { name: "Exercises" }))
-  expect(title.y + title.height).toBeLessThanOrEqual(presets.y)
-  expect(exercises.y).toBeGreaterThanOrEqual(choices.y + choices.height)
-  // The exercises centred under the wider choices (#123), in a comfortable line, also on the big screen
-  expect(exercises.x + exercises.width / 2).toBeCloseTo(choices.x + choices.width / 2, 0)
-  expect(exercises.width).toBeLessThanOrEqual(680)
-  expect((await box(page.locator(".landing .welcome"))).width).toBeLessThanOrEqual(1160)
-  const insideItsPlate = async () => {
-    const plate = await box(page.locator(".landing .choices"))
-    for (const part of [
-      page.getByRole("group", { name: "Preset" }),
-      page.getByRole("group", { name: "Power history" }),
-      page.getByRole("button", { name: "Start", exact: true }),
-    ]) {
-      const inner = await box(part)
-      expect(inner.x).toBeGreaterThanOrEqual(plate.x)
-      expect(inner.y).toBeGreaterThanOrEqual(plate.y)
-      expect(inner.x + inner.width).toBeLessThanOrEqual(plate.x + plate.width)
-      expect(inner.y + inner.height).toBeLessThanOrEqual(plate.y + plate.height)
-    }
-  }
-  await insideItsPlate()
-  // Also with "Choose" open and "Back" shown
-  await page.getByRole("button", { name: "Start", exact: true }).click()
-  await page.getByRole("button", { name: "Back to main", exact: true }).click()
-  await page.getByRole("button", { name: "Choose", exact: true }).click()
-  await expect(page.getByRole("button", { name: "Back", exact: true })).toBeVisible()
-  await insideItsPlate()
-})
-
-for (const exercise of [
-  "First start-up",
-  "At the xenon peak",
-  "Critical at the peak",
-  "Cold, a day and a half later",
-]) {
-  test(`the landing page with the exercise ${exercise}`, async ({ page }) => {
-    await page.goto("")
-    await page.getByRole("button", { name: exercise, exact: true }).click()
-    await expect(page.getByRole("button", { name: "Start", exact: true })).toBeInViewport({ ratio: 1 })
-    const texts = page.getByRole("region", { name: "Exercises" }).getByRole("listitem")
-    await expect(texts).toHaveCount(4)
-    // In one column (#167), and under the plant diagram (#123), they are below the choices, to be scrolled to
-    const choices = await box(page.locator(".landing .session"))
-    for (const text of await texts.all()) {
-      expect((await box(text)).y).toBeGreaterThanOrEqual(choices.y + choices.height)
-      await text.scrollIntoViewIfNeeded()
-      await expect(text).toBeInViewport({ ratio: 1 })
-    }
-    const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    expect(across).toBeLessThanOrEqual(0)
-  })
-}
-
-test("the landing page of a session keeps Start in view with Choose open and Back", async ({ page }) => {
-  await open(page, "reactor")
-  await page.getByRole("button", { name: "Back to main", exact: true }).click()
-  await page.getByRole("button", { name: "Choose", exact: true }).click()
-  await expect(page.getByRole("button", { name: "Back", exact: true })).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeInViewport({ ratio: 1 })
-})
-
-for (const [preset, history] of [
-  ["Cold shutdown", "Surprise me"],
-  ["Cold shutdown", "Choose"],
-  ["Hot standby", "No xenon"],
-  ["10 % power", undefined],
-] as const) {
-  test(`the landing page with ${preset} and ${history ?? "no history"}`, async ({ page }) => {
-    await page.goto("")
-    await page.getByRole("button", { name: preset, exact: true }).click()
-    if (history) await page.getByRole("button", { name: history, exact: true }).click()
-    const start = await box(page.getByRole("button", { name: "Start", exact: true }))
-    const size = page.viewportSize()
-    expect(start.y + start.height).toBeLessThanOrEqual(size?.height ?? 0)
-    const presets = page.getByRole("group", { name: "Preset" }).getByRole("button")
-    const tops = await Promise.all((await presets.all()).map(async (button) => (await box(button)).y))
-    // The presets on one row
-    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(3)
-    const across = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    expect(across).toBeLessThanOrEqual(0)
+for (const name of ["reactor", "primary"]) {
+  test(`the reference temperature stands beside the coolant average on ${name}`, async ({ page }) => {
+    await open(page, name, "10 % power")
+    const average = await box(page.getByLabel("Coolant average", { exact: true }))
+    const reference = await box(page.getByLabel("Reference temperature", { exact: true }))
+    expect(reference.y).toBeCloseTo(average.y, 0)
+    expect(reference.x).toBeGreaterThanOrEqual(average.x + average.width)
+    expect(await sticksOut(page)).toEqual([])
   })
 }

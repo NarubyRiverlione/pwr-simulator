@@ -1,7 +1,8 @@
 /**
- * The past a preset starts with on the board (ADR 0018): a random power history, one chosen on the landing page, none,
- * or what the hidden URL parameter `xenon` asks for. The draw is here, outside the engine, which has no randomness
- * (ADR 0001), and so are the ranges that the draw and "Choose" share.
+ * What a preset starts with on the board besides itself. Its past (ADR 0018): a random power history, one chosen on the
+ * landing page, none, or what the hidden URL parameter `xenon` asks for. And the speed offset of the turbine (ADR 0022),
+ * drawn for every preset. The draws are here, outside the engine, which has no randomness (ADR 0001), and so are the
+ * ranges that the draw and "Choose" share.
  */
 import { takesHistory } from "./engine/index.ts"
 import type { Command, PowerHistory, PresetId, Start } from "./engine/index.ts"
@@ -12,6 +13,8 @@ export type Draw = (preset: PresetId) => Start
 export const POWER_RANGE = [30, 100] as const // (A)
 const HOURS = [2, 72] as const // (A)
 const COLD_HOURS = [12, 72] as const // (A)
+// rpm the turbine runs off the speed of the grid, fast or slow: never close to 0, so that the synchroscope turns
+const SPEED_OFFSET = [0.2, 0.4] as const // (A)
 
 export const hoursRange = (preset: PresetId) => (preset === "cold-shutdown" ? COLD_HOURS : HOURS)
 
@@ -27,9 +30,10 @@ export type SessionChoice = {
   readonly hours: number
 }
 
+// Preselected: that of "First start-up". Power and hours are what "Choose" opens with
 export const DEFAULT_CHOICE: SessionChoice = {
-  preset: "cold-shutdown",
-  history: "surprise",
+  preset: "hot-standby",
+  history: "none",
   power: 100,
   hours: 24,
 }
@@ -64,7 +68,14 @@ function fixedHistory(value: string): PowerHistory | null {
   return isHistory(power, hours) ? { power, hours } : null
 }
 
-export function createDraw(search: string, random: () => number = Math.random): Draw {
+// Any value of its range, with a direction of its own
+function speedOffset(random: () => number): number {
+  const [low, high] = SPEED_OFFSET
+  const size = low + random() * (high - low)
+  return random() < 0.5 ? -size : size
+}
+
+function createPast(search: string, random: () => number): Draw {
   const asked = new URLSearchParams(search).get("xenon")
   if (asked === "off") return () => NO_XENON
   const fixed = asked === null ? null : fixedHistory(asked)
@@ -74,4 +85,9 @@ export function createDraw(search: string, random: () => number = Math.random): 
       history: fixed ?? { power: between(POWER_RANGE, random), hours: between(hoursRange(preset), random) },
     }
   }
+}
+
+export function createDraw(search: string, random: () => number = Math.random): Draw {
+  const past = createPast(search, random)
+  return (preset) => ({ ...past(preset), speedOffset: speedOffset(random) })
 }

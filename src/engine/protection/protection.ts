@@ -7,9 +7,11 @@ import type { Alarm, AlarmConditions, AlarmId } from "./alarms.ts"
 import {
   beyond,
   bypassAtItsLimit,
+  bypassCountsShut,
   bypassNearLimit,
   coldShutdownMarginLow,
   condenserPressureHigh,
+  coolantOffProgramme,
   countRateRisen,
   deaeratorLevelHigh,
   deaeratorLevelLow,
@@ -25,7 +27,7 @@ import {
   WORKING_PRESSURE,
 } from "./limits.ts"
 import type { Arming, Limit, LimitId } from "./limits.ts"
-import { blockZones, SCRAMS } from "./scrams.ts"
+import { blockZones, SCRAMS, TURBINE_TRIP_SCRAM } from "./scrams.ts"
 import type { Readings, Scram, ScramId } from "./scrams.ts"
 
 export const shortPeriodBlocks = (period: number | null) => beyond("periodShort", period)
@@ -82,6 +84,17 @@ export function createProtection(
     allPumpsRan = allPumpsRunning
   }
 
+  // Held, so that a bypass that hovers near shut does not make the warning on the programme come and go
+  let bypassShut = false
+
+  // Watched only on the grid with the bypass shut: an open bypass holds the steam pressure, and so the coolant
+  const offProgramme = (readings: Readings): boolean => {
+    bypassShut = bypassCountsShut(readings.bypassOpening, bypassShut)
+    if (!readings.breakerClosed || !bypassShut) return false
+    const difference = readings.coolantAverage - readings.referenceTemperature
+    return coolantOffProgramme(difference, alarms.standing("off-programme"))
+  }
+
   let shortPeriod = false
   // Stays true once reached, so that the low pressure alarm is off during a heat-up
   let wasAtWorkingPressure = false
@@ -116,6 +129,13 @@ export function createProtection(
     }
   }
 
+  // At the moment of a turbine trip, not while the turbine stands tripped, so it is not one of SCRAMS. A scram
+  // condition of the reactor that stands at that moment is the first cause
+  const turbineTripped = (readings: Readings) => {
+    checkScrams(readings)
+    if (cause === null && readings.power > TURBINE_TRIP_SCRAM.abovePower) trip(TURBINE_TRIP_SCRAM.name)
+  }
+
   // The block comes and goes while the lever is held against it: one alarm, on until the lever is let go
   const holdShortPeriod = ({ period }: Readings, pullingOut: boolean) => {
     shortPeriod = shortPeriodBlocks(period) || (shortPeriod && pullingOut && cause === null)
@@ -130,12 +150,13 @@ export function createProtection(
       "turbine-trip": readings.turbineTrip === null ? false : { cause: readings.turbineTrip },
       "short-period": shortPeriod,
       "coolant-cold": pullingOut && coldBlocks(readings.coolantAverage),
+      "off-programme": offProgramme(readings),
       "margin-low": measured("margin-low", "marginLowAlarm"),
       "pressure-low": measured("pressure-low", "pressureLowAlarm"),
       "pressure-high": measured("pressure-high", "pressureHighAlarm"),
       [VALVE_ALARM]: readings.pressurizerValveOpen,
       "bypass-near-limit": bypassNearLimit(
-        readings.steamGeneratorHeat,
+        readings.steamGeneratorHeat - readings.turbineHeat,
         readings.bypassLimit,
         alarms.standing("bypass-near-limit"),
       ),
@@ -213,6 +234,7 @@ export function createProtection(
 
   return {
     update,
+    turbineTripped,
     followRhr,
     scrammed: () => cause !== null,
     // The period block as the operator is told of it: steady while the lever is held against it

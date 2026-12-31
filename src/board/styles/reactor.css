@@ -323,6 +323,29 @@
   text-transform: uppercase;
 }
 
+/* The marker of the folded shutdown banks, a button also while they are open */
+.core-display h3 button {
+  padding: 4px 8px;
+  font: inherit;
+  text-transform: inherit;
+}
+
+/* Open, it is no higher than the heading it stands for, so that the plate keeps its height */
+.core-display .shutdown-banks:not(.folded) h3 button {
+  display: block;
+  height: 1lh;
+  min-height: 0;
+  margin: 0 auto;
+  padding-block: 0;
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.core-display .shutdown-banks.folded {
+  align-self: center;
+  max-width: 7rem;
+}
+
 .banks,
 .groups,
 .rods {
@@ -345,8 +368,9 @@
   margin-top: 4px;
 }
 
+/* Room for "100 %", so that a group fully out moves nothing */
 .rod-group {
-  min-width: 2.4rem;
+  min-width: 5ch;
 }
 
 .rods {
@@ -450,7 +474,57 @@
   }
 
   .rod-group {
-    min-width: 1.9rem;
     font-size: 11px;
+  }
+}
+
+/* The left column of a narrow window: average and reference side by side, their values level under two lines of name */
+.side-column.left .temperatures {
+  gap: 8px;
+}
+
+.side-column.left .temperatures > div {
+  width: 7rem;
+}
+
+.side-column.left .temperatures > div > div:first-child {
+  min-height: 2lh;
+  align-content: end;
+  font-size: 0.85rem;
+}
+
+.side-column.left .temperatures :is(.lcd, .scale) {
+  min-width: 0;
+}
+
+.side-column.left .temperatures .lcd {
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+/* A tablet held upright: rod and boron control stay beside the neutrons and the core display, the rest goes below */
+@media (700px <= width < 1100px) {
+  .reactor-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .reactor-columns > .middle-column {
+    grid-area: 1 / 1;
+  }
+
+  .reactor-columns > .right {
+    grid-area: 1 / 2;
+  }
+
+  .reactor-columns > .left {
+    flex-flow: row wrap;
+    grid-area: 2 / 1 / 3 / 3;
+    width: auto;
+    align-items: flex-start;
+  }
+
+  .reactor-columns > .left > :not(.protections) {
+    flex: 1;
   }
 }

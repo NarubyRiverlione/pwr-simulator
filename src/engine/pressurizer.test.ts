@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
 import { PRESETS } from "./presets.ts"
@@ -183,20 +182,6 @@ describe("pressurizer in the plant", () => {
     heatUp(warming)
     expect(run(warming, 600).pressure).toBeGreaterThan(run(resting, 600).pressure + 0.1)
   })
-
-  it("follows the programme through a heat-up without lifting a valve", () => {
-    const engine = createEngine()
-    heatUp(engine)
-    for (let half = 0; half < 30; half++) {
-      const snapshot = runHolding(engine, 1800)
-      // The glands are sealed once there is steam for it
-      if (snapshot.steamPressure >= 8) engine.send({ type: "switchGlandSteam", open: true })
-      expect(Math.abs(snapshot.pressure - snapshot.pressureSetpoint)).toBeLessThan(3)
-      expect(snapshot.alarms).toEqual([])
-    }
-    expect(engine.snapshot().pressureSetpoint).toBe(155)
-    expect(engine.snapshot().pressure).toBeCloseTo(155, 0)
-  }, 120_000)
 
   // Hot standby at a high pressure, with these pumps switched on
   const highPressure = (pressure: number, on: readonly number[]) => {

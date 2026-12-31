@@ -38,7 +38,11 @@ export type Readings = {
   readonly steamSafetyValveOpen: boolean
   // Percent of full power: the heat to the steam generators, and the most the bypass can take of it now
   readonly steamGeneratorHeat: number
+  readonly turbineHeat: number
   readonly bypassLimit: number
+  // Whether the generator is on the grid, the turbine load in percent and the °C that belong to it
+  readonly breakerClosed: boolean
+  readonly referenceTemperature: number
   // Percent open, and the most the valve may open now
   readonly bypassOpening: number
   readonly bypassMaxOpening: number
@@ -126,6 +130,9 @@ export const SCRAMS: readonly Scram[] = [
   { id: "overpower-delta-t", name: "overpower delta T", ...on("deltaTScram") },
   { id: "level-low", name: "steam generator level low", ...on("levelLowScram") },
 ]
+
+// The scram on a turbine trip: it acts on the event, so it is not in SCRAMS. Percent reactor power (A)
+export const TURBINE_TRIP_SCRAM = { name: "turbine trip", abovePower: 50 } as const
 
 // The scrams the operator can block during startup
 export const STARTUP_BLOCKS: readonly Scram[] = SCRAMS.filter((scram) => scram.blockAbovePower !== undefined)

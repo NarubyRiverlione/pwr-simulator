@@ -1,7 +1,8 @@
 /**
  * The 1/M plot on the reactor page, in place of the core display: the readouts, the chart and the buttons side by side.
  * The operator takes its points by hand, and reads where the line through the last two says the core will be critical.
- * New plot asks for the axis first.
+ * New plot asks for the axis first. In a narrow window the buttons stand below the readouts, and the note on the source
+ * range, which does not fit there, below the chart.
  */
 import { useState } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -11,6 +12,7 @@ import type { Axis } from "./plot.ts"
 import { PlotChart } from "./PlotChart.tsx"
 import { Reading } from "./Reading.tsx"
 import type { PlotState } from "./usePlot.ts"
+import { useWideScreen } from "./useWideScreen.ts"
 
 const AXES: readonly (readonly [Axis, string])[] = [
   ["rods", "Against rod steps"],
@@ -24,6 +26,10 @@ export function PlotView({ plot, rods, boron, countRate, blockedScrams }: Props)
   const { axis, points } = plot
   const sourceOff = blockedScrams.includes("source-range")
   const prediction = predictCritical(axis, points)
+  const wide = useWideScreen()
+  const note = sourceOff && (
+    <p className="plot-note">No point: the source range is off, as its scram is blocked.</p>
+  )
 
   const start = (next: Axis) => {
     setChoosing(false)
@@ -71,10 +77,9 @@ export function PlotView({ plot, rods, boron, countRate, blockedScrams }: Props)
               {label}
             </button>
           ))}
-        {sourceOff && (
-          <p className="plot-note">No point: the source range is off, as its scram is blocked.</p>
-        )}
+        {wide && note}
       </div>
+      {!wide && note}
     </section>
   )
 }

@@ -37,6 +37,7 @@ describe("primary loop panel", () => {
     expect(text("Cold leg")).toBe("60.1 °C")
     expect(text("Delta T")).toBe("12.3 K")
     expect(text("Coolant average")).toBe("60.7 °C")
+    expect(text("Reference temperature")).toBe("291.7 °C")
     expect(text("Fuel temperature")).toBe("60.9 °C")
   })
 

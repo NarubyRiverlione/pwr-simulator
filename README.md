@@ -1,25 +1,26 @@
 # PWR Simulator
 
-A browser simulator of a pressurised water reactor. It simulates the reactor with its primary loop and steam generators, and the secondary loop: steam through the bypass to the condenser, and the water back through the deaerator and the feed pumps. The turbine runs up to 3000 rpm on steam; the generator is still to come.
+A browser simulator of a pressurised water reactor. It simulates the reactor with its primary loop and steam generators, and the secondary loop: steam through the bypass to the condenser, and the water back through the deaerator and the feed pumps. The turbine runs up to 3000 rpm on steam, and the generator puts up to 60 % of its full load on the grid.
 
-**Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
+**Play it: <https://pwr-sim.naruby.link/>** (desktop browser).
 
 ## Status
 
-**Live** is the plant up to milestone M2.2, the condenser and hotwell. It runs from cold shutdown to what the bypass can take, about 44 % of full power. Full power waits for the turbine of epic 3.
+**Live** is version 0.3.2, up to milestone M3.2, the turbine run-up. The plant runs from cold shutdown to what the bypass can take, about 44 % of full power, and the turbine from standstill to 3000 rpm. Full power waits for the rest of epic 3. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)).
 
-**On the `dev` branch**, not yet live, is version 0.3.2, with M2.3 to M2.6, M3.1 and M3.2. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)). New in it:
+On the `dev` branch M3.3, the generator and load, is built. What the plant has besides the reactor, the bypass and the condenser:
 
 - **The whole path of the water:** condensate pumps, a deaerator with its heating, two feed pumps, a high pressure heater and a feedwater valve. A small start-up feed pump draws from the storage tank.
 - **A real steam generator level**, with swell and shrink.
 - **Level control:** the feedwater valve and the start-up feed pump hold the level by themselves, or the operator takes over by hand.
 - **Protection:** a scram on low steam generator level, and trips of the feed pumps on high steam generator level and low deaerator level. On STANDBY the start-up feed pump starts by itself.
-- **The procedure:** the button "Procedure" opens the operating procedure in a panel that floats over the page and can be dragged aside, a chapter for each preset from cold shutdown to about 30 %, one for the turbine run-up and one for the cool down from hot standby, with steps to tick off ([text](docs/plant/procedure.md)).
+- **The procedure:** the button "Procedure" opens the operating procedure in a panel that floats over the page and can be dragged aside, chapters from cold shutdown to 60 % turbine load, turbine run-up and synchronising included, and one for the cool down from hot standby, with steps to tick off ([text](docs/plant/procedure.md)).
 - **Turbine support systems:** lube oil and jacking oil, turning gear and gland steam on the page "Turbine", with their interlocks and warnings. Without sealed glands there is no vacuum.
 - **Main steam isolation valves:** one switch on the page "Steam generation", shut in cold shutdown.
 - **Turbine run-up:** on the page "Turbine", reset the turbine and pick 500, 1500 or 3000 rpm, or the overspeed test. It trips on overspeed, lost vacuum or oil, a scram and more, and coasts down for about 80 minutes. The secondary overview shows whether it is tripped.
-- **A landing page:** the app opens on it. Pick the preset and the history ("Surprise me", "Choose" or "No xenon") and press "Start". "Back to main" in the header comes back to it.
-- **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)). The **plant diagram**, on that page and in the guide, draws the complete plant without readings; a click on a component opens its text.
+- **Generator and load:** on the page "Generator", synchronise, then set the turbine load from 5 to 60 % at 1, 3 or 5 %/min and keep the coolant on the reference temperature. A turbine trip above 50 % reactor power scrams. The secondary overview shows the breaker and the electrical output.
+- **A landing page:** the app opens on it, with the exercise "First start-up" chosen. Pick an exercise, or a preset and a history ("Surprise me", "Choose" or "No xenon"), and press "Start". "Back to main" in the header comes back to it, and "Back to session" returns.
+- **The plant guide:** the button "Plant guide" on the landing page tells a new player how a PWR works, what each component does and what surprises a new operator ([text](docs/plant/guide.md)). The **plant diagram**, on that page and in the guide, is an overview of the complete plant without readings; a click on a component opens its text.
 - **A power history at the start:** cold shutdown, hot standby and critical start after a random run and scram (or the one chosen), shown on the reactor page. Xenon, iodine and decay heat follow from it ([what xenon does](docs/plant/xenon.md)). For a start that can be repeated, add `?xenon=off` (no xenon) or `?xenon=80,6` (80 % power, scram 6 hours ago) to the address, before the `#`.
 - **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
@@ -38,7 +39,7 @@ The golden and edge scenarios run without a screen and draw their curves:
 - `pnpm sim:serve [report.html]` serves the newest report, or the one named, on port 4174 (`PORT` to change it), to this machine only.
 - `pnpm sim:view [name]` runs a scenario and serves its report. Without a name it runs `approach-to-critical`.
 
-The turbine run-up is in the golden runs `run-up` and `turbine-trip` and the edge scenarios such as `run-up-without-power` and `overspeed-test`.
+The turbine run-up is in the golden runs `run-up` and `turbine-trip` and the edge scenarios such as `run-up-without-power` and `overspeed-test`. Synchronising and load are in the golden runs `load-up`, `trip-low-load` and `trip-high-load`.
 
 On the page, hover to read all graphs at one time, drag to zoom in and double-click to zoom out.
 
@@ -63,7 +64,7 @@ Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-
 - **M2.6 Xenon:** xenon and iodine in the core, and a different history at every start ([what xenon does](docs/plant/xenon.md)).
 - **M2.7 Landing page and plant guide:** a page that starts a session, with exercises to try, and a plant guide for new players.
 
-Epic 3, the turbine and generator. Full power returns with it:
+Epic 3, the turbine and generator (M3.1 to M3.3 are built). Full power returns with it:
 
 - **M3.1 Turbine support systems:** oil, turning gear and seals, until the turbine is ready to roll.
 - **M3.2 Turbine run-up:** from standstill to rated speed on steam from the reactor, with its trips.

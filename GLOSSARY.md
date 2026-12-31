@@ -161,7 +161,7 @@ _Avoid_: Safety valve (without saying which)
 The shaft of the turbine with its blades, which turns in its bearings.
 
 **Turbine valve**:
-The one valve that lets steam into the turbine, after the main steam isolation valves. It stands for the stop, throttle and governor valves, and only the speed control moves it.
+The one valve that lets steam into the turbine, after the main steam isolation valves. It stands for the stop, throttle and governor valves, and only the speed control moves it: to a turbine speed, or with the generator breaker closed to a turbine load.
 _Avoid_: Throttle, governor valve
 
 **Speed control**:
@@ -169,11 +169,45 @@ What moves the turbine valve to take the turbine to the speed the operator picks
 _Avoid_: Governor
 
 **Turbine trip**:
-The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET.
+The shutting of the turbine valve at once, by hand or by a protection, which stays until RESET. It opens the generator breaker, and above 50 % reactor power it scrams the reactor.
 _Avoid_: Scram, which is the reactor's
 
 **Overspeed**:
 The turbine turning faster than the 3000 rpm it is built to run at; at 3300 rpm a protection trips it. The overspeed test ramps it there on purpose, to see that the trip works.
+
+**Turbine load**:
+The steam flow of the turbine in percent of its flow at full load. The load control holds it at its setpoint while the generator breaker is closed.
+_Avoid_: Load, which is all the steam that leaves the steam generators
+
+**Reference temperature**:
+The coolant average that belongs to the turbine load: 291.7 °C at no load and 17.3 K more at full load. The operator follows it with rods and boron; on the grid with the bypass shut, the warning "Coolant off programme" tells when the coolant is off it.
+_Avoid_: Programme temperature, Tref
+
+**Generator breaker**:
+The switch between the generator and the grid, with ARM and OPEN. ARM does not close it: the check relay does. Closed, the grid holds the turbine at 3000 rpm.
+_Avoid_: Breaker alone where another could be meant, main breaker
+
+**Synchronising**:
+Bringing the turbine a little over the speed of the grid and closing the generator breaker when the two are in step.
+
+**Synchroscope**:
+The ring of LEDs that shows how far turbine and grid are out of step: the green one at 12 o'clock is in step, the others are red. The light goes round once a minute for each rpm between them, clockwise while the turbine is fast.
+
+**Check relay**:
+What closes the generator breaker after ARM: at the next 12 o'clock of the synchroscope, and only with the turbine reset and at a speed that reads 3001 to 3003 rpm. Otherwise it refuses or cancels ARM with the reason.
+
+**Speed offset**:
+The 0.2 to 0.4 rpm, fast or slow, that the speed control holds off its 3000 rpm, as no turbine matches the grid exactly. Drawn for each session.
+
+**Speed trim**:
+The operator's LOWER and RAISE of 1 rpm on top of the 3000 rpm of the speed control, for synchronising. At that setting the control also holds the speed offset.
+_Avoid_: Speed, which is one the operator picks
+
+**Electrical output**:
+What the generator delivers to the grid, in MWe: the shaft power less the losses of the rotor and of the generator.
+
+**Grid**:
+The electricity network outside the plant, at a fixed frequency and voltage.
 
 **Run-up**:
 The turbine going from the turning gear to 3000 rpm on steam.
@@ -212,7 +246,7 @@ _Avoid_: Seals (without saying which)
 How much more heat the steam generators can get before the bypass valve, fully open, can no longer take their steam at this pressure.
 
 **Bypass limit**:
-The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power; nothing unless the main steam isolation valves are open. The room left is the bypass limit less the heat to the steam generators.
+The most heat the bypass valve can take from the steam generators at this steam pressure, as far open as it may be, in percent of full power; nothing unless the main steam isolation valves are open. The room left is the bypass limit less the heat to the steam generators, apart from what the turbine takes of it.
 
 **Reactor power**:
 The power of the core as read from the neutron level, in percent of full power. After a long run at one level it equals all the heat the core produces, decay heat included.
@@ -395,7 +429,7 @@ A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, 
 _Avoid_: Dial, slider
 
 **Plant diagram**:
-The drawing of the complete plant without readings, on the landing page and in the plant guide. It shows how the parts fit together, and a part of it opens its text in the guide. It is not a page of the board and shows nothing of the state of the plant.
+The drawing of the complete plant without readings, on the landing page and in the plant guide. It shows at a high level how the parts fit together, and a part of it opens its text in the guide. It is not a page of the board and shows nothing of the state of the plant.
 _Avoid_: Overview, which is a page with readings; mimic
 
 **Plant guide**:

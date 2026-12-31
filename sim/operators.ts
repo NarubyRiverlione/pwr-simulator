@@ -786,3 +786,158 @@ export const tripWithoutLubeOilPump: Operate = (_snapshot, send) => {
 export const scramByHand: Operate = (_snapshot, send) => {
   send({ type: "scram" })
 }
+
+// Seconds at speed after which the loading has long reached its setpoint
+export const LOADED = AT_SPEED + 600
+
+// Seconds before ARM at which the operator trims the speed to 3002 rpm (A)
+const TRIM_AHEAD = 10
+
+// Runs up, trims, closes the breaker at speed and takes the turbine load to this percent at 5 %/min, with the startup
+// scrams blocked. The breaker closes within half a minute. Before ARM and once loaded it may do one thing more
+export const loadTo =
+  (percent: number, then?: Operate, before?: Operate): Operate =>
+  (snapshot, send) => {
+    block(snapshot, send, STARTUP)
+    const time = Math.round(snapshot.plantTime)
+    if (time === 0) stepIn(snapshot, send)
+    else if (time === AT_SPEED - TRIM_AHEAD) {
+      send({ type: "trimSpeed", by: 1 })
+      send({ type: "trimSpeed", by: 1 })
+    } else if (time === AT_SPEED) {
+      before?.(snapshot, send)
+      send({ type: "closeBreaker" })
+      send({ type: "setLoadRate", rate: 5 })
+      send({ type: "setLoadSetpoint", percent })
+    } else if (time === LOADED) then?.(snapshot, send)
+  }
+
+// K the coolant may be off the reference temperature of ADR 0022 before the operator moves the rods, and seconds from
+// one short pull to the next (A)
+const OFF_REFERENCE = 1
+const PULL_AT_LOAD_EVERY = 5
+
+// Loads with the rods following the reference temperature
+export const loadOnReference =
+  (percent: number, before?: Operate): Operate =>
+  (snapshot, send) => {
+    loadTo(percent, undefined, before)(snapshot, send)
+    if (!snapshot.breakerClosed) return
+    select(snapshot, send, "sequence")
+    const off = snapshot.coolantAverage - snapshot.referenceTemperature
+    const pull = Math.abs(off) > OFF_REFERENCE && Math.round(snapshot.plantTime) % PULL_AT_LOAD_EVERY === 0
+    lever(snapshot, send, pull ? (off < 0 ? "out" : "in") : null)
+  }
+
+// Seconds after AT_SPEED of each thing the operator does: ARM untrimmed, then twice ARM trimmed, the first time with
+// the speed lowered again while it waits (A)
+const SYNCHRONISE_AT = { early: 0, raise: 10, close: 20, lower: 25, again: 40, closeAgain: 50 } as const
+
+// Runs up and presses ARM out of speed, takes the speed out of the band while ARM waits, and then does it right
+export const closeOutOfSpeed: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  const after = time - AT_SPEED
+  const trim = (by: -1 | 1) => {
+    send({ type: "trimSpeed", by })
+    send({ type: "trimSpeed", by })
+  }
+  if (time === 0) stepIn(snapshot, send)
+  else if (after === SYNCHRONISE_AT.raise || after === SYNCHRONISE_AT.again) trim(1)
+  else if (after === SYNCHRONISE_AT.lower) trim(-1)
+  else if (
+    after === SYNCHRONISE_AT.early ||
+    after === SYNCHRONISE_AT.close ||
+    after === SYNCHRONISE_AT.closeAgain
+  )
+    send({ type: "closeBreaker" })
+}
+
+// Plant time at which the loading with the rods has long settled
+export const SETTLED = LOADED + 300
+
+const secondCondensatePump: Operate = (_snapshot, send) => {
+  send({ type: "switchCondensatePump", pump: 1, on: true })
+}
+
+// Loads with the rods on the reference temperature and, once settled, stops them and does this
+export const settledOnLoad =
+  (percent: number, then: Operate): Operate =>
+  (snapshot, send) => {
+    loadOnReference(percent, secondCondensatePump)(snapshot, send)
+    if (Math.round(snapshot.plantTime) !== SETTLED) return
+    send({ type: "releaseRods" })
+    then(snapshot, send)
+  }
+
+export const tripByHand: Operate = (_snapshot, send) => {
+  send({ type: "tripTurbine" })
+}
+
+export const openBreaker: Operate = (_snapshot, send) => {
+  send({ type: "openBreaker" })
+}
+
+export const bypassByHand: Operate = (_snapshot, send) => {
+  send({ type: "setBypassMode", mode: "manual" })
+}
+
+// Tries to withdraw the control banks
+export const withdrawControlBanks: Operate = (_snapshot, send) => {
+  send({ type: "selectRods", selection: "sequence" })
+  send({ type: "moveRods", direction: "out" })
+}
+
+// Unloads at 5 %/min to the minimum and, once there, opens the breaker
+export const unloadAndOpen =
+  (percent: number): Operate =>
+  (snapshot, send) => {
+    loadTo(percent)(snapshot, send)
+    if (Math.round(snapshot.plantTime) < LOADED) return
+    if (snapshot.breakerClosed && snapshot.turbineLoad > 5.01) {
+      if (snapshot.loadSetpoint !== 5) {
+        send({ type: "setLoadRate", rate: 5 })
+        send({ type: "setLoadSetpoint", percent: 5 })
+      }
+    } else if (snapshot.breakerClosed) send({ type: "openBreaker" })
+  }
+
+// Percent turbine load at which the second condensate pump is started (A)
+const SECOND_PUMP_FROM = 40
+// rpm of speed trim at which ARM is pressed, and rpm off 3000 within which the speed is trimmed (A)
+const TRIM_TO_CLOSE = 2
+const TRIM_FROM = 1
+
+// Resets, runs up to 3000 rpm, trims the speed and presses ARM once the speed has followed
+function synchronise(snapshot: Snapshot, send: Send) {
+  if (snapshot.turbineSpeedSetting !== 3000) stepIn(snapshot, send)
+  else if (snapshot.turbineSpeedTrim < TRIM_TO_CLOSE) {
+    if (snapshot.rotorSpeed > 3000 - TRIM_FROM) send({ type: "trimSpeed", by: 1 })
+  } else if (snapshot.rotorSpeed > 3000 + TRIM_FROM && !snapshot.closeWaiting) send({ type: "closeBreaker" })
+}
+
+// Loads at 1 %/min, as the procedure does: the rods stand until the bypass is shut and then follow the reference
+export const loadUp =
+  (percent: number): Operate =>
+  (snapshot, send) => {
+    block(snapshot, send, STARTUP)
+    if (!snapshot.breakerClosed) return synchronise(snapshot, send)
+    if (snapshot.loadSetpoint !== percent) send({ type: "setLoadSetpoint", percent })
+    if (snapshot.turbineLoad > SECOND_PUMP_FROM && !snapshot.condensatePumps[1])
+      send({ type: "switchCondensatePump", pump: 1, on: true })
+    select(snapshot, send, "sequence")
+    const off = snapshot.coolantAverage - snapshot.referenceTemperature
+    const pull = Math.abs(off) > OFF_REFERENCE && Math.round(snapshot.plantTime) % PULL_AT_LOAD_EVERY === 0
+    lever(snapshot, send, pull && snapshot.bypassOpening === 0 ? (off < 0 ? "out" : "in") : null)
+  }
+
+// Loads as loadUp does, at this time lets the rods stand and trips the turbine by hand, and then only watches
+export const tripOnLoad =
+  (percent: number, at: number): Operate =>
+  (snapshot, send) => {
+    const time = Math.round(snapshot.plantTime)
+    if (time < at) loadUp(percent)(snapshot, send)
+    else if (time === at) {
+      send({ type: "releaseRods" })
+      send({ type: "tripTurbine" })
+    }
+  }

@@ -11,6 +11,8 @@ Scrams, their setpoints and the hand-operated startup blocks follow a Westinghou
 
 **Steam generator level low.** The scram trips below 11.5 % of the narrow range, is always watched and has no startup block ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md), [research](../research/control-and-protection.md)). The scram reset is refused while the level is still below it. The level shrinks further after the scram and may read 0 % for a quarter of an hour.
 
+**Turbine trip** ([ADR 0022](0022-generator-and-load.md)). A turbine trip above 50 % reactor power (A), whatever its cause, by hand included, scrams with the cause "turbine trip", as the bypass cannot take the steam. It acts on the trip and not on a turbine that stands tripped, so it is no scram condition that stands: it never refuses the reset. It has no startup block. Where a scram condition of the reactor stands at the moment of the trip, that one is the first cause; a scram trips the turbine, and each keeps its own first cause.
+
 **Trips of the feed pumps** ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)). A trip stops pumps and does not scram.
 
 | Trip | At | What it does | Start again |
@@ -40,9 +42,11 @@ Decided on 26 December 2026: **an alarm on a measured value has a clearing point
 | Delta T high | above 103 % of delta T at full power | at 102 % |
 | Neutron level rising while shut down | 2 × the lowest count rate | at 1.8 × |
 | Cold shutdown margin low | below 1000 pcm | at 1100 pcm |
+| Coolant off programme | more than 2.8 K off the reference temperature | below 2.0 K off |
 
 The warnings of the condenser, the hotwell and the storage tank have theirs in [ADR 0014](0014-condenser-vacuum-and-hotwell.md), those of the steam generator and deaerator levels in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md).
 
+- "Coolant off programme" ([ADR 0022](0022-generator-and-load.md)) is watched only with the generator breaker closed and the bypass shut. The bypass counts as shut below 0.5 % opening and as open again from 1 % (A), so that the warning does not come and go while it closes.
 - A valve alarm has none: it follows its valve, and comes back as new when the valve opens again, also after it was acknowledged. Its name states a fact about the valve, and a second opening is news. Holding "Steam relief valve open" until 78.1 bar was rejected: after that same scram it would have said so for over two minutes with the valve shut.
 - The scram alarm follows the scram, and the short period and coolant cold alarms already wait for the lever. Scram setpoints are not affected.
 - An alarm that is no longer watched, such as low flow at 10 % power or less, ends at once.

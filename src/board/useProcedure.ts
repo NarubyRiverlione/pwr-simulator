@@ -12,7 +12,7 @@ export type Place = { left: number; top: number }
 // The first chapter that starts from a preset, and the one to the highest power for a preset that none starts from
 function chapterOf(preset: PresetId): number {
   const found = (CHAPTER_PRESETS as readonly PresetId[]).indexOf(preset)
-  return found < 0 ? CHAPTER_PRESETS.indexOf("power-10") : found
+  return found < 0 ? CHAPTER_PRESETS.lastIndexOf("power-10") : found
 }
 
 export function useProcedure(preset: PresetId) {

@@ -5,6 +5,7 @@
 import { useCallback, useState } from "react"
 import type { Command, Snapshot } from "../engine/index.ts"
 import { formatPlantTime } from "./format.ts"
+import { GeneratorPanel } from "./GeneratorPanel.tsx"
 import { Header } from "./Header.tsx"
 import { ReactorPanel } from "./ReactorPanel.tsx"
 import { shortcutOf, usePage } from "./pages.ts"
@@ -77,6 +78,7 @@ function PagePanel({ page, snapshot, send, openCard, showCard, plot, loads }: Pa
       )}
       {page === "secondary" && <SecondaryLoopPanel snapshot={snapshot} send={send} />}
       {page === "turbine" && <TurbinePanel snapshot={snapshot} send={send} />}
+      {page === "generator" && <GeneratorPanel snapshot={snapshot} send={send} />}
       <Overview page={page} snapshot={snapshot} />
       {page === "reactor" && (
         <ReactorPanel

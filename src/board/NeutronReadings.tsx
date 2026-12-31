@@ -11,6 +11,7 @@ import {
   formatPeriod,
   formatReactivity,
   formatReactorPower,
+  formatTemperature,
 } from "./format.ts"
 import { Reading } from "./Reading.tsx"
 import { ReferenceCard } from "./ReferenceCard.tsx"
@@ -21,21 +22,22 @@ type Limits = Pick<Snapshot, "limits">
 
 type NeutronProps = Limits & Pick<Snapshot, "power" | "countRate" | "reactivity" | "period" | "blockedScrams">
 
-type CoolantProps = Limits & Pick<Snapshot, "coolantAverage" | "pressure">
+type CoolantProps = Limits & Pick<Snapshot, "coolantAverage" | "referenceTemperature" | "pressure">
 
 // The last one says that the instrument is off
 type Row = readonly [string, string, Gauge?, number?, boolean?]
 
-// The rows in `together` follow the others and wrap as one
+// The rows in `first` lead and those in `together` follow the others; each of the two wraps as one
 type PlateProps = Limits & {
   label: string
   title: string
   rows: readonly Row[]
+  first?: readonly Row[]
   together?: readonly Row[]
   corner?: ReactNode
 }
 
-function GaugePlate({ label, title, rows, together, corner, limits }: PlateProps) {
+function GaugePlate({ label, title, first, rows, together, corner, limits }: PlateProps) {
   const reading = ([name, text, gauge, value, off]: Row) => {
     return (
       <Reading key={name} name={name} value={text}>
@@ -48,6 +50,7 @@ function GaugePlate({ label, title, rows, together, corner, limits }: PlateProps
       <h2>{title}</h2>
       {corner}
       <div className="readings">
+        {first && <div className="together temperatures">{first.map(reading)}</div>}
         {rows.map(reading)}
         {together && <div className="together">{together.map(reading)}</div>}
       </div>
@@ -87,10 +90,13 @@ export function NeutronReadings({
   )
 }
 
-export function CoolantReadings({ coolantAverage, pressure, limits }: CoolantProps) {
-  const rows: readonly Row[] = [
-    ["Coolant average", `${coolantAverage.toFixed(1)} °C`, "coolantAverage", coolantAverage],
-    ["Primary pressure", `${pressure.toFixed(1)} bar`, "pressure", pressure],
+export function CoolantReadings({ coolantAverage, referenceTemperature, pressure, limits }: CoolantProps) {
+  const temperatures: readonly Row[] = [
+    ["Coolant average", formatTemperature(coolantAverage), "coolantAverage", coolantAverage],
+    ["Reference temperature", formatTemperature(referenceTemperature)],
   ]
-  return <GaugePlate label="Coolant readings" title="Coolant" rows={rows} limits={limits} />
+  const rows: readonly Row[] = [["Primary pressure", `${pressure.toFixed(1)} bar`, "pressure", pressure]]
+  return (
+    <GaugePlate label="Coolant readings" title="Coolant" first={temperatures} rows={rows} limits={limits} />
+  )
 }

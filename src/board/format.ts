@@ -58,6 +58,12 @@ export function formatReactivity(pcm: number): string {
   return `${whole > 0 ? "+" : ""}${whole} pcm`
 }
 
+// One decimal, so that a slow drift keeps its direction; a value that rounds to zero has no sign
+export function formatReactivityTenths(pcm: number): string {
+  const tenths = formatFixed(pcm, 1)
+  return `${Number(tenths) > 0 ? "+" : ""}${tenths} pcm`
+}
+
 export function formatPeriod(seconds: number | null): string {
   return seconds === null ? "∞" : `${formatFixed(seconds, 0)} s`
 }
@@ -73,3 +79,5 @@ export const formatWithdrawn = (percent: number) => (percent < 100 ? Math.min(99
 export function formatLitres(litres: number): string {
   return `${Math.floor(litres)} L`
 }
+
+export const formatTemperature = (celsius: number) => `${celsius.toFixed(1)} °C`

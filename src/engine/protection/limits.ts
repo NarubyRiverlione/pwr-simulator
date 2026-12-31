@@ -5,7 +5,8 @@
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The warning on the lube oil pressure is not either: it is watched only while the rotor turns. Nor is that on the gland
  * seals, which no gauge shows.
- * The two alarms of the bypass and the count rate alarm compare a value with another one, so they are not in the
+ * The two alarms of the bypass, the count rate alarm and that on the coolant off its programme compare a value with
+ * another one, so they are not in the
  * table either, and no gauge shows the cold shutdown margin. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
  * The trips of the feed pumps are here too, with where they end, for feedTrips.ts and the red bands on the level gauges.
@@ -304,6 +305,18 @@ export const TURBINE_OIL_ZONES: readonly TurbineOilZone[] = [
   { gauge: "jackingOilPressure", level: "alarm", side: GEAR_JACKING_OIL.side, at: GEAR_JACKING_OIL.at },
 ]
 
+// K the coolant average is off the reference temperature, either way (ADR 0022)
+const COOLANT_OFF: Setpoint = { side: "above", at: 2.8, clearsAt: 2 } // (A)
+export const COOLANT_OFF_BAND = COOLANT_OFF.at
+
+export const coolantOffProgramme = (difference: number, on: boolean) =>
+  holds(COOLANT_OFF, Math.abs(difference), on)
+
+// Percent opening below which the bypass counts as shut, and from which as open again: it closes slowly
+const BYPASS_SHUT: Setpoint = { side: "below", at: 0.5, clearsAt: 1 } // (A)
+
+export const bypassCountsShut = (opening: number, shut: boolean) => holds(BYPASS_SHUT, opening, shut)
+
 // The heat to the steam generators in percent of what the bypass can take now
 const BYPASS_NEAR: Setpoint = { side: "above", at: 80, inclusive: true, clearsAt: 78 } // (A)
 // The opening in percent, and what rounding may leave a fully open valve short of it
@@ -344,9 +357,11 @@ export type BypassHeatZone = {
 }
 
 // The yellow zone on that scale, which is red from the bypass limit up; none while shut off
-export function bypassHeatZones(limit: number): BypassHeatZone[] {
+export function bypassHeatZones(limit: number, turbine = 0): BypassHeatZone[] {
   if (limit <= 0) return []
-  return [{ gauge: "bypassHeat", level: "alarm", side: "above", at: (limit * BYPASS_NEAR.at) / 100 }]
+  return [
+    { gauge: "bypassHeat", level: "alarm", side: "above", at: turbine + (limit * BYPASS_NEAR.at) / 100 },
+  ]
 }
 
 const armed = (id: LimitId, arming: Arming) => (LIMITS[id] as Watched).armed?.(arming) ?? true

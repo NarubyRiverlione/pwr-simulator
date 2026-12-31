@@ -15,7 +15,7 @@ Why "Bypass limit" and "Room left" move while nothing is done on the bypass. The
 - Steam flow (kg/s) = opening × 760 × steam pressure / 76.3, with the opening from 0 to 1.
 - Bypass limit (%) = steam flow × (enthalpy of the steam − enthalpy of the feedwater) / 3411 MW × 100. The steam is saturated at the steam pressure.
 - The feedwater is that of the flow through the valve as far open as it may be, not of the present flow.
-- Room left = bypass limit − heat to the steam generators.
+- Room left = bypass limit − (heat to the steam generators − heat that the turbine takes). The turbine takes its steam flow times the heat that the steam generators put into each kg. Where it takes more than arrives, as while the load rises, the room is the whole limit.
 
 The figures come from the engine with its water data; a test compares the card with it.
 

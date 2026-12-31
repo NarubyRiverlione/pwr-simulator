@@ -10,6 +10,7 @@ export const ALARMS = [
   { id: "turbine-trip", name: "Turbine trip" },
   { id: "short-period", name: "Short period, withdrawal blocked" },
   { id: "coolant-cold", name: "Coolant cold, withdrawal blocked" },
+  { id: "off-programme", name: "Coolant off programme" },
   { id: "margin-low", name: "Margin to boiling low" },
   { id: "pressure-low", name: "Pressurizer pressure low" },
   { id: "pressure-high", name: "Pressurizer pressure high" },

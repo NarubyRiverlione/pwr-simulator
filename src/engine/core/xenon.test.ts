@@ -10,13 +10,31 @@ const CLEAN = { iodine: 0, xenon: 0 }
 const within10Percent = (value: number, published: number) =>
   expect(Math.abs(value / published - 1)).toBeLessThanOrEqual(0.1)
 
-// Xenon at its highest in the first 12 hours, and the hour it is there
-function peak(engine: Engine) {
+// Xenon at its highest in the first 12 hours after a trip, and the hour it is there. The first ten minutes run on the
+// engine, with the module beside it on the power of each step; by then the neutron level has died away, and the module
+// goes on alone in minute steps with what is left of it
+function peakAfterTrip(engine: Engine) {
+  const poison = createIodineXenon(engine.snapshot())
   let highest = { xenon: 0, hour: 0 }
-  for (let minute = 1; minute <= 12 * 60; minute++) {
-    for (let i = 0; i < 60 / STEP_SECONDS; i++) engine.step()
-    const { xenon } = engine.snapshot()
-    if (xenon > highest.xenon) highest = { xenon, hour: minute / 60 }
+  const look = (minute: number) => {
+    if (poison.xenon() > highest.xenon) highest = { xenon: poison.xenon(), hour: minute / 60 }
+  }
+  let level = 0
+  for (let minute = 1; minute <= 10; minute++) {
+    for (let i = 0; i < 60 / STEP_SECONDS; i++) {
+      engine.step()
+      level = engine.snapshot().power / 100
+      poison.step(level, STEP_SECONDS)
+    }
+    look(minute)
+  }
+  const { iodine, xenon } = engine.snapshot()
+  expect(poison.iodine()).toBeCloseTo(iodine, 6)
+  expect(poison.xenon()).toBeCloseTo(xenon, 6)
+  expect(level).toBeLessThan(1e-4)
+  for (let minute = 11; minute <= 12 * 60; minute++) {
+    poison.step(level, 60)
+    look(minute)
   }
   return highest
 }
@@ -38,7 +56,7 @@ describe("iodine and xenon", () => {
   it("peaks after a scram from full power", () => {
     const engine = createEngine("power-100")
     engine.send({ type: "scram" })
-    const { xenon, hour } = peak(engine)
+    const { xenon, hour } = peakAfterTrip(engine)
     within10Percent(xenon, 5030)
     within10Percent(hour, 8.5)
   })
@@ -50,7 +68,7 @@ describe("iodine and xenon", () => {
   ])("peaks after a trip from a power of %f at about %i pcm", (level, published) => {
     const engine = createEngine()
     engine.send({ type: "loadPreset", preset: "hot-standby", iodineXenon: steadyIodineXenon(level) })
-    within10Percent(peak(engine).xenon, published)
+    within10Percent(peakAfterTrip(engine).xenon, published)
   })
 })
 

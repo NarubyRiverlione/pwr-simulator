@@ -22,6 +22,8 @@ function follow(
   done: (s: Snapshot) => boolean,
   most: number,
   history?: PowerHistory,
+  // Where a chapter asks for SCRAM, it is not a fault
+  scrams = false,
 ) {
   const engine = createEngine(preset)
   if (history) engine.send({ type: "loadPreset", preset, history })
@@ -34,7 +36,7 @@ function follow(
   let stood = 0
   for (let second = 0; second < most; second++) {
     const s = engine.snapshot()
-    expect(s.scram, `scram at ${second} s`).toBeNull()
+    if (!scrams) expect(s.scram, `scram at ${second} s`).toBeNull()
     const step = steps[shown.length]
     step?.act?.(s, send)
     if (step?.shows(s)) shown.push(second)
@@ -169,8 +171,8 @@ function approach(history?: PowerHistory) {
   return follow("hot-standby", steps, history ? still : levelled, (history ? 24 : 4) * HOUR, history)
 }
 
-// Chapter 7 as written
-function coolDown(history?: PowerHistory) {
+// The steps of chapter 7 as written
+function coolDownSteps() {
   // Seconds since the override was pressed: a new setpoint every ten minutes
   let seconds = 0
   const turbineStopped = (s: Snapshot) =>
@@ -244,10 +246,210 @@ function coolDown(history?: PowerHistory) {
     },
   ]
   const done = (s: Snapshot) => Math.round(s.coolantAverage) === 50 && turbineStopped(s)
+  return { steps, done }
+}
+
+// Chapter 7 as written, from its preset
+function coolDown(history?: PowerHistory) {
+  const { steps, done } = coolDownSteps()
   const run = follow("hot-standby", steps, done, 24 * HOUR, history)
   const [onBypass = 0, rhr = 0, , , glands = 0, , , , , cold = 0] = run.shown
   // Plant hours of step 1 and of steps 2 to 10, and minutes from RHR to the shut glands
   return { ...run, cooling: onBypass / HOUR, onRhr: (cold - rhr) / HOUR, unsealed: (glands - rhr) / 60 }
+}
+
+// Chapter 5 as written, without its optional steps, and then these two
+function runUpSteps() {
+  const reset = (s: Snapshot, send: Send) => {
+    if (s.turbineTripped) send({ type: "resetTurbine" })
+  }
+  const runTo = (speed: 500 | 1500 | 3000) => (s: Snapshot, send: Send) => {
+    if (s.turbineSpeedSetting !== speed) send({ type: "setTurbineSpeed", speed })
+  }
+  const about = (value: number, figure: number, within: number) => Math.abs(value - figure) <= within
+  const oiled = (s: Snapshot, jacking: number) =>
+    s.lubeOilPressure === 1.1 && s.jackingOilPressure === jacking && about(s.condenserPressure, 23, 2)
+  const atSpeed = (s: Snapshot, speed: number) => about(s.rotorSpeed, speed, 0.5)
+  const bypass = (s: Snapshot, percent: number) =>
+    about(s.bypassOpening, percent, 1) && about(s.steamPressure, 76.3, 0.5)
+  const settled = (s: Snapshot) =>
+    atSpeed(s, 3000) && about(s.turbineValveOpening, 1, 0.05) && about(s.turbineSteamFlow, 22, 1)
+  const required: readonly Step[] = [
+    {
+      act: (s, send) => {
+        if (!s.lubeOilPump) send({ type: "switchLubeOilPump", position: "on" })
+        if (!s.jackingOilPump) send({ type: "switchJackingOilPump", on: true })
+        if (!s.turningGear) send({ type: "switchTurningGear", on: true })
+        if (!s.glandSteam) send({ type: "switchGlandSteam", open: true })
+      },
+      shows: (s) => oiled(s, 90) && s.rotorSpeed === 5 && s.glandSteamPressure === 100,
+    },
+    { shows: (s) => bypass(s, 21) },
+    { act: reset, shows: (s) => !s.turbineTripped && s.turbineTripCause === null },
+    { act: runTo(500), shows: (s) => atSpeed(s, 500) && !s.turningGearEngaged },
+    { shows: (s) => oiled(s, 90) && !s.turbineTripped },
+    { act: runTo(1500), shows: (s) => atSpeed(s, 1500) },
+    { shows: (s) => oiled(s, 0) && s.jackingOilPump && about(s.turbineSteamFlow, 3, 0.5) },
+    { act: runTo(3000), shows: (s) => atSpeed(s, 3000) },
+    { shows: settled },
+    { shows: (s) => bypass(s, 18) },
+    {
+      act: (s, send) => {
+        if (s.lubeOilSwitch !== "standby") send({ type: "switchLubeOilPump", position: "standby" })
+      },
+      shows: (s) => !s.lubeOilPump && s.lubeOilPressure === 1.1,
+    },
+  ]
+  const optional: readonly Step[] = [
+    {
+      act: (s, send) => {
+        if (!s.turbineTripped && s.turbineSpeedSetting !== "overspeed")
+          send({ type: "setTurbineSpeed", speed: "overspeed" })
+      },
+      shows: (s) =>
+        s.turbineTripped &&
+        s.turbineTripCause === "overspeed" &&
+        s.alarms.some(({ id }) => id === "turbine-trip"),
+    },
+    {
+      act: (s, send) => {
+        reset(s, send)
+        if (!s.turbineTripped) runTo(3000)(s, send)
+      },
+      shows: (s) => !s.turbineTripped && atSpeed(s, 3000),
+    },
+  ]
+  return { required, optional, settled, bypass, about }
+}
+
+// Plant seconds from one short pull on the lever to the next, and K off the reference at which the operator pulls
+const PULL_EVERY = 5
+const OFF = 1
+
+// "More than 1 K below, hold OUT for a moment, more than 1 K above, hold IN"
+function onReference() {
+  let second = 0
+  return (s: Snapshot, send: Send, directions: readonly Lever[] = ["in", "out"]) => {
+    select(s, send, "sequence")
+    const off = s.coolantAverage - s.referenceTemperature
+    const wanted: Lever = off < 0 ? "out" : "in"
+    const pull = Math.abs(off) > OFF && second++ % PULL_EVERY === 0 && directions.includes(wanted)
+    lever(s, send, pull ? wanted : null)
+    // The warning stands beyond 2.8 K, and the operator stays within it
+    if (s.breakerClosed && s.bypassOpening === 0) expect(Math.abs(off)).toBeLessThan(2.8)
+  }
+}
+
+// Chapter 6 as written, from the end of chapter 5
+function loadSteps() {
+  const startup = ["intermediate-range", "power-range-low"] as const
+  const follows = onReference()
+  const about = (value: number, figure: number, within: number) => Math.abs(value - figure) <= within
+  let levelling = false
+  let borating = false
+  const steps: readonly Step[] = [
+    { act: climb, shows: (s) => s.power > 10 && unblocked(s, startup).length === 2 },
+    {
+      act: (s, send) => {
+        climb(s, send)
+        for (const scram of unblocked(s, startup)) send({ type: "blockScram", scram, on: true })
+      },
+      shows: (s) => startup.every((id) => s.blockedScrams.includes(id)),
+    },
+    {
+      act: (s, send) => {
+        levelling ||= s.power >= 15.5
+        if (levelling) level(s, send)
+        else climb(s, send)
+      },
+      shows: (s) => levelling && levelled(s) && about(s.power, 15, 1),
+    },
+    {
+      act: (s, send) => {
+        lever(s, send, null)
+        if (s.bypassMode !== "automatic") send({ type: "setBypassMode", mode: "automatic" })
+      },
+      shows: (s) => about(s.steamPressure, 76.3, 0.5) && about(s.bypassOpening, 29, 2),
+    },
+    {
+      act: (s, send) => {
+        if (s.turbineSpeedTrim < 2) send({ type: "trimSpeed", by: 1 })
+      },
+      shows: (s) => about(s.rotorSpeed, 3002, 0.1) && about(s.slip, 2, 0.1),
+    },
+    {
+      act: (s, send) => {
+        if (!s.breakerClosed && !s.closeWaiting) send({ type: "closeBreaker" })
+      },
+      shows: (s) => s.breakerClosed && about(s.turbineLoad, 5, 0.5) && about(s.electricalOutput, 61, 2),
+    },
+    {
+      act: (s, send) => {
+        if (s.loadRate !== 1) send({ type: "setLoadRate", rate: 1 })
+        if (s.loadSetpoint !== 60) send({ type: "setLoadSetpoint", percent: 60 })
+      },
+      shows: (s) => s.turbineLoad > 5.5,
+    },
+    { shows: (s) => s.bypassOpening === 0 && about(s.turbineLoad, 12, 2) && about(s.power, 15, 2) },
+    {
+      act: follows,
+      shows: (s) => s.turbineLoad >= 40 && about(s.coolantAverage, 299, 2),
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        if (!s.condensatePumps[1]) send({ type: "switchCondensatePump", pump: 1, on: true })
+      },
+      shows: (s) => s.condensatePumps.filter(Boolean).length === 2 && about(s.deaeratorLevel, 50, 1),
+    },
+    {
+      act: follows,
+      shows: (s) =>
+        s.turbineLoad > 59.95 &&
+        about(s.electricalOutput, 866, 5) &&
+        about(s.power, 65, 2) &&
+        about(s.coolantAverage, 302, 1),
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        // The boron switch at 3500 L of boric acid, stopped by hand
+        if (!borating) send({ type: "startInjection", kind: "borate", litres: 3500 })
+        borating = true
+        if (s.injection && s.injection.injected >= 1000) send({ type: "stopInjection" })
+      },
+      shows: (s) =>
+        borating &&
+        !s.injection &&
+        about(s.boron, 776, 2) &&
+        about(s.rods.C[0] as number, 99, 2) &&
+        about(s.rods.D[0] as number, 43, 3),
+    },
+    {
+      act: (s, send) => {
+        follows(s, send)
+        if (s.loadSetpoint !== 5) send({ type: "setLoadSetpoint", percent: 5 })
+      },
+      shows: (s) => s.turbineLoad < 59,
+    },
+    {
+      act: (s, send) => {
+        if (s.power > 12) follows(s, send, ["in"])
+        else lever(s, send, null)
+      },
+      shows: (s) => s.turbineLoad < 5.01 && about(s.power, 10, 1) && s.bypassOpening > 0,
+    },
+    {
+      act: (s, send) => {
+        lever(s, send, null)
+        if (s.breakerClosed) send({ type: "openBreaker" })
+      },
+      shows: (s) => !s.breakerClosed && s.electricalOutput === 0 && about(s.rotorSpeed, 3000, 1),
+    },
+  ]
+  const done = (s: Snapshot) =>
+    !s.breakerClosed && about(s.power, 10, 1) && about(s.rotorSpeed, 3000, 1) && s.bypassOpening > 0
+  return { steps, done }
 }
 
 describe("golden: the procedure, chapter by chapter as written", () => {
@@ -443,7 +645,8 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(Math.abs(final.feedwaterFlow - final.steamFlow)).toBeLessThan(5)
   })
 
-  it("5. raises from 10 % to about 30 % on the bypass", { timeout: 120_000 }, () => {
+  // No chapter writes this run since the turbine takes the load, but it stays (ADR 0022)
+  it("raises from 10 % to about 30 % on the bypass", { timeout: 120_000 }, () => {
     const startup = ["intermediate-range", "power-range-low"] as const
     const hold = trim(29, 30)
     const steps: readonly Step[] = [
@@ -471,66 +674,11 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(final.feedPumps).toEqual([true, false])
   })
 
-  it("6. runs the turbine up to 3000 rpm, tests its overspeed trip and runs up again", {
+  it("5. runs the turbine up to 3000 rpm, tests its overspeed trip and runs up again", {
     timeout: 120_000,
   }, () => {
-    const reset = (s: Snapshot, send: Send) => {
-      if (s.turbineTripped) send({ type: "resetTurbine" })
-    }
-    const runTo = (speed: 500 | 1500 | 3000) => (s: Snapshot, send: Send) => {
-      if (s.turbineSpeedSetting !== speed) send({ type: "setTurbineSpeed", speed })
-    }
-    const about = (value: number, figure: number, within: number) => Math.abs(value - figure) <= within
-    const oiled = (s: Snapshot, jacking: number) =>
-      s.lubeOilPressure === 1.1 && s.jackingOilPressure === jacking && about(s.condenserPressure, 23, 2)
-    const atSpeed = (s: Snapshot, speed: number) => about(s.rotorSpeed, speed, 0.5)
-    const bypass = (s: Snapshot, percent: number) =>
-      about(s.bypassOpening, percent, 1) && about(s.steamPressure, 76.3, 0.5)
-    const settled = (s: Snapshot) =>
-      atSpeed(s, 3000) && about(s.turbineValveOpening, 1, 0.05) && about(s.turbineSteamFlow, 22, 1)
-    const steps: readonly Step[] = [
-      {
-        act: (s, send) => {
-          if (!s.lubeOilPump) send({ type: "switchLubeOilPump", position: "on" })
-          if (!s.jackingOilPump) send({ type: "switchJackingOilPump", on: true })
-          if (!s.turningGear) send({ type: "switchTurningGear", on: true })
-          if (!s.glandSteam) send({ type: "switchGlandSteam", open: true })
-        },
-        shows: (s) => oiled(s, 90) && s.rotorSpeed === 5 && s.glandSteamPressure === 100,
-      },
-      { shows: (s) => bypass(s, 21) },
-      { act: reset, shows: (s) => !s.turbineTripped && s.turbineTripCause === null },
-      { act: runTo(500), shows: (s) => atSpeed(s, 500) && !s.turningGearEngaged },
-      { shows: (s) => oiled(s, 90) && !s.turbineTripped },
-      { act: runTo(1500), shows: (s) => atSpeed(s, 1500) },
-      { shows: (s) => oiled(s, 0) && s.jackingOilPump && about(s.turbineSteamFlow, 3, 0.5) },
-      { act: runTo(3000), shows: (s) => atSpeed(s, 3000) },
-      { shows: settled },
-      { shows: (s) => bypass(s, 18) },
-      {
-        act: (s, send) => {
-          if (s.lubeOilSwitch !== "standby") send({ type: "switchLubeOilPump", position: "standby" })
-        },
-        shows: (s) => !s.lubeOilPump && s.lubeOilPressure === 1.1,
-      },
-      {
-        act: (s, send) => {
-          if (!s.turbineTripped && s.turbineSpeedSetting !== "overspeed")
-            send({ type: "setTurbineSpeed", speed: "overspeed" })
-        },
-        shows: (s) =>
-          s.turbineTripped &&
-          s.turbineTripCause === "overspeed" &&
-          s.alarms.some(({ id }) => id === "turbine-trip"),
-      },
-      {
-        act: (s, send) => {
-          reset(s, send)
-          if (!s.turbineTripped) runTo(3000)(s, send)
-        },
-        shows: (s) => !s.turbineTripped && atSpeed(s, 3000),
-      },
-    ]
+    const { required, optional, settled, bypass, about } = runUpSteps()
+    const steps = [...required, ...optional]
     const done = (s: Snapshot) => settled(s) && bypass(s, 18) && about(s.power, 10, 0.5)
     const { final, shown, troubles } = follow("power-10", steps, done, 2 * HOUR)
     // "In under 2 minutes", "in under 4 minutes", "in 5 minutes" and "in about a minute"
@@ -546,6 +694,21 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect([final.turningGear, final.turningGearEngaged]).toEqual([true, false])
   })
 
+  it("6. synchronises, loads to 60 % and comes down to an open breaker", { timeout: 300_000 }, () => {
+    const { required } = runUpSteps()
+    const { steps, done } = loadSteps()
+    const { final, shown, troubles } = follow("power-10", [...required, ...steps], done, 6 * HOUR)
+    expect(troubles).toEqual([])
+    // ARM waits at most a minute for 12 o'clock
+    const at = shown.slice(required.length)
+    const [, , , , raised = 0, closed = 0] = at
+    expect(closed - raised).toBeLessThan(60)
+    expect(Math.round(final.coolantAverage)).toBe(294)
+    expect(final.feedPumps).toEqual([true, false])
+    expect(final.condensatePumps.filter(Boolean)).toHaveLength(2)
+    expect(final.startUpFeedSwitch).toBe("standby")
+  })
+
   it("7. cools down from hot standby to cold shutdown", { timeout: 300_000 }, () => {
     const { final, troubles, cooling, onRhr } = coolDown()
     // The one alarm the chapter says to expect
@@ -558,6 +721,49 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(final.pumps).toEqual([false, false, false, false])
     expect(final.vacuumSwitches).toEqual(["off", "off", "off"])
     expect(Object.values(final.rods).every((groups) => all(groups, 0))).toBe(true)
+  })
+
+  it("7. cools down a plant that comes from the end of chapter 6", { timeout: 600_000 }, () => {
+    const { required } = runUpSteps()
+    const load = loadSteps()
+    const cool = coolDownSteps()
+    // What the start of chapter 7 asks of such a plant
+    const start: readonly Step[] = [
+      {
+        act: (s, send) => {
+          if (!s.turbineTripped) send({ type: "tripTurbine" })
+        },
+        shows: (s) => s.turbineTripped,
+      },
+      {
+        act: (s, send) => {
+          if (
+            s.scram === null &&
+            Object.values(s.rods).some((groups) => groups.some((percent) => percent > 0))
+          )
+            send({ type: "scram" })
+          if (s.scram !== null && Object.values(s.rods).every((groups) => all(groups, 0)))
+            send({ type: "resetScram" })
+        },
+        shows: (s) => s.scram === null && Object.values(s.rods).every((groups) => all(groups, 0)),
+      },
+      {
+        act: (s, send) => {
+          if (s.startUpFeedSwitch !== "on") send({ type: "switchStartUpFeedPump", position: "on" })
+          for (const [pump, running] of s.feedPumps.entries())
+            if (running) send({ type: "switchFeedPump", pump, on: false })
+          if (s.boron < 825 && !s.injection) send({ type: "startInjection", kind: "borate", litres: 30_000 })
+          if (s.boron >= 825 && s.injection) send({ type: "stopInjection" })
+        },
+        shows: (s) => s.boron >= 824.9 && !s.injection && !s.feedPumps.includes(true),
+      },
+      { shows: (s) => s.rotorSpeed === 5 && s.turningGearEngaged },
+    ]
+    const steps = [...required, ...load.steps, ...start, ...cool.steps]
+    const { final, troubles } = follow("power-10", steps, cool.done, 30 * HOUR, undefined, true)
+    expect([...new Set(troubles)]).toEqual(["SCRAM: manual", "Alarm: Pressurizer pressure low"])
+    expect(Math.round(final.coolantAverage)).toBe(50)
+    expect(final.residualHeatRemoval).toBe(true)
   })
 
   it("7. cools down two hours after a scram from full power", { timeout: 600_000 }, () => {

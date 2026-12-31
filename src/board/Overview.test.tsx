@@ -161,16 +161,26 @@ describe("secondary overview", () => {
     expect(value("Turbine speed")).toBe("Turbine speed5 rpm")
   })
 
-  it.each(["Separator and reheater", "Generator", "Grid"])(
-    "greys out the part %s, not installed yet",
-    (name) => {
-      show(SECONDARY)
-      const part = screen.getByRole("group", { name })
-      expect(part.classList).toContain("absent")
-      expect(within(part).getByText("Not installed yet")).toBeTruthy()
-      expect(screen.queryByRole("link", { name })).toBeNull()
-    },
-  )
+  it("greys out the separator and reheater, not installed yet", () => {
+    show(SECONDARY)
+    const part = screen.getByRole("group", { name: "Separator and reheater" })
+    expect(part.classList).toContain("absent")
+    expect(within(part).getByText("Not installed yet")).toBeTruthy()
+    expect(screen.queryByRole("link", { name: "Separator and reheater" })).toBeNull()
+  })
+
+  it.each([
+    [false, "Open", 0, "0 MWe"],
+    [true, "Closed", 865.6, "866 MWe"],
+  ])("shows the generator, breaker closed %s, and opens its page", (breakerClosed, reads, mw, written) => {
+    show(SECONDARY, { breakerClosed, electricalOutput: mw })
+    const link = screen.getByRole("link", { name: "Generator" })
+    expect(link.getAttribute("href")).toBe("#generator")
+    const lamp = screen.getByRole("status", { name: "Generator breaker lamp" })
+    expect(lamp.textContent).toBe(`Generator breaker${reads}`)
+    expect(lamp.classList.contains("lit")).toBe(breakerClosed)
+    expect(value("Electrical output")).toBe(`Electrical output${written}`)
+  })
 
   it.each([
     ["shut", 0],

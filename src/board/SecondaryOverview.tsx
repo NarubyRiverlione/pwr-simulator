@@ -1,7 +1,7 @@
 /**
  * The secondary overview (ADR 0015): the steam from the steam generators to the condenser, the water back from the
  * hotwell through the deaerator, the feed pumps, the high pressure heater and the feedwater valve, the start-up feed pump from the storage tank, the
- * turbine valve and the turbines, which open their page, and greyed out what epic 3 still brings.
+ * turbine valve, the turbines and the generator, which open their page, the grid, and greyed out what epic 3 still brings.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -60,7 +60,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe steam" d="M230 100 V20 H310 M230 60 H310" />
       <path className="pipe steam" d="M600 100 V290 H1020" />
       <path className="pipe steam" d="M850 125 H880 V180 M985 180 V125 H1000 M1065 110 V250" />
-      <path className="pipe absent shaft" d="M850 100 H1000 M1130 100 H1170 M1310 100 H1360" />
+      <path className="pipe shaft" d="M850 100 H1000 M1130 100 H1170 M1310 100 H1360" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1100 340 V390" />
       <path className="pipe cold" d="M1035 430 H715 V494 H130 V465" />
@@ -137,12 +137,23 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       />
       {/* One lamp for both turbines and what serves them */}
       <PartLamp part="turbine" name="Turbine" x={1135} y={62} alarms={alarms} />
-      <Absent name="Generator" x={1240} y={96}>
+      <PartLink page="generator" name="Generator">
         <rect className="body" x={1170} y={62} width={140} height={76} rx={30} />
-      </Absent>
-      <Absent name="Grid" x={1380} y={132}>
-        <path className="body" d="M1360 80 L1385 100 L1360 120 Z" />
-      </Absent>
+        <Name x={1240} y={105} lines={["Generator"]} />
+      </PartLink>
+      {/* Right of the turbine speed and above the pumps */}
+      <StateLamp
+        name="Generator breaker"
+        x={1212.5}
+        y={160}
+        lit={snapshot.breakerClosed}
+        state={["Closed", "Open"]}
+      />
+      <Value x={1212.5} y={198} name="Electrical output">
+        {`${snapshot.electricalOutput.toFixed(0)} MWe`}
+      </Value>
+      <path className="body" d="M1360 80 L1385 100 L1360 120 Z" />
+      <Name x={1380} y={140} lines={["Grid"]} />
 
       <PartLink page="steam-generation" name={`Bypass valve: ${state(bypassOpen)}`}>
         <Valve x={600} y={220} open={bypassOpen} upright />

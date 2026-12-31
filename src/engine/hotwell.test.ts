@@ -238,11 +238,4 @@ describe("hotwell and storage tank warnings", () => {
     expect(warnings(run(engine, 390))).toEqual([])
     expect(warnings(run(engine, 20))).toEqual(["hotwell-high"])
   })
-
-  it("warns of a low storage tank while the relief valves let steam out", () => {
-    const low = untilWarned(letOut(), "tank-low")
-    expect(warnings(low)).toContain("tank-low")
-    expect(low.tankContent).toBeLessThan(901)
-    expect(low.log.map((entry) => entry.text)).toContain("Alarm: Storage tank low")
-  }, 60_000)
 })

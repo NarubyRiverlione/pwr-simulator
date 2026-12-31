@@ -72,8 +72,8 @@ const BYPASS_LIMIT = (
       ]}
     />
     <p>
-      Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls, even at
-      constant power.
+      Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks when the
+      pressure falls, even at constant power.
     </p>
     <p>Low temperature shut-off, coolant below 289.4 °C: the limit is nothing.</p>
     <p>
@@ -105,6 +105,7 @@ const SCRAM_LIMITS = (
         ["Margin to boiling low", "below 8 K", "always", "no"],
         ["Overpower delta T", "above 35.6 K", "always", "no"],
         ["Steam generator level low", "below 11.5 %", "always", "no"],
+        ["Turbine trip", "above 50 % power", "at a trip", "no"],
       ]}
     />
     <p>A scram block comes off by itself when power falls back to its block point.</p>

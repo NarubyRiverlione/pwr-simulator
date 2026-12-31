@@ -106,13 +106,18 @@ function checkSecondaryEnergy(start: Snapshot, now: Snapshot, fail: (what: strin
   checkRotor(start, now, fail)
 }
 
-// The work of the steam on the turbine is in the rotor or lost to windage and friction
+// The work of the steam on the turbine is in the rotor, lost to windage and friction, or with the generator
 function checkRotor(start: Snapshot, now: Snapshot, fail: (what: string) => void): void {
   const work = now.secondaryEnergy.turbine - start.secondaryEnergy.turbine
   const stored = now.rotorEnergy.stored - start.rotorEnergy.stored
   const losses = now.rotorEnergy.losses - start.rotorEnergy.losses
-  const moved = Math.max(Math.abs(work), Math.abs(stored), Math.abs(losses))
-  if (Math.abs(work - stored - losses) > ENERGY_TOLERANCE * moved + SECONDARY_ROUNDING)
+  const electrical = now.generatorEnergy.electrical - start.generatorEnergy.electrical
+  const generator = now.generatorEnergy.losses - start.generatorEnergy.losses
+  const moved = Math.max(Math.abs(work), Math.abs(stored), Math.abs(losses), Math.abs(electrical))
+  if (
+    Math.abs(work - stored - losses - electrical - generator) >
+    ENERGY_TOLERANCE * moved + SECONDARY_ROUNDING
+  )
     fail("Energy balance of the rotor does not close")
 }
 

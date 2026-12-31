@@ -1,6 +1,6 @@
 # The operating procedure is on the board
 
-The reference cards gave only parts of how to run the plant: the heat-up in seven steps and tables of limits. Nothing led the operator from hot standby to power. The board now has the **procedure** ([#139](https://github.com/NarubyRiverlione/pwr-simulator/issues/139)): a chapter for each preset, from cold shutdown to about 30 % on the bypass.
+The reference cards gave only parts of how to run the plant: the heat-up in seven steps and tables of limits. Nothing led the operator from hot standby to power. The board now has the **procedure** ([#139](https://github.com/NarubyRiverlione/pwr-simulator/issues/139)): a chapter for each preset, from cold shutdown to about 30 % on the bypass. Since M3.3 they go from cold shutdown to 60 % turbine load on the grid.
 
 ## Decisions
 
@@ -10,7 +10,8 @@ The reference cards gave only parts of how to run the plant: the heat-up in seve
 - **Each chapter** has a start, numbered steps, what to watch and an end. It starts from a preset that can be loaded.
 - **Steps are ticked by the operator.** The board does not tick them: it would have to judge the plant. The ticks are forgotten at a preset load, which also shows the chapter of that preset.
 - **The reference card "Heat-up" is gone**, as chapter 1 covers it. The other reference cards stay.
-- **Turbine run-up** is chapter 6, from the preset 10 % power to 3000 rpm ([ADR 0021](0021-turbine-run-up.md), [#181](https://github.com/NarubyRiverlione/pwr-simulator/issues/181)). A load of that preset shows chapter 5.
+- **Turbine run-up** is chapter 5, from the preset 10 % power to 3000 rpm ([ADR 0021](0021-turbine-run-up.md), [#181](https://github.com/NarubyRiverlione/pwr-simulator/issues/181)). A load of that preset shows it.
+- **Synchronising and load** is chapter 6, from the end of chapter 5 to 60 % turbine load and back to an open breaker ([ADR 0022](0022-generator-and-load.md), [#187](https://github.com/NarubyRiverlione/pwr-simulator/issues/187)). The chapter "To about 30 % on the bypass" went, as a plant with a turbine is not run that way.
 - **Cool down** is chapter 7, from hot standby to cold shutdown, added with the turbine support systems ([#165](https://github.com/NarubyRiverlione/pwr-simulator/issues/165)). It starts from the preset hot standby, as chapter 2 does; a preset load shows chapter 2.
 - **Power down, after a scram, and a chapter to 100 %** come later.
 

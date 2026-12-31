@@ -1,8 +1,9 @@
 /**
- * The landing page (ADR 0018): a welcome text, the plant diagram (#123), and the preset and the history that a session
- * starts with, with "Start", above the exercises that fill in that choice (#150). The choice is plain data held outside,
- * so it stays when the page is left. "Plant guide" opens the guide, and a component of the diagram opens it at its text.
- * "Back" is there with a session.
+ * The landing page (ADR 0018): a header, the plant diagram (#123) with "Plant guide" in its empty corner, and one plate
+ * with the exercises (#150), the preset and the history that a session starts with, and "Start". The choice is plain
+ * data held outside, so it stays when the page is left. A component of the diagram opens the guide at its text.
+ * "Back to session" is there with a session. Nothing moves or changes size with a choice: what does not apply keeps
+ * its room, hidden.
  * Its controls are the simulator's and not the plant's.
  */
 import { chosenHistory, HISTORY_KINDS, hoursRange, POWER_RANGE } from "../drawStart.ts"
@@ -10,6 +11,7 @@ import type { SessionChoice } from "../drawStart.ts"
 import { EXERCISES } from "../exercises.ts"
 import { PRESET_NAMES, takesHistory } from "../engine/index.ts"
 import { OFFERED_PRESETS } from "./offeredPresets.ts"
+import { CoveredButton } from "./CoveredButton.tsx"
 import { PlantDiagram } from "./PlantDiagram.tsx"
 import "./board.css"
 
@@ -20,6 +22,9 @@ const HISTORY_NAMES: Readonly<Record<SessionChoice["history"], string>> = {
 }
 
 type ChoiceProps = { choice: SessionChoice; onChoice: (choice: SessionChoice) => void }
+
+// Keeps its room, out of reach of the pointer, the tab key and a screen reader
+const shownWhen = (shown: boolean) => (shown ? undefined : ({ visibility: "hidden" } as const))
 
 type RangeProps = {
   label: string
@@ -45,26 +50,51 @@ function RangeSelect({ label, unit, range: [low, high], value, onChange }: Range
   )
 }
 
-function History({ choice, onChoice }: ChoiceProps) {
-  const { power, hours } = chosenHistory(choice)
+function Preset({ choice, onChoice }: ChoiceProps) {
   return (
     <fieldset>
-      <legend>Power history</legend>
+      <legend>Preset</legend>
       <div className="controls">
-        {HISTORY_KINDS.map((kind) => (
+        {OFFERED_PRESETS.map((id) => (
           <button
-            key={kind}
+            key={id}
             type="button"
             className="game"
-            aria-pressed={choice.history === kind}
-            onClick={() => onChoice({ ...choice, history: kind })}
+            aria-pressed={choice.preset === id}
+            onClick={() => onChoice({ ...choice, preset: id })}
           >
-            {HISTORY_NAMES[kind]}
+            {PRESET_NAMES[id]}
           </button>
         ))}
       </div>
-      {choice.history === "choose" && (
+    </fieldset>
+  )
+}
+
+function History({ choice, onChoice }: ChoiceProps) {
+  const { power, hours } = chosenHistory(choice)
+  return (
+    <fieldset style={shownWhen(takesHistory(choice.preset))}>
+      <legend>Power history</legend>
+      <div className="history">
         <div className="controls">
+          {HISTORY_KINDS.map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              className="game"
+              aria-pressed={choice.history === kind}
+              onClick={() => onChoice({ ...choice, history: kind })}
+            >
+              {HISTORY_NAMES[kind]}
+            </button>
+          ))}
+        </div>
+        {/* Shown with "Choose" only, and never for a preset without a history */}
+        <div
+          className="controls lists"
+          style={shownWhen(choice.history === "choose" && takesHistory(choice.preset))}
+        >
           <RangeSelect
             label="Power before scram"
             unit="%"
@@ -80,7 +110,7 @@ function History({ choice, onChoice }: ChoiceProps) {
             onChange={(next) => onChoice({ ...choice, hours: next })}
           />
         </div>
-      )}
+      </div>
     </fieldset>
   )
 }
@@ -91,43 +121,47 @@ const chosen = (choice: SessionChoice, asked: SessionChoice) =>
   choice.history === asked.history &&
   (asked.history !== "choose" || (choice.power === asked.power && choice.hours === asked.hours))
 
+const OWN_START = "A start of your own, without a goal."
+
+// All texts lie on each other, so that there is room for the longest one
 function Exercises({ choice, onChoice }: ChoiceProps) {
+  const picked = EXERCISES.find((exercise) => chosen(choice, exercise.choice))
   return (
-    <section className="plate exercises" aria-labelledby="exercises">
-      <h2 id="exercises">Exercises</h2>
-      <ul>
-        {EXERCISES.map((exercise) => (
-          <li key={exercise.title}>
+    <fieldset>
+      <legend>Exercises</legend>
+      <div className="exercises">
+        <div className="controls">
+          {EXERCISES.map((exercise) => (
             <button
+              key={exercise.title}
               type="button"
               className="game"
-              aria-pressed={chosen(choice, exercise.choice)}
+              aria-pressed={exercise === picked}
               onClick={() => onChoice(exercise.choice)}
             >
               {exercise.title}
             </button>
-            <p>{exercise.text}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+          ))}
+        </div>
+        <div className="texts">
+          {EXERCISES.map((exercise) => (
+            <p key={exercise.title} style={shownWhen(exercise === picked)}>
+              {exercise.text}
+            </p>
+          ))}
+          <p style={shownWhen(picked === undefined)}>{OWN_START}</p>
+        </div>
+      </div>
+    </fieldset>
   )
 }
 
 function Welcome() {
   return (
-    <div className="plate welcome">
+    <div className="welcome">
       <h1>PWR Simulator</h1>
       <small title="Version and commit of this build">{__BUILD__}</small>
       <p>Welcome to the control room of a pressurised water reactor.</p>
-      <p>
-        A pressurised water reactor (PWR) is a nuclear reactor where water is under such high pressure that it
-        does not boil in the reactor. Steam is generated via a heat exchanger in the secondary loop.
-      </p>
-      <p>
-        The plant is modelled on Sizewell B in the United Kingdom and other public sources. New here? Open the
-        plant guide, or try the first exercise.
-      </p>
     </div>
   )
 }
@@ -137,45 +171,33 @@ type Props = ChoiceProps & { onStart: () => void; onGuide: (at?: string) => void
 export function LandingPage({ choice, onChoice, onStart, onGuide, onBack }: Props) {
   return (
     <main className="landing">
-      <div className="session">
-        <Welcome />
-        <div className="plate drawing">
-          <PlantDiagram onOpen={onGuide} />
+      <Welcome />
+      <div className="plate drawing">
+        <div className="to-guide">
+          <button type="button" className="game" onClick={() => onGuide()}>
+            Plant guide
+          </button>
+          <p>Click a component to read about it.</p>
         </div>
-        <div className="plate choices">
-          <fieldset>
-            <legend>Preset</legend>
-            <div className="controls">
-              {OFFERED_PRESETS.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="game"
-                  aria-pressed={choice.preset === id}
-                  onClick={() => onChoice({ ...choice, preset: id })}
-                >
-                  {PRESET_NAMES[id]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          {takesHistory(choice.preset) && <History choice={choice} onChoice={onChoice} />}
-          <div className="controls actions">
-            {onBack && (
-              <button type="button" className="game" onClick={onBack}>
-                Back
-              </button>
-            )}
-            <button type="button" className="game" onClick={() => onGuide()}>
-              Plant guide
-            </button>
-            <button type="button" className="game start" onClick={onStart}>
-              Start
-            </button>
+        <PlantDiagram onOpen={onGuide} />
+      </div>
+      <div className="plate choices">
+        <div className="picks">
+          <Exercises choice={choice} onChoice={onChoice} />
+          <div className="own-choice">
+            <Preset choice={choice} onChoice={onChoice} />
+            <History choice={choice} onChoice={onChoice} />
           </div>
         </div>
+        <div className="go">
+          {onBack && (
+            <button type="button" className="game" onClick={onBack}>
+              Back to session
+            </button>
+          )}
+          <CoveredButton onClick={onStart}>Start</CoveredButton>
+        </div>
       </div>
-      <Exercises choice={choice} onChoice={onChoice} />
     </main>
   )
 }

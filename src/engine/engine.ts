@@ -1,7 +1,7 @@
 /**
  * The engine: a plain step of plant time behind commands and snapshots (ADR 0001, 0008).
- * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core, the primary loop, the boron
- * and the protections have their own modules.
+ * No React and no knowledge of the board; a lint rule enforces that. The rod drive, the core, the primary loop, the boron,
+ * the turbine, the generator and the protections have their own modules.
  */
 import { createBoron } from "./boron.ts"
 import type { BypassMode } from "./bypass.ts"
@@ -11,6 +11,10 @@ import type { CoreSnapshot } from "./core/core.ts"
 import { coldShutdownMargin } from "./core/reactivity.ts"
 import type { Conditions } from "./core/reactivity.ts"
 import type { FeedwaterValveMode } from "./feedwaterValve.ts"
+import { createGenerator } from "./generator.ts"
+import type { GeneratorReadout, LoadRate } from "./generator.ts"
+import { COOLANT_PROGRAMME, referenceTemperature } from "./reference.ts"
+import type { CoolantProgramme } from "./reference.ts"
 import { createGlandSteam } from "./glandSteam.ts"
 import type { GlandSteamReadout } from "./glandSteam.ts"
 import type { HotwellValve, ValveSwitch } from "./hotwell.ts"
@@ -88,6 +92,18 @@ export type Command =
   | { readonly type: "resetTurbine" }
   // rpm the speed control takes the turbine to, or the overspeed test
   | { readonly type: "setTurbineSpeed"; readonly speed: TurbineSetting }
+  // rpm the speed trim moves, on top of 3000
+  | { readonly type: "trimSpeed"; readonly by: -1 | 1 }
+  // The generator breaker. ARM waits for 12 o'clock of the synchroscope
+  | { readonly type: "closeBreaker" }
+  | { readonly type: "openBreaker" }
+  // Percent turbine load. Held while the knob turns, as for the bypass
+  | { readonly type: "setLoadSetpoint"; readonly percent: number; readonly held?: boolean }
+  | { readonly type: "releaseLoadKnob" }
+  // The setpoint becomes the present turbine load
+  | { readonly type: "holdLoad" }
+  // Percent turbine load each minute
+  | { readonly type: "setLoadRate"; readonly rate: LoadRate }
   // The four main steam isolation valves, on one switch
   | { readonly type: "switchIsolationValves"; readonly open: boolean }
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
@@ -128,7 +144,11 @@ export type Snapshot = PlantState &
   TurbineOilReadout &
   TurningGearReadout &
   GlandSteamReadout &
-  SpeedControlReadout & {
+  SpeedControlReadout &
+  GeneratorReadout & {
+    // °C the coolant average should have at this turbine load, and the programme it follows
+    readonly referenceTemperature: number
+    readonly coolantProgramme: CoolantProgramme
     // MJ of the rotor since the preset was loaded: what it holds more, and what windage and friction took
     readonly rotorEnergy: RotorEnergy
     // For the bands on the oil pressure gauges
@@ -170,7 +190,13 @@ const START_SPEED: PlaybackSpeed = 1
 export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
   let preset = initial
   let plant = PRESETS[initial]
-  let primary = createPrimaryLoop(plant, (text) => record("action", text))
+  const createPrimary = (): ReturnType<typeof createPrimaryLoop> =>
+    createPrimaryLoop(
+      plant,
+      (text) => record("action", text),
+      () => control.steamFlow(),
+    )
+  let primary = createPrimary()
   let steps = 0
   let speed: PlaybackSpeed = START_SPEED
   let log: LogEntry[] = []
@@ -199,9 +225,25 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       cooled: primary.cooled(),
       isolationSwitchedOpen: primary.isolationValvesSwitchedOpen(),
     })
-  const createControl = () =>
-    createSpeedControl(rotor.speed, (text) => record("action", text), standingTurbineTrip)
+  // A turbine trip opens the breaker at the moment of the trip, and scrams at high reactor power
+  const createControl = (): ReturnType<typeof createSpeedControl> =>
+    createSpeedControl(
+      rotor.speed,
+      (text) => record("action", text),
+      standingTurbineTrip,
+      {
+        connected: () => generator.closed(),
+        tripped: () => {
+          generator.trip()
+          protection.turbineTripped(readings())
+        },
+      },
+      plant.speedOffset,
+    )
   let control = createControl()
+  const createBreaker = (): ReturnType<typeof createGenerator> =>
+    createGenerator(control, rotor, (text) => record("action", text))
+  let generator = createBreaker()
   const createGear = () =>
     createTurningGear(
       plant,
@@ -243,7 +285,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     if (!Object.keys(PRESETS).includes(next)) return refuse(`No preset ${next}`)
     preset = next
     plant = presetState(next, start)
-    primary = createPrimaryLoop(plant, (text) => record("action", text))
+    primary = createPrimary()
     steps = 0
     speed = START_SPEED
     log = []
@@ -257,6 +299,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     glands = createGlands()
     rotor = createShaft()
     control = createControl()
+    generator = createBreaker()
     gear = createGear()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
     if (plant.history) {
@@ -305,6 +348,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     turningGearTripped: gear.tripped(),
     glandSealLost: glands.lost(primary.steamPressureBehindIsolation()),
     turbineTrip: control.protectionTrip(),
+    breakerClosed: generator.closed(),
+    referenceTemperature: referenceTemperature(generator.turbineLoad()),
   })
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
@@ -628,15 +673,45 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
 
   const speedCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
+      // At once, as it can scram
       case "tripTurbine":
-        return answer(control.trip())
+        control.trip()
+        return watched(OK)
       // At once, so that the alarm of the trip before ends and a new trip raises it again
       case "resetTurbine": {
         const reason = control.reset()
+        if (reason === null) generator.noted(null)
         return watched(reason === null ? OK : refuse(reason))
       }
-      case "setTurbineSpeed":
-        return answer(control.choose(command.speed))
+      case "setTurbineSpeed": {
+        const reason = control.choose(command.speed)
+        if (reason === null) generator.noted(null)
+        return answer(reason)
+      }
+      case "trimSpeed":
+        return answer(generator.noted(control.trim(command.by)))
+      default:
+        return undefined
+    }
+  }
+
+  const generatorCommand = (command: Command): CommandResult | undefined => {
+    switch (command.type) {
+      case "closeBreaker":
+        return answer(generator.close())
+      case "openBreaker":
+        return answer(generator.open())
+      case "setLoadSetpoint":
+        return answer(generator.setSetpoint(command.percent, command.held))
+      // As for the other knobs, it leaves the status
+      case "releaseLoadKnob":
+        generator.release()
+        return OK
+      case "holdLoad":
+        generator.hold()
+        return noted(OK)
+      case "setLoadRate":
+        return answer(generator.setRate(command.rate))
       default:
         return undefined
     }
@@ -657,6 +732,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     steamReliefCommand,
     turbineCommand,
     speedCommand,
+    generatorCommand,
   ]
 
   const perform = (command: Command): CommandResult => {
@@ -675,13 +751,17 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       steps += 1
       rods.step(rodConditions())
       const sealed = glands.sealed(primary.steamPressureBehindIsolation())
-      primary.step(STEP_SECONDS, core.heat(), sealed, (inlet) => control.step(STEP_SECONDS, inlet))
+      primary.step(STEP_SECONDS, core.heat(), sealed, (inlet) =>
+        control.step(STEP_SECONDS, inlet, generator.step(STEP_SECONDS)),
+      )
       // The status says why an injection stopped by itself
       refusal = boron.step(STEP_SECONDS, primary.coolantMass(), circulation()) ?? refusal
       core.step(coreConditions(), STEP_SECONDS)
       oil.step(STEP_SECONDS, rotor.speed())
       gear.protect()
       gear.step(STEP_SECONDS, control.power())
+      // With the speed of the rotor after this step; the status says why ARM was cancelled
+      refusal = generator.synchronise(STEP_SECONDS) ?? refusal
       glands.protect(rotor.speed())
       protect()
       endPastLimit()
@@ -689,7 +769,15 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     speed: () => speed,
     snapshot: () => {
       const status = rods.status(rodConditions(), refusal, primary.bypassBlocks())
-      const own = { status, plantTime: plantTime(), speed, preset, history: plant.history, end }
+      const own = {
+        status,
+        plantTime: plantTime(),
+        speed,
+        preset,
+        history: plant.history,
+        speedOffset: plant.speedOffset,
+        end,
+      }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       const boronNow = { boron: boron.concentration(), injection: boron.injection() }
       // Every field has a live source: nothing comes from the preset, so the compiler reports one that has none
@@ -699,7 +787,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         ...oil.readout(),
         ...gear.readout(),
         ...control.readout(),
+        ...generator.readout(control.power()),
         rotorEnergy: rotor.energy(),
+        referenceTemperature: referenceTemperature(generator.turbineLoad()),
+        coolantProgramme: COOLANT_PROGRAMME,
         ...glands.readout(primary.steamPressureBehindIsolation()),
         turbineOilZones: TURBINE_OIL_ZONES,
         ...protection.snapshot(readings()),

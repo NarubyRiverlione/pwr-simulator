@@ -7,7 +7,7 @@ import { feedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
 import { LIMITS } from "../engine/protection/limits.ts"
 import type { Arming, Gauge, Limit } from "../engine/protection/limits.ts"
-import { SCRAMS } from "../engine/protection/scrams.ts"
+import { SCRAMS, TURBINE_TRIP_SCRAM } from "../engine/protection/scrams.ts"
 import type { Scram } from "../engine/protection/scrams.ts"
 import { atPressure } from "../engine/saturation.ts"
 import { Board } from "./Board.tsx"
@@ -135,12 +135,18 @@ describe("Reference cards", () => {
   })
 
   it("lists every scram of the engine with its limit and block point", () => {
+    const { name, abovePower } = TURBINE_TRIP_SCRAM
+    const onTrip = [capital(name), `above ${abovePower} % power`, "at a trip", "no"]
     fireEvent.click(button(SCRAM_LIMITS))
     const rows = tableRows(SCRAM_LIMITS, 0)
-    expect(rows.map(([name]) => name)).toEqual(SCRAMS.map(({ name }) => capital(name)))
-    expect(rows).toEqual(
-      SCRAMS.map((scram) => [capital(scram.name), limitText(scram), activeText(scram), blockText(scram)]),
-    )
+    expect(rows.map(([first]) => first)).toEqual([
+      ...SCRAMS.map((scram) => capital(scram.name)),
+      capital(name),
+    ])
+    expect(rows).toEqual([
+      ...SCRAMS.map((scram) => [capital(scram.name), limitText(scram), activeText(scram), blockText(scram)]),
+      onTrip,
+    ])
   })
 
   it("shows the withdrawal blocks with the setpoints of the engine, and the reset rule", () => {
@@ -196,7 +202,7 @@ describe("Reference cards", () => {
     const text = card(BYPASS)?.textContent
     for (const figure of [
       "most heat the bypass valve can take fully open, in % of full power",
-      "Room left = bypass limit − heat to steam generators. It shrinks when the pressure falls",
+      "Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks",
       "coolant below 289.4 °C: the limit is nothing",
       "opens a quarter. That takes a little more than a quarter of the heat",
       `${takes(0.25, 40).toFixed(1)} % at 40 bar`,
