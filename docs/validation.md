@@ -22,6 +22,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 7 says it is expected.
 - **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
 - **Q165.3** After chapter 7 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
+- **Q199.1** After a turbine trip in TEMPERATURE mode the bypass stays half open: the difference settles near 11.8 K, short of the 15.4 K at which all of it opens. The steam relief valve then stays open (74 % after a trip at 40 % load) until rods go in or PRESSURE is picked. In PRESSURE it shuts after about 3.5 minutes. There is no scram either way. Accept it, with "rods in" in the Watch list of the new chapter (#203), or a new ticket? Proposal: accept, the values are sourced and a real plant puts rods in.
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
@@ -36,6 +37,21 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
 
 ## To check per ticket
+
+### #199 Bypass on the coolant temperature
+
+- The bypass plate on the page "Steam generation" at 1920 and 1280 px, in PRESSURE, TEMPERATURE and MANUAL. The text in the two columns is a little smaller, so that nothing wraps at 1280 px. In MANUAL the opening knob stands under the PRESSURE column, where the setpoint knob is.
+- The scale of "Difference" now runs from -6 to +18 K, here and on the page "Generator".
+- In TEMPERATURE the pressure setpoint knob still turns, but moves the valve only once PRESSURE is picked.
+- Pressing RESET after a trip with the coolant still hot changes to the settings on load, and moves the valve: a reset turbine counts as not tripped.
+
+Good to know:
+
+- The trial from just below the scram (44 % turbine load, 49.1 % reactor power), over the normal range of steam pressure at the start: no scram and no steam safety valve. The steam peaks at 80.0 to 81.3 bar and the pressurizer at 160.9 to 162.1 bar. The steam relief valve opens 70 to 100 % and stays open, and the pressurizer relief valve opens for 5 s at most.
+- Those figures were made before #197, which makes the feedwater colder.
+- At the first point half of the valve trips open, at the second all of it, and it lets go 1 K below the point (A). The travel time stays 5 s.
+- No golden run and no existing test changed. The edge scenario is `trip-on-temperature`.
+- "Bypass at its limit" still looks at the pressure setpoint, also in TEMPERATURE. #202 looks at both bypass warnings.
 
 ### #196 Prototype: the board additions of M3.4
 
