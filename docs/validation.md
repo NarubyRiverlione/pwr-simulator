@@ -28,8 +28,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
 - **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
-- **Q202.1** At 1280 × 720 the page "Primary loop" scrolls 25 px and "Secondary loop" 51 px, with the 10 % preset too. Good enough, or a ticket? Proposal: good enough, the layout tests pass.
-- **Q202.2** The needles of the coolant flow at 100 %, of an infinite reactor period and of a full storage tank stand at the end of their scale, as they did before. Keep? Proposal: keep.
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
@@ -54,7 +52,9 @@ Good to know:
 - "Delta T high" now comes on at 34.8 K and the scram at 36.8 K, for every state.
 - In TEMPERATURE mode "Bypass at its limit" is on as soon as the valve is fully open.
 - Recorded again, approved: `hold-power-100`. In the edge scenarios the times of `low-flow-delta-t` and the peak of `pumps-tripped` changed.
-- On load an engine step takes about nine times as long as on the bypass, which makes the tests at full power slow.
+- On load an engine step takes about nine times as long as on the bypass, which makes the tests at full power slow. [#207](https://github.com/NarubyRiverlione/pwr-simulator/issues/207) makes it faster.
+- Accepted (Q202.1): at 1280 × 720 the pages "Primary loop" and "Secondary loop" scroll 25 and 51 px.
+- Accepted (Q202.2): the needles of full coolant flow, an infinite reactor period and a full storage tank stand at the end of their scale.
 
 ### #198 Reheater
 
