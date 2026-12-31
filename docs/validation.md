@@ -40,6 +40,22 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #197 Extraction steam
+
+- The page "Secondary loop" at 1920 and 1280 px: the low pressure heater outlet, the feedwater temperature, and the source of the deaerator heating (outside or extraction), an LCD without a name beside the Heating lamp. "Feedwater heating" is now "Outside heating".
+- On the secondary overview only "Reheater" is still grey.
+- The figures you approved, on the board: 715 MWe and 59 % reactor power at 60 % turbine load, and a bypass limit of about 52 % of full power.
+- Chapters 5 and 6 of the procedure, the plant guide and the reference card "Bypass limit" have the new figures. The step for condensate pump 2 stays, though one pump is enough up to 60 % load.
+
+Good to know:
+
+- Thirteen golden runs were recorded again and the expected values of several golden and edge tests changed, for two causes: feedwater of 105 °C on the bypass, and extraction with 1743 kg/s at 100 % load.
+- The check in `scram-restart` is looser: less than 10 kg/s of steam after 60 s, as the coolant now only just reaches the shut-off temperature of the bypass.
+- The two edge scenarios just below 50 % reactor power now run at 48 % turbine load, 48.6 % power.
+- Assumed values (A) chosen here: heater drains 10 K above the incoming water, 5 K of changeover band and 30 s of catching up in the deaerator, at most a quarter of the turbine flow to one extraction, 1000 kJ/kg in the low pressure drain, and full efficiency at a dryness of 0.95.
+- By the law of 4 bar the low pressure heater reaches 144 °C at full load; the research says 141 °C.
+- The hidden 100 % preset is not balanced yet: #202 rebuilds it.
+
 ### #200 Scram on steam flow above feedwater flow
 
 - The lamp "Feedwater below steam flow" on the Protections panel of the page Reactor, at 1920 and 1280 px. The panel is 20 px taller: at 1280 px Boron and Coolant stand 20 px lower, at 1920 px the startup blocks move by up to 10 px.
@@ -47,7 +63,7 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 Good to know:
 
-- No golden run, expected value or band changed. The closest any scenario comes is `feed-pump-lost`: 651 kg/s short of the steam flow with the level below 25.5 %, against the limit of 756 kg/s. Those figures were made before #197.
+- No golden run, expected value or band changed. The closest any scenario comes is `feed-pump-lost`: 651 kg/s short of the steam flow with the level below 25.5 %, against the limit of 756 kg/s. After #197 there is still no built test that meets it.
 - The steam flow is all that leaves the steam generators, relief and safety valves included.
 - With both feed pumps lost at 100 % it comes before the scram at 11.5 %. The runs on that come with #203.
 
@@ -61,7 +77,7 @@ Good to know:
 Good to know:
 
 - The trial from just below the scram (44 % turbine load, 49.1 % reactor power), over the normal range of steam pressure at the start: no scram and no steam safety valve. The steam peaks at 80.0 to 81.3 bar and the pressurizer at 160.9 to 162.1 bar. The steam relief valve opens 70 to 100 % and stays open, and the pressurizer relief valve opens for 5 s at most.
-- Those figures were made before #197, which makes the feedwater colder.
+- Repeated after #197, from 48 % turbine load and 48.6 % reactor power: no scram and no steam safety valve, steam at 80.3 bar and pressurizer at 161.8 bar at most, the steam relief valve 83 % open at most and 69 % after 15 minutes.
 - At the first point half of the valve trips open, at the second all of it, and it lets go 1 K below the point (A). The travel time stays 5 s.
 - No golden run and no existing test changed. The edge scenario is `trip-on-temperature`.
 - "Bypass at its limit" still looks at the pressure setpoint, also in TEMPERATURE. #202 looks at both bypass warnings.
