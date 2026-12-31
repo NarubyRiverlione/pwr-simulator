@@ -168,6 +168,39 @@ describe("secondary overview", () => {
     expect(link.textContent).toBe("Reheater")
   })
 
+  it("takes the reheater's steam from between the isolation valve and the turbine valve", () => {
+    show(SECONDARY)
+    // Where a part's valve is, and where a pipe starts and ends
+    const valve = (name: string) => {
+      const d = screen.getByRole("link", { name }).querySelector(".valve")?.getAttribute("d") ?? ""
+      const [x = 0, y = 0] = d.slice(1).split(" ").map(Number)
+      return { x, y }
+    }
+    const ends = (d: string) => {
+      let [x, y] = [0, 0]
+      const start = d.slice(1).split(" ").map(Number)
+      for (const [, command, values] of d.matchAll(/([MHVA])([\d\s.]+)/g)) {
+        const numbers = (values ?? "").trim().split(" ").map(Number)
+        if (command === "H") x = numbers[0] ?? x
+        else if (command === "V") y = numbers[0] ?? y
+        else [x = x, y = y] = numbers.slice(-2)
+      }
+      return { from: { x: start[0] ?? 0, y: start[1] ?? 0 }, to: { x, y } }
+    }
+    const body = screen.getByRole("link", { name: "Reheater" }).querySelector(".body")
+    const [left = 0, top = 0, width = 0, height = 0] = ["x", "y", "width", "height"].map((side) =>
+      Number(body?.getAttribute(side)),
+    )
+    const supplies = [...document.querySelectorAll("path.pipe.steam")]
+      .map((pipe) => ends(pipe.getAttribute("d") ?? ""))
+      .filter(({ to }) => to.x > left && to.x < left + width && to.y === top + height)
+    expect(supplies).toHaveLength(1)
+    const [isolation, turbine] = [valve("Isolation valve: shut"), valve("Turbine valve: shut")]
+    expect(supplies[0]?.from.y).toBe(isolation.y)
+    expect(supplies[0]?.from.x).toBeGreaterThan(isolation.x)
+    expect(supplies[0]?.from.x).toBeLessThan(turbine.x)
+  })
+
   it("shows the outlet temperatures of the heaters, the separator and the reheater", () => {
     show(SECONDARY, {
       lowPressureHeaterTemperature: 143.62,

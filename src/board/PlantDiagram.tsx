@@ -124,10 +124,12 @@ function ReheatSide() {
   return (
     <>
       <Steam d="M1060 90 V122 H915 V150" />
-      <Steam d="M976 175 H1002" />
+      <Steam d="M970 175 H1006" />
       <Steam d="M1122 175 H1134 V98" />
       <Steam d="M840 70 V222 H1055 V200" />
-      <Arrow x={870} y={122} to="left" dark />
+      {/* As at the bypass: no edge across the steam line */}
+      <Flow of="steam" d="M826 70 H854" />
+      <Arrow x={985} y={122} to="left" dark />
       <Arrow x={950} y={222} to="right" dark />
       <Part name="Moisture separator">
         <rect className="body" x={848} y={148} width={124} height={58} rx={8} />

@@ -54,8 +54,8 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe steam" d="M230 100 V20 H310 M230 60 H310" />
       <path className="pipe steam" d="M600 100 V290 H1020" />
       <path className="pipe steam" d="M850 125 H862 V172 M885 210 H905 M990 172 V125 H1000 M1065 110 V250" />
-      {/* Main steam to the reheater, from behind the isolation valve */}
-      <path className="pipe steam" d="M600 268 H960 V248" />
+      {/* Main steam to the reheater, from behind the isolation valve and before the bypass, which it hops over */}
+      <path className="pipe steam" d="M545 100 V268 H582 A18 18 0 0 1 618 268 H960 V248" />
       <path className="pipe shaft" d="M850 100 H1000 M1130 100 H1170 M1310 100 H1360" />
       {/* The condensate drops into the hotwell, and the feedwater leaves from there */}
       <path className="pipe cold" d="M1100 340 V390" />
@@ -100,8 +100,8 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </PartLink>
 
       <PartLink page="steam-generation" name={`Isolation valve: ${state(isolationOpen)}`}>
-        <Valve x={480} y={100} open={isolationOpen} />
-        <Name x={480} y={132} lines={["Isolation valve"]} />
+        <Valve x={460} y={100} open={isolationOpen} />
+        <Name x={460} y={132} lines={["Isolation valve"]} />
       </PartLink>
       <PartLink page="turbine" name={`Turbine valve: ${state(snapshot.turbineValveOpening > 0)}`}>
         <Valve x={695} y={100} open={snapshot.turbineValveOpening > 0} />
