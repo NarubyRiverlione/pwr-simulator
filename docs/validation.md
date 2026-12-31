@@ -43,8 +43,24 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
+- **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
+- **Q168.2** The text on the turbine in the guide speaks of a high and a low pressure part, while the diagram shows one turbine. Keep? Proposal: keep, it describes the plant.
+- **Q168.3** Q123.3 asks for the pressurizer valves in the diagram, which since #168 shows no relief or safety valves at all. Drop that question? Proposal: yes.
 
 ## To check per ticket
+
+### #168 New layout of the landing page and the plant guide
+
+- Both pages at 1920 and 1280 px, beside the prototype. The coordinator compared screenshots of the two: the same layout, with the differences of Q168.1.
+- The cover of "Start": it lifts for the pointer and for the tab key, and one click starts.
+
+Good to know:
+
+- "First start-up" is preselected, so "Start" alone gives hot standby without xenon. "Choose" then opens at 100 % and 24 hours.
+- Makeup and reject both open the hotwell, which marks all three in the diagram. "To the diagram" goes back to the hotwell.
+- The pipes to the air at the steam relief and safety valves went with their valves.
+- The cover is a component of its own, `src/board/CoveredButton.tsx`, on "Start" only. #194 can use it.
+- The eight layout tests on "High pressure" that failed on the devboxes, for their wider font, are gone with the second turbine.
 
 ### #191 Random speed offset of the turbine
 
