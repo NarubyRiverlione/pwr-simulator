@@ -16,8 +16,8 @@ const EFFICIENCY = 0.988 // (A)
 // rpm at which the check relay closes the breaker
 const CLOSE_FROM = 3001 // (A)
 const CLOSE_TO = 3003 // (A)
-// rpm by which the speed control may stand off a speed trimmed to an edge of that band
-const SPEED_MARGIN = 0.05 // (A)
+// rpm by which the speed may stand off an edge of that band: the speed offset of a session, and what the control is off
+const SPEED_MARGIN = 0.45 // (A)
 // rpm of slip up to which the synchroscope follows; further off it rests, as it could not be read
 const SCOPE_RANGE = 10 // (A)
 // Turns of the synchroscope, 0 at 12 o'clock: it rests and starts at 6 o'clock

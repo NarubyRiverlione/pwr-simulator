@@ -19,11 +19,11 @@ export function SessionEndPanel({ end, snapshot, send }: Props) {
   const [choosing, setChoosing] = useState(false)
   const { name } = SESSION_LIMITS[end.limit]
   const load = (preset: PresetId) => send({ type: "loadPreset", preset })
-  // The same start again, so the history is kept, and so is having none
+  // The same start again, so the history is kept, and so is having none, and the speed offset
   const restart = () => {
-    const { preset, history } = snapshot
+    const { preset, history, speedOffset } = snapshot
     const past = history ? { history } : takesHistory(preset) && NO_XENON
-    send({ type: "loadPreset", preset, ...past })
+    send({ type: "loadPreset", preset, ...past, speedOffset })
   }
 
   if (folded)

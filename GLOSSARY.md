@@ -194,10 +194,13 @@ Bringing the turbine a little over the speed of the grid and closing the generat
 The ring of LEDs that shows how far turbine and grid are out of step: the green one at 12 o'clock is in step, the others are red. The light goes round once a minute for each rpm between them, clockwise while the turbine is fast.
 
 **Check relay**:
-What closes the generator breaker after ARM: at the next 12 o'clock of the synchroscope, and only with the turbine reset and at 3001 to 3003 rpm. Otherwise it refuses or cancels ARM with the reason.
+What closes the generator breaker after ARM: at the next 12 o'clock of the synchroscope, and only with the turbine reset and at a speed that reads 3001 to 3003 rpm. Otherwise it refuses or cancels ARM with the reason.
+
+**Speed offset**:
+The 0.2 to 0.4 rpm, fast or slow, that the speed control holds off its 3000 rpm, as no turbine matches the grid exactly. Drawn for each session.
 
 **Speed trim**:
-The operator's LOWER and RAISE of 1 rpm on top of the 3000 rpm of the speed control, for synchronising.
+The operator's LOWER and RAISE of 1 rpm on top of the 3000 rpm of the speed control, for synchronising. At that setting the control also holds the speed offset.
 _Avoid_: Speed, which is one the operator picks
 
 **Electrical output**:

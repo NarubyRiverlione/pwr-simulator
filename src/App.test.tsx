@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import App from "./App.tsx"
+import { createDraw } from "./drawStart.ts"
 import type { Draw } from "./drawStart.ts"
 import { EXERCISES } from "./exercises.ts"
 import { useSimulation } from "./useSimulation.ts"
@@ -173,6 +174,8 @@ describe("App", () => {
     ["off", "—", "—"],
   ])("follows xenon=%s in the address", (value, power, hours) => {
     window.history.replaceState(null, "", `?xenon=${value}#reactor`)
+    // A fixed draw of the speed offset
+    vi.spyOn(Math, "random").mockReturnValue(0)
     render(<App />)
     click("Start")
     // Surprise me on the landing page, then another preset started from it
@@ -434,5 +437,45 @@ describe("Landing page", () => {
     expect(screen.queryByRole("complementary")).toBeNull()
     pass(1000)
     expect(clock()).toBe("00:00:01")
+  })
+})
+
+describe("the speed offset of a session", () => {
+  afterEach(cleanup)
+
+  // A history and an offset of its own for every draw
+  function offsets(): Draw {
+    let draws = 0
+    return () => {
+      const n = draws++
+      return { history: { power: 50, hours: 10 + n }, speedOffset: 0.2 + n / 100 }
+    }
+  }
+  const session = (draw: Draw) => renderHook(() => useSimulation(false, draw)).result
+  const chosen = { power: 80, hours: 6 }
+  const none = { iodine: 0, xenon: 0 }
+
+  it.each([
+    ["surprise", {}, { power: 50, hours: 10 }],
+    ["choose", { history: chosen }, chosen],
+    ["none", { iodineXenon: none }, null],
+  ] as const)("is drawn for a start with %s", (_kind, past, history) => {
+    const result = session(offsets())
+    act(() => result.current.send({ type: "loadPreset", preset: "hot-standby", ...past }))
+    expect(result.current.snapshot).toMatchObject({ speedOffset: 0.2, history })
+  })
+
+  it("is kept when the command carries it, and drawn anew for the next preset", () => {
+    const result = session(offsets())
+    act(() => result.current.send({ type: "loadPreset", preset: "power-10", speedOffset: -0.3 }))
+    expect(result.current.snapshot.speedOffset).toBe(-0.3)
+    act(() => result.current.send({ type: "loadPreset", preset: "power-10" }))
+    expect(result.current.snapshot.speedOffset).toBeCloseTo(0.21)
+  })
+
+  it("is kept by a restart of a power preset, which still starts without xenon with off", () => {
+    const result = session(createDraw("?xenon=off", () => 0))
+    act(() => result.current.send({ type: "loadPreset", preset: "power-10", speedOffset: 0.3 }))
+    expect(result.current.snapshot).toMatchObject({ speedOffset: 0.3, xenon: 0 })
   })
 })

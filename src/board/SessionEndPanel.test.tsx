@@ -58,6 +58,7 @@ describe("end of a session", () => {
       type: "loadPreset",
       preset: "hot-standby",
       iodineXenon: { iodine: 0, xenon: 0 },
+      speedOffset: 0,
     })
   })
 
@@ -65,7 +66,18 @@ describe("end of a session", () => {
     const history = { power: 80, hours: 6 }
     show({ ...ended, history })
     fireEvent.click(button("Restart this preset"))
-    expect(send).toHaveBeenCalledExactlyOnceWith({ type: "loadPreset", preset: "hot-standby", history })
+    expect(send).toHaveBeenCalledExactlyOnceWith({
+      type: "loadPreset",
+      preset: "hot-standby",
+      history,
+      speedOffset: 0,
+    })
+  })
+
+  it("keeps the speed offset on a restart", () => {
+    show({ ...ended, speedOffset: -0.3 })
+    fireEvent.click(button("Restart this preset"))
+    expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ speedOffset: -0.3 }))
   })
 
   it("offers the other presets to choose from", () => {

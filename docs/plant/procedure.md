@@ -231,7 +231,7 @@ From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
 2. **Reactor:** Press "Block" of "Intermediate range high" and of "Power range high, low setting". → Both buttons light.
 3. **Reactor:** Hold OUT to +40 pcm again each time the reactivity has fallen below +30 pcm, until reactor power reads 14.5 %. Then hold IN until the reactivity reads 0 pcm. → Reactor power about 15 %.
 4. **Steam generation:** Check that the bypass valve is in automatic. → Steam pressure 76 bar, bypass opening about 29 %.
-5. **Generator:** Press RAISE twice. → Turbine speed climbs to 3002 rpm, and the synchroscope turns once in 30 s.
+5. **Generator:** Press RAISE twice. → Turbine speed climbs to 3002 rpm, and the synchroscope turns once in 25 to 38 s.
 6. **Generator:** Press ARM and wait, at most a minute, for 12 o'clock. → The breaker lamp reads "Closed", turbine load 5 %, electrical output about 61 MWe.
 7. **Generator:** Press the load rate 1 %/min and turn the load setpoint to 60 %. → Turbine load climbs, and the steam moves from the bypass to the turbine.
 8. **Steam generation:** Wait, and do not move the rods, until the bypass is shut. → Bypass opening 0 %, at about 12 % turbine load and 15 % reactor power.
@@ -251,6 +251,7 @@ From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
 - OPEN is refused above 10 % turbine load: "unload first".
 - A turbine trip above 50 % reactor power scrams the reactor, also TRIP by hand. Below it the bypass takes the steam and the reactor runs on.
 - ARM is refused if the speed is not 3001 to 3003 rpm: trim again.
+- The turbine never matches the grid exactly: at 3000 rpm the synchroscope creeps round, once in a few minutes. After one RAISE ARM can wait up to 100 s.
 - Without condensate pump 2 the deaerator level falls above about 50 % load, and the feed pumps trip.
 - When the load is held for many hours, xenon builds up from about three hours on: the rods go further out, and then dilute.
 - A new alarm or warning brings the playback speed back to 1×.

@@ -227,13 +227,19 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     })
   // A turbine trip opens the breaker at the moment of the trip, and scrams at high reactor power
   const createControl = (): ReturnType<typeof createSpeedControl> =>
-    createSpeedControl(rotor.speed, (text) => record("action", text), standingTurbineTrip, {
-      connected: () => generator.closed(),
-      tripped: () => {
-        generator.trip()
-        protection.turbineTripped(readings())
+    createSpeedControl(
+      rotor.speed,
+      (text) => record("action", text),
+      standingTurbineTrip,
+      {
+        connected: () => generator.closed(),
+        tripped: () => {
+          generator.trip()
+          protection.turbineTripped(readings())
+        },
       },
-    })
+      plant.speedOffset,
+    )
   let control = createControl()
   const createBreaker = (): ReturnType<typeof createGenerator> =>
     createGenerator(control, rotor, (text) => record("action", text))
@@ -763,7 +769,15 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     speed: () => speed,
     snapshot: () => {
       const status = rods.status(rodConditions(), refusal, primary.bypassBlocks())
-      const own = { status, plantTime: plantTime(), speed, preset, history: plant.history, end }
+      const own = {
+        status,
+        plantTime: plantTime(),
+        speed,
+        preset,
+        history: plant.history,
+        speedOffset: plant.speedOffset,
+        end,
+      }
       const equipment = { ...primary.readout(), ...rods.snapshot(), ...core.snapshot() }
       const boronNow = { boron: boron.concentration(), injection: boron.injection() }
       // Every field has a live source: nothing comes from the preset, so the compiler reports one that has none

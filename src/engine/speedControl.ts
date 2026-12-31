@@ -1,7 +1,8 @@
 /**
  * The turbine trip, the speed control and the one turbine valve (ADR 0021). The operator resets the turbine and picks a
  * speed or the overspeed test; the control ramps to it and holds it by the valve. On top of 3000 rpm it takes the speed trim
- * of the operator, for synchronising (ADR 0022). There is no valve by hand. It works out the power that the
+ * of the operator, for synchronising (ADR 0022), and at that setting it holds the speed offset of the session besides, as no turbine matches
+ * the grid exactly. There is no valve by hand. It works out the power that the
  * rotor takes, its losses and what the ramp puts into it, and opens the valve for the steam that carries that power. A
  * trip, by hand or by a protection, shuts the valve at once, clears the speed and keeps its cause until RESET, which is
  * refused while a cause stands. The isolation valves are before the turbine valve; the control
@@ -111,6 +112,7 @@ export function createSpeedControl(
   record: (text: string) => void = () => undefined,
   standing: () => TurbineTripCause | null = () => null,
   grid: Grid = NO_GRID,
+  offset = 0,
 ) {
   let tripped = true
   let cause: TurbineTripCause | "by hand" | null = null
@@ -236,7 +238,7 @@ export function createSpeedControl(
       if (load !== null) admit(load, inlet)
       // The overspeed test has no end: the trip ends it
       else if (setting === "overspeed") move(Number.POSITIVE_INFINITY, dt, inlet)
-      else if (setting !== null) move(setting === RATED ? setting + trim : setting, dt, inlet)
+      else if (setting !== null) move(setting === RATED ? setting + offset + trim : setting, dt, inlet)
       return steam
     },
     // MW on the shaft at the last step

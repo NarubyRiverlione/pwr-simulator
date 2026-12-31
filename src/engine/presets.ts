@@ -50,6 +50,8 @@ export type PlantState = {
   readonly xenon: number
   // What the reactor did before the preset was loaded; null is nothing
   readonly history: PowerHistory | null
+  // rpm that the speed control holds off the 3000 rpm of its setting
+  readonly speedOffset: number
   // Primary pressure in bar
   readonly pressure: number
   // Reactor power and decay heat in percent of full power
@@ -106,6 +108,7 @@ const COMMON = {
   iodine: 0,
   xenon: 0,
   history: null,
+  speedOffset: 0,
   pressureControl: true,
   energy: { added: 0, removed: 0, stored: 0 },
   alarms: [],
@@ -226,11 +229,17 @@ export type Start = {
   readonly history?: PowerHistory
   // In place of those that belong to the preset or its history
   readonly iodineXenon?: IodineXenon
+  // In place of 0, drawn by the board (ADR 0022)
+  readonly speedOffset?: number
 }
 
 // A preset with another past than its own. With other iodine and xenon a power preset is balanced anew with its boron,
 // so it stays critical and steady; the others keep theirs
-export function presetState(id: PresetId, { history, iodineXenon }: Start = {}): PlantState {
+export function presetState(id: PresetId, { speedOffset = 0, ...past }: Start = {}): PlantState {
+  return { ...stateWithPast(id, past), speedOffset }
+}
+
+function stateWithPast(id: PresetId, { history, iodineXenon }: Start): PlantState {
   const preset = history && takesHistory(id) ? afterHistory(id, history) : PRESETS[id]
   if (iodineXenon === undefined) return preset
   const state = { ...preset, ...iodineXenon }
