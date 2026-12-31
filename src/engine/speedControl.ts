@@ -166,8 +166,9 @@ export function createSpeedControl(
   // Sets the valve for the kg/s of the load control: fully open where the steam pressure cannot give them
   const admit = (flow: number, inlet: TurbineInlet) => {
     const full = turbineValveFlow(1, inlet.pressure)
-    const drop = enthalpyDrop(inlet, flow)
-    open(full > flow ? flow / full : 1, drop, inlet)
+    const part = full > flow ? flow / full : 1
+    // At the very flow that will pass, so that the turbine is worked out once in a step
+    open(part, enthalpyDrop(inlet, turbineValveFlow(part, inlet.pressure)), inlet)
   }
 
   // Sets the valve for one step

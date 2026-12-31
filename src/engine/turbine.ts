@@ -39,10 +39,19 @@ export const extractionPressure = (fullLoad: number, flow: number) =>
 export const betweenPressure = (flow: number, condenserPressure: number) =>
   Math.max(extractionPressure(FULL_LOAD_BETWEEN, flow), condenserPressure)
 
-// A section with nothing to expand into leaves the steam as it is
-export function expand(inlet: Steam, outletPressure: number, efficiency: number): Steam {
+// The steam after an expansion without loss, at constant entropy; as it is with nothing to expand into
+const withoutLoss = (inlet: Steam, outletPressure: number): Steam =>
+  outletPressure >= inlet.pressure ? inlet : steamWith(outletPressure, "entropy", inlet.entropy)
+
+// A section with nothing to expand into leaves the steam as it is. The expansion without loss can be passed in, where
+// more than one efficiency starts from it
+export function expand(
+  inlet: Steam,
+  outletPressure: number,
+  efficiency: number,
+  ideal: Steam = withoutLoss(inlet, outletPressure),
+): Steam {
   if (outletPressure >= inlet.pressure) return inlet
-  const ideal = steamWith(outletPressure, "entropy", inlet.entropy)
   return steamWith(
     outletPressure,
     "enthalpy",
@@ -90,13 +99,13 @@ const LOWEST_PRESSURE = 0.0062
 function lowPressure(
   inlet: Steam,
   flow: number,
-  pressure: number,
+  drawAt: number,
+  ideal: Steam,
   condenser: number,
   bled: number,
   efficiency: number,
 ) {
-  const drawAt = Math.min(Math.max(pressure, condenser), inlet.pressure)
-  const drawn = expand(inlet, drawAt, efficiency)
+  const drawn = expand(inlet, drawAt, efficiency, ideal)
   const exhaust = expand(drawn, condenser, efficiency)
   const extracted = Math.min(bled, flow)
   // Without a pressure to expand through there is no water to drain
@@ -121,13 +130,12 @@ function reheat(dried: Steam, main: Steam, share: number): Steam {
   return steamWith(dried.pressure, "enthalpy", dried.enthalpy + heat)
 }
 
-// Both sections in a row, at this flow of steam in kg/s. With no flow the pressure between them is that of the condenser
-export function expandTurbine(
+function expandSections(
   inlet: Steam,
   flow: number,
   condenserPressure: number,
-  bleed: Bleed = NO_BLEED,
-  reheaterShare = 0,
+  bleed: Bleed,
+  reheaterShare: number,
 ): Expansion {
   const betweenAt = betweenPressure(flow, condenserPressure)
   const drawAt = Math.min(
@@ -152,8 +160,10 @@ export function expandTurbine(
   const condensed = waterWith(inlet.pressure)
   const heating = onward * (reheated.enthalpy - dried.enthalpy)
   const reheater = { flow: heating / (inlet.enthalpy - condensed), enthalpy: condensed }
+  const lowDrawAt = Math.min(Math.max(pressure, condenserPressure), reheated.pressure)
+  const lowIdeal = withoutLoss(reheated, lowDrawAt)
   const run = (efficiency: number) =>
-    lowPressure(reheated, onward, pressure, condenserPressure, bleed.lowPressure, efficiency)
+    lowPressure(reheated, onward, lowDrawAt, lowIdeal, condenserPressure, bleed.lowPressure, efficiency)
   // Moisture costs efficiency: that of the outlet at the efficiency of dry steam is close enough to the one it ends at
   const moisture = (reheated.moisture + run(LOW_PRESSURE_EFFICIENCY).exhaust.moisture) / 2
   const low = run((LOW_PRESSURE_EFFICIENCY * (1 - moisture)) / RATED_DRYNESS)
@@ -174,4 +184,37 @@ export function expandTurbine(
     lowPressureInlet: temperatureWith(between.pressure, reheated.enthalpy),
     streams,
   }
+}
+
+// Every number the expansion follows from
+const inputsOf = (inlet: Steam, flow: number, condenserPressure: number, bleed: Bleed, share: number) => [
+  inlet.pressure,
+  inlet.enthalpy,
+  inlet.entropy,
+  inlet.moisture,
+  flow,
+  condenserPressure,
+  bleed.highPressure,
+  bleed.deaerator,
+  bleed.lowPressure,
+  share,
+]
+
+// The speed control and the primary loop ask for the same expansion in a step, so the last one is kept. It is given
+// again only for exactly the same numbers, so the answer never depends on what was asked before
+let last: { readonly inputs: readonly number[]; readonly expansion: Expansion } | null = null
+
+// Both sections in a row, at this flow of steam in kg/s. With no flow the pressure between them is that of the condenser
+export function expandTurbine(
+  inlet: Steam,
+  flow: number,
+  condenserPressure: number,
+  bleed: Bleed = NO_BLEED,
+  reheaterShare = 0,
+): Expansion {
+  const inputs = inputsOf(inlet, flow, condenserPressure, bleed, reheaterShare)
+  if (last?.inputs.every((value, i) => Object.is(value, inputs[i]))) return last.expansion
+  const expansion = expandSections(inlet, flow, condenserPressure, bleed, reheaterShare)
+  last = { inputs, expansion }
+  return expansion
 }

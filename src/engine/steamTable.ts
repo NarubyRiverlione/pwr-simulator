@@ -4,7 +4,7 @@
  * between its points, as the turbine looks it up several times in every step. It covers 0 to 350 °C (0.0062 to
  * 165.29 bar). Superheated steam comes from region 2 itself.
  */
-import { region1, region2, saturationPressureMPa } from "./water/if97.ts"
+import { type Properties, region1, region2, saturationPressureMPa } from "./water/if97.ts"
 
 export type Steam = {
   readonly pressure: number
@@ -83,8 +83,12 @@ export function saturatedSteam(pressure: number): Steam {
 // K, the step at which the search for a superheated temperature ends
 const TEMPERATURE_STEP = 1e-6
 
-// K of superheated steam. Newton's method from saturation, with dh/dT = cp and ds/dT = cp/T
-function temperatureOf(line: Row, known: "enthalpy" | "entropy", value: number): number {
+// Superheated steam, at its K. Newton's method from saturation, with dh/dT = cp and ds/dT = cp/T
+function superheatedState(
+  line: Row,
+  known: "enthalpy" | "entropy",
+  value: number,
+): Properties & { readonly temperature: number } {
   const p = line.pressure / BAR_PER_MPA
   let temperature = line.temperature
   let state = region2(temperature, p)
@@ -94,11 +98,11 @@ function temperatureOf(line: Row, known: "enthalpy" | "entropy", value: number):
     temperature += step
     state = region2(temperature, p)
   }
-  return temperature
+  return { ...state, temperature }
 }
 
 function superheated(line: Row, known: "enthalpy" | "entropy", value: number): Steam {
-  const state = region2(temperatureOf(line, known, value), line.pressure / BAR_PER_MPA)
+  const state = superheatedState(line, known, value)
   return { pressure: line.pressure, enthalpy: state.enthalpy, entropy: state.entropy, moisture: 0 }
 }
 
@@ -106,7 +110,7 @@ function superheated(line: Row, known: "enthalpy" | "entropy", value: number): S
 export function temperatureWith(pressure: number, enthalpy: number): number {
   const line = saturation(pressure)
   if (enthalpy <= line.steamEnthalpy) return line.temperature - ZERO_C
-  return temperatureOf(line, "enthalpy", enthalpy) - ZERO_C
+  return superheatedState(line, "enthalpy", enthalpy).temperature - ZERO_C
 }
 
 // The steam at a pressure that has this enthalpy or this entropy, not less than that of saturated water

@@ -115,3 +115,31 @@ describe("a section", () => {
     expect(steamWith(11, "entropy", outlet.entropy).enthalpy).toBeCloseTo(outlet.enthalpy, 6)
   })
 })
+
+describe("the expansion that is kept", () => {
+  const bleed = { highPressure: 0.06, deaerator: 0.04, lowPressure: 0.08 }
+  const inputs = { pressure: 70, flow: 1743, condenser: 0.085, bleed, share: 0.5 }
+  const work = ({ pressure, flow, condenser, bleed, share }: typeof inputs) =>
+    expandTurbine(saturatedSteam(pressure), flow, condenser, bleed, share)
+
+  it("is given again for the same numbers", () => {
+    expect(work(inputs)).toBe(work({ ...inputs, bleed: { ...bleed } }))
+  })
+
+  it.each([
+    { pressure: 69 },
+    { flow: 1700 },
+    { condenser: 0.09 },
+    { bleed: { ...bleed, highPressure: 0.05 } },
+    { bleed: { ...bleed, deaerator: 0.03 } },
+    { bleed: { ...bleed, lowPressure: 0.07 } },
+    { share: 0.6 },
+  ])("is worked out anew for %o, and the same as before when asked again", (change) => {
+    const first = work(inputs)
+    const other = work({ ...inputs, ...change })
+    expect(other).not.toEqual(first)
+    const again = work(inputs)
+    expect(again).not.toBe(first)
+    expect(again).toEqual(first)
+  })
+})
