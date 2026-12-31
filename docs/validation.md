@@ -32,9 +32,25 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
+- **Q205.1** The notice names no person or organisation behind the site, only the mail address. The GDPR asks for the identity of who is responsible. Add a name? Proposal: yes, the name you want to be public.
+- **Q205.2** Several browsers no longer have "Do Not Track", so the notice also names a content blocker as a way to opt out. Good enough, or a switch "Do not count my visits" on the privacy page? Proposal: good enough for now.
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
 
 ## To check per ticket
+
+### #205 Visitor statistics with Umami
+
+- The page "Privacy", from the link at the right end of the header of the landing page: is every sentence true for you?
+- Before the release to `main`: the Umami account is on the plan Hobby and not on a trial of Pro, or the 6 months in the notice are wrong; and mail to `pwr-sim@naruby.link` arrives.
+- After the release: a visit of more than 5 minutes shows in Umami with a duration above 0.
+
+Good to know:
+
+- The text differs from the ticket where the documents of Umami do. The IP address is not in the statistics, but Umami and its hosting providers may log it; the location goes down to the city; Umami is a company in the United States. Its data processing addendum applies by itself with the account.
+- Checked with the build served as `pwr-sim.naruby.link`, the real script and a mocked receiver: a page view, a heartbeat and an error with its version, nothing with Do Not Track, and no request to Umami on another host.
+- Changing pages on the board counts no extra page views.
+- The stack trace of an error on the live site is minified, as the build has no source maps.
+- With Do Not Track the browser still fetches the script of Umami, which then sends nothing.
 
 ### #168 New layout of the landing page and the plant guide
 

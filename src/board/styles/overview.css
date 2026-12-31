@@ -7,16 +7,16 @@
 }
 
 /*
- * An overview is as high as the window; the diagram takes what the header leaves. Not for the landing page and the guide,
- * behind which the board of a paused session stays, hidden
+ * An overview is as high as the window; the diagram takes what the header leaves. Not for the landing page, the guide
+ * and the privacy notice, behind which the board of a paused session stays, hidden
  */
-#root:has(.overview):not(:has(> .landing, > .guide)) {
+#root:has(.overview):not(:has(> .landing, > .guide, > .privacy)) {
   display: flex;
   flex-direction: column;
   height: 100vh;
 }
 
-#root:has(.overview):not(:has(> .landing, > .guide)) main {
+#root:has(.overview):not(:has(> .landing, > .guide, > .privacy)) main {
   display: flex;
   flex: 1;
   flex-direction: column;

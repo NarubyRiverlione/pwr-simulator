@@ -42,7 +42,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 19/34 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) [#153](https://github.com/NarubyRiverlione/pwr-simulator/issues/153) [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) [#155](https://github.com/NarubyRiverlione/pwr-simulator/issues/155) [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) [#190](https://github.com/NarubyRiverlione/pwr-simulator/issues/190) [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) [#194](https://github.com/NarubyRiverlione/pwr-simulator/issues/194) |
+| [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 20/35 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) [#153](https://github.com/NarubyRiverlione/pwr-simulator/issues/153) [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) [#155](https://github.com/NarubyRiverlione/pwr-simulator/issues/155) [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) [#190](https://github.com/NarubyRiverlione/pwr-simulator/issues/190) [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) [#194](https://github.com/NarubyRiverlione/pwr-simulator/issues/194) |
 | [Faults](https://github.com/NarubyRiverlione/pwr-simulator/milestone/15) | · not drafted | 0/0 |  |
 
 ## Tickets
@@ -87,7 +87,7 @@ Next: [#196](https://github.com/NarubyRiverlione/pwr-simulator/issues/196) Proto
 | 20 | [#155](https://github.com/NarubyRiverlione/pwr-simulator/issues/155) Xenon graph: read the xenon after a scram from a curve on the reactor panel | needs-triage |  |  |  |
 | 21 | [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) Research: is the warning "Cold shutdown margin low" realistic? | ready-for-agent |  |  |  |
 | 22 | [#190](https://github.com/NarubyRiverlione/pwr-simulator/issues/190) Review the comparison of the ADRs with the Westinghouse manual | needs-triage |  |  |  |
-| 23 | [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) Startup scrams: warning before the scram, block zone in its own colour | ready-for-agent |  |  |  |
+| 23 | [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) Startup scrams: warning before the scram, block zone in its own colour | ready-for-agent | NarubyRiverlione |  |  |
 | 24 | [#194](https://github.com/NarubyRiverlione/pwr-simulator/issues/194) Safety cover on controls of the plant: SCRAM, generator breaker, turbine trip | needs-triage |  |  |  |
 
 ## Needs validation
@@ -150,3 +150,4 @@ Closed tickets the owner still has to check; they block nothing. What to check a
 | [#188](https://github.com/NarubyRiverlione/pwr-simulator/issues/188) Plant diagram: the turbine side is no longer "Not installed yet" | M2.7 Landing page and plant guide |
 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) Synchroscope keeps turning at 3000 rpm: a small random speed offset | M3.4 Extraction steam and full power |
 | [#193](https://github.com/NarubyRiverlione/pwr-simulator/issues/193) Reactivity and period in the header | Nice to have |
+| [#205](https://github.com/NarubyRiverlione/pwr-simulator/issues/205) Visitor statistics with Umami: heartbeat and privacy notice | Nice to have |

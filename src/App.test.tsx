@@ -227,6 +227,7 @@ describe("Landing page", () => {
     // The components of the plant diagram are buttons too, which have tests of their own
     const buttons = screen.getAllByRole("button").filter((item) => !item.closest(".plant"))
     expect(buttons.map((item) => item.textContent)).toEqual([
+      "Privacy",
       "Plant guide",
       "First start-up",
       "At the xenon peak",
@@ -447,6 +448,23 @@ describe("Landing page", () => {
     click("Back")
     for (const name of ["Hot standby", "No xenon"])
       expect(screen.getByRole("button", { name }).getAttribute("aria-pressed")).toBe("true")
+  })
+
+  it("opens the privacy notice, and Back returns with the choices kept", () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    open()
+    click("Hot standby")
+    click("No xenon")
+    click("Privacy")
+    expect(page()).toBe("Privacy")
+    expect(button("Start")).toBeNull()
+    expect(screen.getByText(/a short signal every 5 minutes/)).toBeTruthy()
+    const contact = screen.getByRole("link", { name: "pwr-sim@naruby.link" })
+    expect(contact.getAttribute("href")).toBe("mailto:pwr-sim@naruby.link")
+    click("Back")
+    expect(page()).toBe("PWR Simulator")
+    for (const name of ["Hot standby", "No xenon"])
+      expect(button(name)?.getAttribute("aria-pressed")).toBe("true")
   })
 
   it("leaves a paused session unchanged under the plant guide", () => {

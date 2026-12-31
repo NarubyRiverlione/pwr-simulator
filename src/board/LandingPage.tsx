@@ -1,5 +1,5 @@
 /**
- * The landing page (ADR 0018): a header, the plant diagram (#123) with "Plant guide" in its empty corner, and one plate
+ * The landing page (ADR 0018): a header with the way to the privacy notice (#205), the plant diagram (#123) with "Plant guide" in its empty corner, and one plate
  * with the exercises (#150), the preset and the history that a session starts with, and "Start". The choice is plain
  * data held outside, so it stays when the page is left. A component of the diagram opens the guide at its text.
  * "Back to session" is there with a session. Nothing moves or changes size with a choice: what does not apply keeps
@@ -156,22 +156,30 @@ function Exercises({ choice, onChoice }: ChoiceProps) {
   )
 }
 
-function Welcome() {
+function Welcome({ onPrivacy }: { onPrivacy: () => void }) {
   return (
     <div className="welcome">
       <h1>PWR Simulator</h1>
       <small title="Version and commit of this build">{__BUILD__}</small>
       <p>Welcome to the control room of a pressurised water reactor.</p>
+      <button type="button" onClick={onPrivacy}>
+        Privacy
+      </button>
     </div>
   )
 }
 
-type Props = ChoiceProps & { onStart: () => void; onGuide: (at?: string) => void; onBack?: () => void }
+type Props = ChoiceProps & {
+  onStart: () => void
+  onGuide: (at?: string) => void
+  onPrivacy: () => void
+  onBack?: () => void
+}
 
-export function LandingPage({ choice, onChoice, onStart, onGuide, onBack }: Props) {
+export function LandingPage({ choice, onChoice, onStart, onGuide, onPrivacy, onBack }: Props) {
   return (
     <main className="landing">
-      <Welcome />
+      <Welcome onPrivacy={onPrivacy} />
       <div className="plate drawing">
         <div className="to-guide">
           <button type="button" className="game" onClick={() => onGuide()}>
