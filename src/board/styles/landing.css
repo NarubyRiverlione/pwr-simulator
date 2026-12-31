@@ -32,6 +32,26 @@
   font-size: 1.5rem;
 }
 
+/* A link at the end of the header, not a push button */
+.landing .welcome button,
+.landing .welcome button:active:enabled {
+  translate: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.landing .welcome button::before {
+  content: none;
+}
+
 /* The room that is left, with a floor in a low window, which then scrolls */
 .landing .drawing {
   position: relative;
