@@ -43,6 +43,15 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 
 ## To check per ticket
 
+### #193 Reactivity and period in the header
+
+- The readouts `ρ` and `T` in the header at 1920 and 1280 px, on the reactor page and on both overviews. They stand under the playback speed, in the empty middle of the row of alarm tiles: inside the first row they made the header 28 px higher, and pages no longer fitted at 1280 px.
+
+Good to know:
+
+- Their accessible names are "Current reactivity" and "Current reactor period", apart from those on the Neutrons plate. The tooltips are "Reactivity" and "Reactor period".
+- A sixth red alarm tile, or a window much narrower than 1280 px, could run into the readouts. A layout test fails when they overlap at 1920 or 1280 px.
+
 ### #187 Procedure, overview and golden runs for generator and load
 
 - Follow chapter 6 "Synchronising and load" on the board, from the end of chapter 5, which is "Turbine run-up" now. So far it was only followed on the engine, by a test.
