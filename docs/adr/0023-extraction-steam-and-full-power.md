@@ -76,6 +76,11 @@ The load drop and lost feed figures of the research come from a throwaway engine
 - **The level comes back sooner** after lost feed, as the scram on feedwater below steam flow leaves about 30 t more water than the research had.
 - **The reheater** is worth about 110 MWe at the same turbine load because the reactor then gives less; for the same heat it is worth a few MWe, as in the research.
 
+Decided by the owner on 31 December 2026, after the build (#203):
+
+- **Chapter 7 dilutes before the load goes up**, with 1500 L of water, and not only when bank D nears the top. Without it bank D can reach 100 % before the load does (Q203.1).
+- **The diagram of the complete plant leaves out the drains** of the heaters and the separator, as it is full. The extraction steam is on it (Q203.2).
+
 ## Considered options
 
 - **Six or seven heaters, with drain pumps:** rejected, more parts and no work for the operator. The drain pumps can come later as an extension.

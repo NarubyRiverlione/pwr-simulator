@@ -28,8 +28,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
 - **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
-- **Q203.1** Chapter 7 dilutes with 1500 L before the load goes up, where the ticket asked for it only when bank D nears the top. Without it bank D can reach 100 % before the load does. Keep? Proposal: keep.
-- **Q203.2** The diagram of the complete plant shows the extraction steam, but not the drains of the heaters and the separator. Good? Proposal: yes, the diagram is full.
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
@@ -338,7 +336,7 @@ Good to know:
 
 ### #181 Procedure, overview and golden runs for the turbine run-up
 
-- Chapter 6 "Turbine run-up" of the procedure, followed on the board from "10 % power", with the overspeed test. The cool down is chapter 7 now.
+- Chapter 6 "Turbine run-up" of the procedure, followed on the board from "10 % power", with the overspeed test. The cool down is chapter 8 since #203.
 - The lamp "Turbine trip" on the secondary overview, under the turbine speed.
 - The Start of the cool down: after a run-up, TRIP first and wait about 80 minutes for the turning gear.
 - The short part "Turbine" in chapter 3 of the plant guide. The full manual is #152.
@@ -458,13 +456,13 @@ Good to know:
 
 ### #165 Procedure and run from cold with the turbine support systems
 
-- The procedure, chapter 7 "Cool down", followed on the board from "Hot standby": 9 steps, about 7.5 hours of plant time without decay heat.
-- Loading "Hot standby" shows chapter 2, although chapter 7 starts from it too.
+- The procedure, chapter 8 "Cool down", followed on the board from "Hot standby": 9 steps, about 7.5 hours of plant time without decay heat.
+- Loading "Hot standby" shows chapter 2, although chapter 8 starts from it too.
 
 Good to know:
 
 - The end state of M3.1 is shown by the golden run `heat-up`, with added expectations instead of a new run: turning gear at 5 rpm, both oil pressures, sealed and under vacuum.
-- Two new golden tests follow chapter 7 as written, one of them two hours after a scram from full power. The residual heat removal then takes about 12 hours instead of 4, and "Bypass near its limit" comes on.
+- Two new golden tests follow chapter 8 as written, one of them two hours after a scram from full power. The residual heat removal then takes about 12 hours instead of 4, and "Bypass near its limit" comes on.
 - No engine change and no recorded run changed.
 - No method has a CRAP score above 6.
 
