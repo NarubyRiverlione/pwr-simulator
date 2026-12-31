@@ -35,8 +35,22 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q205.1** The notice names no person or organisation behind the site, only the mail address. The GDPR asks for the identity of who is responsible. Add a name? Proposal: yes, the name you want to be public.
 - **Q205.2** Several browsers no longer have "Do Not Track", so the notice also names a content blocker as a way to opt out. Good enough, or a switch "Do not count my visits" on the privacy page? Proposal: good enough for now.
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
+- **Q192.1** On the logarithmic scale of the intermediate range the yellow zone, 20 to 25 % power, is about 2 px wide and the blue one about 6 px, so the needle covers the yellow when the warning comes on. (a) Keep it, (b) shorten the scale, which changes ADR 0007, or (c) give narrow zones a minimum width, which draws them off their values? Proposal: (a), the warning itself calls the operator.
 
 ## To check per ticket
+
+### #192 Warning before the startup scrams, block zone in blue
+
+- The blue of the block zone, beside green, yellow and red, and the gauges of the source range, the intermediate range and reactor power, at 1920 and 1280 px, with their scrams blocked and not blocked.
+- The warning "Startup scram near" in the reactor row: on when a startup scram is not blocked in time, off once it is blocked.
+- The reference card on the scram limits: one more sentence, and tighter rows on a low window and on an upright iPad.
+
+Good to know:
+
+- The clearing points (A) are 45 000 counts/s and 19 % power, for the warning points of 50 000 counts/s and 20 %. They are not on the reference card.
+- No preset starts with the warning on, and the procedure as written never meets it. No golden run was recorded again.
+- It is one alarm: once acknowledged, it does not flash again when a second scram comes to its warning point.
+- The reports of the scenarios draw the warning points on their graphs too.
 
 ### #205 Visitor statistics with Umami
 

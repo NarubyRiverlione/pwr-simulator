@@ -21,6 +21,8 @@ Every scram with its limit, the withdrawal blocks and the scram reset. ADR 0007 
 
 A scram block comes off by itself when power falls back to its block point.
 
+The scram on a turbine trip acts at the moment of the trip, by hand or by a protection, not while the turbine stands tripped: a preset with a tripped turbine, or raising power past 50 % on the bypass, does not scram, and the scram reset is not refused for it. A scram trips the turbine; each keeps its own first cause.
+
 ## Warning before a startup scram
 
 One warning, "Startup scram near", on while any of the three is at its point or past it and not blocked. Its points are assumed (A).
@@ -32,8 +34,6 @@ One warning, "Startup scram near", on while any of the three is at its point or 
 | Power range high, low setting | 20 % power                     | 19 % power             |
 
 On the gauge of each the block zone is blue, the warning zone yellow and the scram zone red, until the scram is blocked.
-
-The scram on a turbine trip acts at the moment of the trip, by hand or by a protection, not while the turbine stands tripped: a preset with a tripped turbine, or raising power past 50 % on the bypass, does not scram, and the scram reset is not refused for it. A scram trips the turbine; each keeps its own first cause.
 
 ## Withdrawal blocks
 
