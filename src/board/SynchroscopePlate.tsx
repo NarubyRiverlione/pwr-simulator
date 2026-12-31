@@ -20,7 +20,7 @@ function Dial({ phase }: { phase: number }) {
       role="img"
       aria-label="Synchroscope"
     >
-      <circle r="57" fill="#1a1a1a" stroke="#55585a" strokeWidth="5" />
+      <circle r="57" fill="#fff" stroke="#55585a" strokeWidth="5" />
       {Array.from({ length: LEDS }, (_, led) => (
         <circle
           key={led}
@@ -30,7 +30,7 @@ function Dial({ phase }: { phase: number }) {
           transform={`rotate(${led * (360 / LEDS)})`}
         />
       ))}
-      <g fill="#ddd" textAnchor="middle" fontSize="9" fontWeight="bold">
+      <g fill="#111" textAnchor="middle" fontSize="9" fontWeight="bold">
         <text x="-17" y="12">
           SLOW
         </text>
@@ -38,7 +38,7 @@ function Dial({ phase }: { phase: number }) {
           FAST
         </text>
       </g>
-      <g fill="none" stroke="#ddd" strokeWidth="2">
+      <g fill="none" stroke="#111" strokeWidth="2">
         <path d="M -6 -18 A 19 19 0 0 0 -19 -5 M -23 -9 L -19 -4 L -14 -8" />
         <path d="M 6 -18 A 19 19 0 0 1 19 -5 M 23 -9 L 19 -4 L 14 -8" />
       </g>

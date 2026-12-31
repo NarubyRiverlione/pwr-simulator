@@ -70,7 +70,7 @@
   justify-content: center;
 }
 
-/* The colour of an LED while it is dark */
+/* Pale while dark, so that the lit one stands out on the white face */
 .synchroscope .led {
   fill: var(--dark);
 }
@@ -81,13 +81,13 @@
 }
 
 .synchroscope .red {
-  --dark: #4a1512;
-  --light: #ff3b2a;
+  --dark: #c9a5a1;
+  --light: #f01800;
 }
 
 .synchroscope .green {
-  --dark: #12401c;
-  --light: #3dff5e;
+  --dark: #9dbda3;
+  --light: #00c22d;
 }
 
 /* The longest message without moving what is under it */
