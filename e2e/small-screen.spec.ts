@@ -206,6 +206,29 @@ test("buttons are 44 px on their smaller side on touch, but for those in a title
   }
 })
 
+test("the landing page and the plant guide do not run off the window sideways", async ({
+  page,
+  hasTouch,
+}) => {
+  test.skip(!hasTouch)
+  const across = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  await page.goto("")
+  expect(await across()).toBeLessThanOrEqual(0)
+  await page.getByRole("button", { name: "Choose", exact: true }).click()
+  expect(await across()).toBeLessThanOrEqual(0)
+  await page.getByRole("button", { name: "Plant guide", exact: true }).click()
+  expect(await across()).toBeLessThanOrEqual(0)
+  await page.getByRole("button", { name: "Components", exact: true }).click()
+  expect(await across()).toBeLessThanOrEqual(0)
+})
+
+test("one tap on Start starts, through its cover", async ({ page, hasTouch }) => {
+  test.skip(!hasTouch)
+  await page.goto("#reactor")
+  await page.getByRole("button", { name: "Start", exact: true }).tap()
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reactor")
+})
+
 // These look as small as their title line, and take a touch 44 px high
 test("a button in a title line is touched over 44 px", async ({ page, hasTouch }) => {
   test.skip(!hasTouch)

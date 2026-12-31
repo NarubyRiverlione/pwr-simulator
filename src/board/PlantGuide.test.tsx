@@ -47,10 +47,8 @@ describe("the plant guide", () => {
 
   it("shows every part of the document, in its order", () => {
     render(<PlantGuide onBack={vi.fn()} />)
-    // All but what the page adds: the plant diagram and the links back to it
-    const parts = [...shown().children]
-      .filter((part) => !part.matches("#plant-diagram, .to-diagram"))
-      .map((part) => part.textContent)
+    // The headings and paragraphs, in their columns and groups
+    const parts = [...shown().querySelectorAll("h1, h2, h3, h4, p")].map((part) => part.textContent)
     expect(plain(parts.join("\n"))).toBe(plain(text))
     for (const [tag, mark] of [
       ["h1", "# "],
@@ -77,48 +75,99 @@ describe("the plant guide", () => {
     expect(guideId("2. The reactor")).toBe("the-reactor")
   })
 
+  const chapters = () => within(screen.getByRole("navigation", { name: "Chapters" }))
+  const line = (name: string) => chapters().getByRole("button", { name })
+  const listed = (name: string) => chapters().queryByRole("button", { name })
+  const fold = () => chapters().getByRole("button", { name: "Components" })
+  const toDiagram = () => fireEvent.click(screen.getByRole("button", { name: "To the diagram" }))
+  const diagram = () => within(screen.getByRole("group", { name: "Plant diagram" }))
+  const part = (name: string) => diagram().getByRole("button", { name })
+  const current = () =>
+    screen.getByRole("group", { name: "Plant diagram" }).querySelectorAll("[aria-current]")
+  // The headings of what is marked at its text
+  const marked = () =>
+    [...shown().querySelectorAll("section.marked")].map((text) => text.firstChild?.textContent)
+
   it("opens at its top, and goes to a chapter from the list", () => {
     render(<PlantGuide onBack={vi.fn()} />)
     expect(scrolled.mock.calls).toEqual([["guide"]])
-    fireEvent.click(screen.getByRole("button", { name: "3. The components" }))
-    expect(scrolled).toHaveBeenLastCalledWith("the-components")
+    fireEvent.click(line("4. What surprises a new operator"))
+    expect(scrolled).toHaveBeenLastCalledWith("what-surprises-a-new-operator")
+    expect(fold().getAttribute("aria-expanded")).toBe("false")
   })
 
-  const part = (name: string) => within(shown()).getByRole("button", { name })
-  const current = () => shown().querySelectorAll("[aria-current]")
-  // The link back under a heading of the document
-  const link = (heading: string) =>
-    screen.getByRole("heading", { name: heading }).nextElementSibling as HTMLElement
-
-  it("has the plant diagram at the top of chapter 3", () => {
+  it("folds the components of chapter 3 in and out, folded at first", () => {
     render(<PlantGuide onBack={vi.fn()} />)
-    const diagram = screen.getByRole("group", { name: "Plant diagram" })
-    expect(screen.getByRole("heading", { name: "3. The components" }).nextElementSibling).toContain(diagram)
-    expect(current()).toHaveLength(0)
+    expect(listed("Condenser")).toBeNull()
+    fireEvent.click(fold())
+    expect(fold().getAttribute("aria-expanded")).toBe("true")
+    expect(listed("Condenser")).toBeTruthy()
+    fireEvent.click(fold())
+    expect(listed("Condenser")).toBeNull()
   })
 
   it.each([
-    ["Condenser", "condenser"],
-    ["Reactor", "the-reactor"],
-  ])("marks %s on a click in the diagram and goes to its text", (name, id) => {
+    ["from the list", () => fireEvent.click(line("3. The components"))],
+    ["by a click in the diagram", () => fireEvent.click(part("Condenser"))],
+  ])("unfolds the components when the chapter or one of them is opened %s", (_, choose) => {
+    render(<PlantGuide onBack={vi.fn()} />)
+    choose()
+    expect(fold().getAttribute("aria-expanded")).toBe("true")
+  })
+
+  it.each(["the-components", "condenser"])("opens unfolded at %s", (at) => {
+    render(<PlantGuide at={at} onBack={vi.fn()} />)
+    expect(listed("Deaerator")).toBeTruthy()
+  })
+
+  it("leaves the components folded when it opens at the reactor", () => {
+    render(<PlantGuide at="the-reactor" onBack={vi.fn()} />)
+    expect(listed("Deaerator")).toBeNull()
+  })
+
+  it("lists every component, and leads to those that are not in the diagram", () => {
+    render(<PlantGuide onBack={vi.fn()} />)
+    fireEvent.click(fold())
+    const names = [...shown().querySelectorAll("h4")].map((heading) => heading.textContent)
+    for (const name of names) expect(line(name ?? "")).toBeTruthy()
+    for (const name of ["Steam relief valves", "Steam safety valves", "Feedwater valve"]) {
+      fireEvent.click(line(name))
+      expect(scrolled).toHaveBeenLastCalledWith(guideId(name))
+      expect(marked()).toEqual([name])
+      expect(line(name).getAttribute("aria-current")).toBe("true")
+    }
+  })
+
+  it("has the plant diagram at the top of chapter 3", () => {
+    render(<PlantGuide onBack={vi.fn()} />)
+    const chapter = screen.getByRole("heading", { name: "3. The components" }).closest("section")
+    const figure = screen.getByRole("group", { name: "Plant diagram" }).closest("figure")
+    expect(chapter?.querySelector("figure, h3")).toBe(figure)
+    expect(current()).toHaveLength(0)
+    expect(marked()).toEqual([])
+  })
+
+  it.each([
+    ["Condenser", "condenser", "Condenser"],
+    ["Reactor", "the-reactor", "2. The reactor"],
+  ])("marks %s on a click in the diagram, at its text too, and goes there", (name, id, heading) => {
     render(<PlantGuide onBack={vi.fn()} />)
     fireEvent.click(part(name))
     expect(scrolled).toHaveBeenLastCalledWith(id)
     expect([...current()]).toEqual([part(name)])
+    expect(marked()).toEqual([heading])
   })
 
-  it("has a link back to the diagram under every text of it, which marks and focuses the component", () => {
+  it("goes back to the diagram with one button, which focuses what was opened", () => {
     render(<PlantGuide onBack={vi.fn()} />)
-    expect(screen.getAllByRole("button", { name: "Back to the diagram" })).toHaveLength(
-      shown().querySelectorAll("h4").length + 1,
-    )
-    for (const [heading, name] of [
-      ["Hotwell", "Hotwell"],
-      ["2. The reactor", "Reactor"],
-    ] as const) {
-      fireEvent.click(link(heading))
+    expect(screen.getAllByRole("button", { name: /diagram/ })).toHaveLength(1)
+    toDiagram()
+    expect(scrolled).toHaveBeenLastCalledWith("plant-diagram")
+    expect(document.activeElement).toBe(document.body)
+    for (const name of ["Hotwell", "Reactor"]) {
+      fireEvent.click(part(name))
+      toDiagram()
       expect(scrolled).toHaveBeenLastCalledWith("plant-diagram")
-      expect([...current()]).toEqual([part(name)])
       expect(document.activeElement).toBe(part(name))
     }
   })
@@ -126,11 +175,39 @@ describe("the plant guide", () => {
   it("marks the component that it opens at", () => {
     render(<PlantGuide at="deaerator" onBack={vi.fn()} />)
     expect([...current()]).toEqual([part("Deaerator")])
+    expect(marked()).toEqual(["Deaerator"])
   })
 
   it.each(["pressurizer", "condenser", "feedwater-valve"])("opens at the component %s", (id) => {
     render(<PlantGuide at={id} onBack={vi.fn()} />)
     expect(scrolled.mock.calls).toEqual([[id]])
+  })
+
+  // jsdom has no layout: the chapters are put where a scrolled page would have them
+  const scrollTo = (tops: readonly number[], at: number, height: number) => {
+    const headings = [...shown().querySelectorAll("h2")]
+    for (const [index, heading] of headings.entries())
+      heading.getBoundingClientRect = () => ({ top: tops[index] }) as DOMRect
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(at)
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(height)
+    fireEvent.scroll(window)
+  }
+  const inView = () =>
+    chapters()
+      .getAllByRole("button")
+      .filter((button) => button.getAttribute("aria-current") === "location")
+      .map((button) => button.textContent)
+
+  it("marks in the list the chapter in view, and the last one at the end of the page", () => {
+    render(<PlantGuide onBack={vi.fn()} />)
+    expect(inView()).toEqual(["1. How a PWR works"])
+    scrollTo([-500, 100, 900, 2000], 600, 5000)
+    expect(inView()).toEqual(["2. The reactor"])
+    scrollTo([500, 900, 1800, 2900], 0, 5000)
+    expect(inView()).toEqual(["1. How a PWR works"])
+    scrollTo([-3000, -2000, -900, 500], 5000 - window.innerHeight, 5000)
+    expect(inView()).toEqual(["4. What surprises a new operator"])
+    vi.restoreAllMocks()
   })
 })
 

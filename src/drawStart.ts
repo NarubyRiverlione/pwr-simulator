@@ -30,9 +30,10 @@ export type SessionChoice = {
   readonly hours: number
 }
 
+// Preselected: that of "First start-up". Power and hours are what "Choose" opens with
 export const DEFAULT_CHOICE: SessionChoice = {
-  preset: "cold-shutdown",
-  history: "surprise",
+  preset: "hot-standby",
+  history: "none",
   power: 100,
   hours: 24,
 }

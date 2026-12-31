@@ -7,7 +7,9 @@ export type Box = { x: number; y: number; width: number; height: number }
 
 export async function open(page: Page, address: string, preset?: string) {
   await page.goto(`#${address}`)
-  if (preset !== undefined) await page.getByRole("button", { name: preset, exact: true }).click()
+  // A cold plant with a drawn history unless asked otherwise, which is not what is preselected
+  await page.getByRole("button", { name: "Surprise me", exact: true }).click()
+  await page.getByRole("button", { name: preset ?? "Cold shutdown", exact: true }).click()
   await page.getByRole("button", { name: "Start", exact: true }).click()
 }
 

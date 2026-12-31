@@ -429,7 +429,7 @@ A control that sets a value by LOWER, HOLD and RAISE: the further it is turned, 
 _Avoid_: Dial, slider
 
 **Plant diagram**:
-The drawing of the complete plant without readings, on the landing page and in the plant guide. It shows how the parts fit together, and a part of it opens its text in the guide. It is not a page of the board and shows nothing of the state of the plant.
+The drawing of the complete plant without readings, on the landing page and in the plant guide. It shows at a high level how the parts fit together, and a part of it opens its text in the guide. It is not a page of the board and shows nothing of the state of the plant.
 _Avoid_: Overview, which is a page with readings; mimic
 
 **Plant guide**:

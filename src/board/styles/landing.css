@@ -1,102 +1,130 @@
 /*
- * The landing page: the welcome text, the plant diagram and the choices, which fit the window together, and the
- * exercises below them in a column to read.
+ * The landing page: the header, the plant diagram and the choices, each as wide as the window. They fit it together:
+ * the diagram takes what the other two leave.
  */
 
 .landing {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 8px;
+  box-sizing: border-box;
+  min-height: 100vh;
 }
 
-/* As high as the window at most, so that "Start" is in view: the diagram takes what the rest leaves */
-.landing .session {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-height: max(40rem, 100vh - 16px);
-  text-align: center;
+.landing p {
+  margin: 0;
 }
 
 .landing .welcome {
-  width: min(72rem, 100%);
-  padding: 4px 16px 6px;
-}
-
-.landing .drawing,
-.landing .drawing .plant {
   display: flex;
-  flex: 0 1 auto;
-  flex-direction: column;
-  width: 100%;
-  min-height: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 6px 16px;
+  border-bottom: 4px solid #e0a030;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(#1d4b78, #12304f);
+  color: #fff;
 }
 
+.landing h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+/* The room that is left, with a floor in a low window, which then scrolls */
 .landing .drawing {
-  padding: 6px;
+  position: relative;
+  flex: 1 0 18rem;
+}
+
+.landing .drawing .plant {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+}
+
+/* In the empty top left corner of the diagram */
+.landing .to-guide {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  text-align: center;
+}
+
+.landing .to-guide button {
+  padding: 8px 40px;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.landing .to-guide p {
+  margin-top: 8px;
+  font-size: 0.85rem;
 }
 
 .landing .choices {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 8px 16px;
-  max-width: 100%;
-  padding: 4px 16px 12px;
+  align-items: stretch;
+  gap: 8px 12px;
+  padding: 4px 12px 10px;
 }
 
-.landing .choices fieldset {
-  flex: none;
-}
-
-/* On a wide screen one row, also with "Choose" open: only the buttons then go under each other */
-@media (min-width: 1200px) {
-  .landing .choices {
-    flex-wrap: nowrap;
-  }
-}
-
-.landing .actions {
-  align-self: center;
-  min-width: 13rem;
-}
-
-.landing .exercises {
-  width: min(40rem, 100%);
-}
-
-.landing p {
-  margin: 4px 0 0;
-}
-
-.exercises ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.exercises li + li {
-  margin-top: 16px;
-}
-
-.landing h1 {
-  display: inline;
-  margin: 0 8px 0 0;
-  font-size: 1.6rem;
+.landing .picks {
+  display: flex;
+  flex: 1 1 40rem;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .landing fieldset {
+  min-width: 0;
   margin: 0;
   padding: 2px 8px 8px;
 }
 
-.landing fieldset .controls + .controls {
-  margin-top: 8px;
-  gap: 16px;
+.landing .exercises {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.landing .texts {
+  display: grid;
+  flex: 1 1 20rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.landing .texts p {
+  grid-area: 1 / 1;
+}
+
+.landing .own-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.landing .own-choice fieldset {
+  flex: 1 0 auto;
+}
+
+.landing .history {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.landing .history .controls {
+  margin: 0;
 }
 
 /* Each name above its list, so that the history is no wider than its buttons ask */
@@ -104,14 +132,57 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  font-size: 0.8rem;
 }
 
 .landing select {
   font: inherit;
 }
 
-.landing .start {
-  padding: 8px 40px;
-  font-size: 1.1rem;
-  font-weight: bold;
+/* A column of its own on the right */
+.landing .go {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  /* Room for the lifted cover of "Start" under "Back to session" */
+  gap: 32px;
+}
+
+/* On a wide screen beside the choices, which then take the rest */
+@media (min-width: 1200px) {
+  .landing .choices {
+    flex-wrap: nowrap;
+  }
+
+  /* Close enough for the preset and the history to share a row at 1280 px */
+  .landing .controls {
+    gap: 6px;
+  }
+
+  .landing .own-choice {
+    gap: 6px;
+  }
+
+  .landing .history {
+    gap: 6px 10px;
+  }
+
+  .landing fieldset {
+    padding-inline: 6px;
+  }
+
+  .landing .picks {
+    flex-basis: 0;
+    flex-grow: 1;
+  }
+
+  .landing .go {
+    flex: 0 0 11rem;
+  }
+
+  .landing .exercises {
+    flex-wrap: nowrap;
+  }
 }
