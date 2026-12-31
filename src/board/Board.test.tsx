@@ -48,10 +48,28 @@ describe("Board", () => {
     expect(button("Back to main")).toBeTruthy()
     expect(button("Event log").getAttribute("aria-expanded")).toBe("false")
     expect(button("Primary")).toBeTruthy()
+    expect(screen.getByRole("status", { name: "Current reactivity" })).toBeTruthy()
+    expect(screen.getByRole("status", { name: "Current reactor period" })).toBeTruthy()
     // The commit depends on where the tests run, the version on the milestones
     expect(screen.getByTitle("Version and commit of this build").textContent).toMatch(
       /^\d+\.\d+\.\d+ \(.+\)$/,
     )
+  })
+
+  it.each([
+    [{ reactivity: 0.42, period: null }, "+0.4 pcm", "∞"],
+    [{ reactivity: -0.04, period: -2400.2 }, "0.0 pcm", "-2400 s"],
+  ])("reads reactivity and period in the header, named apart from the reactor page %#", (values, pcm, s) => {
+    window.location.hash = "#reactor"
+    render(<Board snapshot={{ ...snapshot, ...values }} send={send} />)
+    const read = (name: string) => screen.getByRole("status", { name })
+    expect(read("Current reactivity").textContent).toBe(pcm)
+    expect(read("Current reactor period").textContent).toBe(s)
+    expect(screen.getByTitle("Reactivity").textContent).toBe(`ρ${pcm}`)
+    expect(screen.getByTitle("Reactor period").textContent).toBe(`T${s}`)
+    // The readouts of the Neutrons plate are still found by their own names alone
+    expect(read("Reactivity ρ")).toBeTruthy()
+    expect(read("Reactor period")).toBeTruthy()
   })
 
   it("sends playback speed and preset commands", () => {

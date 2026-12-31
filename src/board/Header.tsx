@@ -4,7 +4,7 @@
 import { PLAYBACK_SPEEDS } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Annunciator } from "./Annunciator.tsx"
-import { formatPlantTime } from "./format.ts"
+import { formatPeriod, formatPlantTime, formatReactivityTenths } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
 import { PROCEDURE_BUTTON } from "./ProcedurePanel.tsx"
@@ -15,6 +15,18 @@ const OVERVIEWS = [
   ["primary-overview", "Primary"],
   ["secondary-overview", "Secondary"],
 ] as const
+
+// A value with its symbol beside it, to save room; the full term names it. Not as on the reactor page, so each is found
+function HeaderReading(props: { symbol: string; term: string; name: string; value: string }) {
+  return (
+    <div title={props.term}>
+      <span aria-hidden="true">{props.symbol}</span>
+      <output aria-label={props.name} className="lcd">
+        {props.value}
+      </output>
+    </div>
+  )
+}
 
 type Props = {
   snapshot: Snapshot
@@ -50,21 +62,37 @@ export function Header(props: Props) {
       </div>
       <StatusLcd status={snapshot.status} />
       <output aria-label="Plant time">{formatPlantTime(snapshot.plantTime)}</output>
-      <fieldset>
-        <legend>Playback speed</legend>
-        {PLAYBACK_SPEEDS.map((speed) => (
-          <button
-            key={speed}
-            type="button"
-            // Red once pushed: a paused plant must not pass for a running one
-            className={speed === 0 ? "game critical" : "game"}
-            aria-pressed={snapshot.speed === speed}
-            onClick={() => send({ type: "setSpeed", speed })}
-          >
-            {speed === 0 ? "Pause" : `${speed}×`}
-          </button>
-        ))}
-      </fieldset>
+      <div className="playback">
+        <fieldset>
+          <legend>Playback speed</legend>
+          {PLAYBACK_SPEEDS.map((speed) => (
+            <button
+              key={speed}
+              type="button"
+              // Red once pushed: a paused plant must not pass for a running one
+              className={speed === 0 ? "game critical" : "game"}
+              aria-pressed={snapshot.speed === speed}
+              onClick={() => send({ type: "setSpeed", speed })}
+            >
+              {speed === 0 ? "Pause" : `${speed}×`}
+            </button>
+          ))}
+        </fieldset>
+        <div className="header-readings">
+          <HeaderReading
+            symbol="ρ"
+            term="Reactivity"
+            name="Current reactivity"
+            value={formatReactivityTenths(snapshot.reactivity)}
+          />
+          <HeaderReading
+            symbol="T"
+            term="Reactor period"
+            name="Current reactor period"
+            value={formatPeriod(snapshot.period)}
+          />
+        </div>
+      </div>
       <button type="button" className="game" onClick={props.onBackToMain}>
         Back to main
       </button>

@@ -37,6 +37,60 @@ for (const address of PAGES) {
   })
 }
 
+for (const address of PAGES) {
+  test(`reactivity and period under the playback speed of ${address}`, async ({ page }) => {
+    await open(page, address, "Hot standby")
+    const readings = ["Current reactivity", "Current reactor period"].map((name) =>
+      page.getByRole("status", { name, exact: true }),
+    )
+    for (const reading of readings) await expect(reading).toBeInViewport({ ratio: 1 })
+    const speed = page.getByRole("group", { name: "Playback speed" })
+    const scram = page.getByRole("button", { name: "SCRAM", exact: true })
+    const places = () => Promise.all([speed, scram, ...readings, page.locator("header")].map(box))
+    const [fieldset, , rho, period] = await places()
+    if (!fieldset || !rho || !period) throw new Error("Not in the header")
+    expect(rho.y).toBeGreaterThanOrEqual(fieldset.y + fieldset.height)
+    expect(period.y).toBeCloseTo(rho.y, 0)
+    expect(period.x).toBeGreaterThanOrEqual(rho.x + rho.width)
+    // In the annunciator row, clear of its tiles and buttons, and not under it, so that the tooltip is reached
+    const annunciator = page.locator(".annunciator").locator("li, button")
+    for (const part of await annunciator.all()) {
+      const place = await box(part)
+      for (const reading of [rho, period]) expect(overlaps(reading, place)).toBe(false)
+    }
+    for (const reading of readings) await reading.hover({ trial: true })
+    // The longest values, which the board cannot bring about on demand, move nothing and stay whole
+    for (const texts of [
+      ["-15000.0 pcm", "-3600 s"],
+      ["0.0 pcm", "∞"],
+    ]) {
+      const before = await places()
+      for (const [i, reading] of readings.entries()) {
+        await reading.evaluate((output, text) => {
+          output.textContent = text
+        }, texts[i] ?? "")
+        const over = await reading.evaluate((output) => [
+          output.scrollWidth - output.clientWidth,
+          output.scrollHeight - output.clientHeight,
+        ])
+        for (const past of over) expect(past).toBeLessThanOrEqual(0)
+      }
+      expect(await places()).toEqual(before)
+    }
+  })
+}
+
+for (const address of ["primary-overview", "secondary-overview"]) {
+  test(`${address} fits the window`, async ({ page }) => {
+    await open(page, address, "Hot standby")
+    const over = await page.evaluate(() => [
+      document.documentElement.scrollWidth - window.innerWidth,
+      document.documentElement.scrollHeight - window.innerHeight,
+    ])
+    for (const past of over) expect(past).toBeLessThanOrEqual(0)
+  })
+}
+
 for (const [address, columns] of [
   ["steam-generation", 4],
   ["secondary", 3],
