@@ -15,7 +15,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q157.2** The gauge of the intermediate range has no numbers on its scale, so it looks the same as before. Good enough, or marks in amps?
 - **Q123.1** Both lines of residual heat removal go to the reactor. In a real plant it draws from the hot leg. Keep it simple, or draw it from the hot leg? Proposal: keep, as on the primary overview.
 - **Q123.2** Reject is drawn from the hotwell straight to the storage tank, but in the engine it needs a running condensate pump. Draw it behind the condensate pumps? Proposal: keep, as on the secondary overview.
-- **Q123.3** The pressurizer relief and safety valves are not in the diagram, as they have no heading of their own in the guide. Add them? Proposal: no.
 - **Q162.1** The warning tile reads "Lube oil low", short like "Hotwell low"; the tooltip and the event log say "Lube oil pressure low". Keep?
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
@@ -44,8 +43,6 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
-- **Q168.2** The text on the turbine in the guide speaks of a high and a low pressure part, while the diagram shows one turbine. Keep? Proposal: keep, it describes the plant.
-- **Q168.3** Q123.3 asks for the pressurizer valves in the diagram, which since #168 shows no relief or safety valves at all. Drop that question? Proposal: yes.
 
 ## To check per ticket
 
@@ -59,6 +56,7 @@ Good to know:
 - "First start-up" is preselected, so "Start" alone gives hot standby without xenon. "Choose" then opens at 100 % and 24 hours.
 - Makeup and reject both open the hotwell, which marks all three in the diagram. "To the diagram" goes back to the hotwell.
 - The pipes to the air at the steam relief and safety valves went with their valves.
+- Decided by the owner: the guide keeps its text on the high and low pressure part of the turbine, as it describes the plant, and the pressurizer relief and safety valves stay out of the diagram (Q168.2, Q168.3 and Q123.3).
 - The cover is a component of its own, `src/board/CoveredButton.tsx`, on "Start" only. #194 can use it.
 - The eight layout tests on "High pressure" that failed on the devboxes, for their wider font, are gone with the second turbine.
 
