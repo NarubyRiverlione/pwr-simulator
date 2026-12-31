@@ -11,7 +11,7 @@ In M2.3 the operator holds the level of the steam generators by hand. In M2.4 it
   - the level and the programmed level each reach it with a lag of 5 s.
 - The gain and times are those of Yonggwang 2, a Westinghouse plant. The steam flow leads and the level corrects slowly, so that swell and shrink do not move the valve the wrong way.
 - **The feedwater valve gives that flow while a feed pump runs.** It takes 5 s for its full travel (A), and is shut in automatic while no feed pump runs.
-- **The start-up feed pump gives what is left**, 0 to 30 kg/s. With a feed pump running that is nothing.
+- **The start-up feed pump gives what is left**, 0 to 60 kg/s (A), 30 until M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md)). With a feed pump running that is nothing.
 - **Each path is automatic or manual.** One in automatic gives what the controller asks less what the other gives by hand.
 - A switch to automatic starts from the present flow, and the integral stops while no more or no less can be given.
 
@@ -112,7 +112,8 @@ The golden scenarios of M2.3 by hand, `level-by-hand` and `feed-hand-over`, firs
 ## Consequences
 
 - The loop runs unattended at every load the bypass allows, and the operator can take over each path by hand.
-- **For epic 3:** from full power 30 kg/s is only just enough to keep the steam generators from running dry. The auxiliary pumps of a real plant give about 111 kg/s.
+- **Asked for epic 3:** is 30 kg/s enough after a scram from full power with both feed pumps lost? **Answered in M3.4** ([research](../research/extraction-steam-and-full-power.md), section 8): enough, no steam generator runs dry, but the level stays off the scale for about two hours. With the 60 kg/s of [#201](https://github.com/NarubyRiverlione/pwr-simulator/issues/201) it is about half an hour. Both figures come from a simplified engine and are still to be run on the built one ([#203](https://github.com/NarubyRiverlione/pwr-simulator/issues/203)). The auxiliary pumps of a real plant give about 111 kg/s.
+- **The colder coolant with 60 kg/s is accepted** by the owner on 31 December 2026 (#201): after a scram from 30 % with lost feed pumps the coolant dips to about 275 °C, against 285 °C with 30 kg/s. The level is back above 11.5 % after about 13 minutes instead of 27, the coolant is back above 288 °C after about 55 minutes in both cases, and the operator can limit the dip with the flow by hand.
 - ADR 0007 gets the scram, the pump trips and the new warning when they are built. The pressurizer level scram stays out, as that level is automatic.
 - **The gains hold in the engine** ([#128](https://github.com/NarubyRiverlione/pwr-simulator/issues/128)); they were first tried in a calculation at constant steam pressure.
 - **Still to try:** a cooldown soon after a long run at high power, with more decay heat. Cooling down on the steam relief valves from the hot standby preset at 28 K/h draws at most 17.6 kg/s of steam (`relief-cool-down`), so there the start-up feed pump is enough.

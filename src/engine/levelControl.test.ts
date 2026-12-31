@@ -177,12 +177,12 @@ describe("start-up flow in automatic", () => {
     expect(off).toBeLessThan(1)
   })
 
-  it("gives what the feed pumps cannot, up to 30 kg/s", () => {
+  it("gives what the feed pumps cannot, up to 60 kg/s", () => {
     const engine = createEngine("power-10")
     engine.send({ type: "switchStartUpFeedPump", position: "on" })
     expect(run(engine, 60).startUpFeedFlow).toBe(0)
     engine.send({ type: "switchFeedPump", pump: 0, on: false })
-    expect(run(engine, 1).startUpFeedFlow).toBe(30)
+    expect(run(engine, 1).startUpFeedFlow).toBe(60)
   })
 
   it("gives what is asked less what the valve gives by hand", () => {

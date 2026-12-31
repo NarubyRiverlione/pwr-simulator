@@ -88,7 +88,7 @@ Each difference is tagged:
 | **SG level controller** | Single-loop controller: steam flow feed-forward + PI on level error; no feedwater flow feedback (`ADR 0016`). | **Three-element controller**: level error + (steam flow − feedwater flow) mismatch (`§11.1.2.1`). | Deliberate |
 | **SG High-High Level (`P-14`, > 69 %) actions** | Trips both feed pumps **and the start-up feed pump** and shuts the feedwater valve; **does NOT trip the main turbine** (`ADR 0007`, `0016`, `0021`, `0022`). | `P-14` (> 69 %) **(1) trips the main turbine**, (2) trips all MFPs, (3) closes FRVs and bypass valves, (4) closes FWIVs. Does **not** trip Auxiliary Feedwater (`§11.1.3.1`, `§12.2.4.2`). | Unnoted |
 | **Main Feedwater Isolation (MFWI)** | Omitted on reactor trip (`ADR 0016`). | Closes all FWIVs and FRVs on Reactor Trip (`P-4`) + Low `T_avg` (~564 °F), on `P-14`, or on SI (`§11.1.3.5`, `§12.3`). | Deliberate |
-| **Start-up feed pump vs. AFW** | 1 electric start-up feed pump (**30 kg/s**), auto-starts from STANDBY on SG < 11.5 % or deaerator-low feed pump trip (`ADR 0015`, `0016`). | 2 motor-driven + 1 turbine-driven **AFW pumps** (~111 kg/s total), auto-starting on SG low-low level, SI, loss of both MFPs, LOOP, or AMSAC (`§5.7.2`–`5.7.3`). | Deliberate |
+| **Start-up feed pump vs. AFW** | 1 electric start-up feed pump (**60 kg/s**), auto-starts from STANDBY on SG < 11.5 % or deaerator-low feed pump trip (`ADR 0015`, `0016`). | 2 motor-driven + 1 turbine-driven **AFW pumps** (~111 kg/s total), auto-starting on SG low-low level, SI, loss of both MFPs, LOOP, or AMSAC (`§5.7.2`–`5.7.3`). | Deliberate |
 
 ---
 

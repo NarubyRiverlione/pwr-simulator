@@ -116,12 +116,12 @@ describe("steam generation panel", () => {
     expect(screen.queryByLabelText("Storage tank")).toBeNull()
   })
 
-  it("turns the start-up flow from 0 to 30 kg/s in steps of 0.1", () => {
+  it("turns the start-up flow from 0 to 60 kg/s in steps of 0.1", () => {
     show({ startUpFeedMode: "manual", startUpFeedSetting: 5.3 })
     expect(text("Flow set")).toBe("5.3 kg/s")
     const flow = screen.getByRole("slider", { name: "Start-up flow knob" })
     expect(flow.getAttribute("aria-valuemin")).toBe("0")
-    expect(flow.getAttribute("aria-valuemax")).toBe("30")
+    expect(flow.getAttribute("aria-valuemax")).toBe("60")
     fireEvent.keyDown(flow, { key: "ArrowRight" })
     fireEvent.keyUp(flow, { key: "ArrowRight" })
     expect(send.mock.calls.map(([command]) => command)).toEqual([

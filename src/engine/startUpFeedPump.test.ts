@@ -59,10 +59,10 @@ describe("start-up feed pump", () => {
     expect(engine.snapshot().log).toEqual(before.log)
   })
 
-  it.each([-0.1, 30.1, Number.NaN])("refuses a flow of %f kg/s", (flow) => {
+  it.each([-0.1, 60.1, Number.NaN])("refuses a flow of %f kg/s", (flow) => {
     const pump = createStartUpFeedPump("on")
     pump.setMode("manual")
-    expect(pump.setFlow(flow)).toBe("Start-up feed flow refused: not from 0 to 30 kg/s")
+    expect(pump.setFlow(flow)).toBe("Start-up feed flow refused: not from 0 to 60 kg/s")
     expect(pump.demand()).toBe(0)
   })
 

@@ -243,7 +243,7 @@ const startStartUpFeedPump: Operate = (snapshot, send) => {
   if (snapshot.startUpFeedSwitch !== "on") send({ type: "switchStartUpFeedPump", position: "on" })
 }
 
-// An operator who does this and starts a feed pump once the steam takes about all the start-up feed pump can give. The
+// An operator who does this and starts a feed pump once the steam takes more than the start-up feed pump is used for. The
 // rest of the feedwater is left to level control (ADR 0016)
 export const withFeedPump =
   (operate: Operate): Operate =>

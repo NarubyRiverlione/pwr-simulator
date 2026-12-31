@@ -23,7 +23,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 
 - **Three condensate pumps**, each 50 % of full-load flow (A).
 - **Two electric feed pumps**, each 67 % of full-load flow, the size at Sequoyah. There they are driven by steam turbines.
-- **One start-up feed pump**, electric, 30 kg/s (A), on or off, with a knob for its flow from 0 to 30 kg/s in steps of 0.1. Hot standby boils off about 5 kg/s and 1 % power about 18 kg/s.
+- **One start-up feed pump**, electric, 60 kg/s (A), on or off, with a knob for its flow from 0 to 60 kg/s in steps of 0.1. It was 30 kg/s until M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md), #201). Hot standby boils off about 5 kg/s and 1 % power about 18 kg/s.
 - All run at a fixed speed, start and stop at once and can always be switched on. Without water in front of it a pump passes nothing, and takes no damage. **Changed in M2.4** ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)): a feed pump or the start-up feed pump cannot be switched on while its trip stands.
 - **Reject needs a running condensate pump.** It shares the capacity of the pumps with the deaerator, which goes first.
 

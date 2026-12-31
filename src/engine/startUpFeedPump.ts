@@ -8,7 +8,7 @@
 import { createKnobLog } from "./knobLog.ts"
 
 // kg/s it can be set to at most (A)
-export const START_UP_FEED_MOST = 30 // (A)
+export const START_UP_FEED_MOST = 60 // (A)
 
 // kg/s below which what is left for the pump is rounding and no flow
 const NOTHING = 1e-9
