@@ -11,7 +11,7 @@
 import { createContext, useContext } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
 import { guideId } from "./guide.ts"
-import { Name, Pump, Valve } from "./overviewParts.tsx"
+import { Flow, Name, Pump, Steam, Valve } from "./overviewParts.tsx"
 import "./board.css"
 
 type Choosing = { onOpen: (id: string) => void; marked: string | undefined }
@@ -57,16 +57,6 @@ function Part({
     </g>
   )
 }
-
-const Flow = ({ of, d }: { of: string; d: string }) => <path className={`flow ${of}`} d={d} />
-
-// Near-white, so it has a dark edge: the pipe drawn twice
-const Steam = ({ d }: { d: string }) => (
-  <>
-    <Flow of="edge" d={d} />
-    <Flow of="steam" d={d} />
-  </>
-)
 
 const TURNS = { right: 0, down: 90, left: 180, up: 270 }
 

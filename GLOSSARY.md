@@ -434,7 +434,7 @@ The page with the diagram of the primary side, from which its panels open. It is
 _Avoid_: Overview (without saying which)
 
 **Secondary overview**:
-The page with the diagram of the secondary side, from which its panels open.
+The page with the diagram of the secondary side, from which its panels open. It shows where to act or look; the panels have the details.
 
 **Core display**:
 The part of the reactor panel that shows how far each rod group is withdrawn.

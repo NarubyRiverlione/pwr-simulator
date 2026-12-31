@@ -135,15 +135,21 @@ Since [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) it is
 
 **Secondary overview**
 
-- The four steam generators are one vessel, with steam pressure, steam flow and level. The reactor power is beside it, so that the main value of the other half is in sight.
+Redrawn in [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208), chosen by the owner on 31 December 2026 from a prototype. **The overview shows where to act or look, the panel of the component has the details.** With a readout in every part it was too busy, and the readouts left no room for shapes other than boxes.
+
+- **A readout stays only when the plant is steered on it:** steam pressure, reactor power, steam flow, feedwater flow, bypass valve, turbine valve, turbine speed, turbine load, electrical output, and "Off reference": how far the coolant average is off the reference temperature. That last one is yellow beyond the band of the page "Generator", with the breaker closed only, as it says nothing about a plant that is off load.
+- **The levels are strips with a pointer** in the steam generators, deaerator, hotwell and storage tank, and the condenser pressure is a lying bar: yellow from the warning, red from the trip or scram, by the zones of the panels. The water in the vessels stands at the real level.
+- **Each component has a shape of its own**, and the pipes have the colours of the plant diagram. The steam relief and safety valves vent straight up, with a plume while they are open. The generator breaker is a switch symbol in the line to the grid.
+- **Left out:** the separator, the steam to the reheater with its valve, the extraction steam and the drains, and the temperatures of the heaters, deaerator, separator and reheater. The heaters work by themselves, so there is nothing to act on.
+- The four steam generators are one vessel. The reactor power is beside it, so that the main value of the other half is in sight.
 - **The steam line runs from there to the turbine.** The steam relief and safety valves branch off upwards, and the bypass goes round the turbine into the condenser.
-- **What epic 3 brings is greyed out with "Not installed yet":** the isolation valve, the turbine valve, the high and low pressure turbine with the separator and reheater between them, the generator and the grid. The diagram keeps its shape and shows why all steam takes the bypass. The isolation valves, the turbine valve and both turbines have since come in ([ADR 0021](0021-turbine-run-up.md)), here and in the diagram of the complete plant. The generator and the grid came in with M3.3 ([ADR 0022](0022-generator-and-load.md)); the separator and reheater are still to come.
+- **What epic 3 brings is greyed out with "Not installed yet":** the isolation valve, the turbine valve, the high and low pressure turbine with the separator and reheater between them, the generator and the grid. The diagram keeps its shape and shows why all steam takes the bypass. The isolation valves, the turbine valve and both turbines have since come in ([ADR 0021](0021-turbine-run-up.md)), here and in the diagram of the complete plant. The generator and the grid came in with M3.3 ([ADR 0022](0022-generator-and-load.md)), the reheater with M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md)).
 - **The whole path of the water is on it:** condenser, hotwell, condensate pumps, deaerator valve, deaerator, feed pumps, high pressure heater and feedwater valve, and the start-up feed pump on its own line from the storage tank. Also the storage tank with makeup and reject, the cooling water pumps and the vacuum pumps.
 - The deaerator gets a lamp for its warnings; those of the steam generator level use the lamp of the steam generators. The lamps of the bypass valve, condenser, hotwell and deaerator are on this overview only; from the start page their alarms show in the header.
 
 **On both**
 
-- **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves have no LCD; the bypass valve and the feedwater valve keep their opening.
+- **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves and the feedwater valve have no LCD; the bypass valve and the turbine valve have their opening.
 - **All LCDs have one width**, but for that of residual heat removal, which needs more.
 
 ## Names
@@ -184,6 +190,7 @@ The scenarios that exist need a scripted operator for the level. Many recorded r
 - **Other ways to do without the page "Feedwater"**, tried in the prototype of #125. All feedwater on the page with the steam: rejected, as it leaves no room for the turbine and the card "Bypass limit" runs off a 720 px high screen. A page "Steam generators" instead, with the steam relief valve: not chosen, as it saves no page and takes the relief valve away from the bypass.
 - **One overview for the whole plant**, first accepted here: replaced. It had to leave out the condensate pumps, the heater, the storage tank and the pumps of the condenser.
 - **The single overview as start page, with the two diagrams as detail:** rejected. It would draw everything twice.
+- **All readouts of the secondary overview in one strip under the drawing:** tried in the prototype of #208 and rejected.
 - **The primary overview with diagonal loops, or with all readings outside the vessels:** tried in the prototype and rejected.
 - **1 % power on the feed pumps:** rejected. The feedwater valve would stand at about 1 %, too coarse to hold a level.
 

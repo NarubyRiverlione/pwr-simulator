@@ -1,6 +1,7 @@
 /**
  * What both overviews are drawn with: the diagram with its gradients, the value on an LCD, the alarm lamp, the link
- * to a page, and the pumps and valves, whose colour shows whether they run or are open.
+ * to a page, the pipes in the colour of what flows in them, and the pumps and valves, whose colour shows whether they
+ * run or are open.
  */
 import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
@@ -10,9 +11,11 @@ import type { Page } from "./pages.ts"
 
 const LCD_WIDTH = 115
 
-export function Diagram({ title, children }: { title: string; children: ReactNode }) {
+type DiagramProps = { title: string; height?: number; children: ReactNode }
+
+export function Diagram({ title, height = 580, children }: DiagramProps) {
   return (
-    <svg className="mimic" viewBox="0 0 1440 580">
+    <svg className="mimic" viewBox={`0 0 1440 ${height}`}>
       <title>{title}</title>
       {/* The bezel and shadow of the screens, as on the LCDs of the panels */}
       <defs>
@@ -24,18 +27,6 @@ export function Diagram({ title, children }: { title: string; children: ReactNod
           <stop offset="0" stopColor="#000" stopOpacity="0.4" />
           <stop offset="1" stopColor="#000" stopOpacity="0" />
         </linearGradient>
-        <marker
-          id="arrow"
-          viewBox="0 0 10 10"
-          refX="9"
-          refY="5"
-          markerUnits="userSpaceOnUse"
-          markerWidth="14"
-          markerHeight="14"
-          orient="auto"
-        >
-          <path className="arrow-head" d="M0 0 L10 5 L0 10 Z" />
-        </marker>
       </defs>
       {children}
     </svg>
@@ -49,13 +40,15 @@ type ValueProps = {
   name?: string
   label?: string
   width?: number
+  // Yellow instead of green
+  warning?: boolean
   children: string
 }
 
 // A value on its own LCD; clicks pass through to the part underneath
-export function Value({ x, y, name, label = name, width = LCD_WIDTH, children }: ValueProps) {
+export function Value({ x, y, name, label = name, width = LCD_WIDTH, warning, children }: ValueProps) {
   return (
-    <g className="value" role="group" aria-label={label}>
+    <g className={warning ? "value warning" : "value"} role="group" aria-label={label}>
       {name && (
         <text className="label" x={x} y={y - 5}>
           {name}
@@ -69,6 +62,16 @@ export function Value({ x, y, name, label = name, width = LCD_WIDTH, children }:
     </g>
   )
 }
+
+export const Flow = ({ of, d }: { of: string; d: string }) => <path className={`flow ${of}`} d={d} />
+
+// Near-white, so it has a dark edge: the pipe drawn twice
+export const Steam = ({ d }: { d: string }) => (
+  <>
+    <Flow of="edge" d={d} />
+    <Flow of="steam" d={d} />
+  </>
+)
 
 type PartLampProps = { part: Part; name: string; x: number; y: number; alarms: Snapshot["alarms"] }
 
