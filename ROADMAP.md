@@ -49,25 +49,25 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron
+Next: [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) New layout of the landing page and the plant guide
 
 ### M2.7 Landing page and plant guide
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 3 | [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) Review the layout of the landing page and the plant guide | needs-triage |  | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) | [#194](https://github.com/NarubyRiverlione/pwr-simulator/issues/194) |
+| 1 | [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) New layout of the landing page and the plant guide | ready-for-agent |  |  | [#194](https://github.com/NarubyRiverlione/pwr-simulator/issues/194) |
 
 ### M3.4 Extraction steam and full power
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) Synchroscope keeps turning at 3000 rpm: a small random speed offset | needs-triage | NarubyRiverlione |  |  |
+| 2 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) Synchroscope keeps turning at 3000 rpm: a small random speed offset | needs-triage | NarubyRiverlione |  |  |
 
 ### M3.6 Complete run
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 2 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) Manual: turbine, its support systems and the generator | needs-triage |  |  | [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) |
+| 3 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) Manual: turbine, its support systems and the generator | needs-triage |  |  |  |
 
 ### Nice to have
 
