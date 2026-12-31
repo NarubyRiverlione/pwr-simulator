@@ -275,6 +275,7 @@ for (const [role, name] of [
   ["group", "Turbine valve"],
   ["group", "Bypass valve"],
   ["group", "Electrical output"],
+  ["group", "Turbine load"],
   ["status", "Generator breaker lamp"],
 ] as const) {
   test(`the ${name.toLowerCase()} on the secondary overview lies over no name, value or pipe`, async ({
