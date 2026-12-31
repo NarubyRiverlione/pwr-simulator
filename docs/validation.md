@@ -19,15 +19,17 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q164.1** When the gland steam shuts by itself, "Gland seal lost" stands until the valve is opened again, as "Turning gear tripped" does, also when SHUT is pressed. Good? Proposal: yes.
 - **Q164.2** The gland steam pressure reads 0 below 8 bar of steam and 100 mbar from there, with nothing in between. Good enough? Proposal: yes, it shows only whether the glands are sealed.
 - **Q164.3** Since #169 the turning gear can start from 0.3 bar of lube oil, but the warning comes on below 0.8 bar while the rotor turns. So a quick start lights "Lube oil low" for a moment. Keep? Proposal: keep, the procedure waits for the full pressure.
-- **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 7 says it is expected.
+- **Q165.1** "Pressurizer pressure low" comes on in every cool down, though the operator does nothing wrong. Avoiding it needs an engine change. Keep? Proposal: keep, the Watch list of chapter 8 says it is expected.
 - **Q165.2** Step 1 of the cool down is about 20 setpoint changes by hand, a tenth every 10 minutes. Faster steps light "Bypass near its limit". Good enough? Proposal: yes.
-- **Q165.3** After chapter 7 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
+- **Q165.3** After chapter 8 the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump still run, while the preset "Cold shutdown" has them off. Add a step? Proposal: no, the End list says so.
 - **Q179.1** With several causes, a refused RESET names one: first "rotor not on turning gear", then overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut. Good? Proposal: yes, the next one shows once the first is solved.
 - **Q179.2** The overspeed test is accepted within 5 rpm of 3000, also for a moment while the rotor coasts down through 3000 rpm after a RESET. Good? Proposal: yes.
 - **Q181.3** A run-up without reactor power also raises "Pressurizer pressure low", as the coolant keeps cooling. ADR 0021 does not name it. Keep? Proposal: keep, the plant really cools down.
 - **Q185.1** With the breaker open the reference temperature follows the formula too: about 291.9 °C at 3000 rpm, 291.7 °C at rest. Good? Proposal: yes.
 - **Q185.2** For the warning the bypass counts as shut below 0.5 % opening, and as open again from 1 % (A), so that it does not flicker. Good? Proposal: yes.
 - **Q187.1** After a trip at 20 % turbine load "Pressurizer pressure high" comes on, at 160.6 bar at most, while the bypass takes over the steam. No valve opens and there is no scram. Keep? Proposal: keep, it is true.
+- **Q203.1** Chapter 7 dilutes with 1500 L before the load goes up, where the ticket asked for it only when bank D nears the top. Without it bank D can reach 100 % before the load does. Keep? Proposal: keep.
+- **Q203.2** The diagram of the complete plant shows the extraction steam, but not the drains of the heaters and the separator. Good? Proposal: yes, the diagram is full.
 - **Q159.1** With the larger touch buttons three pages scroll on an iPad in landscape (745 px high): steam generation 834 px, primary loop 878 px and secondary loop 946 px. Good enough, or smaller buttons there? Proposal: keep the 44 px, scrolling is easy on touch.
 - **Q159.2** Shutdown banks opened by hand are folded again after a page change. Keep, or remember it? Proposal: keep.
 - **Q191.1** Trimmed 5 rpm in the direction of its offset, the turbine is up to 5.4 rpm off 3000, and the overspeed test is refused with "turbine not at 3000 rpm" (limit 5 rpm, A). Good? Proposal: yes, nobody needs that trim for the test.
@@ -36,6 +38,23 @@ The questions from #18 to #34 were decided in [#35](https://github.com/NarubyRiv
 - **Q168.1** The ticket did not describe these details, and they differ from the prototype. Which ones should follow it? In the header the title, version and welcome stand on one line at the left, not centred on two. The chapter titles of the guide are centred, not at the left. The bar beside the chapter in view is blue, not amber. At 1920 px the frames of the preset and the history are stretched, with their buttons in the middle. The text for a start of your own lacks "Choose an exercise to get one."
 
 ## To check per ticket
+
+### #203 Procedure, overview and scenarios for 100 % power
+
+- Chapter 7 "To 100 %": follow it on the board, from the end of the load part of chapter 6. From step 1 to full load is about 25 minutes of plant time. "Cool down" is now chapter 8.
+- Load the preset "100 % power" and open the procedure: it shows chapter 7 at its End.
+- Secondary overview, on the bypass and at 100 %: the two heaters, the separator and the reheater with their outlet temperatures, the reheater steam with its valve, and the short arrows that name the other end. The steam to the reheater leaves the main line behind the isolation valve and hops over the bypass.
+- The diagram of the complete plant, on the landing page and in the plant guide: the separator, the reheater, both heaters and the dashed extraction lines. Click the new parts: each has its heading in the guide.
+- README: what it says about the live version and the `dev` branch.
+
+Good to know:
+
+- After a raise the reactor reads about 101 %, where the preset reads 100 % at the same load. The decay heat has not built up yet, so fission gives a little more; the steam generators get the same heat.
+- Load drop from 100 to 50 % without an operator: no scram, the steam relief valve stays shut, the reactor settles near 96 %, and the pressurizer relief valve opens for a moment. The drop is a command for scenarios only; a test checks that the board never sends it.
+- Both feed pumps lost at 100 %: scram after 18 s, level off the scale for 19 minutes, least water 138 t; dry is 55 t. One lost: scram on low level after 95 s.
+- The figures beside those of the research are in ADR 0023, "On the built engine".
+- No existing recording changed. New: `raise-to-100` and `load-drop-50`.
+- The way down from 100 % comes with M3.6.
 
 ### #207 Engine on load
 
@@ -54,7 +73,7 @@ Good to know:
 Good to know:
 
 - Recorded again, approved: `feed-pump-lost`. The level is back above 11.5 % after about 13 minutes, where it was 27.
-- The golden test of the 100 % preset got a time limit of 120 s. Since #207 it no longer needs it; #203 takes it out again.
+- The golden test of the 100 % preset got a time limit of 120 s. Since #207 it no longer needs it, and #203 took it out again.
 
 ### #202 Full power
 
@@ -62,7 +81,6 @@ Good to know:
 - The landing page between 1200 and 1399 px: the buttons of the presets and the history are smaller, so that six presets fit.
 - The turbine load goes to 100 %, also from 60 % by hand. The label of the setpoint on the diagram of the reference temperature stands left of its line above 80 %.
 - "Heat to steam generators" now runs to 150 %, and the turbine load scale to 110 %.
-- Until #203 the procedure panel opens chapter 6 after loading this preset, though that chapter starts at 10 %.
 
 Good to know:
 
