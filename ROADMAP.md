@@ -89,7 +89,7 @@ Next: [#196](https://github.com/NarubyRiverlione/pwr-simulator/issues/196) Proto
 | 22 | [#190](https://github.com/NarubyRiverlione/pwr-simulator/issues/190) Review the comparison of the ADRs with the Westinghouse manual | needs-triage |  |  |  |
 | 23 | [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) Startup scrams: warning before the scram, block zone in its own colour | ready-for-agent |  |  |  |
 | 24 | [#194](https://github.com/NarubyRiverlione/pwr-simulator/issues/194) Safety cover on controls of the plant: SCRAM, generator breaker, turbine trip | needs-triage |  |  |  |
-| 25 | [#205](https://github.com/NarubyRiverlione/pwr-simulator/issues/205) Visitor statistics with Umami: heartbeat and privacy notice | needs-info |  |  |  |
+| 25 | [#205](https://github.com/NarubyRiverlione/pwr-simulator/issues/205) Visitor statistics with Umami: heartbeat and privacy notice | ready-for-agent |  |  |  |
 
 ## Needs validation
 
