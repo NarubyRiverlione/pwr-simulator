@@ -1,6 +1,6 @@
 export type { InjectionKind } from "./boron.ts"
 export { BYPASS_SETPOINT_RANGE } from "./bypass.ts"
-export type { BypassMode } from "./bypass.ts"
+export type { BypassMode, BypassSignal } from "./bypass.ts"
 export { createClock } from "./clock.ts"
 export { createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "./engine.ts"
 export type { Command, CommandResult, Engine, LogEntry, PlaybackSpeed, Snapshot } from "./engine.ts"

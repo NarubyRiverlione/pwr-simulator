@@ -66,8 +66,8 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   // Percent of the steam flow at full load, and MWe past what that gives (A)
   turbineLoad: { min: 0, max: 100 },
   electricalOutput: { min: 0, max: 1500 }, // (A)
-  // K off the reference temperature, about twice the band without a warning (A)
-  temperatureDifference: { min: -6, max: 6 }, // (A)
+  // K off the reference temperature, past the 15.4 K at which the bypass trips open (ADR 0023)
+  temperatureDifference: { min: -6, max: 18 }, // (A)
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A). The LCD reads it in amps, which are linear in power,
   // so the logarithmic scale has the same places in amps

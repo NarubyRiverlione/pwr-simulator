@@ -18,6 +18,51 @@
   margin-top: 10px;
 }
 
+/* The bypass opening beside the opening by hand, and below them PRESSURE and TEMPERATURE in two columns */
+[aria-label="Bypass valve"] .openings,
+[aria-label="Bypass valve"] .signals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+[aria-label="Bypass valve"] .openings > div,
+[aria-label="Bypass valve"] .signals > div {
+  text-align: center;
+}
+
+[aria-label="Bypass valve"] .signals {
+  margin-top: 8px;
+}
+
+[aria-label="Bypass valve"] .signals .readings {
+  margin-top: 6px;
+  row-gap: 4px;
+}
+
+[aria-label="Bypass valve"] .readings .lcd {
+  min-width: 0;
+}
+
+/* Also in the narrower half of a tablet on its side */
+[aria-label="Bypass valve"] .signals .scale {
+  min-width: 8.5rem;
+}
+
+/* In half the width of the plate, with no name or knob label wrapping at 1280 px */
+[aria-label="Bypass valve"] .signals {
+  font-size: 0.85rem;
+}
+
+[aria-label="Bypass valve"] .turn-knob {
+  grid-template-columns: repeat(3, 3.2rem);
+}
+
+[aria-label="Bypass valve"] .turn-knob-label {
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
 [aria-label="Steam relief valve"] .controls {
   margin-top: 10px;
 }

@@ -3,8 +3,10 @@
  * the loop they drive, its pressurizer, the steam generator with its bypass, relief and safety valves, the main steam isolation valves, the turbine behind them, the condenser behind the bypass and the turbine, the hotwell with its tank and condensate pumps, the deaerator, the feed pumps, the feedwater valve and the start-up feed pump, level control of the steam generators, the trips of the feed pumps, the high pressure heater, the energy totals of the plant and those of the secondary side. Commands answer with a refusal reason, or null when
  * accepted.
  */
+import { turbineLoadOf } from "./generator.ts"
+import { referenceTemperature } from "./reference.ts"
 import { BYPASS_RATED_FLOW, BYPASS_SETPOINT, bypassFlow, createBypass } from "./bypass.ts"
-import type { BypassMode, CondenserCause } from "./bypass.ts"
+import type { BypassMode, BypassSignal, CondenserCause } from "./bypass.ts"
 import { createCondensatePumps } from "./condensatePumps.ts"
 import type { CondensatePumpsReadout } from "./condensatePumps.ts"
 import { createCondenser } from "./condenser.ts"
@@ -152,6 +154,8 @@ export type BypassReadout = {
   // Percent open
   readonly bypassOpening: number
   readonly bypassMode: BypassMode
+  // What automatic works on
+  readonly bypassSignal: BypassSignal
   // bar
   readonly bypassSetpoint: number
   // Percent open asked for by hand; null in automatic
@@ -204,11 +208,12 @@ const feedAtRest = (start: PlantState, wanted: number) => {
   return { bySmallPump: 0, byValve }
 }
 
-// Takes where the plant starts, where to log, and the kg/s through the turbine as they are by now
+// Takes where the plant starts, where to log, and the kg/s through the turbine and whether it is tripped, as they are by now
 export function createPrimaryLoop(
   start: PlantState,
   record?: (text: string) => void,
   turbineFlow: () => number = () => 0,
+  turbineTripped: () => boolean = () => true,
 ) {
   const pumps = [...start.pumps]
   const running = () => pumps.filter(Boolean).length
@@ -370,6 +375,7 @@ export function createPrimaryLoop(
     return {
       bypassOpening: bypass.opening() * 100,
       bypassMode: bypass.mode(),
+      bypassSignal: bypass.signal(),
       bypassSetpoint: bypass.setpoint(),
       bypassDemand: demandPercent(),
       bypassOverride: bypass.override(),
@@ -408,6 +414,8 @@ export function createPrimaryLoop(
       loop = state
       const inSteam = steamGenerator.pressure()
       bypass.sense(coolantAverage(loop))
+      const reference = referenceTemperature(turbineLoadOf(turbineFlow()))
+      bypass.senseDifference(coolantAverage(loop) - reference, turbineTripped())
       isolationValves.step(dt)
       // With the isolation valves switched shut the bypass keeps its opening
       bypass.step(inSteam, dt, !isolationValves.switchedOpen())
@@ -577,6 +585,7 @@ export function createPrimaryLoop(
       return null
     },
     switchBypassMode: (mode: BypassMode) => bypass.setMode(mode, steamGenerator.pressure()),
+    switchBypassSignal: (signal: BypassSignal) => bypass.setSignal(signal, steamGenerator.pressure()),
     setBypassSetpoint: bypass.setSetpoint,
     setBypassOpening: bypass.setOpening,
     releaseBypassKnob: bypass.release,

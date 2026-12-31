@@ -62,7 +62,7 @@ This system, **RHR** for short, cools a shut-down reactor at low pressure. It ho
 
 #### Bypass valve
 
-This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. It can take about 44 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
+This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic on **PRESSURE** it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. In automatic on **TEMPERATURE** it opens when the coolant is warmer than it should be for the turbine, so that it catches a turbine that suddenly takes less steam: pick it once the turbine takes more than 15 percent of its full load, and go back to PRESSURE before a cool down. It can take about 44 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
 
 #### Steam relief valves
 

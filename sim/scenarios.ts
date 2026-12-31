@@ -12,6 +12,7 @@ import {
   loadTo,
   loadUp,
   tripOnLoad,
+  tripOnTemperature,
   LOADED,
   openBreaker,
   unloadAndOpen,
@@ -497,6 +498,11 @@ export const SCENARIOS = {
     preset: "power-10",
     seconds: SETTLED + 900,
     operate: settledOnLoad(44, tripByHand),
+  }),
+  "trip-on-temperature": named("trip-on-temperature", "Edge: a turbine trip with the bypass on temperature", {
+    preset: "power-10",
+    seconds: SETTLED + 900,
+    operate: tripOnTemperature(40),
   }),
   "isolation-shut-below-half": named(
     "isolation-shut-below-half",

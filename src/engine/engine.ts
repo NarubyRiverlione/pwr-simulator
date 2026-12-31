@@ -4,7 +4,7 @@
  * the turbine, the generator and the protections have their own modules.
  */
 import { createBoron } from "./boron.ts"
-import type { BypassMode } from "./bypass.ts"
+import type { BypassMode, BypassSignal } from "./bypass.ts"
 import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
@@ -109,6 +109,7 @@ export type Command =
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
+  | { readonly type: "setBypassSignal"; readonly signal: BypassSignal }
   // bar and percent open. Held while a knob turns: the log then waits for the release
   | { readonly type: "setBypassSetpoint"; readonly bar: number; readonly held?: boolean }
   | { readonly type: "setBypassOpening"; readonly percent: number; readonly held?: boolean }
@@ -195,6 +196,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       plant,
       (text) => record("action", text),
       () => control.steamFlow(),
+      () => control.tripped(),
     )
   let primary = createPrimary()
   let steps = 0
@@ -614,6 +616,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     switch (command.type) {
       case "setBypassMode":
         primary.switchBypassMode(command.mode)
+        return noted(OK)
+      case "setBypassSignal":
+        primary.switchBypassSignal(command.signal)
         return noted(OK)
       case "setBypassSetpoint":
         return answer(primary.setBypassSetpoint(command.bar, command.held))

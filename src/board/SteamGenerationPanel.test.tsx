@@ -399,4 +399,36 @@ describe("steam relief valve plate", () => {
       [{ type: "releaseSteamReliefKnob" }],
     ])
   })
+
+  it.each([
+    ["pressure", "automatic"],
+    ["temperature", "automatic"],
+    ["pressure", "manual"],
+  ] as const)("shows both columns of the bypass plate on %s in %s", (bypassSignal, bypassMode) => {
+    show({
+      bypassSignal,
+      bypassMode,
+      bypassDemand: bypassMode === "manual" ? 40 : null,
+      coolantAverage: 299.2,
+      referenceTemperature: 291.7,
+    })
+    expect(bypassButton("PRESSURE").getAttribute("aria-pressed")).toBe(String(bypassSignal === "pressure"))
+    expect(bypassButton("TEMPERATURE").getAttribute("aria-pressed")).toBe(
+      String(bypassSignal === "temperature"),
+    )
+    expect(text("Pressure setpoint")).toBe("76.3 bar")
+    expect(text("Reference temperature")).toBe("291.7 °C")
+    expect(text("Difference")).toBe("+7.5 K")
+    expect(screen.getByRole("img", { name: "temperatureDifference scale" })).toBeTruthy()
+  })
+
+  it("sends the selector of the bypass", () => {
+    show()
+    fireEvent.click(bypassButton("TEMPERATURE"))
+    fireEvent.click(bypassButton("PRESSURE"))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "setBypassSignal", signal: "temperature" },
+      { type: "setBypassSignal", signal: "pressure" },
+    ])
+  })
 })

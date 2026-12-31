@@ -27,7 +27,7 @@ Until now the steam generator held a set pressure and made whatever steam flow t
 - **Override:** can be switched on at any time and stays on until switched off. While the coolant is below the shut-off temperature it allows a quarter of the capacity, the cooldown group of the real plant; above it, the full range.
 - **Known limitation: the plant can swing around the shut-off temperature.** Seen with the override on, in automatic, at power, with the setpoint far below the present pressure: at 10 % power and a setpoint of 60 bar, the most the valve may open jumps between a quarter and the full range about every 7 s, with the coolant between 288.3 and 289.6 °C. The reactor follows the steam to about 17.5 % power, more than a quarter takes. It does not happen with the reactor shut down, as in a cooldown, nor at a setpoint of 70 bar. Automatic without the override cycles in the same case, between 288.1 and 291.1 °C about every 20 s.
 - **Accepted: the controller lags a fast rise in power.** When power rises as fast as in the golden path, the steam relief valve opens before the bypass is fully open, and "Bypass at its limit" comes after it. "Bypass near its limit" is on by then, so the operator is warned in time.
-- Only the pressure mode is built. The average temperature modes work on turbine signals and come with epic 3.
+- A selector picks what automatic works on: the pressure mode above, which every preset starts in, or the coolant temperature ([ADR 0023](0023-extraction-steam-and-full-power.md)). The shut-offs, the override and the hold behind shut isolation valves apply in both.
 
 ## Steam relief and safety valves
 

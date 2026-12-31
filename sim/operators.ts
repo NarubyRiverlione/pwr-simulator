@@ -873,6 +873,14 @@ export const tripByHand: Operate = (_snapshot, send) => {
   send({ type: "tripTurbine" })
 }
 
+// Loads as settledOnLoad does, takes the bypass on the coolant temperature once loaded, and trips by hand
+export const tripOnTemperature =
+  (percent: number): Operate =>
+  (snapshot, send) => {
+    if (Math.round(snapshot.plantTime) === LOADED) send({ type: "setBypassSignal", signal: "temperature" })
+    settledOnLoad(percent, tripByHand)(snapshot, send)
+  }
+
 export const openBreaker: Operate = (_snapshot, send) => {
   send({ type: "openBreaker" })
 }

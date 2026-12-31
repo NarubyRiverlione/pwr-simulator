@@ -69,8 +69,12 @@ The four valves in the steam lines, on one switch, OPEN or SHUT. The steam relie
 _Avoid_: MSIV
 
 **Bypass valve**:
-The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
+The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic on PRESSURE it holds the steam pressure at its setpoint, and on TEMPERATURE it opens as far as the coolant average is above the reference temperature; in manual it holds the opening the operator asks for.
 _Avoid_: Steam dump, dump valve
+
+**Trip open**:
+The bypass valve on TEMPERATURE going to half open, or fully open, at once from a difference in temperature.
+_Avoid_: Trip alone, which is a turbine or pump trip
 
 **Condenser**:
 Where bypass steam turns back into water, under vacuum, by cooling with sea water.

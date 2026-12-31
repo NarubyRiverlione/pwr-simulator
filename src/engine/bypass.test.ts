@@ -355,3 +355,90 @@ describe("bypass low temperature shut-off", () => {
     expect(hold(bypass, BYPASS_SETPOINT - 1, 3)).toBeCloseTo(0.25 - 0.145, 2)
   })
 })
+
+describe("bypass on the coolant temperature", () => {
+  // Takes K of difference, and steps the valve for these seconds
+  const at = (bypass: Bypass, difference: number, seconds: number, tripped = true, isolated = false) => {
+    for (let i = 0; i < Math.round(seconds * 10); i++) {
+      bypass.senseDifference(difference, tripped)
+      bypass.step(BYPASS_SETPOINT, 0.1, isolated)
+    }
+    return bypass.opening()
+  }
+  const onTemperature = (opening = 0) => {
+    const record: string[] = []
+    const bypass = createBypass(opening, (text) => record.push(text))
+    bypass.setSignal("temperature", BYPASS_SETPOINT)
+    return { bypass, record }
+  }
+
+  it("starts on pressure, where the temperature does nothing", () => {
+    const bypass = createBypass(0.4)
+    expect(bypass.signal()).toBe("pressure")
+    expect(at(bypass, 20, 60)).toBeCloseTo(0.4, 9)
+  })
+
+  it("follows the temperature alone, whatever the pressure, and records the switch once", () => {
+    const { bypass, record } = onTemperature(0.4)
+    bypass.setSignal("temperature", BYPASS_SETPOINT)
+    expect(record).toEqual(["Bypass valve on temperature"])
+    bypass.senseDifference(5, true)
+    expect(hold(bypass, 20, 10)).toBeCloseTo(0.16, 9)
+    expect(hold(bypass, 90, 10)).toBeCloseTo(0.16, 9)
+  })
+
+  it("moves at the speed of the valve, 5 s for its full travel", () => {
+    const { bypass } = onTemperature()
+    expect(at(bypass, 16, 1)).toBeCloseTo(0.2, 9)
+    expect(at(bypass, 16, 4)).toBeCloseTo(1, 9)
+    expect(at(bypass, 0, 2.5)).toBeCloseTo(0.5, 9)
+  })
+
+  it("goes back to pressure without a jump", () => {
+    const { bypass } = onTemperature()
+    at(bypass, 10, 10)
+    expect(bypass.opening()).toBe(0.5)
+    bypass.setSignal("pressure", 70)
+    bypass.step(70, 0.1)
+    expect(bypass.opening()).toBeCloseTo(0.5, 3)
+  })
+
+  it("keeps its opening to manual, and goes from there to what the temperature asks", () => {
+    const { bypass } = onTemperature()
+    at(bypass, 10, 10)
+    bypass.setMode("manual", BYPASS_SETPOINT)
+    expect(at(bypass, 1, 10)).toBe(0.5)
+    bypass.setMode("automatic", BYPASS_SETPOINT)
+    expect(at(bypass, 1, 10)).toBeCloseTo(0.032, 9)
+  })
+
+  it("forgets a trip while it does not work on the temperature", () => {
+    const { bypass } = onTemperature()
+    at(bypass, 8, 10)
+    bypass.setMode("manual", BYPASS_SETPOINT)
+    at(bypass, 7, 1)
+    bypass.setMode("automatic", BYPASS_SETPOINT)
+    expect(at(bypass, 7, 10)).toBeCloseTo(0.224, 9)
+  })
+
+  it("is held shut by a cold coolant, and to a quarter with the override", () => {
+    const { bypass } = onTemperature()
+    bypass.sense(280)
+    expect(at(bypass, 16, 10)).toBe(0)
+    bypass.switchOverride(true)
+    expect(at(bypass, 16, 10)).toBe(0.25)
+  })
+
+  it("is held shut without cooling water, override or not", () => {
+    const { bypass } = onTemperature()
+    bypass.switchOverride(true)
+    bypass.senseCondenser(false, 50)
+    expect(at(bypass, 16, 10)).toBe(0)
+  })
+
+  it("holds its opening behind shut isolation valves", () => {
+    const { bypass } = onTemperature()
+    at(bypass, 10, 10)
+    expect(at(bypass, 0, 10, true, true)).toBe(0.5)
+  })
+})
