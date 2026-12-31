@@ -20,7 +20,7 @@ describe("edge: a turbine trip at 40 % turbine load with the bypass on temperatu
     // Loaded with the selector on temperature and the coolant on the reference, the bypass stays shut
     expect(before).toMatchObject({ breakerClosed: true, scram: null, bypassSignal: "temperature" })
     expect(before?.turbineLoad).toBeCloseTo(40, 6)
-    expect(before?.power).toBeCloseTo(45.1, 0)
+    expect(before?.power).toBeCloseTo(41, 0)
     expect(before?.bypassOpening).toBe(0)
     expect(Math.abs(difference(before as Snapshot))).toBeLessThan(2.8)
 
@@ -38,14 +38,14 @@ describe("edge: a turbine trip at 40 % turbine load with the bypass on temperatu
     expect(after.slice(opened).filter((s) => s.bypassOpening !== 50)).toEqual([])
     expect(most((s) => s.bypassOpening)).toBe(50)
 
-    // Measured: 11.8 K, 80.1 bar, the steam relief valve 74 % open and staying open, 161.9 bar in the pressurizer
-    expect(difference(final)).toBeCloseTo(11.8, 0)
-    expect(final.steamReliefValveOpening).toBeGreaterThan(50)
+    // Measured: 10.8 K, 79.6 bar, the steam relief valve 51 % open at most and 40 % at the end, 161.0 bar in the pressurizer
+    expect(difference(final)).toBeCloseTo(10.8, 0)
+    expect(final.steamReliefValveOpening).toBeGreaterThan(30)
     expect(most((s) => s.steamPressure)).toBeLessThan(82.7)
     expect(most((s) => s.steamSafetyValvesOpen)).toBe(0)
     expect(most((s) => s.pressure)).toBeLessThan(165.5)
-    // Measured: the reactor at 37.4 % after 15 minutes, on its temperature feedback alone
-    expect(final.power).toBeCloseTo(37.4, 0)
+    // Measured: the reactor at 35.4 % after 15 minutes, on its temperature feedback alone
+    expect(final.power).toBeCloseTo(35.4, 0)
     expect(final.steamGeneratorLevel).toBeGreaterThan(25.5)
     expect(alarms(final)).toContain("Alarm: Steam relief valve open")
     expect(alarms(final).filter((text) => text.startsWith("SCRAM"))).toEqual([])

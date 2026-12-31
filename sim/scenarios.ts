@@ -497,7 +497,7 @@ export const SCENARIOS = {
   "trip-below-half": named("trip-below-half", "Edge: a turbine trip just below 50 % reactor power", {
     preset: "power-10",
     seconds: SETTLED + 900,
-    operate: settledOnLoad(44, tripByHand),
+    operate: settledOnLoad(48, tripByHand),
   }),
   "trip-on-temperature": named("trip-on-temperature", "Edge: a turbine trip with the bypass on temperature", {
     preset: "power-10",
@@ -507,7 +507,7 @@ export const SCENARIOS = {
   "isolation-shut-below-half": named(
     "isolation-shut-below-half",
     "Edge: the isolation valves shut with the turbine on load, just below 50 % reactor power",
-    { preset: "power-10", seconds: SETTLED + 900, operate: settledOnLoad(44, shutIsolationValves) },
+    { preset: "power-10", seconds: SETTLED + 900, operate: settledOnLoad(48, shutIsolationValves) },
   ),
   "isolation-shut-above-half": named(
     "isolation-shut-above-half",

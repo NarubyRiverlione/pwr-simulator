@@ -23,17 +23,17 @@ describe("edge: a turbine trip just below 50 % reactor power", () => {
     })
 
     expect(before).toMatchObject({ breakerClosed: true, scram: null })
-    // Measured: 44.9 % at 44 % turbine load
-    expect(before?.turbineLoad).toBeCloseTo(44, 6)
-    expect(before?.power).toBeCloseTo(44.9, 0)
+    // Measured: 48.6 % at 48 % turbine load
+    expect(before?.turbineLoad).toBeCloseTo(48, 6)
+    expect(before?.power).toBeCloseTo(48.6, 0)
     expect(final).toMatchObject({ scram: null, turbineTripCause: "by hand", breakerClosed: false })
-    // Measured: the relief valve 36 % open at most, 79.3 bar, no safety valve, 162.0 bar in the pressurizer, and the
-    // reactor at 42.1 % after 15 minutes
+    // Measured: the relief valve 48 % open at most, 79.6 bar, no safety valve, 161.9 bar in the pressurizer, and the
+    // reactor at 46.5 % after 15 minutes
     expect(relief).toBeGreaterThan(30)
     expect(steam).toBeLessThan(82.7)
     expect(safety).toBe(0)
     expect(pressurizer).toBeLessThan(165.5)
-    expect(final.power).toBeCloseTo(42.1, 0)
+    expect(final.power).toBeCloseTo(46.5, 0)
     expect(alarms(final)).toContain("Alarm: Steam relief valve open")
     expect(alarms(final).filter((text) => text.startsWith("SCRAM"))).toEqual([])
   }, 120_000)

@@ -22,19 +22,19 @@ describe("edge: the isolation valves shut with the turbine on load just below 50
       pressurizer = Math.max(pressurizer, s.pressure)
     })
 
-    // Measured: 44.9 % at 44 % turbine load
-    expect(before?.power).toBeCloseTo(44.9, 0)
+    // Measured: 48.6 % at 48 % turbine load
+    expect(before?.power).toBeCloseTo(48.6, 0)
     expect(final).toMatchObject({
       scram: null,
       turbineTripCause: "isolation valves shut",
       breakerClosed: false,
     })
-    // Measured: 82.7 bar, one safety valve, 162.0 bar in the pressurizer, and the reactor at 37.8 % after 15 minutes
+    // Measured: 82.6 bar, one safety valve, 162.0 bar in the pressurizer, and the reactor at 41.7 % after 15 minutes
     expect(relief).toBe(100)
     expect(safety).toBe(1)
     expect(steam).toBeCloseTo(82.6, 0)
     expect(pressurizer).toBeLessThan(165.5)
-    expect(final.power).toBeCloseTo(37.8, 0)
+    expect(final.power).toBeCloseTo(41.7, 0)
     expect(alarms(final)).toContain("Alarm: Turbine trip: isolation valves shut")
     expect(alarms(final)).toContain("Alarm: Steam safety valve open")
     expect(alarms(final).filter((text) => text.startsWith("SCRAM"))).toEqual([])
