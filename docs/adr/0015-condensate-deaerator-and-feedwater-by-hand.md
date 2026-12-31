@@ -149,6 +149,7 @@ Redrawn in [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208),
 
 **On both**
 
+- **A component with a shape of its own has the digit of its page on its upper left corner**, as a small key cap, so that the shortcut can be read where it is needed ([#209](https://github.com/NarubyRiverlione/pwr-simulator/issues/209)). Single pumps and valves are too small for it, and the plant diagram has none, as a click there opens a text.
 - **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves and the feedwater valve have no LCD; the bypass valve and the turbine valve have their opening.
 - **All LCDs have one width**, but for that of residual heat removal, which needs more.
 

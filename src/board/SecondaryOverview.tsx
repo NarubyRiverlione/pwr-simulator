@@ -123,7 +123,7 @@ function SteamSide({ snapshot }: Props) {
       {/* Where a line branches off, so that no edge runs across */}
       <Flow of="steam" d="M193 110 H207 M333 110 H347 M538 110 H552" />
 
-      <PartLink page="steam-generation" name="Steam generators">
+      <PartLink page="steam-generation" name="Steam generators" keyAt={[38, 180]}>
         <SteamGenerators water={heightIn(STEAM_GENERATOR_LEVEL, snapshot.steamGeneratorLevel / 100)} />
         <Name x={95} y={204} lines={["Steam", "generators"]} />
       </PartLink>
@@ -169,11 +169,11 @@ function SteamSide({ snapshot }: Props) {
 function TurbineSide({ snapshot }: Props) {
   return (
     <>
-      <PartLink page="turbine" name="High pressure turbine">
+      <PartLink page="turbine" name="High pressure turbine" keyAt={[760, 80]}>
         <HighPressureTurbine />
         <Name x={800} y={28} lines={["High pressure", "turbine"]} />
       </PartLink>
-      <PartLink page="turbine" name="Low pressure turbine">
+      <PartLink page="turbine" name="Low pressure turbine" keyAt={[1000, 58]}>
         <LowPressureTurbine />
         <Name x={1065} y={28} lines={["Low pressure", "turbine"]} />
       </PartLink>
@@ -182,7 +182,7 @@ function TurbineSide({ snapshot }: Props) {
       <Value x={867.5} y={62} name="Turbine load">
         {`${formatFixed(snapshot.turbineLoad, 1)} %`}
       </Value>
-      <PartLink page="turbine" name="Reheater">
+      <PartLink page="turbine" name="Reheater" keyAt={[882, 186]}>
         <Heater x={878} y={188} width={100} height={48} />
         <Name x={928} y={253} lines={["Reheater"]} />
       </PartLink>
@@ -205,7 +205,7 @@ function GeneratorSide({ snapshot }: Props) {
   const { breakerClosed } = snapshot
   return (
     <>
-      <PartLink page="generator" name="Generator">
+      <PartLink page="generator" name="Generator" keyAt={[1170, 78]}>
         <GeneratorCasing x={1170} y={80} width={110} height={60} />
         <Name x={1225} y={115} lines={["Generator"]} />
       </PartLink>
@@ -240,7 +240,7 @@ function CondenserSide({ snapshot }: Props) {
   const makeupOpen = snapshot.makeupSwitch === "open" || snapshot.makeupFlow > 0
   return (
     <>
-      <PartLink page="secondary" name="Condenser">
+      <PartLink page="secondary" name="Condenser" keyAt={[1035, 278]}>
         <Vessel outline="M1035 280 H1210 V415 L1175 432 H1070 L1035 415 Z">
           <path
             className="tube sea"
@@ -257,7 +257,7 @@ function CondenserSide({ snapshot }: Props) {
         zones={snapshot.condenserPressureZones}
       />
       <PartLamp part="condenser" name="Condenser" x={1190} y={302} alarms={alarms} />
-      <PartLink page="secondary" name="Hotwell">
+      <PartLink page="secondary" name="Hotwell" keyAt={[1065, 434]}>
         <Vessel
           outline="M1070 432 H1175 V506 H1070 Z"
           water={heightIn(HOTWELL_LEVEL, snapshot.hotwellLevel / 100)}
@@ -294,7 +294,7 @@ function CondenserSide({ snapshot }: Props) {
         to="left"
       />
 
-      <PartLink page="secondary" name="Storage tank">
+      <PartLink page="secondary" name="Storage tank" keyAt={[1300, 431]}>
         <Vessel
           outline="M1300 440 Q1365 412 1430 440 V568 H1300 Z"
           water={heightIn(TANK_LEVEL, snapshot.tankContent / TANK_VOLUME)}
@@ -339,7 +339,7 @@ function FeedwaterSide({ snapshot }: Props) {
         y={480}
         to="left"
       />
-      <PartLink page="secondary" name="Low pressure heater">
+      <PartLink page="secondary" name="Low pressure heater" keyAt={[798, 458]}>
         <Heater x={795} y={458} width={90} height={44} />
         <Name x={840} y={520} lines={["Low pressure", "heater"]} className="name small" />
       </PartLink>
@@ -347,7 +347,7 @@ function FeedwaterSide({ snapshot }: Props) {
         <Valve x={745} y={480} open={deaeratorOpen} />
         <Name x={745} y={442} lines={["Deaerator", "valve"]} className="name small" />
       </ValvePart>
-      <PartLink page="secondary" name="Deaerator">
+      <PartLink page="secondary" name="Deaerator" keyAt={[548, 436]}>
         <DeaeratorTank water={heightIn(DEAERATOR_LEVEL, snapshot.deaeratorLevel / 100)} />
         <Name x={600} y={455} lines={["Deaerator"]} className="name halo" />
       </PartLink>
@@ -369,7 +369,7 @@ function FeedwaterSide({ snapshot }: Props) {
         to="left"
       />
       <PartLamp part="feedPumps" name="Feed pumps" x={485} y={452} alarms={alarms} />
-      <PartLink page="secondary" name="High pressure heater">
+      <PartLink page="secondary" name="High pressure heater" keyAt={[343, 458]}>
         <Heater x={340} y={458} width={90} height={44} />
         <Name x={385} y={520} lines={["High pressure", "heater"]} className="name small" />
       </PartLink>

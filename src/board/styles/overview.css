@@ -324,3 +324,14 @@
 .mimic .value.warning .screen {
   fill: #ffd23c;
 }
+
+/* The key that opens the page of a component, as the number of the page at its top right */
+.mimic .part-key rect {
+  fill: #f4f1e6;
+  stroke: #555;
+}
+
+.mimic .part-key text {
+  font: bold 13px monospace;
+  text-anchor: middle;
+}

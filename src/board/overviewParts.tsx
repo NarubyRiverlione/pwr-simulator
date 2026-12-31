@@ -7,6 +7,7 @@ import type { ReactNode } from "react"
 import type { Snapshot } from "../engine/index.ts"
 import { partCritical, partLamp } from "./alarmParts.ts"
 import type { Part } from "./alarmParts.ts"
+import { shortcutOf } from "./pages.ts"
 import type { Page } from "./pages.ts"
 
 const LCD_WIDTH = 115
@@ -101,10 +102,26 @@ export function StateLamp({ name, x, y, lit, state }: StateLampProps) {
   )
 }
 
-export function PartLink({ page, name, children }: { page: Page; name: string; children: ReactNode }) {
+type PartLinkProps = {
+  page: Page
+  name: string
+  // Where the key that opens the page stands: the middle of its cap, on the upper left corner of a component
+  keyAt?: readonly [number, number]
+  children: ReactNode
+}
+
+export function PartLink({ page, name, keyAt, children }: PartLinkProps) {
   return (
     <a className="part" href={`#${page}`} aria-label={name}>
       {children}
+      {keyAt && (
+        <g className="part-key" aria-hidden="true">
+          <rect x={keyAt[0] - 8} y={keyAt[1] - 8} width={16} height={16} rx={3} />
+          <text x={keyAt[0]} y={keyAt[1] + 5}>
+            {shortcutOf(page)}
+          </text>
+        </g>
+      )}
     </a>
   )
 }

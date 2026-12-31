@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ALARMS, createEngine } from "../engine/index.ts"
 import type { AlarmId, AlarmState, Snapshot } from "../engine/index.ts"
@@ -291,7 +291,7 @@ describe("secondary overview", () => {
     show(SECONDARY)
     const link = screen.getByRole("link", { name: "Reheater" })
     expect(link.getAttribute("href")).toBe("#turbine")
-    expect(link.textContent).toBe("Reheater")
+    expect(link.querySelector(".name")?.textContent).toBe("Reheater")
   })
 
   it.each([
@@ -468,6 +468,41 @@ describe("both overviews", () => {
   ] as [string, string, string][])("on %s the part %s opens %s", async (page, part, heading) => {
     show(page)
     expect(await follow(part)).toBe(heading)
+  })
+
+  it.each([
+    [PRIMARY, ["Reactor", "Pressurizer", "Residual heat removal", ...STEAM_GENERATORS]],
+    [
+      SECONDARY,
+      [
+        "Steam generators",
+        "High pressure turbine",
+        "Low pressure turbine",
+        "Reheater",
+        "Generator",
+        "Condenser",
+        "Hotwell",
+        "Storage tank",
+        "Deaerator",
+        "High pressure heater",
+        "Low pressure heater",
+      ],
+    ],
+  ] as [string, string[]][])("has on each component of %s the key that opens its page", (page, parts) => {
+    show(page)
+    // Seen only: the links keep their names
+    const keyed = [...document.querySelectorAll(".mimic .part-key")]
+    expect(keyed.map((key) => key.closest("a")?.getAttribute("aria-label")).sort()).toEqual([...parts].sort())
+    expect(keyed.every((key) => key.getAttribute("aria-hidden") === "true")).toBe(true)
+    const keys = parts.map((name) => {
+      const link = screen.getByRole("link", { name })
+      return [link.querySelector(".part-key")?.textContent ?? "", link.getAttribute("href")] as const
+    })
+    for (const [key, address] of keys) {
+      window.location.hash = page
+      fireEvent.keyDown(window, { key })
+      expect(window.location.hash).toBe(address)
+    }
   })
 
   it.each([PRIMARY, SECONDARY] as const)("has every lamp off without alarms on %s", (page) => {

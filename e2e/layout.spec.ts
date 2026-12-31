@@ -317,34 +317,38 @@ for (const [role, name] of [
   })
 }
 
-test("no name, value or lamp on the secondary overview lies over another", async ({ page }) => {
-  await open(page, "secondary-overview", "100 % power")
-  const hits = await page.locator("svg.mimic").evaluate((svg) => {
-    const parts = [
-      ...svg.querySelectorAll("text:not(.readout), .screen, .part-lamp, .pump circle, .valve, .strip .edge"),
-    ]
-    const boxes = parts.map((part) => part.getBoundingClientRect())
-    const name = (part: Element | undefined) =>
-      part?.textContent || part?.closest("[aria-label]")?.getAttribute("aria-label")
-    return boxes.flatMap((a, i) =>
-      boxes
-        .map((b, j) => ({ b, j }))
-        // A pixel of rounding is no overlap
-        .filter(
-          ({ b, j }) =>
-            j > i &&
-            a.right > b.left + 1 &&
-            b.right > a.left + 1 &&
-            a.bottom > b.top + 1 &&
-            b.bottom > a.top + 1,
-        )
-        // The lines of one name
-        .filter(({ j }) => parts[i]?.nextElementSibling !== parts[j] || parts[i]?.tagName !== "text")
-        .map(({ j }) => `${name(parts[i])} / ${name(parts[j])}`),
-    )
+for (const address of ["primary-overview", "secondary-overview"]) {
+  test(`no name, value, lamp or key on the ${address} lies over another`, async ({ page }) => {
+    await open(page, address, "100 % power")
+    const hits = await page.locator("svg.mimic").evaluate((svg) => {
+      const parts = [
+        ...svg.querySelectorAll(
+          "text:not(.readout, .part-key text), .part-key rect, .screen, .part-lamp, .pump circle, .valve, .strip .edge",
+        ),
+      ]
+      const boxes = parts.map((part) => part.getBoundingClientRect())
+      const name = (part: Element | undefined) =>
+        part?.textContent || part?.closest("[aria-label]")?.getAttribute("aria-label")
+      return boxes.flatMap((a, i) =>
+        boxes
+          .map((b, j) => ({ b, j }))
+          // A pixel of rounding is no overlap
+          .filter(
+            ({ b, j }) =>
+              j > i &&
+              a.right > b.left + 1 &&
+              b.right > a.left + 1 &&
+              a.bottom > b.top + 1 &&
+              b.bottom > a.top + 1,
+          )
+          // The lines of one name
+          .filter(({ j }) => parts[i]?.nextElementSibling !== parts[j] || parts[i]?.tagName !== "text")
+          .map(({ j }) => `${name(parts[i])} / ${name(parts[j])}`),
+      )
+    })
+    expect(hits).toEqual([])
   })
-  expect(hits).toEqual([])
-})
+}
 
 test("the turbine warnings are whole in the window", async ({ page }) => {
   await open(page, "turbine")
