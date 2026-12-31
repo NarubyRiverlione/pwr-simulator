@@ -78,7 +78,7 @@ After the epics: **Faults**, equipment that fails, and **Nice to have**, which a
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms
 - [docs/adr/](docs/adr/): decisions
-- [docs/validation.md](docs/validation.md): what the owner still has to check and decide
+- [docs/raise_questions.md](docs/raise_questions.md): what the owner still has to decide
 
 ## Credits
 
