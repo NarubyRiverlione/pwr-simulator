@@ -20,8 +20,8 @@ function commit(): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-  // The app is published to GitHub Pages under the repository name
-  base: "/pwr-simulator/",
+  // GitHub Pages serves the app at the root of its own domain, pwr-sim.naruby.link
+  base: "/",
   // Shown in the header, to tell builds apart (ADR 0017)
   define: { __BUILD__: JSON.stringify(`${packageJson.version} (${commit()})`) },
   plugins: [react()],

@@ -4,7 +4,7 @@
  */
 import { defineConfig, devices } from "@playwright/test"
 
-const URL = "http://localhost:4180/pwr-simulator/"
+const URL = "http://localhost:4180/"
 
 // A touch screen, so that pointer: coarse applies
 const tablet = (width: number, height: number) => ({

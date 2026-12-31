@@ -2,7 +2,7 @@
 
 A browser simulator of a pressurised water reactor. It simulates the reactor with its primary loop and steam generators, and the secondary loop: steam through the bypass to the condenser, and the water back through the deaerator and the feed pumps. The turbine runs up to 3000 rpm on steam, and the generator puts up to 60 % of its full load on the grid.
 
-**Play it: <https://narubyriverlione.github.io/pwr-simulator/>** (desktop browser).
+**Play it: <https://pwr-sim.naruby.link/>** (desktop browser).
 
 ## Status
 

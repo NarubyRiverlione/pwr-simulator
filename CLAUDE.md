@@ -1,11 +1,11 @@
 # PWR Simulator
 
-Browser only. The plant up to M2.2 is live at <https://narubyriverlione.github.io/pwr-simulator/>, `dev` is at 0.2.4 (M2.4); further work is done ticket by ticket.
+Browser only. The plant up to M2.2 is live at <https://pwr-sim.naruby.link/>, `dev` is at 0.2.4 (M2.4); further work is done ticket by ticket.
 
 - **Stack** (as in `../steamboiler`, except lint and format): pnpm, Node 24+, React, TypeScript 7, Vite, Vitest, and Biome (`biome.json`) for linting and formatting.
 - **Version**: `0.<epic>.<step>` of the highest closed milestone (`docs/adr/0017`), shown with the commit at the top left of the header. `pnpm roadmap` writes it to `package.json`; never edit it by hand. A pull request to `main` fails when it does not match (`pnpm version:check`). A release gets the tag `v<version>` on its commit on `main`, when the owner asks for the release.
 - **Layout**: app at the repo root, with `src/` (`engine/` without React, `board/` the operator board), `sim/` (headless `tsx` runner, golden and edge scenarios), `scripts/` (tooling) and `docs/{adr,agents,dev,plant,research}`. A lint rule stops `src/engine/` importing React or the board (ADR 0001).
-- **Deploy**: a push to `main` publishes to GitHub Pages (`.github/workflows/main.yml`: lint, unit tests, build). Vite `base` is `/pwr-simulator/`, so the dev and preview servers serve the app under that path.
+- **Deploy**: a push to `main` publishes to GitHub Pages (`.github/workflows/main.yml`: lint, unit tests, build). The app is served at the root of the custom domain `pwr-sim.naruby.link` (Settings > Pages), so Vite `base` is `/`.
 - **Commands**: `pnpm dev`, `build`, `build:itch` (relative paths, zipped to `pwr-itch.zip` for itch.io), `lint` (fixes) / `lint:ci`, `knip` (unused files, dependencies and exports; part of `lint:ci`), `test` (unit and ui tests, with 90 % coverage threshold; no scenarios), `test:unit`, `test:ui`, `test:sim:golden` (also the long engine runs), `test:sim:long` (those alone), `test:sim:edge`, `test:e2e` (layout in a real browser at 1920 and 1280 px; first `pnpm exec playwright install chromium`), `sim <name>` (run a scenario and write its report), `sim:serve`, `sim:view [name]` (default `approach-to-critical`), `roadmap`, `crap` (runs `test` for fresh coverage, then the CRAP report on `src/`, or on the files given).
 - **Assumed values**: values marked (A) in the spec carry an `(A)` comment in code; only those may be tuned.
 - **Comments**: file-level doc block at the top only, single-line comments elsewhere.

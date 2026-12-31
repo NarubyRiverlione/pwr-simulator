@@ -29,7 +29,7 @@ Statements with a source are marked [n]. "Expected" marks a judgement that the P
 ## 2. What the wrapper needs
 
 - **Its own folder**, `desktop/`, with its own `package.json`, so the web app's dependencies stay as they are.
-- **The build with relative paths**, as `pnpm build:itch` makes it. The normal build expects `/pwr-simulator/`.
+- **The build with relative paths**, as `pnpm build:itch` makes it. The normal build expects to be at the root of a domain.
 - **A custom protocol** (`app://`) instead of `file://`. Electron advises it, because a page on `file://` can reach every file on the machine [4]. It has to be registered as a standard scheme for relative paths to work [5].
 - **The safe defaults left on**: context isolation, sandbox, no Node in the page [4]. The app needs nothing from the system, so no preload script either.
 
