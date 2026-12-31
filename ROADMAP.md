@@ -34,7 +34,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M3.1 Turbine support systems](https://github.com/NarubyRiverlione/pwr-simulator/milestone/17) | ✔ done | 7/7 |  |
 | [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | ✔ done | 8/8 |  |
 | [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | ✔ done | 7/7 |  |
-| [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | ◐ tickets closed: close the milestone or draft more | 2/2 |  |
+| [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | ✔ done | 2/2 |  |
 | [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted | 0/0 |  |
 | [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ○ drafted | 0/1 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 
