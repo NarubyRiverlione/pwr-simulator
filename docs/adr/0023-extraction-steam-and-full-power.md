@@ -39,6 +39,7 @@ M3.4 heats the feedwater with steam from the turbine, dries and reheats the stea
 - **The preset "100 % power" comes back** on the board, on turbine load with the bypass shut.
 - **`hold-power-100` runs again** and expects the warning "Cold shutdown margin low", which is true at that boron. [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) looks at the warning itself.
 - **The procedure gets the chapter "To 100 %".** The way down stays with M3.6.
+- **A scenario makes a large load drop with a command of its own,** which steps the turbine load. It is for scenarios only and not on the board: the operator still has at most 5 %/min, and OPEN is refused above 10 %. Decided by the owner on 31 December 2026 (Q174.12).
 
 ## Layout on the board
 
@@ -51,7 +52,6 @@ Chosen by the owner on 31 December 2026 from the prototype [#196](https://github
 
 ## Still open
 
-- **How a scenario makes the load drop.** The operator has no control for it: the load moves at most 5 %/min, and OPEN is refused above 10 %. Q174.12 in [validation.md](../validation.md) asks it.
 - **The load drop and lost feed figures** come from a throwaway engine with a simplified turbine, and are run again on the built one.
 
 ## Considered options
