@@ -84,7 +84,7 @@ Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: 
 | 12 | [#153](https://github.com/NarubyRiverlione/pwr-simulator/issues/153) Reactor panel: the neutron readings on one row on a small screen | ready-for-agent |  |  |  |
 | 13 | [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) Boron calculator: litres of acid or water for a target concentration | needs-triage |  |  |  |
 | 14 | [#155](https://github.com/NarubyRiverlione/pwr-simulator/issues/155) Xenon graph: read the xenon after a scram from a curve on the reactor panel | needs-triage |  |  |  |
-| 15 | [#159](https://github.com/NarubyRiverlione/pwr-simulator/issues/159) Smaller screens: collapsible shutdown banks, wider 1/M chart, iPad layout | needs-triage |  |  |  |
+| 15 | [#159](https://github.com/NarubyRiverlione/pwr-simulator/issues/159) Smaller screens: collapsible shutdown banks, wider 1/M chart, iPad layout | needs-triage | NarubyRiverlione |  |  |
 | 16 | [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) Research: is the warning "Cold shutdown margin low" realistic? | ready-for-agent |  |  |  |
 | 17 | [#190](https://github.com/NarubyRiverlione/pwr-simulator/issues/190) Review the comparison of the ADRs with the Westinghouse manual | needs-triage |  |  |  |
 | 18 | [#192](https://github.com/NarubyRiverlione/pwr-simulator/issues/192) Startup scrams: warning before the scram, block zone in its own colour | ready-for-agent |  |  |  |
