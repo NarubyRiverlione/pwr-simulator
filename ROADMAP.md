@@ -33,8 +33,8 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | --------- | ------ | ------------ | ------------ |
 | [M3.1 Turbine support systems](https://github.com/NarubyRiverlione/pwr-simulator/milestone/17) | ✔ done | 7/7 |  |
 | [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | ✔ done | 8/8 |  |
-| [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | ◐ in progress | 7/8 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) |
-| [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | ◐ tickets closed: close the milestone or draft more | 1/1 |  |
+| [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | ✔ done | 7/7 |  |
+| [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | ◐ in progress | 1/2 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) |
 | [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted | 0/0 |  |
 | [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ○ drafted | 0/1 | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |
 
@@ -57,11 +57,11 @@ Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: 
 | - | ------ | ------ | -------- | ---------- | -------- |
 | 3 | [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) Review the layout of the landing page and the plant guide | needs-triage |  | [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) |  |
 
-### M3.3 Generator and load
+### M3.4 Extraction steam and full power
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) Synchroscope keeps turning at 3000 rpm: a small random speed offset | needs-triage |  |  |  |
+| 1 | [#191](https://github.com/NarubyRiverlione/pwr-simulator/issues/191) Synchroscope keeps turning at 3000 rpm: a small random speed offset | needs-triage | NarubyRiverlione |  |  |
 
 ### M3.6 Complete run
 
