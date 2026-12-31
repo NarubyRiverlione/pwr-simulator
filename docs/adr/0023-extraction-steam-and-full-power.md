@@ -1,0 +1,55 @@
+# Extraction steam and full power
+
+**Status: accepted, not built yet.** Decided by the owner on 31 December 2026, for M3.4 of [ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md). Built with [#196](https://github.com/NarubyRiverlione/pwr-simulator/issues/196) (prototype), [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197), [#198](https://github.com/NarubyRiverlione/pwr-simulator/issues/198), [#199](https://github.com/NarubyRiverlione/pwr-simulator/issues/199), [#200](https://github.com/NarubyRiverlione/pwr-simulator/issues/200), [#201](https://github.com/NarubyRiverlione/pwr-simulator/issues/201), [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202) and [#203](https://github.com/NarubyRiverlione/pwr-simulator/issues/203). Changes [ADR 0007](0007-protections-alarms-and-session-limits.md) (a scram more), [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md) (the feedwater curve, and only the pressure mode of the bypass), [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) (heating from outside), [ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md) (the start-up feed pump) and [ADR 0022](0022-generator-and-load.md) (the stop at 60 % and what 100 % turbine load is). Each of them holds until the ticket that changes it is built. Values and sources are in [the research](../research/extraction-steam-and-full-power.md) ([#174](https://github.com/NarubyRiverlione/pwr-simulator/issues/174)); (A) marks an assumed value.
+
+M3.4 heats the feedwater with steam from the turbine, dries and reheats the steam between its sections, and takes the plant to 100 %.
+
+## Feed heating
+
+- **One low pressure heater, the deaerator and one high pressure heater**, on extraction steam of the turbine. A real plant has six or seven stages; they give the operator nothing to do. The stand-in heater goes.
+- **Extraction pressures** at full load: 26.5 bar for the high pressure heater, 7 bar for the deaerator and 4 bar for the low pressure heater (A), each in proportion to the turbine flow.
+- **The drains run into the deaerator** on pressure, without heater drain pumps; those of the low pressure heater run into the condenser. No level control and no controls for the operator.
+- **At low load the deaerator heating stays from outside**, by its switch, up to 105 °C. It stands for auxiliary steam: at cold shutdown the plant has none of its own. Above about 17 % turbine load the extraction takes over by itself.
+- **On the bypass, without the turbine,** the feedwater is only as warm as the deaerator.
+
+## Turbine
+
+- **100 % turbine load is 1743 kg/s** to the high pressure turbine, no longer 1908: the reheater takes 164 kg/s of the main steam.
+- **The moisture separator** works by itself and takes 95 % of the moisture.
+- **The reheater is one switch**, "Reheater steam", OFF or ON, and rises to full in 10 minutes (A); a real one takes an hour. Its steam follows the flow of the turbine, so a trip ends it. It is worth little output, about 7 MWe; what it does is keep the exhaust dry. Yellow warning "Exhaust moisture high" from 13 % (A).
+- **Output at 100 %: about 1217 MWe** gross as calculated, not fitted to the figures of Sizewell B, of which no heat balance was found.
+- **The stop at 60 % goes.** No new limit on the rate: the procedure says 3 %/min from 60 %.
+
+## Bypass on the coolant temperature
+
+- **A selector PRESSURE / TEMPERATURE**, worked by the operator: TEMPERATURE after loading above 15 %, PRESSURE before a cool down.
+- **On load** it opens on the coolant average above the reference temperature: dead band 2.8 K, 6.8 %/K, tripping open at 5.9 and 9.1 K. **With the turbine tripped** it opens on the coolant average above the no-load temperature: no dead band, 3.2 %/K, tripping open at 7.7 and 15.4 K.
+- **It opens by itself, without arming or reset.** The valves must move within seconds. Arming guards against a failed signal, which the model does not have.
+- **A large load drop** is a step from 100 to 50 % turbine load, the design value of a real plant: no scram and no steam relief valve.
+- **Its limit on low steam generator level is not in M3.4** but a "Nice to have": in the one case with such a level it changes nothing that shows.
+
+## Protection and feedwater
+
+- **New scram:** steam flow above feedwater flow by more than 756 kg/s, with the steam generator level below 25.5 %. Without a startup block; the scram at 11.5 % stays. With both feed pumps lost at 100 % it acts at 18 s instead of 31 s. The source is a Westinghouse plant; whether Sizewell B has it was not found.
+- **The start-up feed pump gives 60 kg/s** (A) instead of 30. The 30 was enough after a scram from full power, as no steam generator runs dry, but the level stayed off the scale for two hours. It is now about half an hour.
+- **Delta T at full power becomes 33.8 K** (A), from 32.7 K, which was taken without a turbine. To be checked on the built engine.
+
+## Presets and scenarios
+
+- **The preset "100 % power" comes back** on the board, on turbine load with the bypass shut.
+- **`hold-power-100` runs again** and expects the warning "Cold shutdown margin low", which is true at that boron. [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) looks at the warning itself.
+- **The procedure gets the chapter "To 100 %".** The way down stays with M3.6.
+
+## Still open
+
+- **How a scenario makes the load drop.** The operator has no control for it: the load moves at most 5 %/min, and OPEN is refused above 10 %. Q174.12 in [validation.md](../validation.md) asks it.
+- **The layout**, which the prototype [#196](https://github.com/NarubyRiverlione/pwr-simulator/issues/196) settles.
+- **The load drop and lost feed figures** come from a throwaway engine with a simplified turbine, and are run again on the built one.
+
+## Considered options
+
+- **Six or seven heaters, with drain pumps:** rejected, more parts and no work for the operator. The drain pumps can come later as an extension.
+- **Main steam for the deaerator at low load:** rejected, it moves that step to later in the heat-up.
+- **No reheater:** rejected, it is the one step M3.4 gives the operator on the turbine side.
+- **A start-up feed pump of 111 kg/s,** as the real auxiliary pumps: not chosen, 60 kg/s takes most of the waiting away.
+- **Taking the stop at 60 % away first:** rejected, the output would read far too high and the work above 60 % would be done twice.
