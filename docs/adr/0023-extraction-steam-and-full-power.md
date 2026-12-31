@@ -28,6 +28,7 @@ M3.4 heats the feedwater with steam from the turbine, dries and reheats the stea
 - **Trip open** is half the valve at the first point and all of it at the second, as two of the four groups of a real plant each. It lets go 1 K below the point (A), so that the valve does not flicker.
 - **Turbine tripped** is the trip as built, until RESET: a reset turbine, also at speed with the breaker open, counts as not tripped, with its own load in the reference temperature.
 - **Switching:** to PRESSURE the valve does not jump; to TEMPERATURE, and from MANUAL, the opening follows from the temperature alone, at the speed of the valve. A trip-open point is forgotten while the valve does not work on the temperature.
+- **Accepted: after a turbine trip in TEMPERATURE the steam relief valve stays open** until rods go in or PRESSURE is picked. The bypass settles half open, as the coolant stays short of the 15.4 K at which all of it opens. The settings are sourced and a real plant puts rods in; the Watch list of the chapter "To 100 %" says so. Decided by the owner on 31 December 2026 (Q199.1).
 - **A large load drop** is a step from 100 to 50 % turbine load, the design value of a real plant: no scram and no steam relief valve.
 - **Its limit on low steam generator level is not in M3.4** but a "Nice to have": in the one case with such a level it changes nothing that shows.
 
