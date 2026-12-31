@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import text from "../../docs/plant/procedure.md?raw"
 import { BYPASS_SETPOINT, createBypass } from "../engine/bypass.ts"
 import { countRateAt } from "../engine/core/core.ts"
-import { deaeratorTarget } from "../engine/deaerator.ts"
+import { OUTSIDE_TEMPERATURE } from "../engine/deaerator.ts"
 import {
   createEngine,
   LOAD_RATES,
@@ -76,7 +76,7 @@ describe("the text of the procedure", () => {
     expect(vacuum.condenserCause()).toBe("vacuum")
     vacuum.senseCondenser(true, 149.9)
     expect(vacuum.condenserCause()).toBeNull()
-    expect(deaeratorTarget(0)).toBe(105)
+    expect(OUTSIDE_TEMPERATURE).toBe(105)
     expect(pressureSetpoint(177)).toBe(26)
     expect(pressureSetpoint(178)).toBeGreaterThan(26)
     const hot = createEngine("hot-standby").snapshot()

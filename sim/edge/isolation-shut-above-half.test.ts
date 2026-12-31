@@ -22,15 +22,15 @@ describe("edge: the isolation valves shut with the turbine on load above 50 % re
       pressurizer = Math.max(pressurizer, s.pressure)
     })
 
-    // Measured: 57.4 % at 52 % turbine load
+    // Measured: 52.3 % at 52 % turbine load
     expect(before).toMatchObject({ scram: null })
-    expect(before?.power).toBeCloseTo(57.4, 0)
+    expect(before?.power).toBeCloseTo(52.3, 0)
     expect(final).toMatchObject({
       scram: "turbine trip",
       turbineTripCause: "isolation valves shut",
       breakerClosed: false,
     })
-    // Measured: the relief valve 58 % open at most, 79.8 bar, no safety valve
+    // Measured: the relief valve 66 % open at most, 79.9 bar, no safety valve
     expect(relief).toBeGreaterThan(30)
     expect(steam).toBeLessThan(82.7)
     expect(safety).toBe(0)

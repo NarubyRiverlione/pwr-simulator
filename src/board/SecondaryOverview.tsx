@@ -117,7 +117,7 @@ export function SecondaryOverview({ snapshot }: { snapshot: Snapshot }) {
         <path className="body" d="M760 80 L850 60 V140 L760 120 Z" />
         <Name x={805} y={18} lines={["High pressure", "turbine"]} />
       </PartLink>
-      <Absent name="Separator and reheater" lines={["Separator and", "reheater"]} x={932.5} y={188}>
+      <Absent name="Reheater" x={932.5} y={195}>
         <rect className="body" x={865} y={172} width={135} height={56} rx={6} />
       </Absent>
       <PartLink page="turbine" name="Low pressure turbine">

@@ -5,7 +5,6 @@ import { steadyIodineXenon } from "../../../src/engine/core/xenon.ts"
 import { describe, expect, it } from "vitest"
 import { createEngine } from "../../../src/engine/engine.ts"
 import type { Engine, Snapshot } from "../../../src/engine/engine.ts"
-import { feedwaterTemperature } from "../../../src/engine/feedwater.ts"
 import { FEEDWATER_VALVE_FLOW } from "../../../src/engine/feedwaterValve.ts"
 import { saturationPressure } from "../../../src/engine/water/index.ts"
 
@@ -57,9 +56,10 @@ describe("hot presets", () => {
     // Down to the setpoint, once past it and back
     expect(turns).toBeLessThanOrEqual(2)
     expect(engine.snapshot().scram).toBeNull()
-    const { steamPressure, steamFlow, feedwaterTemperature: temperature } = engine.snapshot()
+    const { steamPressure, deaeratorTemperature, feedwaterTemperature: temperature } = engine.snapshot()
     expect(steamPressure).toBeCloseTo(74, 2)
-    expect(temperature).toBeCloseTo(feedwaterTemperature(steamFlow), 3)
+    // On the bypass the feedwater is only as warm as the deaerator
+    expect(temperature).toBeCloseTo(deaeratorTemperature, 1)
   })
 })
 

@@ -39,7 +39,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 - **Its valve has a switch: AUTO, OPEN, SHUT**, like makeup and reject. Only the level of the steam generators is held by hand.
 - Fully open the valve passes 120 % of full-load flow (A), never more than the condensate pumps give. In AUTO it passes what the feedwater draws, and opens by that whole flow more for each 10 % the level is under 50 %, less for each 10 % over (A). A rule on the level alone, as for makeup and reject, could not be in balance at 50 % at every load.
 - A full deaerator takes no more condensate; an empty one gives the feed pumps nothing.
-- **Deaerator heating is switched on or off.** At low load it holds 105 °C with at most 100 MW (A), which warms a half-full tank from 12 °C in about 16 minutes. Above about 17 % load the temperature follows an extraction pressure in proportion to the load (A): 122 °C at 30 %, 165 °C (7 bar) at full load, with the heat that takes.
+- **Deaerator heating is switched on or off.** At low load it holds 105 °C from outside with at most 100 MW (A), which warms a half-full tank from 12 °C in about 16 minutes. Since M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md)), with the turbine loaded it also takes the exhaust of the high pressure turbine and the drains, and from about 17 % turbine load the extraction pressure gives more than 105 °C: 122 °C at 30 %, 165 °C (7 bar) at full load. The changeover needs no action; a band of 5 K (A) keeps it from flickering.
 - The load is that of the steam generator level, with its lag. Above about 17 % load the heating gives what the condensate coming in takes, and at most 100 MW on top for the tank (A). It never cools.
 - **The pressure is a result**: that at which the water boils, and atmospheric while it is below 100 °C (A).
 - The heat comes from outside, as no steam is drawn from the steam generators for it.
@@ -47,8 +47,8 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 ## High pressure heater
 
 - Automatic, without controls. It brings the water to the curve of ADR 0013 with a lag of 1 minute (A), also from a cold deaerator.
-- It never cools: water from a deaerator warmer than the curve stays as warm. With a warm deaerator the main feedwater is thus **never below 105 °C**, where the curve gives 67 °C at 1 % power.
-- **Feedwater heating** on the board is the heat of the deaerator and this heater together, and both count in the energy balance.
+- It never cools: water from a deaerator warmer than the heater's steam stays as warm. Since M3.4 the heater is on extraction steam ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)), so with a warm deaerator the main feedwater is **never below 105 °C**.
+- **Outside heating** on the board is the heat from outside into the deaerator. The heat of the extraction steam comes out of the turbine and is no term of its own in the energy balance.
 
 ## Warnings
 

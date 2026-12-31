@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { feedwaterEnthalpy } from "./feedwater.ts"
+import { tabledFeedwaterEnthalpy } from "./feedwater.ts"
 import { createSteamGenerator } from "./steamGenerator.ts"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "./steamValves.ts"
 
@@ -64,7 +64,7 @@ describe("steam relief valves at the atmosphere", () => {
     const valves = openByHand()
     // Set by hand to what the heat boils off, from feedwater at its coldest
     const boiled = (heat * 1000) / 2550
-    const feed = { flow: boiled, enthalpy: feedwaterEnthalpy(boiled) }
+    const feed = { flow: boiled, enthalpy: tabledFeedwaterEnthalpy(30) }
     const step = () => generator.step(heat, valves.step(generator.pressure()), 0.1, feed)
     expect(generator.pressure()).toBeGreaterThan(1.04)
     for (let i = 0; i < 36_000; i++) step()

@@ -5,9 +5,10 @@ import { BYPASS_SETPOINT, CONDENSER_SHUT_OFF, createBypass } from "../engine/byp
 import { createCondensatePumps } from "../engine/condensatePumps.ts"
 import { COOLING_PUMP_COUNT } from "../engine/condenser.ts"
 import { FULL_POWER_MW } from "../engine/core/core.ts"
-import { deaeratorTarget } from "../engine/deaerator.ts"
+import { OUTSIDE_TEMPERATURE } from "../engine/deaerator.ts"
 import { createFeedPumps } from "../engine/feedPumps.ts"
-import { FULL_LOAD_STEAM, feedwaterTemperature } from "../engine/feedwater.ts"
+import { FULL_LOAD_STEAM, saturationAt } from "../engine/feedwater.ts"
+import { HIGH_PRESSURE_EXTRACTION } from "../engine/turbine.ts"
 import {
   createEngine,
   LOAD_SETPOINT_RANGE,
@@ -317,9 +318,9 @@ describe("the figures of the plant guide", () => {
     contains([
       `${capital(createEngine().snapshot().condensatePumps.length)} pumps send water from the hotwell`,
       `${word(needed)} are needed at full load`,
-      `holds ${deaeratorTarget(0)} °C at low load`,
+      `holds ${OUTSIDE_TEMPERATURE} °C at low load`,
       `Below ${trip.toFixed(0)} percent level, the feed pumps stop`,
-      `up to ${feedwaterTemperature(FULL_LOAD_STEAM).toFixed(0)} °C`,
+      `up to ${saturationAt(HIGH_PRESSURE_EXTRACTION).toFixed(0)} °C`,
       `${capital(createEngine().snapshot().feedPumps.length)} large pumps`,
       "about two thirds of the full power flow",
       `at most ${START_UP_FEED_MOST} kg/s`,

@@ -3,7 +3,7 @@ import { bypassFlow } from "./bypass.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine, Snapshot } from "./engine.ts"
 import { atPressure } from "./saturation.ts"
-import { feedwaterEnthalpy, steamFlowFor } from "./feedwater.ts"
+import { steamFlowFor, tabledFeedwaterEnthalpy } from "./feedwater.ts"
 import { createSteamGenerator, feedwaterAdmitted, levelAt, programmedLevelAt } from "./steamGenerator.ts"
 import { saturationPressure } from "./water/index.ts"
 
@@ -16,8 +16,8 @@ const pumps = (engine: Engine, on: boolean) => {
   for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on })
 }
 
-// Feedwater by the main path that replaces this steam flow, as warm as the curve gives
-const replacing = (flow: number) => ({ flow, enthalpy: feedwaterEnthalpy(flow) })
+// Feedwater by the main path that replaces this steam flow, as warm as a heated deaerator
+const replacing = (flow: number) => ({ flow, enthalpy: tabledFeedwaterEnthalpy(105) })
 
 const balance = ({ energy }: Snapshot) => energy.added - energy.removed - energy.stored
 
@@ -32,8 +32,8 @@ describe("steam pressure", () => {
     ["steam without heat", 0, 1, -1],
   ])("moves by about 0.026 bar/s at 76 bar for %s", (_, heat, part, sign) => {
     const { steamEnthalpy } = atPressure(76)
-    // The steam that carries the 34.25 MW away, from the feedwater of its own flow
-    const steam = part * steamFlowFor(34.25, steamEnthalpy)
+    // The steam that carries the 34.25 MW away, from feedwater of 105 °C
+    const steam = part * steamFlowFor(34.25, steamEnthalpy, 105)
     // At rest at the load of that steam
     const generator = createSteamGenerator(atPressure(76).temperature, steam)
     const start = generator.pressure()
@@ -84,11 +84,11 @@ describe("hot presets", () => {
 
   it("gives the heat, the limit of the bypass and the room between them in % of full power", () => {
     const snapshot = createEngine("power-10").snapshot()
-    // 355 MW of the 3411; 760 kg/s from its feedwater of 182 °C to steam at 76.3 bar is 44.3 %
+    // 355 MW of the 3411; 760 kg/s from feedwater of 105 °C to steam at 76.3 bar is 51.7 %
     expect(snapshot.steamGeneratorHeat).toBeCloseTo((355.1 / 3411) * 100, 1)
-    expect(snapshot.bypassLimit).toBeCloseTo(44.3, 1)
+    expect(snapshot.bypassLimit).toBeCloseTo(51.7, 1)
     expect(snapshot.bypassRoom).toBeCloseTo(snapshot.bypassLimit - snapshot.steamGeneratorHeat, 9)
-    // Open for the flow it passes, of 760 kg/s; the limit goes with the warmer feedwater of a fully open valve
+    // Open for the flow it passes, of 760 kg/s
     expect(snapshot.bypassOpening).toBeCloseTo((snapshot.steamFlow / 760) * 100, 1)
     expect(snapshot.bypassSetpoint).toBe(76.3)
   })

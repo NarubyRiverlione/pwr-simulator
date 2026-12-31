@@ -38,8 +38,8 @@ describe("golden: synchronise and load to 60 %", () => {
 
     expect(seen.length - loaded).toBeGreaterThan(600)
     expect(final.turbineLoad).toBeCloseTo(60, 1)
-    expect(Math.abs(final.electricalOutput - 866)).toBeLessThan(10)
-    expect(Math.abs(final.power - 65)).toBeLessThan(2)
+    expect(Math.abs(final.electricalOutput - 715)).toBeLessThan(10)
+    expect(Math.abs(final.power - 59)).toBeLessThan(2)
     expect(final.condensatePumps.filter(Boolean)).toHaveLength(2)
     expect(final.scram).toBeNull()
 

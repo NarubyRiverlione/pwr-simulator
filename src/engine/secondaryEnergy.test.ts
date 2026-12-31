@@ -6,7 +6,15 @@ import { createPrimaryLoop, type SecondaryEnergy } from "./primary.ts"
 
 // MJ that came in less what left and what is stored
 const gap = (e: SecondaryEnergy) =>
-  e.primary + e.feedwaterHeating + e.makeup - e.coolingWater - e.reject - e.atmosphere - e.uncooled - e.stored
+  e.primary +
+  e.feedwaterHeating +
+  e.feedPumps +
+  e.makeup -
+  e.coolingWater -
+  e.reject -
+  e.atmosphere -
+  e.uncooled -
+  e.stored
 
 // A power preset with its core held at this part of full power, without the reactor
 function atPower(part: number, seconds: number) {
@@ -26,21 +34,24 @@ function atPower(part: number, seconds: number) {
 
 describe("energy balance of the secondary side", () => {
   it.each([
-    [0.1, 70],
-    [0.3, 300],
-  ])("closes in steady state at %f of full power, with about %i MW of feedwater heating", (part, heating) => {
-    const loop = atPower(part, 3600)
-    const before = loop.readout()
-    for (let i = 0; i < 600; i++) loop.step(0.1, part * 3411)
-    const now = loop.readout()
+    [0.1, 58],
+    [0.3, 159],
+  ])(
+    "closes in steady state at %f of full power, with about %i MW of heating from outside",
+    (part, heating) => {
+      const loop = atPower(part, 3600)
+      const before = loop.readout()
+      for (let i = 0; i < 600; i++) loop.step(0.1, part * 3411)
+      const now = loop.readout()
 
-    expect(Math.abs(now.feedwaterHeating - heating)).toBeLessThan(heating * 0.07)
-    expect(Math.abs(gap(now.secondaryEnergy))).toBeLessThan(0.01)
-    // What the sea takes up at this condenser temperature, worked out apart from the steam
-    const sea = (1 - Math.exp(-239 / 211)) * 211 * (now.condenserTemperature - 12)
-    const cooled = (now.secondaryEnergy.coolingWater - before.secondaryEnergy.coolingWater) / 60
-    expect(cooled / sea).toBeCloseTo(1, 2)
-  })
+      expect(Math.abs(now.feedwaterHeating - heating)).toBeLessThan(heating * 0.07)
+      expect(Math.abs(gap(now.secondaryEnergy))).toBeLessThan(0.01)
+      // What the sea takes up at this condenser temperature, worked out apart from the steam
+      const sea = (1 - Math.exp(-239 / 211)) * 211 * (now.condenserTemperature - 12)
+      const cooled = (now.secondaryEnergy.coolingWater - before.secondaryEnergy.coolingWater) / 60
+      expect(cooled / sea).toBeCloseTo(1, 2)
+    },
+  )
 
   it("closes with makeup and reject open together and steam to the atmosphere", () => {
     const engine = createEngine("power-10")
@@ -59,7 +70,7 @@ describe("energy balance of the secondary side", () => {
 
   it.each([
     [0.1, 202],
-    [0.3, 2015],
+    [0.3, 1707],
   ])(
     "names the heat not taken while the bypass shuts after the last cooling water pump, from %f: about %i MJ",
     (part, size) => {

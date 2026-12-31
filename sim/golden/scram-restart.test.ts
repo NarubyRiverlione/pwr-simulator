@@ -26,8 +26,8 @@ describe("golden: scram from about 30 % and restart", () => {
     // After three hours the slowest group has hardly built up; decayHeat.test.ts has the figure after two days
     expect(Math.abs(shut.decayHeat - 0.19)).toBeLessThanOrEqual(0.04)
     expect(shut.scram).toBeNull()
-    // The coolant dips below the shut-off temperature for a few minutes: the bypass shuts, and opens again by itself
-    expect(at(SCRAM_AT + 60)).toMatchObject({ bypassMaxOpening: 0, steamFlow: 0 })
+    // The coolant dips to about the shut-off temperature for a few minutes: the bypass all but shuts, and opens by itself
+    expect(at(SCRAM_AT + 60).steamFlow).toBeLessThan(10)
     expect(at(SCRAM_AT + 600).bypassMaxOpening).toBe(100)
     expect(at(SCRAM_AT + 600).steamFlow).toBeGreaterThan(0)
     expect(shut.power).toBeLessThan(HOLD_POWER)

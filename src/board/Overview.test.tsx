@@ -161,12 +161,12 @@ describe("secondary overview", () => {
     expect(value("Turbine speed")).toBe("Turbine speed5 rpm")
   })
 
-  it("greys out the separator and reheater, not installed yet", () => {
+  it("greys out the reheater, not installed yet", () => {
     show(SECONDARY)
-    const part = screen.getByRole("group", { name: "Separator and reheater" })
+    const part = screen.getByRole("group", { name: "Reheater" })
     expect(part.classList).toContain("absent")
     expect(within(part).getByText("Not installed yet")).toBeTruthy()
-    expect(screen.queryByRole("link", { name: "Separator and reheater" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Reheater" })).toBeNull()
   })
 
   it.each([

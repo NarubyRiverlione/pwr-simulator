@@ -1,6 +1,7 @@
 /**
  * The turbine sections against docs/research/turbine-run-up.md, section 4: the balance of the generic four-loop
- * plant [H1, page A12] and the table without the separator. Published figures are whole kJ/kg and whole percent.
+ * plant [H1, page A12]; and the extractions, separator and drain at full load against section 1 of
+ * docs/research/extraction-steam-and-full-power.md. Published figures are whole kJ/kg and whole percent.
  */
 import { describe, expect, it } from "vitest"
 import {
@@ -44,39 +45,59 @@ describe("published heat balance", () => {
   })
 })
 
-describe("without the separator", () => {
-  it.each([
-    [0.03, 801, 0.24],
-    [0.085, 727, 0.23],
-    [0.254, 641, 0.21],
-  ])("condenser at %d bar, at full flow", (condenser, work, moisture) => {
-    const inlet = saturatedSteam(76.3)
-    const { between, exhaust } = expandTurbine(inlet, 1908, condenser)
-    expect(between.pressure).toBe(12.5)
-    expectWithin(inlet.enthalpy - exhaust.enthalpy, work, 1)
-    expectWithin(exhaust.moisture, moisture, 0.005)
+// The flows of the research at full load, for each kg at the inlet
+const FULL_BLEED = { highPressure: 236 / 1743, deaerator: 53 / 1743, lowPressure: 231 / 1743 }
+
+describe("at full load, with the extractions", () => {
+  const inlet = saturatedSteam(70)
+  const { between, exhaust, drop, streams } = expandTurbine(inlet, 1743, 0.037, FULL_BLEED)
+  const flow = (name: keyof typeof streams) => streams[name].flow * 1743
+
+  it("has the states of the research", () => {
+    expectWithin(streams.highPressureHeater.enthalpy, 2634, 3)
+    expectWithin(between.pressure, 12.5, 0)
+    expectWithin(between.enthalpy, 2535, 3)
+    expectWithin(between.moisture, 0.126, 0.002)
+    expectWithin(streams.separatorDrain.enthalpy, 807, 2)
+    // Without the reheater: section 2 of the research, the separator only
+    expectWithin(exhaust.moisture, 0.15, 0.005)
+  })
+
+  it("drains the separator and the low pressure turbine as the research does", () => {
+    expectWithin(flow("separatorDrain"), 174, 3)
+    expectWithin(flow("lowPressureDrain"), 90, 2)
+    expectWithin(flow("exhaust"), 959, 4)
+  })
+
+  it("gives to the shaft what its streams do not carry away", () => {
+    const flows = Object.values(streams)
+    expect(flows.reduce((sum, stream) => sum + stream.flow, 0)).toBeCloseTo(1, 9)
+    const carried = flows.reduce((sum, stream) => sum + stream.flow * stream.enthalpy, 0)
+    expect(drop + carried).toBeCloseTo(inlet.enthalpy, 9)
   })
 })
 
 describe("pressure between the sections", () => {
   it("follows the flow", () => {
-    expect(betweenPressure(1908, 0.085)).toBe(12.5)
-    expect(betweenPressure(954, 0.085)).toBe(6.25)
+    expect(betweenPressure(1743, 0.085)).toBe(12.5)
+    expect(betweenPressure(871.5, 0.085)).toBe(6.25)
   })
 
   it.each([0, 1e-9, 1])("is that of the condenser at %d kg/s", (flow) => {
     expect(betweenPressure(flow, 0.085)).toBe(0.085)
     const inlet = saturatedSteam(76.3)
-    const { between, exhaust } = expandTurbine(inlet, flow, 0.085)
-    expect(exhaust).toBe(between)
+    const { between, streams } = expandTurbine(inlet, flow, 0.085)
     expect(between).toEqual(expand(inlet, 0.085, HIGH_PRESSURE_EFFICIENCY))
+    // Nothing to expand through behind the separator, so no water to drain
+    expect(streams.lowPressureDrain.flow).toBe(0)
   })
 })
 
 describe("a section", () => {
   it.each([1, 2])("does nothing when the condenser is at or above %d bar of steam", (condenser) => {
     const inlet = saturatedSteam(1)
-    expect(expandTurbine(inlet, 0, condenser)).toEqual({ between: inlet, exhaust: inlet })
+    const { between, exhaust, drop } = expandTurbine(inlet, 0, condenser)
+    expect({ between, exhaust, drop }).toEqual({ between: inlet, exhaust: inlet, drop: 0 })
   })
 
   it("keeps the entropy without losses, and the enthalpy without any work", () => {

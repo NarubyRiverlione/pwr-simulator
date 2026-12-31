@@ -317,8 +317,8 @@ describe("scrams and alarm on power", () => {
 
   it("lets power pass 25 % with both blocked, and brings the blocks back when power falls", () => {
     const engine = createEngine("critical")
-    raise(engine, 50, BOTH, () => engine.snapshot().power > 45)
-    // More than the 44 % the bypass takes: the pressure rises and the steam relief valve opens. Raised this fast, the
+    raise(engine, 70, BOTH, () => engine.snapshot().power > 52)
+    // More than the 52 % the bypass takes: the pressure rises and the steam relief valve opens. Raised this fast, the
     // controller lags and the valve is not yet fully open, so only "near its limit" is on besides
     expect(engine.snapshot()).toMatchObject({
       scram: null,

@@ -1,46 +1,34 @@
 /**
- * The feedwater of the steam generators and the high pressure heater that warms it (ADR 0013, ADR 0015). The curve is the
- * temperature of saturated water at the pressure of the extraction steam, which is in proportion to the steam flow and
- * follows it at once. The heater brings the water to the curve with a lag and never cools it, so water from a warmer
- * deaerator stays as warm.
+ * The feedwater of the steam generators and the two heaters that warm it on steam of the turbine (ADR 0015, ADR 0023):
+ * the low pressure heater, before the deaerator, and the high pressure heater, before the steam generators. A heater
+ * brings the water to the temperature of saturated water at its extraction pressure, in proportion to the turbine flow,
+ * with a lag, and never cools it, so water that comes in warmer stays as warm. Without turbine steam it adds nothing.
+ * What the lag holds back or still gives is kept in the heater, so that the heat of the steam and of the water balance.
  */
 import { BYPASS_SETPOINT } from "./bypass.ts"
-import { WATER_HEAT } from "./hotwell.ts"
 import { atPressure } from "./saturation.ts"
-import { liquid, saturationPressure } from "./water/index.ts"
+import { liquid } from "./water/index.ts"
 import type { State } from "./water/index.ts"
 
-// kg/s of steam at full load (A)
+// kg/s of steam from the steam generators at full power (A)
 export const FULL_LOAD_STEAM = 1908
-// °C without load and at full load and above (A)
+// kg/s of that through the high pressure turbine at 100 % turbine load: the reheater takes the rest
+export const FULL_LOAD_TURBINE_STEAM = 1743
+// °C of the coldest and the warmest water in the table of enthalpies
 const COLDEST = 30
 const WARMEST = 227
-// bar of the extraction steam at full load: that at which water boils at 227 °C (A)
-const FULL_LOAD_EXTRACTION = saturationPressure(WARMEST)
-// Seconds of lag of the high pressure heater behind the curve (A)
+// Seconds of lag of a heater behind its extraction (A)
 const HEATER_TIME_CONSTANT = 60 // (A)
+// K the drain of a heater leaves warmer than the water that comes into it (A)
+export const DRAIN_APPROACH = 10 // (A)
 
-// °C at this steam flow in kg/s
-export function feedwaterTemperature(steamFlow: number): number {
-  const extraction = (FULL_LOAD_EXTRACTION * steamFlow) / FULL_LOAD_STEAM
-  return Math.min(Math.max(atPressure(extraction).temperature, COLDEST), WARMEST)
-}
-
-// kJ/kg at this steam flow in kg/s; the pressure of the feedwater hardly counts, so it is taken as the rated steam pressure
-export const feedwaterEnthalpy = (steamFlow: number) =>
-  (liquid(feedwaterTemperature(steamFlow), BYPASS_SETPOINT) as State).enthalpy
-
-// MW that bring this flow of feedwater in kg/s, at this enthalpy, from deaerator water at this °C
-export const feedwaterHeating = (feedwaterFlow: number, enthalpy: number, deaerator: number) =>
-  (feedwaterFlow * (enthalpy - WATER_HEAT * deaerator)) / 1000
-
-// kJ/kg at every degree of the curve
+// kJ/kg at every degree of the table; the pressure of the feedwater hardly counts, so it is the rated steam pressure
 const BY_DEGREE = Array.from(
   { length: WARMEST - COLDEST + 1 },
   (_, degree) => (liquid(COLDEST + degree, BYPASS_SETPOINT) as State).enthalpy,
 )
 
-// kJ/kg of feedwater at this °C on the curve, from a table: the engine asks at every step
+// kJ/kg of feedwater at this °C, from a table: the engine asks at every step
 export function tabledFeedwaterEnthalpy(temperature: number): number {
   const degrees = temperature - COLDEST
   const below = Math.min(Math.max(Math.floor(degrees), 0), BY_DEGREE.length - 2)
@@ -48,26 +36,30 @@ export function tabledFeedwaterEnthalpy(temperature: number): number {
   return low + (degrees - below) * (high - low)
 }
 
-// Starts at rest at this steam flow in kg/s
-export function createHighPressureHeater(steamFlow: number) {
-  // °C the heater would bring the water to, behind the curve
-  let heated = feedwaterTemperature(steamFlow)
+// °C at which water boils at an extraction of this many bar
+export const saturationAt = (pressure: number) => atPressure(pressure).temperature
+
+// Starts at rest at this °C
+export function createHeater(start: number) {
+  // °C the heater would bring the water to, behind its extraction
+  let heated = start
+  // MJ that the steam has given and the water not yet taken
+  let held = 0
   return {
-    step: (flow: number, dt: number) => {
-      heated += (feedwaterTemperature(flow) - heated) * (dt / HEATER_TIME_CONSTANT)
+    // Takes the °C that the extraction would bring the water to
+    step: (target: number, dt: number) => {
+      heated += (target - heated) * (dt / HEATER_TIME_CONSTANT)
     },
-    // °C of the water that leaves, from deaerator water at this °C
-    outlet: (deaerator: number) => Math.max(heated, deaerator),
+    // °C of the water that leaves, from water at this °C
+    outlet: (inlet: number) => Math.max(heated, inlet),
+    // Takes the MW of the steam condensing in it and those the water takes up
+    exchange: (steam: number, water: number, dt: number) => {
+      held += (steam - water) * dt
+    },
+    heat: () => held,
   }
 }
 
-// The kg/s of steam that carries these MW away, from the feedwater of that same flow to steam of this enthalpy in kJ/kg,
-// with the deaerator at this °C. The feedwater moves far less than the flow, so putting the flow back in settles it
-export function steamFlowFor(heat: number, steamEnthalpy: number, deaerator = 0): number {
-  let flow = 0
-  for (let i = 0; i < 12; i++) {
-    const temperature = Math.max(feedwaterTemperature(flow), deaerator)
-    flow = (heat * 1000) / (steamEnthalpy - tabledFeedwaterEnthalpy(temperature))
-  }
-  return flow
-}
+// The kg/s of steam that carries these MW away, from feedwater at this °C to steam of this enthalpy in kJ/kg
+export const steamFlowFor = (heat: number, steamEnthalpy: number, temperature: number) =>
+  (heat * 1000) / (steamEnthalpy - tabledFeedwaterEnthalpy(temperature))

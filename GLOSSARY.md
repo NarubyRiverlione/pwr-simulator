@@ -47,7 +47,7 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the main steam isolation valves and the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator (the low pressure heater warms it before the deaerator), steam out of it through the main steam isolation valves and the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
 **Steam generator level**:
 How full the steam generators are, in percent of the narrow range.
@@ -59,10 +59,10 @@ The level that belongs to the load: the steam flow against that of full load, a 
 The rise of the level when more steam is taken, and its fall when less is, before the water in the steam generators has changed.
 
 **Feedwater temperature**:
-How warm the water is that the feed pumps send into the steam generators: the more steam leaves, the warmer, and never colder than the water in the deaerator. The water of the start-up feed pump is as cold as the condensate storage tank.
+How warm the water is that the feed pumps send into the steam generators: heated on extraction steam, so the more goes to the turbine, the warmer, and without turbine steam as warm as the water in the deaerator. The water of the start-up feed pump is as cold as the condensate storage tank.
 
-**Feedwater heating**:
-The heat of the deaerator heating and the high pressure heater together, in MW.
+**Outside heating**:
+The heat from outside that the deaerator heating gives, in MW. Only without turbine steam and at low turbine load.
 
 **Main steam isolation valves**:
 The four valves in the steam lines, on one switch, OPEN or SHUT. The steam relief and safety valves are before them; the bypass valve, the turbine and the gland steam after them. The board reads them as "Isolation valves".
@@ -97,7 +97,7 @@ The bottom of the condenser, where the water collects and the condensate pumps d
 A pump that sends water from the hotwell to the deaerator. Reject gets what the deaerator leaves.
 
 **Deaerator**:
-The heated tank between the condensate pumps and the feed pumps. Its heating is switched on or off; the pressure above its water follows from its temperature.
+The heated tank between the condensate pumps and the feed pumps. It also takes the drains of the high pressure heater and the moisture separator. Its heating is switched on or off: from outside up to 105 °C, and on extraction steam once the turbine gives more; the pressure above its water follows from its temperature.
 
 **Feed pump**:
 A pump that sends water from the deaerator to the steam generators.
@@ -119,7 +119,16 @@ A pump stopped by its protection. The feed pumps trip on a high steam generator 
 _Avoid_: Trip for a scram
 
 **High pressure heater**:
-What warms the feedwater after the feed pumps, by itself and a little behind the steam flow.
+What warms the feedwater after the feed pumps, on extraction steam of the turbine and a little behind it.
+
+**Low pressure heater**:
+What warms the condensate on its way to the deaerator, on extraction steam of the turbine. Its drain runs into the condenser.
+
+**Extraction steam**:
+Steam taken from the turbine before it has done all its work, to warm the feedwater.
+
+**Moisture separator**:
+What takes the water out of the exhaust of the high pressure turbine, by itself, and drains it into the deaerator.
 
 **Deaerator valve**:
 The valve that lets condensate into the deaerator.
@@ -180,7 +189,7 @@ _Avoid_: Scram, which is the reactor's
 The turbine turning faster than the 3000 rpm it is built to run at; at 3300 rpm a protection trips it. The overspeed test ramps it there on purpose, to see that the trip works.
 
 **Turbine load**:
-The steam flow of the turbine in percent of its flow at full load. The load control holds it at its setpoint while the generator breaker is closed.
+The steam flow to the high pressure turbine in percent of its flow at full load, 1743 kg/s. The load control holds it at its setpoint while the generator breaker is closed.
 _Avoid_: Load, which is all the steam that leaves the steam generators
 
 **Reference temperature**:

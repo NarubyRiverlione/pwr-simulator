@@ -273,7 +273,7 @@ function runUpSteps() {
   const bypass = (s: Snapshot, percent: number) =>
     about(s.bypassOpening, percent, 1) && about(s.steamPressure, 76.3, 0.5)
   const settled = (s: Snapshot) =>
-    atSpeed(s, 3000) && about(s.turbineValveOpening, 1, 0.05) && about(s.turbineSteamFlow, 22, 1)
+    atSpeed(s, 3000) && about(s.turbineValveOpening, 1, 0.05) && about(s.turbineSteamFlow, 20, 1)
   const required: readonly Step[] = [
     {
       act: (s, send) => {
@@ -284,7 +284,7 @@ function runUpSteps() {
       },
       shows: (s) => oiled(s, 90) && s.rotorSpeed === 5 && s.glandSteamPressure === 100,
     },
-    { shows: (s) => bypass(s, 21) },
+    { shows: (s) => bypass(s, 20) },
     { act: reset, shows: (s) => !s.turbineTripped && s.turbineTripCause === null },
     { act: runTo(500), shows: (s) => atSpeed(s, 500) && !s.turningGearEngaged },
     { shows: (s) => oiled(s, 90) && !s.turbineTripped },
@@ -369,7 +369,7 @@ function loadSteps() {
         lever(s, send, null)
         if (s.bypassMode !== "automatic") send({ type: "setBypassMode", mode: "automatic" })
       },
-      shows: (s) => about(s.steamPressure, 76.3, 0.5) && about(s.bypassOpening, 29, 2),
+      shows: (s) => about(s.steamPressure, 76.3, 0.5) && about(s.bypassOpening, 26, 2),
     },
     {
       act: (s, send) => {
@@ -381,7 +381,7 @@ function loadSteps() {
       act: (s, send) => {
         if (!s.breakerClosed && !s.closeWaiting) send({ type: "closeBreaker" })
       },
-      shows: (s) => s.breakerClosed && about(s.turbineLoad, 5, 0.5) && about(s.electricalOutput, 61, 2),
+      shows: (s) => s.breakerClosed && about(s.turbineLoad, 5, 0.5) && about(s.electricalOutput, 57, 2),
     },
     {
       act: (s, send) => {
@@ -390,10 +390,10 @@ function loadSteps() {
       },
       shows: (s) => s.turbineLoad > 5.5,
     },
-    { shows: (s) => s.bypassOpening === 0 && about(s.turbineLoad, 12, 2) && about(s.power, 15, 2) },
+    { shows: (s) => s.bypassOpening === 0 && about(s.turbineLoad, 14, 2) && about(s.power, 15, 2) },
     {
       act: follows,
-      shows: (s) => s.turbineLoad >= 40 && about(s.coolantAverage, 299, 2),
+      shows: (s) => s.turbineLoad >= 40 && about(s.coolantAverage, 298, 2),
     },
     {
       act: (s, send) => {
@@ -406,9 +406,9 @@ function loadSteps() {
       act: follows,
       shows: (s) =>
         s.turbineLoad > 59.95 &&
-        about(s.electricalOutput, 866, 5) &&
-        about(s.power, 65, 2) &&
-        about(s.coolantAverage, 302, 1),
+        about(s.electricalOutput, 715, 5) &&
+        about(s.power, 59, 2) &&
+        about(s.coolantAverage, 301, 1),
     },
     {
       act: (s, send) => {
@@ -422,8 +422,8 @@ function loadSteps() {
         borating &&
         !s.injection &&
         about(s.boron, 776, 2) &&
-        about(s.rods.C[0] as number, 99, 2) &&
-        about(s.rods.D[0] as number, 43, 3),
+        about(s.rods.C[0] as number, 95, 2) &&
+        about(s.rods.D[0] as number, 38, 3),
     },
     {
       act: (s, send) => {
@@ -668,9 +668,9 @@ describe("golden: the procedure, chapter by chapter as written", () => {
     expect(troubles).toEqual([])
     expect(Math.abs(final.coolantAverage - 298)).toBeLessThan(1)
     expect(Math.round(final.steamPressure)).toBe(76)
-    expect(Math.abs(final.steamFlow - 490)).toBeLessThan(20)
-    expect(Math.abs(final.bypassOpening - 65)).toBeLessThan(3)
-    expect(Math.abs(final.bypassRoom - 15)).toBeLessThan(2)
+    expect(Math.abs(final.steamFlow - 440)).toBeLessThan(20)
+    expect(Math.abs(final.bypassOpening - 58)).toBeLessThan(3)
+    expect(Math.abs(final.bypassRoom - 22)).toBeLessThan(2)
     expect(final.feedPumps).toEqual([true, false])
   })
 

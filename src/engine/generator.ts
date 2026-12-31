@@ -8,7 +8,7 @@
  * electrical output is what the shaft has left after the losses of the rotor, less the losses of the generator.
  */
 import { approach } from "./approach.ts"
-import { FULL_LOAD_STEAM } from "./feedwater.ts"
+import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
 import { createKnobLog } from "./knobLog.ts"
 import { RATED_SPEED, rotorLossesAt } from "./rotor.ts"
 
@@ -35,7 +35,7 @@ const OPEN_UP_TO = 10 // (A)
 // So that rounding in the valve does not refuse OPEN at that load itself
 const ROUNDING = 1e-6
 
-export const turbineLoadOf = (steamFlow: number) => (steamFlow / FULL_LOAD_STEAM) * 100
+export const turbineLoadOf = (steamFlow: number) => (steamFlow / FULL_LOAD_TURBINE_STEAM) * 100
 
 // Why ARM is refused or, while it waits, cancelled; or null
 function closeRefusal(tripped: boolean, speed: number): string | null {
@@ -226,7 +226,7 @@ export function createGenerator(
     step: (dt: number): number | null => {
       if (!closed) return null
       demand = approach(demand, setpoint, (rate / 60) * dt)
-      return (demand / 100) * FULL_LOAD_STEAM
+      return (demand / 100) * FULL_LOAD_TURBINE_STEAM
     },
     // Takes the MW on the shaft
     readout: (shaft: number): GeneratorReadout => ({

@@ -3,7 +3,7 @@ import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { bypassFlow } from "../engine/bypass.ts"
 import { countRateAt, FULL_POWER_MW } from "../engine/core/core.ts"
-import { feedwaterEnthalpy } from "../engine/feedwater.ts"
+import { tabledFeedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
 import { FEEDWATER_LOW_SETPOINTS, LIMITS } from "../engine/protection/limits.ts"
 import type { Arming, Gauge, Limit } from "../engine/protection/limits.ts"
@@ -26,7 +26,7 @@ const SCRAM_LIMITS = "Reference card: scram and block limits"
 // % of full power the bypass takes at this opening, 0 to 1, and steam pressure in bar
 const takes = (opening: number, pressure: number) => {
   const flow = bypassFlow(opening, pressure)
-  return (flow * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(flow))) / (FULL_POWER_MW * 10)
+  return (flow * (atPressure(pressure).steamEnthalpy - tabledFeedwaterEnthalpy(105))) / (FULL_POWER_MW * 10)
 }
 const PRESSURES = [76.3, 60, 40, 20, 10]
 
@@ -219,7 +219,7 @@ describe("Reference cards", () => {
       "most heat the bypass valve can take fully open, in % of full power",
       "Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks",
       "coolant below 289.4 °C: the limit is nothing",
-      "opens a quarter. That takes a little more than a quarter of the heat",
+      "opens a quarter. That takes a quarter of the heat",
       `${takes(0.25, 40).toFixed(1)} % at 40 bar`,
     ])
       expect(text).toContain(figure)
@@ -241,8 +241,8 @@ describe("Reference cards", () => {
     expect(takes(1, 76.3).toFixed(1)).toBe(createEngine("power-10").snapshot().bypassLimit.toFixed(1))
   })
 
-  it("takes more than a quarter of the heat with a quarter of the bypass opening", () => {
-    expect(takes(0.25, 40)).toBeGreaterThan(takes(1, 40) / 4)
+  it("takes a quarter of the heat with a quarter of the bypass opening, the feedwater being as warm", () => {
+    expect(takes(0.25, 40)).toBeCloseTo(takes(1, 40) / 4, 9)
   })
 
   it("closes with the second click on its button", () => {

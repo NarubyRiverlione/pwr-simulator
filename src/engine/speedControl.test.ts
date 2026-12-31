@@ -27,9 +27,9 @@ function turbine(from = 5) {
 }
 
 describe("the turbine valve", () => {
-  it("passes its opening of 1908 kg/s × pressure / 70 bar", () => {
-    expect(turbineValveFlow(1, 70)).toBe(1908)
-    expect(turbineValveFlow(0.01, 35)).toBeCloseTo(9.54)
+  it("passes its opening of 1743 kg/s × pressure / 70 bar", () => {
+    expect(turbineValveFlow(1, 70)).toBe(1743)
+    expect(turbineValveFlow(0.01, 35)).toBeCloseTo(8.715)
     expect(turbineValveFlow(0, 70)).toBe(0)
   })
 

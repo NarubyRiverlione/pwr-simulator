@@ -72,6 +72,9 @@ function saturation(pressure: number): Row {
   }
 }
 
+// kJ/kg of saturated water at a pressure
+export const waterWith = (pressure: number): number => saturation(pressure).waterEnthalpy
+
 export function saturatedSteam(pressure: number): Steam {
   const { steamEnthalpy, steamEntropy } = saturation(pressure)
   return { pressure, enthalpy: steamEnthalpy, entropy: steamEntropy, moisture: 0 }

@@ -26,25 +26,25 @@ describe("edge: power raised past the bypass limit", () => {
     ])
     expect(seen.gone).toEqual([])
 
-    // Measured: after 2436 s at 36.7 % power, 80 % of the 44.5 % the bypass then takes
+    // Measured: after 2807 s at 42.4 % power, 80 % of the 51.7 % the bypass then takes
     const near = seen.came["bypass-near-limit"] as Snapshot
     expect(near.steamGeneratorHeat / near.bypassLimit).toBeCloseTo(0.8, 2)
-    expect(near.power).toBeCloseTo(36.7, 0)
-    // Measured: after 2930 s at 45 % power and 76.85 bar, the valve full as the alarm comes. The pressure is just falling, so by the end of that second it is 0.001 % short
+    expect(near.power).toBeCloseTo(42.4, 0)
+    // Measured: after 3435 s at 52.8 % power and 76.68 bar, the valve full as the alarm comes. The pressure is just falling, so by the end of that second it is 0.001 % short
     const at = seen.came["bypass-at-limit"] as Snapshot
     expect(at.bypassOpening).toBeCloseTo(100, 2)
-    expect(at.power).toBeCloseTo(45, 0)
+    expect(at.power).toBeCloseTo(52.8, 0)
     expect(at.steamPressure).toBeLessThan(77.5)
-    // Measured: after 3140 s at 47 % power
+    // Measured: after 3721 s at 54.8 % power
     const relief = seen.came["steam-relief-open"] as Snapshot
-    expect(relief.power).toBeCloseTo(47, 0)
+    expect(relief.power).toBeCloseTo(54.8, 0)
 
     // The reactor settles at the power asked for, the pressure where the relief valve takes what the bypass cannot.
-    // Measured: 49.8 %, 79.09 bar, coolant 305.5 °C; the first safety valve, at 82.7 bar, stays shut
+    // Measured: 56.7 %, 78.89 bar, coolant 306.9 °C; the first safety valve, at 82.7 bar, stays shut
     expect(final.scram).toBeNull()
-    expect(final.power).toBeCloseTo(50, 0)
-    expect(final.steamPressure).toBeCloseTo(79.1, 1)
-    expect(final.coolantAverage).toBeCloseTo(305.6, 0)
+    expect(final.power).toBeCloseTo(57, 0)
+    expect(final.steamPressure).toBeCloseTo(78.9, 1)
+    expect(final.coolantAverage).toBeCloseTo(306.9, 0)
     expect(final.steamReliefValveOpening).toBeGreaterThan(0)
     expect(seen.peak).toBeLessThan(82.7)
     expect(final.steamSafetyValvesOpen).toBe(0)

@@ -62,7 +62,7 @@ This system, **RHR** for short, cools a shut-down reactor at low pressure. It ho
 
 #### Bypass valve
 
-This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic on **PRESSURE** it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. In automatic on **TEMPERATURE** it opens when the coolant is warmer than it should be for the turbine, so that it catches a turbine that suddenly takes less steam: pick it once the turbine takes more than 15 percent of its full load, and go back to PRESSURE before a cool down. It can take about 44 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
+This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic on **PRESSURE** it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. In automatic on **TEMPERATURE** it opens when the coolant is warmer than it should be for the turbine, so that it catches a turbine that suddenly takes less steam: pick it once the turbine takes more than 15 percent of its full load, and go back to PRESSURE before a cool down. It can take about 52 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
 
 #### Steam relief valves
 
@@ -78,7 +78,7 @@ These are spring valves, the last protection of the steam side against too much 
 
 The **turbine valve** lets steam into the turbine. You do not work it: you press RESET on the page Turbine and pick a speed, and the **speed control** moves the valve. With the generator on the grid the **load control** moves it. Without the valve, the steam would have no way to the turbine.
 
-The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 22 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest. A trip also opens the generator breaker, and above 50 percent reactor power it scrams the reactor. That goes for TRIP by hand too.
+The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 20 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest. A trip also opens the generator breaker, and above 50 percent reactor power it scrams the reactor. That goes for TRIP by hand too.
 
 #### Generator
 
@@ -86,7 +86,7 @@ The **generator** sits on the shaft of the turbine and makes electricity. The **
 
 To **synchronise**, on the page Generator, you trim the speed to 3001 to 3003 rpm and press ARM. A check relay closes the breaker when the **synchroscope** passes 12 o'clock, so that generator and grid are in step. You cannot close it out of step.
 
-The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 60 percent, and how fast it moves. At 60 percent the generator gives about 866 **MWe**, megawatts of electricity. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
+The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 60 percent, and how fast it moves. At 60 percent the generator gives about 715 **MWe**, megawatts of electricity. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
 
 ### Condenser
 
@@ -118,11 +118,11 @@ Three pumps send water from the hotwell to the deaerator. One pump is enough at 
 
 #### Deaerator
 
-The deaerator is a heated tank between the condensate pumps and the feed pumps. You switch its **heating** on, and it holds 105 °C at low load, and more at high load. The **deaerator valve** lets condensate in and keeps the level by itself. Below 10 percent level, the feed pumps stop to protect themselves. A real deaerator also removes air from the water.
+The deaerator is a heated tank between the condensate pumps and the feed pumps. You switch its **heating** on, and it holds 105 °C at low load, with heat from outside the plant. From about 17 percent turbine load, steam from the turbine heats it by itself, to more than that: 165 °C at full load. The **deaerator valve** lets condensate in and keeps the level by itself. Below 10 percent level, the feed pumps stop to protect themselves. A real deaerator also removes air from the water.
 
 #### High pressure heater
 
-This heater warms the feedwater after the feed pumps, just before the steam generators. The more steam leaves, the warmer the water, up to 227 °C. In a real plant its heat comes from steam. Here the heat is simply added. It works by itself, a little behind. It has no switch. Without it, colder water would enter the steam generators, and more heat would go into warming it.
+Two heaters warm the water with steam taken from the turbine, called **extraction steam**. The **low pressure heater** is before the deaerator. The **high pressure heater** is after the feed pumps, just before the steam generators, and brings the water up to 227 °C at full load. The more steam the turbine takes, the warmer the water. They work by themselves, a little behind, and have no switch. Without the turbine they add nothing, and the feedwater is as warm as the deaerator. Between the two parts of the turbine, the **moisture separator** takes the water out of the steam and sends it to the deaerator.
 
 #### Feed pumps
 

@@ -4,7 +4,7 @@
 
 M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypass to the turbine, and brings the load up and down by hand.
 
-**Turbine load** is the steam flow of the turbine in percent of its flow at full load, 1908 kg/s. "Load" alone stays what it was: all the steam that leaves the steam generators.
+**Turbine load** is the steam flow of the turbine in percent of its flow at full load, 1743 kg/s to the high pressure turbine (1908 until M3.4). "Load" alone stays what it was: all the steam that leaves the steam generators.
 
 ## Synchronising
 
@@ -22,7 +22,7 @@ M3.3 connects the turbine at 3000 rpm to the grid, moves the steam from the bypa
 - **Setpoint from 5 to 60 %** (A) in steps of 1 %, by a knob, at a rate of 1, 3 or 5 %/min (A), the same up and down. HOLD LOAD sets the setpoint to the present turbine load. A load control holds the steam flow whatever the steam pressure.
 - **No limit from fuel or turbine metal.** The coolant temperature limits the operator: rods can follow 5 %/min, diluting alone not quite 1 %/min.
 - **The stop at 60 % is a choice, not a limit of the plant.** The turbine could go to 100 %. M3.4 changes the flows and the output at high load, so all work above 60 % would be done twice, and the start-up feed pump after a scram from full power is checked there. At 60 % the reactor is at about 65 %, past the 50 % of the scram, and one feed pump is enough. M3.4 takes the stop away.
-- **Electrical output** = (shaft power − 18 MW of rotor losses) × 0.988 (A). It is shown as computed: 866 MWe at 60 % (61 at 5 %). That is below the 878 and 64 of the research, as the built condenser stands at 23 and 42 mbar instead of 17 and 37, at 5 % because the bypass still adds steam. It is still too high, as the stand-in heater heats the feedwater for free, and falls when M3.4 brings extraction steam.
+- **Electrical output** = (shaft power − 18 MW of rotor losses) × 0.988 (A). It is shown as computed: about 715 MWe at 60 % (57 at 5 %). It was 866 until M3.4 brought extraction steam ([ADR 0023](0023-extraction-steam-and-full-power.md)), as the stand-in heater heated the feedwater for free.
 - **The second condensate pump** is started by the operator before about 50 %, without an interlock. Forgotten, the deaerator level falls, with its warnings and trips.
 
 ## Breaker

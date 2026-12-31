@@ -17,15 +17,15 @@ M3.2 takes the turbine from the turning gear to 3000 rpm on steam from the react
 - **No turbine valve by hand**, the one system without a manual mode. Holding 3000 rpm takes about 1.1 % of valve opening, and 0.4 % more ends in the overspeed trip. "By hand" in ADR 0012 means here that the operator resets, picks the speeds and decides when.
 - **The stops at 500 and 1500 rpm are optional and do nothing to the plant.** They are there because real controls have them, and give the procedure a place for its checks.
 - **No metal temperature and no critical speeds.** Thermal stress can come with the faults.
-- **One turbine valve** stands for the stop, throttle and governor valves: flow = opening × 1908 kg/s × pressure / 70 bar (A).
+- **One turbine valve** stands for the stop, throttle and governor valves: flow = opening × 1743 kg/s × pressure / 70 bar (A).
 - **Overspeed test:** accepted only from 3000 rpm. It ramps on until the trip, which cannot be seen otherwise before there is load to lose.
 - **Run-up without reactor power is allowed.** From hot standby the turbine takes 51 MW against about 14 MW of pump heat: the coolant cools, the bypass shuts and rod withdrawal is blocked. The procedure runs up from about 10 % power.
 
 ## Turbine
 
-- **Two sections**, each with an efficiency on the drop at constant entropy: 0.77 for the high pressure and 0.73 for the low pressure turbine (A), which reproduce a published heat balance. The pressure between them is 12.5 bar × flow / 1908 kg/s, never below the condenser. Without the separator of M3.4 the exhaust is about 24 % water, which does no harm at these flows.
+- **Two sections**, each with an efficiency on the drop at constant entropy: 0.77 for the high pressure and 0.73 for the low pressure turbine (A), which reproduce a published heat balance. The pressure between them is 12.5 bar × flow / 1743 kg/s, never below the condenser. Since M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md), [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197)) steam is extracted at 26.5, 7 and 4 bar (A), a moisture separator takes 95 % of the water between the turbines, and the low pressure turbine drains 7 % of its inlet to the condenser (A), with an efficiency that falls with the moisture (A). The reheater is not built yet.
 - **Rotor:** 6 GJ at 3000 rpm (A).
-- **Losses:** 18 MW at 3000 rpm (A), of which 17.3 MW is windage, as the cube of the speed, and the rest a bearing friction of 1/6 rpm each second. So holding 3000 rpm takes about 22 kg/s, 1.5 % of full power.
+- **Losses:** 18 MW at 3000 rpm (A), of which 17.3 MW is windage, as the cube of the speed, and the rest a bearing friction of 1/6 rpm each second. So holding 3000 rpm takes about 20 kg/s.
 - **Coast-down: about 80 minutes.** The friction alone gives the 30 s from 5 rpm that is built. The operator can reset and run up again on the way down.
 
 ## Trips

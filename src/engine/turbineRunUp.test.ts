@@ -24,7 +24,12 @@ function runningUp(preset: PresetId = "power-10"): Engine {
 function secondaryGap(before: Snapshot, now: Snapshot): number {
   const change = (name: keyof Snapshot["secondaryEnergy"]) =>
     now.secondaryEnergy[name] - before.secondaryEnergy[name]
-  const into = change("primary") + change("feedwaterHeating") + change("makeup") + change("startUpFeed")
+  const into =
+    change("primary") +
+    change("feedwaterHeating") +
+    change("feedPumps") +
+    change("makeup") +
+    change("startUpFeed")
   const out = ["turbine", "coolingWater", "reject", "atmosphere", "uncooled"] as const
   return into - out.reduce((sum, name) => sum + change(name), 0) - change("stored")
 }
@@ -103,7 +108,7 @@ describe("RESET and TRIP", () => {
 })
 
 describe("the run-up in the plant", () => {
-  it("reaches 3000 rpm in 10 minutes on about 22 kg/s, which the bypass gives up", () => {
+  it("reaches 3000 rpm in 10 minutes on about 20 kg/s, which the bypass gives up", () => {
     const engine = runningUp()
     const before = engine.snapshot()
     run(engine, 595)
@@ -114,8 +119,8 @@ describe("the run-up in the plant", () => {
     const now = engine.snapshot()
 
     expect(now.rotorSpeed).toBeCloseTo(3000, 0)
-    expect(now.turbineSteamFlow).toBeGreaterThan(20)
-    expect(now.turbineSteamFlow).toBeLessThan(23)
+    expect(now.turbineSteamFlow).toBeGreaterThan(19)
+    expect(now.turbineSteamFlow).toBeLessThan(21)
     expect(now.turbineValveOpening.toFixed(1)).toBe("1.0")
     expect(now.steamFlow).toBeCloseTo(before.steamFlow, -1)
     expect(before.bypassOpening - now.bypassOpening).toBeGreaterThan(2)
@@ -133,7 +138,7 @@ describe("the run-up in the plant", () => {
 
     // More steam than the pump heat makes: the flow, the programmed level and the feedwater follow it
     expect(now.steamFlow).toBeGreaterThanOrEqual(now.turbineSteamFlow)
-    expect(now.turbineSteamFlow).toBeGreaterThan(20)
+    expect(now.turbineSteamFlow).toBeGreaterThan(19)
     expect(now.programmedLevel).toBeGreaterThan(before.programmedLevel + 0.3)
     expect(now.coolantAverage).toBeLessThan(before.coolantAverage - 5)
     balances(before, now)

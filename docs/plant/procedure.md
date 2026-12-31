@@ -183,14 +183,14 @@ From 10 % power to the turbine at 3000 rpm.
 ### Steps
 
 1. **Turbine:** Check what the turbine needs: the lube oil pump ON, the jacking oil pump ON, the turning gear ON and gland steam OPEN. → Lube oil pressure 1.1 bar, jacking oil pressure 90 bar, turbine speed 5 rpm, gland steam pressure 100 mbar and condenser pressure about 23 mbar.
-2. **Steam generation:** Read the bypass before the turbine takes steam. → Bypass opening about 21 %, steam pressure 76 bar.
+2. **Steam generation:** Read the bypass before the turbine takes steam. → Bypass opening about 20 %, steam pressure 76 bar.
 3. **Turbine:** Press RESET. → The trip lamp reads "Reset" and "First cause" NONE.
 4. **Turbine:** Press 500. → Turbine speed reads 500 rpm, in under 2 minutes, and the turning gear lamp reads "Disengaged".
 5. **Turbine:** Check the oil, the condenser and the trip at 500 rpm. → Lube oil pressure 1.1 bar, jacking oil pressure 90 bar, condenser pressure about 23 mbar and "First cause" NONE.
 6. **Turbine:** Press 1500. → Turbine speed reads 1500 rpm, in under 4 minutes.
 7. **Turbine:** Check at 1500 rpm that the jacking oil pump has stopped by itself, above 600 rpm, and leave its switch ON. → Jacking oil pressure 0 bar, lube oil pressure 1.1 bar and turbine steam flow about 3 kg/s.
 8. **Turbine:** Press 3000. → Turbine speed reads 3000 rpm, in 5 minutes.
-9. **Turbine:** Check at 3000 rpm that the speed holds and the steam flow has settled. → Turbine valve opening about 1.0 %, turbine steam flow about 22 kg/s.
+9. **Turbine:** Check at 3000 rpm that the speed holds and the steam flow has settled. → Turbine valve opening about 1.0 %, turbine steam flow about 20 kg/s.
 10. **Steam generation:** Read the bypass again: it has given up what the turbine takes. → Bypass opening about 18 %, steam pressure still 76 bar.
 11. **Turbine:** Switch the lube oil pump to STANDBY. → Its lamp reads "Off" and lube oil pressure stays 1.1 bar, from the shaft oil pump.
 12. **Turbine:** Optional, to see the overspeed trip: press OVERSPEED TEST. → In about a minute the turbine trips at 3300 rpm: the trip lamp reads "Tripped", "First cause" OVERSPEED, and the alarm "Turbine trip" comes on.
@@ -210,7 +210,7 @@ From 10 % power to the turbine at 3000 rpm.
 ### End
 
 - Turbine speed 3000 rpm, held, the trip lamp "Reset".
-- Turbine steam flow about 22 kg/s, the rest of the steam through the bypass, its opening about 18 %.
+- Turbine steam flow about 20 kg/s, the rest of the steam through the bypass, its opening about 18 %.
 - Reactor power 10 %, coolant average about 294 °C, steam pressure 76 bar.
 - The lube oil pump on STANDBY, the jacking oil pump ON and stopped by the speed, the turning gear ON and disengaged.
 
@@ -230,15 +230,15 @@ From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
 1. **Reactor:** Select "Rod sequence" and hold OUT until the reactivity reads +40 pcm. → Reactor power passes 10 % and the two "Block available" lamps light.
 2. **Reactor:** Press "Block" of "Intermediate range high" and of "Power range high, low setting". → Both buttons light.
 3. **Reactor:** Hold OUT to +40 pcm again each time the reactivity has fallen below +30 pcm, until reactor power reads 14.5 %. Then hold IN until the reactivity reads 0 pcm. → Reactor power about 15 %.
-4. **Steam generation:** Check that the bypass valve is in automatic. → Steam pressure 76 bar, bypass opening about 29 %.
+4. **Steam generation:** Check that the bypass valve is in automatic. → Steam pressure 76 bar, bypass opening about 26 %.
 5. **Generator:** Press RAISE twice. → Turbine speed climbs to 3002 rpm, and the synchroscope turns once in 25 to 38 s.
-6. **Generator:** Press ARM and wait, at most a minute, for 12 o'clock. → The breaker lamp reads "Closed", turbine load 5 %, electrical output about 61 MWe.
+6. **Generator:** Press ARM and wait, at most a minute, for 12 o'clock. → The breaker lamp reads "Closed", turbine load 5 %, electrical output about 57 MWe.
 7. **Generator:** Press the load rate 1 %/min and turn the load setpoint to 60 %. → Turbine load climbs, and the steam moves from the bypass to the turbine.
-8. **Steam generation:** Wait, and do not move the rods, until the bypass is shut. → Bypass opening 0 %, at about 12 % turbine load and 15 % reactor power.
-9. **Reactor:** From here keep the coolant average on the reference temperature beside it: more than 1 K below, hold OUT for a moment, more than 1 K above, hold IN. → At 40 % turbine load the coolant average reads within 2.8 K of the reference, about 299 °C.
+8. **Steam generation:** Wait, and do not move the rods, until the bypass is shut. → Bypass opening 0 %, at about 14 % turbine load and 15 % reactor power.
+9. **Reactor:** From here keep the coolant average on the reference temperature beside it: more than 1 K below, hold OUT for a moment, more than 1 K above, hold IN. → At 40 % turbine load the coolant average reads within 2.8 K of the reference, about 298 °C.
 10. **Secondary loop:** At about 40 % turbine load, switch condensate pump 2 ON. → Two condensate pumps run and the deaerator level stays 50 %.
-11. **Reactor:** Keep following the reference temperature until the load is there. → Turbine load 60 %, electrical output about 866 MWe, reactor power about 65 %, coolant average about 302 °C.
-12. **Reactor:** Turn the boron switch to 3500 L of boric acid, press "Borate" and "Start", and press "Stop" when "Injected" reads 1000 L. Keep the coolant average on the reference temperature with the rods meanwhile. → In about 15 minutes "Boron concentration" reads about 776 ppm, and the rods have come out: bank C about 99 %, bank D about 43 %.
+11. **Reactor:** Keep following the reference temperature until the load is there. → Turbine load 60 %, electrical output about 715 MWe, reactor power about 59 %, coolant average about 301 °C.
+12. **Reactor:** Turn the boron switch to 3500 L of boric acid, press "Borate" and "Start", and press "Stop" when "Injected" reads 1000 L. Keep the coolant average on the reference temperature with the rods meanwhile. → In about 15 minutes "Boron concentration" reads about 776 ppm, and the rods have come out: bank C about 95 %, bank D about 38 %.
 13. **Generator:** To come down, turn the load setpoint to 5 %. → Turbine load falls at 1 %/min.
 14. **Reactor:** Follow the reference temperature down with IN, and leave the rods once reactor power reads 12 %. → Turbine load 5 %, reactor power about 10 %, the bypass open again.
 15. **Generator:** Press OPEN. → The breaker lamp reads "Open", electrical output 0 MWe and turbine speed 3000 rpm.
@@ -252,7 +252,7 @@ From the turbine at 3000 rpm to 60 % turbine load, and back to an open breaker.
 - A turbine trip above 50 % reactor power scrams the reactor, also TRIP by hand. Below it the bypass takes the steam and the reactor runs on.
 - ARM is refused if the speed is not 3001 to 3003 rpm: trim again.
 - The turbine never matches the grid exactly: at 3000 rpm the synchroscope creeps round, once in a few minutes. After one RAISE ARM can wait up to 100 s.
-- Without condensate pump 2 the deaerator level falls above about 50 % load, and the feed pumps trip.
+- One condensate pump is still enough at 60 % turbine load, as part of the steam goes from the turbine to the deaerator.
 - When the load is held for many hours, xenon builds up from about three hours on: the rods go further out, and then dilute.
 - A new alarm or warning brings the playback speed back to 1×.
 

@@ -238,12 +238,23 @@ describe("secondary loop panel", () => {
     )
   })
 
-  it("reads the feedwater heating in whole MW, without a minus before 0", () => {
+  it("reads the heating from outside in whole MW, without a minus before 0", () => {
     show({ feedwaterHeating: 70.6 })
-    expect(text("Feedwater heating")).toBe("71 MW")
+    expect(text("Outside heating")).toBe("71 MW")
     cleanup()
     show({ feedwaterHeating: -0.04 })
-    expect(text("Feedwater heating")).toBe("0 MW")
+    expect(text("Outside heating")).toBe("0 MW")
+  })
+
+  it.each([
+    ["extraction", "Extraction"],
+    ["outside", "Outside"],
+    ["none", "None"],
+  ] as const)("reads the heaters and that the deaerator is heated by %s", (source, shown) => {
+    show({ lowPressureHeaterTemperature: 125.6, feedwaterTemperature: 200.7, deaeratorHeatingSource: source })
+    expect(text("LP heater outlet")).toBe("126 °C")
+    expect(text("Feedwater temperature")).toBe("201 °C")
+    expect(text("Deaerator heated by")).toBe(shown)
   })
 
   it.each([

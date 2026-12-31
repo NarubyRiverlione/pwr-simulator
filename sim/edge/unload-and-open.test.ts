@@ -18,7 +18,7 @@ describe("edge: the turbine unloaded and the breaker opened", () => {
     expect(open).toMatchObject({ turbineTripped: false, turbineSpeedSetting: 3000, electricalOutput: 0 })
     expect(open).toMatchObject({ loadSetpoint: 5, loadRate: 1 })
     expect(fastest).toBeLessThan(5)
-    expect(final.turbineSteamFlow).toBeCloseTo(21.5, 0)
+    expect(final.turbineSteamFlow).toBeCloseTo(19.8, 0)
     expect(final.bypassOpening).toBeGreaterThan(10)
     expect(final.steamPressure).toBeCloseTo(76.3, 0)
     expect(final.scram).toBeNull()

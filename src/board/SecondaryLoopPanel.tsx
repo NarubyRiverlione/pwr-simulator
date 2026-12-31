@@ -14,6 +14,7 @@ import { Scale } from "./Scale.tsx"
 const POSITIONS = ["off", "standby", "on"] as const
 
 const VALVE_POSITIONS = ["auto", "open", "shut"] as const
+const HEATING_SOURCES = { extraction: "Extraction", outside: "Outside", none: "None" } as const
 const VALVES = [
   { valve: "makeup", name: "Makeup" },
   { valve: "reject", name: "Reject" },
@@ -173,6 +174,9 @@ export function SecondaryLoopPanel({
             <div role="group" aria-label="Deaerator heating" className="controls pump-row">
               <span>Heating</span>
               <Lamp name="Deaerator heating lamp" lit={snapshot.deaeratorHeating} state={["On", "Off"]} />
+              <output aria-label="Deaerator heated by" className="lcd">
+                {HEATING_SOURCES[snapshot.deaeratorHeatingSource]}
+              </output>
               {[false, true].map((on) => (
                 <button
                   key={String(on)}
@@ -188,8 +192,16 @@ export function SecondaryLoopPanel({
           <section aria-label="Feedwater" className="plate">
             <h2>Feedwater</h2>
             <div className="readings">
+              <Reading
+                name="LP heater outlet"
+                value={`${snapshot.lowPressureHeaterTemperature.toFixed(0)} °C`}
+              />
+              <Reading
+                name="Feedwater temperature"
+                value={`${snapshot.feedwaterTemperature.toFixed(0)} °C`}
+              />
               {/* Adding 0 turns a rounded -0 into 0 */}
-              <Reading name="Feedwater heating" value={`${Math.round(snapshot.feedwaterHeating) + 0} MW`} />
+              <Reading name="Outside heating" value={`${Math.round(snapshot.feedwaterHeating) + 0} MW`} />
               <Reading name="Feedwater valve" value={`${formatFixed(snapshot.feedwaterValveOpening, 1)} %`} />
             </div>
           </section>

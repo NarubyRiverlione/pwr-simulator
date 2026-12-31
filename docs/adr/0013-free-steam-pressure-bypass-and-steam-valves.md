@@ -1,23 +1,21 @@
 # Free steam pressure, with a bypass valve and steam relief and safety valves
 
-**Status: accepted, built in M2.1: the free steam pressure, the bypass valve in automatic with its setpoint and in manual, the knob that sets both, the steam relief and safety valves with their alarms, the feedwater temperature that follows the load, the low temperature shut-off with its override, and the two alarms of the bypass.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
+**Status: accepted, built in M2.1: the free steam pressure, the bypass valve in automatic with its setpoint and in manual, the knob that sets both, the steam relief and safety valves with their alarms, the feedwater temperature (now that of [ADR 0023](0023-extraction-steam-and-full-power.md)), the low temperature shut-off with its override, and the two alarms of the bypass.** Replaces the steam generator parts of [ADR 0003](0003-three-presets-and-steam-generator-pressure.md) and [ADR 0006](0006-primary-loop-pressurizer-and-steam-generator.md). Values and sources are in [the research](../research/steam-and-bypass.md); (A) marks an assumed value.
 
 Until now the steam generator held a set pressure and made whatever steam flow that took. In M2.1 the pressure becomes a result: the valves set the steam flow, and the pressure follows from the heat that arrives, the steam that leaves and the feedwater that enters. Feedwater stays automatic, at a temperature that follows the steam flow, and the steam that leaves is gone from the model. [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md) has since replaced the automatic feedwater by pumps and a feedwater valve set by hand (M2.3), and [ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md) lets level control set that valve (M2.4).
 
 ## Steam generator
 
 - The four stay one, now with water and steam in a **fixed volume**. The steam in the generators and lines takes about 400 m³ (A). Without it the pressure would move 30 to 50 % too fast; the engine already does the same for the pressurizer, so it costs little.
-- The flow through a valve is its opening times its rated flow, in proportion to the absolute steam pressure. A valve therefore passes less as the pressure drops: the bypass passes 40 % of full-load steam flow at 76.3 bar, 26 % at 50 bar and 5 % at 10 bar. In heat that is about 44 %, 31 % and 7 % of full power, as the feedwater is then colder than at full load.
+- The flow through a valve is its opening times its rated flow, in proportion to the absolute steam pressure. A valve therefore passes less as the pressure drops: the bypass passes 40 % of full-load steam flow at 76.3 bar, 26 % at 50 bar and 5 % at 10 bar. In heat that is about 52 %, 41 % and 7 % of full power with feedwater at 105 °C.
 
 ## Feedwater
 
-- The feedwater is as warm as saturated water at the pressure of the extraction steam that heats it, and that **pressure is in proportion to the steam flow** (A): at full-load flow, 1908 kg/s, it is the saturation pressure of 227 °C, about 26.5 bar.
-- **Never below 30 °C** (A), also without steam flow, and never above 227 °C (A), also above full load.
-- The load is **all the steam that leaves the steam generators**, through any valve, the turbine valve included since M3.2 ([ADR 0021](0021-turbine-run-up.md)), and the temperature follows it at once. A heater with a lag comes with M2.3 and uses the same curve, but water from the warm deaerator is never below 105 °C ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
-- Since M3.2 the bypass in automatic also gives up the steam that the turbine takes, and takes it back after a turbine trip.
-- The **bypass limit** is worked out with the feedwater temperature of the flow through the fully open valve, not of the present flow.
-- At 76.3 bar, a steady 1 % of full load gives about 59 °C and 14 kg/s, 10 % 122 °C and 152 kg/s, 30 % 164 °C and 497 kg/s.
-- No published part-load feedwater temperatures were found for the reference plant in a short search, so the curve is derived. The proportion of extraction pressure to steam flow is the usual rule for a turbine; until epic 3 the bypass stands in for that flow.
+Since M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md), [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197)) there is no feedwater curve that follows all the steam. The feedwater is heated on extraction steam of the turbine:
+
+- The **high pressure heater** brings it to the temperature of saturated water at its extraction pressure, which is in proportion to the turbine flow: 26.5 bar (A) and 227 °C at full load. The **low pressure heater** does the same at 4 bar (A). Both with a lag of 60 s (A), and never colder than the water that comes in.
+- **Without turbine steam** the feedwater is as warm as the deaerator, 105 °C with the heating on ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). This is the case on the bypass.
+- The **bypass limit** is worked out with the feedwater temperature of the present moment. At 76.3 bar and 105 °C it is 51.7 %.
 
 ## Bypass valve
 

@@ -4,7 +4,7 @@ import { bypassFlow } from "./bypass.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
-import { feedwaterTemperature, tabledFeedwaterEnthalpy } from "./feedwater.ts"
+import { tabledFeedwaterEnthalpy } from "./feedwater.ts"
 import { atPressure } from "./saturation.ts"
 
 const run = (engine: Engine, seconds: number) => {
@@ -125,7 +125,7 @@ describe("bypass shut-off and override commands", () => {
     const takes =
       (flow *
         (atPressure(limited.steamPressure).steamEnthalpy -
-          tabledFeedwaterEnthalpy(feedwaterTemperature(flow)))) /
+          tabledFeedwaterEnthalpy(limited.feedwaterTemperature))) /
       1000
     expect(limited.bypassLimit).toBeCloseTo((takes / FULL_POWER_MW) * 100, 9)
     expect(limited.bypassRoom).toBeCloseTo(limited.bypassLimit - limited.steamGeneratorHeat, 9)

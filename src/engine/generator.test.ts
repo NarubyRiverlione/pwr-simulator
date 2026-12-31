@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createEngine, STEP_SECONDS } from "./engine.ts"
 import type { Command, Engine } from "./engine.ts"
-import { FULL_LOAD_STEAM } from "./feedwater.ts"
+import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
 import { createGenerator } from "./generator.ts"
 import { PRESETS } from "./presets.ts"
 import type { PresetId } from "./presets.ts"
@@ -175,7 +175,7 @@ describe("the breaker", () => {
     send(engine, open)
     run(engine, 120)
     expect(engine.snapshot().rotorSpeed).toBeCloseTo(3000, 0)
-    expect(engine.snapshot().turbineSteamFlow).toBeCloseTo(21.5, 0)
+    expect(engine.snapshot().turbineSteamFlow).toBeCloseTo(19.8, 0)
   })
 
   it("is refused above 10 % turbine load, with unload first", () => {
@@ -269,15 +269,15 @@ describe("the turbine load", () => {
     expect(engine.snapshot().turbineLoad).toBeCloseTo(6.5, 1)
   })
 
-  it("is the steam flow in percent of 1908 kg/s, whatever the steam pressure", () => {
+  it("is the steam flow in percent of 1743 kg/s, whatever the steam pressure", () => {
     const engine = onGrid(rate(5), setpoint(20))
     run(engine, 240)
     const before = engine.snapshot()
-    expect(before.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_STEAM, 6)
+    expect(before.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_TURBINE_STEAM, 6)
     run(engine, 300)
     const now = engine.snapshot()
     expect(before.steamPressure - now.steamPressure).toBeGreaterThan(0.1)
-    expect(now.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_STEAM, 6)
+    expect(now.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_TURBINE_STEAM, 6)
     expect(now.turbineValveOpening).toBeGreaterThan(before.turbineValveOpening)
   })
 

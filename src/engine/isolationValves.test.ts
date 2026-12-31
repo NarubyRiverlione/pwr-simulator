@@ -15,6 +15,7 @@ const valves = (engine: Engine, open: boolean) => engine.send({ type: "switchIso
 const energyGap = ({ secondaryEnergy: e }: Snapshot) =>
   e.primary +
   e.feedwaterHeating +
+  e.feedPumps +
   e.makeup +
   e.startUpFeed -
   e.coolingWater -

@@ -64,10 +64,10 @@ const BYPASS_LIMIT = (
     <CardTable
       head={["Steam pressure", "Flow, fully open", "Bypass limit"]}
       rows={[
-        ["76.3 bar", "760 kg/s", "44.3 %"],
-        ["60 bar", "598 kg/s", "36.0 %"],
-        ["40 bar", "398 kg/s", "25.0 %"],
-        ["20 bar", "199 kg/s", "13.1 %"],
+        ["76.3 bar", "760 kg/s", "51.7 %"],
+        ["60 bar", "598 kg/s", "41.0 %"],
+        ["40 bar", "398 kg/s", "27.5 %"],
+        ["20 bar", "199 kg/s", "13.7 %"],
         ["10 bar", "100 kg/s", "6.8 %"],
       ]}
     />
@@ -77,8 +77,8 @@ const BYPASS_LIMIT = (
     </p>
     <p>Low temperature shut-off, coolant below 289.4 °C: the limit is nothing.</p>
     <p>
-      With the low temperature override the valve opens a quarter. That takes a little more than a quarter of
-      the heat, as the feedwater is then colder: 6.8 % at 40 bar.
+      With the low temperature override the valve opens a quarter. That takes a quarter of the heat: 6.9 % at
+      40 bar.
     </p>
   </>
 )

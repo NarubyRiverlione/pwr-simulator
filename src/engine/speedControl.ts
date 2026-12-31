@@ -10,11 +10,11 @@
  * picked, and the valve passes the flow that the load control asks for, as far as the steam pressure lets it (ADR 0022).
  */
 import { approach } from "./approach.ts"
-import { FULL_LOAD_STEAM } from "./feedwater.ts"
+import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
 import type { TurbineTripCause } from "./protection/turbineTrips.ts"
 import { rotorEnergyAt, rotorLossesAt } from "./rotor.ts"
 import { saturatedSteam } from "./steamTable.ts"
-import { expandTurbine } from "./turbine.ts"
+import { expandTurbine, NO_BLEED, type Bleed } from "./turbine.ts"
 import { GEAR_SPEED } from "./turningGear.ts"
 
 // rpm that the operator can pick
@@ -42,13 +42,15 @@ const MBAR_PER_BAR = 1000
 
 // kg/s through the valve at this opening, 0 to 1, and steam pressure in bar
 export const turbineValveFlow = (opening: number, pressure: number) =>
-  (opening * FULL_LOAD_STEAM * pressure) / VALVE_RATED_PRESSURE
+  (opening * FULL_LOAD_TURBINE_STEAM * pressure) / VALVE_RATED_PRESSURE
 
 // The steam at the valve: bar behind the steam generators, mbar in the condenser, and how open the isolation valves are
 export type TurbineInlet = {
   readonly pressure: number
   readonly condenserPressure: number
   readonly isolation: number
+  // Where steam leaves the turbine on the way; none when left out
+  readonly bleed?: Bleed
 }
 
 // kg/s through the turbine, and kJ each kg gives to the shaft
@@ -80,11 +82,10 @@ export type SpeedControlReadout = {
 }
 
 // kJ/kg between the inlet and the exhaust at this flow; 0 with no pressure to expand from
-function enthalpyDrop(pressure: number, condenserPressure: number, flow: number): number {
+function enthalpyDrop(pressure: number, condenserPressure: number, flow: number, bleed = NO_BLEED): number {
   const back = Math.max(condenserPressure / MBAR_PER_BAR, LOWEST_PRESSURE)
   if (!(pressure > back)) return 0
-  const inlet = saturatedSteam(pressure)
-  return inlet.enthalpy - expandTurbine(inlet, flow, back).exhaust.enthalpy
+  return expandTurbine(saturatedSteam(pressure), flow, back, bleed).drop
 }
 
 // Answers why the setting is not taken at this rotor speed, or null when it is
@@ -150,23 +151,28 @@ export function createSpeedControl(
   }
 
   // Opens the valve this far, 0 to 1
-  const open = (part: number, drop: number, { pressure, condenserPressure, isolation }: TurbineInlet) => {
+  const open = (
+    part: number,
+    drop: number,
+    { pressure, condenserPressure, isolation, bleed }: TurbineInlet,
+  ) => {
     opening = part
     const flow = drop > 0 ? isolation * turbineValveFlow(opening, pressure) : 0
-    steam = { flow, drop: enthalpyDrop(pressure, condenserPressure, flow) }
+    steam = { flow, drop: enthalpyDrop(pressure, condenserPressure, flow, bleed) }
   }
 
   // Sets the valve for the kg/s of the load control: fully open where the steam pressure cannot give them
   const admit = (flow: number, inlet: TurbineInlet) => {
     const full = turbineValveFlow(1, inlet.pressure)
-    open(full > flow ? flow / full : 1, enthalpyDrop(inlet.pressure, inlet.condenserPressure, flow), inlet)
+    const drop = enthalpyDrop(inlet.pressure, inlet.condenserPressure, flow, inlet.bleed)
+    open(full > flow ? flow / full : 1, drop, inlet)
   }
 
   // Sets the valve for one step
   const move = (chosen: number, dt: number, inlet: TurbineInlet) => {
     const { pressure, condenserPressure } = inlet
     const power = wanted(chosen, dt)
-    const drop = enthalpyDrop(pressure, condenserPressure, steam.flow)
+    const drop = enthalpyDrop(pressure, condenserPressure, steam.flow, inlet.bleed)
     const full = drop > 0 ? (turbineValveFlow(1, pressure) * drop) / 1000 : 0
     // With no steam to work with the valve opens as far as it goes
     open(full > 0 ? Math.min(power / full, 1) : Number(power > 0), drop, inlet)

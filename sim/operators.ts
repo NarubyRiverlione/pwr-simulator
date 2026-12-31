@@ -85,7 +85,7 @@ export const HANDED_OVER_POWER = 10
 export const raiseToHandOver = raiseTo(HANDED_OVER_POWER)
 
 // Percent power past what the bypass takes, about 44 %, but within what the steam relief valve takes on top of it
-export const PAST_BYPASS_POWER = 50
+export const PAST_BYPASS_POWER = 57
 // Seconds from one short pull on the lever to the next: the bypass controller is slow, and at a faster rise the
 // steam pressure reaches the relief valve before the bypass is fully open
 const PULL_EVERY = 30
