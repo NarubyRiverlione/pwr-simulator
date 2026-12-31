@@ -49,13 +49,13 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 
 A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`) first, then by milestone in the order above, then number. `#` is that order over all tables.
 
-Next: [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208) Secondary overview: real shapes, level strips and only the readouts to steer on
+Next: [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) PoC: desktop app for Windows and Mac with Electron
 
 ### M3.4 Extraction steam and full power
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
-| 1 | [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208) Secondary overview: real shapes, level strips and only the readouts to steer on | ready-for-agent |  |  | [#209](https://github.com/NarubyRiverlione/pwr-simulator/issues/209) |
+| 1 | [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208) Secondary overview: real shapes, level strips and only the readouts to steer on | ready-for-agent | NarubyRiverlione |  | [#209](https://github.com/NarubyRiverlione/pwr-simulator/issues/209) |
 | 2 | [#209](https://github.com/NarubyRiverlione/pwr-simulator/issues/209) Overviews: page number on the components | ready-for-agent |  | [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208) |  |
 
 ### M3.6 Complete run
