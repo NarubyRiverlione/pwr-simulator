@@ -54,7 +54,7 @@ Epic 1, the reactor (done):
 - **M1.1 MVP:** the core, the primary loop and a simple steam generator, with presets for cold shutdown, hot standby, critical and 1 %, 10 % and 100 % power (100 % waits for epic 3).
 - **M1.2 Boron:** boron concentration in the coolant, borate and dilute.
 
-Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop (M2.1 to M2.6 are done):
+Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-to-whole-plant-in-two-epics.md)). Epic 2, the secondary loop (M2.1 to M2.7 are done):
 
 - **M2.1 Steam and bypass:** free steam pressure, a bypass valve in automatic or manual, and steam relief and safety valves.
 - **M2.2 Condenser and hotwell:** cooling water, vacuum, hotwell level, makeup and reject.
