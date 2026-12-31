@@ -25,6 +25,7 @@ M3.4 heats the feedwater with steam from the turbine, dries and reheats the stea
 ## Bypass on the coolant temperature
 
 - **A selector PRESSURE / TEMPERATURE**, worked by the operator: TEMPERATURE after loading above 15 %, PRESSURE before a cool down.
+- **Why not the pressure on load:** the steam pressure falls as the load rises, so on load it is below the no-load setpoint. After a load drop a bypass on the pressure stays shut until the pressure is back up at that setpoint, while the coolant already heats up. The coolant average above its reference temperature shows at once that the reactor makes more heat than the turbine takes. At low load, in hot standby and in a cooldown the bypass itself sets the steam pressure, so there it works on the pressure.
 - **On load** it opens on the coolant average above the reference temperature: dead band 2.8 K, 6.8 %/K, tripping open at 5.9 and 9.1 K. **With the turbine tripped** it opens on the coolant average above the no-load temperature: no dead band, 3.2 %/K, tripping open at 7.7 and 15.4 K.
 - **It opens by itself, without arming or reset.** The valves must move within seconds. Arming guards against a failed signal, which the model does not have. The valve keeps its 5 s of full travel, so a half trips open in 2.5 s.
 - **Trip open** is half the valve at the first point and all of it at the second, as two of the four groups of a real plant each. It lets go 1 K below the point (A), so that the valve does not flicker.
