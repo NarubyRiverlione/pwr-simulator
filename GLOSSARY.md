@@ -47,7 +47,7 @@ Part of a bank; its rods move together.
 The fixed order and overlap in which the control banks are withdrawn and inserted.
 
 **Secondary side**:
-The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator, steam out of it through the main steam isolation valves and the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
+The water and steam side of the plant: condensate from the hotwell into the deaerator, feedwater from there through the feed pumps and the high pressure heater into the steam generator (the low pressure heater warms it before the deaerator), steam out of it through the main steam isolation valves and the bypass valve to the condenser, and through the steam relief and safety valves to the atmosphere when that is not enough.
 
 **Steam generator level**:
 How full the steam generators are, in percent of the narrow range.
@@ -59,18 +59,22 @@ The level that belongs to the load: the steam flow against that of full load, a 
 The rise of the level when more steam is taken, and its fall when less is, before the water in the steam generators has changed.
 
 **Feedwater temperature**:
-How warm the water is that the feed pumps send into the steam generators: the more steam leaves, the warmer, and never colder than the water in the deaerator. The water of the start-up feed pump is as cold as the condensate storage tank.
+How warm the water is that the feed pumps send into the steam generators: heated on extraction steam, so the more goes to the turbine, the warmer, and without turbine steam as warm as the water in the deaerator. The water of the start-up feed pump is as cold as the condensate storage tank.
 
-**Feedwater heating**:
-The heat of the deaerator heating and the high pressure heater together, in MW.
+**Outside heating**:
+The heat from outside that the deaerator heating gives, in MW. Only without turbine steam and at low turbine load.
 
 **Main steam isolation valves**:
 The four valves in the steam lines, on one switch, OPEN or SHUT. The steam relief and safety valves are before them; the bypass valve, the turbine and the gland steam after them. The board reads them as "Isolation valves".
 _Avoid_: MSIV
 
 **Bypass valve**:
-The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic it holds the steam pressure at its setpoint; in manual it holds the opening the operator asks for.
+The valve that lets steam from the steam generators go to the condenser without passing a turbine. In automatic on PRESSURE it holds the steam pressure at its setpoint, and on TEMPERATURE it opens as far as the coolant average is above the reference temperature; in manual it holds the opening the operator asks for.
 _Avoid_: Steam dump, dump valve
+
+**Trip open**:
+The bypass valve on TEMPERATURE going to half open, or fully open, at once from a difference in temperature.
+_Avoid_: Trip alone, which is a turbine or pump trip
 
 **Condenser**:
 Where bypass steam turns back into water, under vacuum, by cooling with sea water.
@@ -93,7 +97,7 @@ The bottom of the condenser, where the water collects and the condensate pumps d
 A pump that sends water from the hotwell to the deaerator. Reject gets what the deaerator leaves.
 
 **Deaerator**:
-The heated tank between the condensate pumps and the feed pumps. Its heating is switched on or off; the pressure above its water follows from its temperature.
+The heated tank between the condensate pumps and the feed pumps. It also takes the drains of the high pressure heater and the moisture separator. Its heating is switched on or off: from outside up to 105 °C, and on extraction steam once the turbine gives more; the pressure above its water follows from its temperature.
 
 **Feed pump**:
 A pump that sends water from the deaerator to the steam generators.
@@ -115,7 +119,22 @@ A pump stopped by its protection. The feed pumps trip on a high steam generator 
 _Avoid_: Trip for a scram
 
 **High pressure heater**:
-What warms the feedwater after the feed pumps, by itself and a little behind the steam flow.
+What warms the feedwater after the feed pumps, on extraction steam of the turbine and a little behind it.
+
+**Low pressure heater**:
+What warms the condensate on its way to the deaerator, on extraction steam of the turbine. Its drain runs into the condenser.
+
+**Extraction steam**:
+Steam taken from the turbine before it has done all its work, to warm the feedwater.
+
+**Moisture separator**:
+What takes the water out of the exhaust of the high pressure turbine, by itself, and drains it into the deaerator.
+
+**Reheater**:
+What heats the steam between the moisture separator and the low pressure turbine to 263 °C, with main steam from behind the main steam isolation valves, taken beside the steam of the turbine. Its switch is "Reheater steam", OFF or ON, and it rises and falls over 10 minutes; without turbine steam it has none. Its drain goes to the high pressure heater.
+
+**Exhaust moisture**:
+The part of water, in percent, in the steam that leaves the low pressure turbine into the condenser. The warning "Exhaust moisture high" comes on from 13 %. Without turbine steam there is none.
 
 **Deaerator valve**:
 The valve that lets condensate into the deaerator.
@@ -176,7 +195,7 @@ _Avoid_: Scram, which is the reactor's
 The turbine turning faster than the 3000 rpm it is built to run at; at 3300 rpm a protection trips it. The overspeed test ramps it there on purpose, to see that the trip works.
 
 **Turbine load**:
-The steam flow of the turbine in percent of its flow at full load. The load control holds it at its setpoint while the generator breaker is closed.
+The steam flow to the high pressure turbine in percent of its flow at full load, 1743 kg/s. The load control holds it at its setpoint while the generator breaker is closed.
 _Avoid_: Load, which is all the steam that leaves the steam generators
 
 **Reference temperature**:
@@ -265,6 +284,9 @@ What supplies neutrons so a subcritical core still has a level to measure.
 **Scram**:
 The automatic or manual insertion of all control rods.
 _Avoid_: Trip (for the insertion itself)
+
+**Feedwater below steam flow**:
+The scram on more steam leaving the steam generators than feedwater through the feedwater valve adds, together with a low steam generator level. It is the scram of a Westinghouse plant; no source shows whether Sizewell B has it.
 
 **Scram block**:
 The operator's switching off of one startup scram while raising power.
@@ -386,7 +408,7 @@ The preset with a cold, subcritical reactor and the pumps off.
 The preset at working temperature and pressure with all rods in.
 
 **Power preset**:
-A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The board does not offer 100 % until the turbine is built.
+A preset that starts critical and steady at 1 %, 10 % or 100 % of full power, as after a long run there. The 1 % and 10 % presets run on the bypass; the 100 % preset runs on the turbine at full load, with the bypass shut.
 
 **Xenon**:
 Xenon-135, which fission leaves behind, mostly through iodine, and which takes reactivity. Neutrons burn it away and it decays. Measured in pcm of the reactivity it holds down.
@@ -412,7 +434,7 @@ The page with the diagram of the primary side, from which its panels open. It is
 _Avoid_: Overview (without saying which)
 
 **Secondary overview**:
-The page with the diagram of the secondary side, from which its panels open.
+The page with the diagram of the secondary side, from which its panels open. It shows where to act or look; the panels have the details.
 
 **Core display**:
 The part of the reactor panel that shows how far each rod group is withdrawn.

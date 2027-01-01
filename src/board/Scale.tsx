@@ -1,7 +1,7 @@
 /**
  * The scale of a gauge: green, with a yellow band past each alarm setpoint and a red one past each scram setpoint,
- * and a needle at the value. A yellow zone also runs from the point where a startup scram can be blocked up to its red
- * band. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
+ * and a needle at the value. A blue zone runs from the point where a startup scram can be blocked, under the yellow band
+ * of its warning and the red one. The setpoints and block points come with the snapshot, so the board holds none. A period that is infinite,
  * negative or zero is not a short one, as to the protections, and sits at the long end. The scale of an
  * instrument that is off is grey, with no needle and no bands, and keeps its place. A scale can also be red from the most
  * the equipment can take, and have a mark under it for where the value belongs.
@@ -10,6 +10,7 @@ import type {
   BypassHeatZone,
   CondensateZone,
   CondenserPressureZone,
+  ExhaustMoistureZone,
   Gauge,
   Limit,
   SteamGeneratorZone,
@@ -33,6 +34,7 @@ type SteamGauge =
   | "glandSteamPressure"
   | "turbineLoad"
   | "electricalOutput"
+  | "exhaustMoisture"
   | "temperatureDifference"
 
 // The yellow zones of the difference from the reference temperature; the board makes them from the band of the engine
@@ -46,8 +48,8 @@ export type TemperatureDifferenceZone = {
 
 // The ends of each scale; the source range runs over decades
 const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; log?: boolean }>> = {
-  // Percent of full power, about half again what the bypass takes (A)
-  bypassHeat: { min: 0, max: 60 },
+  // Percent of full power, past the limit at full load, where the turbine takes all the heat and the bypass 40 % more (A)
+  bypassHeat: { min: 0, max: 150 }, // (A)
   // Past the highest steam safety valve (A)
   steamPressure: { min: 0, max: 100 },
   bypassOpening: { min: 0, max: 100 },
@@ -63,11 +65,13 @@ const SCALES: Readonly<Record<Gauge | SteamGauge, { min: number; max: number; lo
   jackingOilPressure: { min: 0, max: 150 }, // (A)
   // mbar above the atmosphere (A)
   glandSteamPressure: { min: 0, max: 200 }, // (A)
-  // Percent of the steam flow at full load, and MWe past what that gives (A)
-  turbineLoad: { min: 0, max: 100 },
+  // Percent of the steam flow at full load, past the highest setpoint, and MWe past what that gives (A)
+  turbineLoad: { min: 0, max: 110 }, // (A)
   electricalOutput: { min: 0, max: 1500 }, // (A)
-  // K off the reference temperature, about twice the band without a warning (A)
-  temperatureDifference: { min: -6, max: 6 }, // (A)
+  // Percent of water, past the 15 % at full load without the reheater (A)
+  exhaustMoisture: { min: 0, max: 20 }, // (A)
+  // K off the reference temperature, past the 15.4 K at which the bypass trips open (ADR 0023)
+  temperatureDifference: { min: -6, max: 18 }, // (A)
   power: { min: 0, max: 120 },
   // Reactor power over decades, down to the shutdown level (A). The LCD reads it in amps, which are linear in power,
   // so the logarithmic scale has the same places in amps
@@ -99,6 +103,7 @@ type Props = {
     | CondensateZone
     | SteamGeneratorZone
     | TurbineOilZone
+    | ExhaustMoistureZone
     | TemperatureDifferenceZone
   )[]
   off?: boolean

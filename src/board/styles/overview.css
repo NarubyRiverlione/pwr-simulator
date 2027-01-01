@@ -124,27 +124,9 @@
   stroke-linejoin: round;
 }
 
-/* Not built yet: faint and dashed */
-.mimic .absent .body {
-  fill: #cbcbcb;
-  stroke: #999;
-  stroke-dasharray: 6 4;
-}
-
-.mimic .absent .name {
-  fill: #666;
-  font-size: 13px;
-  font-weight: normal;
-}
-
 .pipe.shaft {
   stroke: #555;
   stroke-width: 6;
-}
-
-.pipe.absent {
-  stroke: #b4b4b4;
-  stroke-width: 8;
 }
 
 .part-lamp {
@@ -186,4 +168,170 @@
   50% {
     fill: #666;
   }
+}
+
+/* What flows in the pipes and the inside of the components, here and in the plant diagram */
+.mimic .flow,
+.mimic .tube {
+  fill: none;
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+
+.mimic .tube {
+  stroke-width: 8;
+}
+
+.mimic .flow.hot,
+.mimic .tube.hot {
+  stroke: #cc4125;
+}
+
+.mimic .flow.cold,
+.mimic .tube.cold {
+  stroke: #2f62b5;
+}
+
+.mimic .flow.edge {
+  stroke: #333;
+  stroke-width: 15;
+}
+
+.mimic .flow.steam {
+  stroke: #f4f6f8;
+  stroke-width: 10;
+}
+
+.mimic .flow.feed {
+  stroke: #12a19a;
+}
+
+.mimic .flow.sea,
+.mimic .tube.sea {
+  stroke: #6f8f1f;
+}
+
+.mimic .air {
+  fill: none;
+  stroke: #555;
+  stroke-width: 3;
+  stroke-dasharray: 8 4;
+}
+
+.mimic .detail {
+  fill: none;
+  stroke: #666;
+  stroke-width: 3;
+}
+
+.mimic .water {
+  fill: #9fb4c8;
+}
+
+/* Not seen: a larger area to hit than a small part has */
+.mimic .hit {
+  fill: transparent;
+}
+
+/* The secondary overview: the thinner lines, and the shapes and strips of its components */
+.mimic .flow.thin {
+  stroke-width: 8;
+}
+
+.overview .tube {
+  stroke-width: 5;
+}
+
+.mimic .water-surface {
+  stroke: #2f62b5;
+  stroke-width: 2;
+}
+
+.mimic .body.outline {
+  fill: none;
+}
+
+/* A name on water */
+.mimic .name.halo {
+  paint-order: stroke;
+  stroke: #c4c4c4;
+  stroke-width: 4px;
+}
+
+.mimic .breaker .line,
+.mimic .breaker .blade {
+  stroke: #333;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.mimic .breaker .body {
+  fill: #777;
+  stroke: #333;
+}
+
+.mimic .breaker.closed .body {
+  fill: #34d058;
+}
+
+.mimic .pylon,
+.mimic .vent-mouth {
+  fill: none;
+  stroke: #333;
+  stroke-width: 2.5;
+}
+
+.mimic .plume {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* Clicks pass through to the part underneath, as on a value */
+.mimic .strip {
+  pointer-events: none;
+}
+
+.strip .scale-bar {
+  fill: #f4f6f8;
+}
+
+.strip .alarm {
+  fill: #ffc400;
+}
+
+.strip .scram {
+  fill: #d8281c;
+}
+
+.strip .edge {
+  fill: none;
+  stroke: #333;
+  stroke-width: 1.5;
+}
+
+.strip .pointer {
+  fill: #111;
+  stroke: #fff;
+}
+
+/* A value that is a part by itself is clicked */
+.mimic .part > .value {
+  pointer-events: auto;
+}
+
+.mimic .value.warning .screen {
+  fill: #ffd23c;
+}
+
+/* The key that opens the page of a component, as the number of the page at its top right */
+.mimic .part-key rect {
+  fill: #f4f1e6;
+  stroke: #555;
+}
+
+.mimic .part-key text {
+  font: bold 13px monospace;
+  text-anchor: middle;
 }

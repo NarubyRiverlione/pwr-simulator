@@ -207,6 +207,15 @@
   text-transform: uppercase;
 }
 
+/* The lamp of the feedwater scram on one line under the reset handle */
+.protections fieldset > .lamp {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
 /* The scram reset: a knob held turned from NORMAL to RESET, with its two positions printed above it */
 .reset-switch {
   display: grid;

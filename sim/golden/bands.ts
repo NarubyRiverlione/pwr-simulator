@@ -8,7 +8,7 @@ import { expect } from "vitest"
 import { FULL_POWER_MW } from "../../src/engine/core/core.ts"
 import type { Snapshot } from "../../src/engine/index.ts"
 import { atPressure } from "../../src/engine/saturation.ts"
-import { feedwaterEnthalpy } from "../../src/engine/feedwater.ts"
+import { tabledFeedwaterEnthalpy } from "../../src/engine/feedwater.ts"
 import { RAISED_POWER } from "../operators.ts"
 
 export const expectRaisedPower = ({ power }: Snapshot) =>
@@ -26,14 +26,15 @@ export function expectRaisedPlant(snapshot: Snapshot) {
 const FULL_LOAD_STEAM = 1908
 
 // Reactor power follows the steam taken. The extra heat is what all the steam takes after less what it took before, each
-// kg from the feedwater of its flow to steam at its pressure: about 215 kg/s × 2.20 MJ/kg less 158 kg/s × 2.24 MJ/kg =
-// 119 MW, 3.5 % of full power. The width covers the decay heat of the extra power, about 6 % of it (0.2 points), which
+// kg from the feedwater of its flow to steam at its pressure: about 215 kg/s × 2.32 MJ/kg less 153 kg/s × 2.32 MJ/kg =
+// 145 MW, 4.2 % of full power. The width covers the decay heat of the extra power, about 6 % of it (0.2 points), which
 // builds up over days while the neutron level stands in for it
 export function expectPowerToFollowSteam(before: Snapshot, after: Snapshot) {
   const more = after.steamFlow - before.steamFlow
-  expect(Math.abs((more / FULL_LOAD_STEAM) * 100 - 3)).toBeLessThanOrEqual(0.1)
+  expect(Math.abs((more / FULL_LOAD_STEAM) * 100 - 3.3)).toBeLessThanOrEqual(0.1)
+  // On the bypass the feedwater is as warm as the deaerator, 105 °C
   const carried = ({ steamFlow, steamPressure }: Snapshot) =>
-    (steamFlow * (atPressure(steamPressure).steamEnthalpy - feedwaterEnthalpy(steamFlow))) / 1000
+    (steamFlow * (atPressure(steamPressure).steamEnthalpy - tabledFeedwaterEnthalpy(105))) / 1000
   const heat = ((carried(after) - carried(before)) / FULL_POWER_MW) * 100
   expect(Math.abs(after.power - before.power - heat)).toBeLessThanOrEqual(0.3)
 }

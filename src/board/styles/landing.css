@@ -206,3 +206,23 @@
     flex-wrap: nowrap;
   }
 }
+
+/* A laptop screen: smaller and tighter, so that six presets and the history share a row */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .landing .own-choice .controls {
+    gap: 4px;
+  }
+
+  .landing .own-choice .controls button {
+    padding-inline: 4px;
+    font-size: 0.75rem;
+  }
+
+  .landing .own-choice fieldset {
+    padding-inline: 4px;
+  }
+
+  .landing .history {
+    gap: 4px 6px;
+  }
+}

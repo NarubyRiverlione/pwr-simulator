@@ -74,10 +74,10 @@ describe("edge: the bypass shut by hand at about 30 %", () => {
     "opens a steam safety valve, which holds the pressure as the reactor settles lower",
     () => {
       const { final, before, peak, safetySteps, came } = run(SCENARIOS["bypass-shut"])
-      // 30 % makes about 495 kg/s of steam, 1037 MW over the 2.07 MJ/kg from feedwater at 164 °C: the relief valves
+      // 30 % makes about 434 kg/s of steam, 1037 MW over the 2.39 MJ/kg from feedwater at 105 °C: the relief valves
       // alone take at most 316 kg/s at 80.6 bar
-      expect(before.steamFlow).toBeGreaterThan(465)
-      expect(before.steamFlow).toBeLessThan(525)
+      expect(before.steamFlow).toBeGreaterThan(405)
+      expect(before.steamFlow).toBeLessThan(465)
       // Bound: at 82.7 bar the first step passes 393 kg/s and the relief valves 325 kg/s, 718 together, more than the
       // heat of 30 % can make. So the pressure falls as soon as the step opens, and passes 82.7 bar only by the rise of
       // that one step of 0.1 s. Measured 82.70 bar

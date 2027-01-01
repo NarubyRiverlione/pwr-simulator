@@ -40,7 +40,7 @@ export function PrimaryOverview({ snapshot }: { snapshot: Snapshot }) {
       <path className="pipe branch" d="M720 155 V210" />
       <path className="pipe branch" d="M690 370 V480 M750 370 V480" />
 
-      <PartLink page="reactor" name="Reactor">
+      <PartLink page="reactor" name="Reactor" keyAt={[676, 198]}>
         <rect className="body" x={650} y={200} width={140} height={180} rx={50} />
         <Name x={720} y={232} lines={["Reactor"]} />
       </PartLink>
@@ -52,7 +52,7 @@ export function PrimaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       <PartLamp part="reactor" name="Reactor" x={770} y={218} alarms={alarms} />
 
-      <PartLink page="primary" name="Pressurizer">
+      <PartLink page="primary" name="Pressurizer" keyAt={[664, 20]}>
         <rect className="body" x={650} y={8} width={140} height={155} rx={45} />
         <Name x={720} y={38} lines={["Pressurizer"]} />
       </PartLink>
@@ -64,7 +64,7 @@ export function PrimaryOverview({ snapshot }: { snapshot: Snapshot }) {
       </Value>
       <PartLamp part="pressurizer" name="Pressurizer" x={774} y={55} alarms={alarms} />
 
-      <PartLink page="primary" name="Residual heat removal">
+      <PartLink page="primary" name="Residual heat removal" keyAt={[630, 470]}>
         <rect className="body" x={630} y={470} width={180} height={90} rx={8} />
         <Name x={720} y={492} lines={["Residual heat", "removal"]} />
       </PartLink>
@@ -81,7 +81,11 @@ export function PrimaryOverview({ snapshot }: { snapshot: Snapshot }) {
         const running = snapshot.pumps[index] === true
         return (
           <g key={index}>
-            <PartLink page="primary" name={`Steam generator ${number}`}>
+            <PartLink
+              page="primary"
+              name={`Steam generator ${number}`}
+              keyAt={[vessel.x + 16, vessel.y + 16]}
+            >
               <rect className="body" x={vessel.x} y={vessel.y} width={140} height={200} rx={55} />
               <Name x={middle} y={vessel.y + 30} lines={["Steam", `generator ${number}`]} />
             </PartLink>

@@ -21,8 +21,8 @@ describe("edge: the isolation valves shut with the turbine on load below 50 % re
 
     expect(before).toMatchObject({ breakerClosed: true })
     expect(before?.turbineLoad).toBeCloseTo(30, 6)
-    // Measured: 35 %
-    expect(before?.power).toBeCloseTo(35, 0)
+    // Measured: 31.9 %
+    expect(before?.power).toBeCloseTo(31.9, 0)
     // In the second of the switch, all of it at once
     expect(tripped?.plantTime).toBeLessThanOrEqual(LOADED + 1)
     expect(tripped).toMatchObject({

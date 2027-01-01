@@ -4,13 +4,14 @@
  * the turbine, the generator and the protections have their own modules.
  */
 import { createBoron } from "./boron.ts"
-import type { BypassMode } from "./bypass.ts"
+import type { BypassMode, BypassSignal } from "./bypass.ts"
 import type { Injection, InjectionKind } from "./boron.ts"
 import { createCore } from "./core/core.ts"
 import type { CoreSnapshot } from "./core/core.ts"
 import { coldShutdownMargin } from "./core/reactivity.ts"
 import type { Conditions } from "./core/reactivity.ts"
 import type { FeedwaterValveMode } from "./feedwaterValve.ts"
+import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
 import { createGenerator } from "./generator.ts"
 import type { GeneratorReadout, LoadRate } from "./generator.ts"
 import { COOLANT_PROGRAMME, referenceTemperature } from "./reference.ts"
@@ -23,13 +24,13 @@ import { PRESET_NAMES, PRESETS, presetState } from "./presets.ts"
 import type { PlantState, PresetId, Start } from "./presets.ts"
 import { createPrimaryLoop } from "./primary.ts"
 import type { PrimaryReadout } from "./primary.ts"
-import { TURBINE_OIL_ZONES } from "./protection/limits.ts"
-import type { TurbineOilZone } from "./protection/limits.ts"
+import { EXHAUST_MOISTURE_ZONES, TURBINE_OIL_ZONES } from "./protection/limits.ts"
+import type { ExhaustMoistureZone, TurbineOilZone } from "./protection/limits.ts"
 import { createProtection } from "./protection/protection.ts"
 import type { ProtectionSnapshot } from "./protection/protection.ts"
 import { turbineTripCause } from "./protection/turbineTrips.ts"
 import type { StartUpFeedMode, StartUpFeedSwitch } from "./startUpFeedPump.ts"
-import { createRotor } from "./rotor.ts"
+import { createRotor, RATED_SPEED } from "./rotor.ts"
 import type { RotorEnergy } from "./rotor.ts"
 import { createSpeedControl } from "./speedControl.ts"
 import type { SpeedControlReadout, TurbineSetting } from "./speedControl.ts"
@@ -74,6 +75,7 @@ export type Command =
   | { readonly type: "switchHotwellValve"; readonly valve: HotwellValve; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorValve"; readonly position: ValveSwitch }
   | { readonly type: "switchDeaeratorHeating"; readonly on: boolean }
+  | { readonly type: "switchReheaterSteam"; readonly on: boolean }
   | { readonly type: "switchFeedPump"; readonly pump: number; readonly on: boolean }
   | { readonly type: "switchStartUpFeedPump"; readonly position: StartUpFeedSwitch }
   // kg/s. Held while the knob turns, as for the bypass
@@ -99,6 +101,8 @@ export type Command =
   | { readonly type: "openBreaker" }
   // Percent turbine load. Held while the knob turns, as for the bypass
   | { readonly type: "setLoadSetpoint"; readonly percent: number; readonly held?: boolean }
+  // For scenarios only, never on the board: a step of the turbine load down to this percent (ADR 0023)
+  | { readonly type: "scenarioLoadDrop"; readonly percent: number }
   | { readonly type: "releaseLoadKnob" }
   // The setpoint becomes the present turbine load
   | { readonly type: "holdLoad" }
@@ -109,6 +113,7 @@ export type Command =
   | { readonly type: "switchResidualHeatRemoval"; readonly on: boolean }
   | { readonly type: "switchPressureControl"; readonly on: boolean }
   | { readonly type: "setBypassMode"; readonly mode: BypassMode }
+  | { readonly type: "setBypassSignal"; readonly signal: BypassSignal }
   // bar and percent open. Held while a knob turns: the log then waits for the release
   | { readonly type: "setBypassSetpoint"; readonly bar: number; readonly held?: boolean }
   | { readonly type: "setBypassOpening"; readonly percent: number; readonly held?: boolean }
@@ -153,6 +158,7 @@ export type Snapshot = PlantState &
     readonly rotorEnergy: RotorEnergy
     // For the bands on the oil pressure gauges
     readonly turbineOilZones: readonly TurbineOilZone[]
+    readonly exhaustMoistureZones: readonly ExhaustMoistureZone[]
     // The running injection, or null
     readonly injection: Injection | null
     // Why something is blocked or was refused; empty when there is nothing to report
@@ -195,6 +201,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       plant,
       (text) => record("action", text),
       () => control.steamFlow(),
+      () => control.tripped(),
     )
   let primary = createPrimary()
   let steps = 0
@@ -210,11 +217,14 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     log = [...log, { time: plantTime(), kind, text }]
   }
 
-  const createOil = () => createTurbineOil(plant, (text) => record("action", text))
+  // With the turbine on load the grid holds the rotor at its rated speed; else it is on the turning gear or at rest
+  const onLoad = () => plant.turbineLoad > 0
+  const startSpeed = () => (onLoad() ? RATED_SPEED : plant.turningGear ? GEAR_SPEED : 0)
+  const createOil = () => createTurbineOil(plant, (text) => record("action", text), startSpeed())
   let oil = createOil()
   const createGlands = () => createGlandSteam(plant, (text) => record("action", text))
   let glands = createGlands()
-  const createShaft = () => createRotor(plant.turningGear ? GEAR_SPEED : 0)
+  const createShaft = () => createRotor(startSpeed(), onLoad())
   let rotor = createShaft()
   const standingTurbineTrip = () =>
     turbineTripCause({
@@ -240,9 +250,15 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       },
       plant.speedOffset,
     )
-  let control = createControl()
+  const startTurbine = () => {
+    const next = createControl()
+    const flow = (plant.turbineLoad / 100) * FULL_LOAD_TURBINE_STEAM
+    if (onLoad()) next.startOnLoad(flow, primary.turbineInlet())
+    return next
+  }
+  let control = startTurbine()
   const createBreaker = (): ReturnType<typeof createGenerator> =>
-    createGenerator(control, rotor, (text) => record("action", text))
+    createGenerator(control, rotor, (text) => record("action", text), plant.turbineLoad)
   let generator = createBreaker()
   const createGear = () =>
     createTurningGear(
@@ -298,7 +314,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     oil = createOil()
     glands = createGlands()
     rotor = createShaft()
-    control = createControl()
+    control = startTurbine()
     generator = createBreaker()
     gear = createGear()
     record("action", `Loaded preset: ${PRESET_NAMES[next]}`)
@@ -337,6 +353,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     ...primary.condensate(),
     steamGeneratorLevel: primary.steamGeneratorLevel(),
     deaeratorLevel: primary.deaeratorLevel(),
+    ...primary.steamGeneratorFlows(),
     feedPumpsTripped: primary.feedPumpsTripped(),
     bypassWarmEnough: primary.bypassWarmEnough(),
     coldShutdownMargin: coldShutdownMargin(boron.concentration()),
@@ -346,6 +363,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     lubeOilPressure: oil.readout().lubeOilPressure,
     rotorSpeed: rotor.speed(),
     turningGearTripped: gear.tripped(),
+    exhaustMoisture: primary.exhaustMoisture(),
     glandSealLost: glands.lost(primary.steamPressureBehindIsolation()),
     turbineTrip: control.protectionTrip(),
     breakerClosed: generator.closed(),
@@ -452,6 +470,12 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     const changed = primary.deaeratorHeatingOn() !== on
     primary.switchDeaeratorHeating(on)
     return switched(null, changed, `Deaerator heating switched ${on ? "on" : "off"}`)
+  }
+
+  const switchReheaterSteam = (on: boolean): CommandResult => {
+    const changed = primary.reheaterSteamOn() !== on
+    primary.switchReheaterSteam(on)
+    return switched(null, changed, `Reheater steam switched ${on ? "on" : "off"}`)
   }
 
   const switchResidualHeatRemoval = (on: boolean): CommandResult => {
@@ -615,6 +639,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       case "setBypassMode":
         primary.switchBypassMode(command.mode)
         return noted(OK)
+      case "setBypassSignal":
+        primary.switchBypassSignal(command.signal)
+        return noted(OK)
       case "setBypassSetpoint":
         return answer(primary.setBypassSetpoint(command.bar, command.held))
       case "setBypassOpening":
@@ -671,6 +698,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const reheaterCommand = (command: Command): CommandResult | undefined =>
+    command.type === "switchReheaterSteam" ? switchReheaterSteam(command.on) : undefined
+
   const speedCommand = (command: Command): CommandResult | undefined => {
     switch (command.type) {
       // At once, as it can scram
@@ -717,6 +747,9 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
   }
 
+  const scenarioCommand = (command: Command): CommandResult | undefined =>
+    command.type === "scenarioLoadDrop" ? answer(generator.scenarioLoadDrop(command.percent)) : undefined
+
   // Asked in this order; the first answer wins
   const commandGroups = [
     sessionCommand,
@@ -731,8 +764,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     bypassCommand,
     steamReliefCommand,
     turbineCommand,
+    reheaterCommand,
     speedCommand,
     generatorCommand,
+    scenarioCommand,
   ]
 
   const perform = (command: Command): CommandResult => {
@@ -793,6 +828,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
         coolantProgramme: COOLANT_PROGRAMME,
         ...glands.readout(primary.steamPressureBehindIsolation()),
         turbineOilZones: TURBINE_OIL_ZONES,
+        exhaustMoistureZones: EXHAUST_MOISTURE_ZONES,
         ...protection.snapshot(readings()),
         ...own,
       })

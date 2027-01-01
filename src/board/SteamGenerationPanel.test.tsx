@@ -116,12 +116,12 @@ describe("steam generation panel", () => {
     expect(screen.queryByLabelText("Storage tank")).toBeNull()
   })
 
-  it("turns the start-up flow from 0 to 30 kg/s in steps of 0.1", () => {
+  it("turns the start-up flow from 0 to 60 kg/s in steps of 0.1", () => {
     show({ startUpFeedMode: "manual", startUpFeedSetting: 5.3 })
     expect(text("Flow set")).toBe("5.3 kg/s")
     const flow = screen.getByRole("slider", { name: "Start-up flow knob" })
     expect(flow.getAttribute("aria-valuemin")).toBe("0")
-    expect(flow.getAttribute("aria-valuemax")).toBe("30")
+    expect(flow.getAttribute("aria-valuemax")).toBe("60")
     fireEvent.keyDown(flow, { key: "ArrowRight" })
     fireEvent.keyUp(flow, { key: "ArrowRight" })
     expect(send.mock.calls.map(([command]) => command)).toEqual([
@@ -397,6 +397,38 @@ describe("steam relief valve plate", () => {
     expect(send.mock.calls).toEqual([
       [{ type: "setSteamReliefOpening", percent: 41, held: true }],
       [{ type: "releaseSteamReliefKnob" }],
+    ])
+  })
+
+  it.each([
+    ["pressure", "automatic"],
+    ["temperature", "automatic"],
+    ["pressure", "manual"],
+  ] as const)("shows both columns of the bypass plate on %s in %s", (bypassSignal, bypassMode) => {
+    show({
+      bypassSignal,
+      bypassMode,
+      bypassDemand: bypassMode === "manual" ? 40 : null,
+      coolantAverage: 299.2,
+      referenceTemperature: 291.7,
+    })
+    expect(bypassButton("PRESSURE").getAttribute("aria-pressed")).toBe(String(bypassSignal === "pressure"))
+    expect(bypassButton("TEMPERATURE").getAttribute("aria-pressed")).toBe(
+      String(bypassSignal === "temperature"),
+    )
+    expect(text("Pressure setpoint")).toBe("76.3 bar")
+    expect(text("Reference temperature")).toBe("291.7 °C")
+    expect(text("Difference")).toBe("+7.5 K")
+    expect(screen.getByRole("img", { name: "temperatureDifference scale" })).toBeTruthy()
+  })
+
+  it("sends the selector of the bypass", () => {
+    show()
+    fireEvent.click(bypassButton("TEMPERATURE"))
+    fireEvent.click(bypassButton("PRESSURE"))
+    expect(send.mock.calls.map(([command]) => command)).toEqual([
+      { type: "setBypassSignal", signal: "temperature" },
+      { type: "setBypassSignal", signal: "pressure" },
     ])
   })
 })

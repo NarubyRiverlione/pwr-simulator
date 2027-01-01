@@ -1,4 +1,4 @@
-import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createEngine } from "../engine/index.ts"
 import type { Snapshot } from "../engine/index.ts"
@@ -59,6 +59,16 @@ describe("Reactor panel", () => {
     expect(plate?.parentElement?.className).toBe(place)
     expect(screen.queryByLabelText("Heat to steam generators")).toBeNull()
     vi.unstubAllGlobals()
+  })
+
+  it.each([
+    [null, "lamp"],
+    ["steam generator level low", "lamp"],
+    ["feedwater below steam flow", "lamp lit"],
+  ])("lights the lamp of the feedwater scram with the first cause %s as %s", (scram, className) => {
+    render(<Board snapshot={{ ...snapshot, scram }} send={send} />)
+    const protections = screen.getByRole("region", { name: "Protections" })
+    expect(within(protections).getByText("Feedwater below steam flow").className).toBe(className)
   })
 
   it("has a meter per rod group, a line per rod and the next group", () => {

@@ -177,6 +177,16 @@
     margin-top: 4px;
   }
 
+  .reference-card.scram-limits :is(th, td) {
+    padding-block: 0;
+  }
+
+  /* Smaller, as the card of the bypass limit, so that the list of scrams ends inside the window */
+  .reference-card.scram-limits {
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
   /* Raised above the lower edge of boron control, which is itself below the window */
   .reference-card.boron-dosing {
     bottom: 44px;
@@ -204,9 +214,16 @@
 
 /* A tablet held upright: the columns have moved, and each card opens where it keeps inside the window */
 @media (700px <= width < 1100px) {
-  /* Above the protections, which are now at the bottom left */
+  /* Above the protections, which are now at the bottom left, in the small type so that it ends under rod control */
   .reference-card.scram-limits {
     inset: auto auto calc(100% + 8px) 0;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  /* Lower rows, so that it ends under rod control */
+  .reference-card.scram-limits :is(th, td) {
+    padding-block: 0;
   }
 
   /* As wide as the neutron plate, so that rod control stays free */

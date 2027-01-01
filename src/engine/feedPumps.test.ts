@@ -54,6 +54,8 @@ describe("feed pumps", () => {
 
   it("limit the feedwater to what the running ones pass", () => {
     const engine = createEngine("power-100")
+    // At full load the level soon falls low enough for the standby pump to add its own
+    engine.send({ type: "switchStartUpFeedPump", position: "off" })
     stop(engine)
     const snapshot = run(engine, 120)
     expect(snapshot.feedPumpFlow).toBeCloseTo(0.67 * FULL_LOAD_STEAM, 6)

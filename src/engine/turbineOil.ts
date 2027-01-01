@@ -40,12 +40,12 @@ export type TurbineOilReadout = TurbineOilStart & {
 type Record = (text: string) => void
 
 // The motor lube oil pump and the pressure it shares with the shaft oil pump
-function createLubeOil(initial: LubeOilSwitch, record: Record) {
+function createLubeOil(initial: LubeOilSwitch, shaftSupplies: boolean, record: Record) {
   let position = initial
   // Started from standby
   let started = false
   const running = () => position === "on" || started
-  let pressure = running() ? LUBE_OIL_PRESSURE : 0
+  let pressure = running() || shaftSupplies ? LUBE_OIL_PRESSURE : 0
 
   // The pressure after this time, with the shaft oil pump supplying or not
   const after = (seconds: number, shaft: boolean) => {
@@ -78,10 +78,10 @@ function createLubeOil(initial: LubeOilSwitch, record: Record) {
 }
 
 // The jacking oil pump, which reads the lube oil pressure
-function createJackingOil(start: boolean, lubePressure: () => number, record: Record) {
+function createJackingOil(start: boolean, turningFast: boolean, lubePressure: () => number, record: Record) {
   let on = start
   // Stopped for the speed of the rotor, whatever the switch says
-  let fast = false
+  let fast = turningFast
   const running = () => on && !fast
   let pressure = running() ? JACKING_OIL_PRESSURE : 0
 
@@ -123,10 +123,15 @@ function createJackingOil(start: boolean, lubePressure: () => number, record: Re
   }
 }
 
-// Takes the switches at the start, and where it logs what was switched
-export function createTurbineOil(start: TurbineOilStart, record: Record = () => undefined) {
-  const lube = createLubeOil(start.lubeOilSwitch, record)
-  const jacking = createJackingOil(start.jackingOilPump, lube.pressure, record)
+// Takes the switches at the start, where it logs what was switched, and the rpm of the rotor at the start
+export function createTurbineOil(start: TurbineOilStart, record: Record = () => undefined, rotorSpeed = 0) {
+  const lube = createLubeOil(start.lubeOilSwitch, rotorSpeed >= SHAFT_PUMP_FROM, record)
+  const jacking = createJackingOil(
+    start.jackingOilPump,
+    rotorSpeed > JACKING_STOPS_ABOVE,
+    lube.pressure,
+    record,
+  )
   return {
     switchLubeOilPump: lube.switch,
     switchJackingOilPump: jacking.switch,

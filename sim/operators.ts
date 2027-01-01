@@ -85,7 +85,7 @@ export const HANDED_OVER_POWER = 10
 export const raiseToHandOver = raiseTo(HANDED_OVER_POWER)
 
 // Percent power past what the bypass takes, about 44 %, but within what the steam relief valve takes on top of it
-export const PAST_BYPASS_POWER = 50
+export const PAST_BYPASS_POWER = 57
 // Seconds from one short pull on the lever to the next: the bypass controller is slow, and at a faster rise the
 // steam pressure reaches the relief valve before the bypass is fully open
 const PULL_EVERY = 30
@@ -243,7 +243,7 @@ const startStartUpFeedPump: Operate = (snapshot, send) => {
   if (snapshot.startUpFeedSwitch !== "on") send({ type: "switchStartUpFeedPump", position: "on" })
 }
 
-// An operator who does this and starts a feed pump once the steam takes about all the start-up feed pump can give. The
+// An operator who does this and starts a feed pump once the steam takes more than the start-up feed pump is used for. The
 // rest of the feedwater is left to level control (ADR 0016)
 export const withFeedPump =
   (operate: Operate): Operate =>
@@ -873,6 +873,14 @@ export const tripByHand: Operate = (_snapshot, send) => {
   send({ type: "tripTurbine" })
 }
 
+// Loads as settledOnLoad does, takes the bypass on the coolant temperature once loaded, and trips by hand
+export const tripOnTemperature =
+  (percent: number): Operate =>
+  (snapshot, send) => {
+    if (Math.round(snapshot.plantTime) === LOADED) send({ type: "setBypassSignal", signal: "temperature" })
+    settledOnLoad(percent, tripByHand)(snapshot, send)
+  }
+
 export const openBreaker: Operate = (_snapshot, send) => {
   send({ type: "openBreaker" })
 }
@@ -941,3 +949,76 @@ export const tripOnLoad =
       send({ type: "tripTurbine" })
     }
   }
+
+// Plant times of the way from 60 to 100 %, after the load up to 60 %: the borating of chapter 6, then the second feed
+// pump, the bypass on temperature and the reheater, the dilution that makes room for the rods, and the load (A)
+export const BORATE_AT = 68 * 60
+export const FULL_PUMPS_AT = 80 * 60
+export const ROOM_AT = 84 * 60
+export const RAISE_AT = 90 * 60
+// Litres the operator stops each injection at
+const BORATED = 1000
+const DILUTED = 1500
+
+// Loads as loadUp does to 60 %, and then goes on to 100 % as chapter 7 of the procedure does
+export const raiseToFull: Operate = (snapshot, send) => {
+  const time = Math.round(snapshot.plantTime)
+  loadUp(time < RAISE_AT ? 60 : 100)(snapshot, send)
+  const { injection } = snapshot
+  const enough = injection?.kind === "borate" ? BORATED : DILUTED
+  if (injection !== null && injection.injected >= enough) send({ type: "stopInjection" })
+  if (time === BORATE_AT) send({ type: "startInjection", kind: "borate", litres: 3500 })
+  else if (time === FULL_PUMPS_AT) {
+    send({ type: "switchFeedPump", pump: 1, on: true })
+    send({ type: "setBypassSignal", signal: "temperature" })
+    send({ type: "switchReheaterSteam", on: true })
+  } else if (time === ROOM_AT) send({ type: "startInjection", kind: "dilute", litres: 5000 })
+  else if (time === RAISE_AT) send({ type: "setLoadRate", rate: 3 })
+}
+
+// Plant time at which a run from 100 % is disturbed: a minute, to see that it stood
+export const DISTURBED_AT = 60
+
+// Does this a minute into the run and then only watches
+export const disturbed =
+  (then: Operate): Operate =>
+  (snapshot, send) => {
+    if (Math.round(snapshot.plantTime) === DISTURBED_AT) then(snapshot, send)
+  }
+
+// The step of the turbine load that no operator can make (ADR 0023)
+export const dropLoad =
+  (percent: number): Operate =>
+  (_snapshot, send) => {
+    send({ type: "scenarioLoadDrop", percent })
+  }
+
+// Drops the load and, this many seconds later, holds IN until the bypass is shut and then follows the reference
+export const dropLoadAndRods =
+  (percent: number, after: number): Operate =>
+  (snapshot, send) => {
+    disturbed(dropLoad(percent))(snapshot, send)
+    if (Math.round(snapshot.plantTime) < DISTURBED_AT + after) return
+    select(snapshot, send, "sequence")
+    if (snapshot.bypassOpening > 0) return lever(snapshot, send, "in")
+    const off = snapshot.coolantAverage - snapshot.referenceTemperature
+    const pull = Math.abs(off) > OFF_REFERENCE && Math.round(snapshot.plantTime) % PULL_AT_LOAD_EVERY === 0
+    lever(snapshot, send, pull ? (off < 0 ? "out" : "in") : null)
+  }
+
+export const stopBothFeedPumps: Operate = (snapshot, send) => {
+  for (const pump of snapshot.feedPumps.keys()) send({ type: "switchFeedPump", pump, on: false })
+}
+
+export const stopOneFeedPump: Operate = (_snapshot, send) => {
+  send({ type: "switchFeedPump", pump: 1, on: false })
+}
+
+// Seconds the reheater stays off before it is switched on again
+export const REHEATER_OFF_FOR = 900
+
+export const reheaterOffAndOn: Operate = (snapshot, send) => {
+  const since = Math.round(snapshot.plantTime) - DISTURBED_AT
+  if (since === 0) send({ type: "switchReheaterSteam", on: false })
+  else if (since === REHEATER_OFF_FOR) send({ type: "switchReheaterSteam", on: true })
+}

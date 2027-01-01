@@ -5,9 +5,10 @@ import { BYPASS_SETPOINT, CONDENSER_SHUT_OFF, createBypass } from "../engine/byp
 import { createCondensatePumps } from "../engine/condensatePumps.ts"
 import { COOLING_PUMP_COUNT } from "../engine/condenser.ts"
 import { FULL_POWER_MW } from "../engine/core/core.ts"
-import { deaeratorTarget } from "../engine/deaerator.ts"
+import { OUTSIDE_TEMPERATURE } from "../engine/deaerator.ts"
 import { createFeedPumps } from "../engine/feedPumps.ts"
-import { FULL_LOAD_STEAM, feedwaterTemperature } from "../engine/feedwater.ts"
+import { FULL_LOAD_STEAM, saturationAt } from "../engine/feedwater.ts"
+import { HIGH_PRESSURE_EXTRACTION } from "../engine/turbine.ts"
 import {
   createEngine,
   LOAD_SETPOINT_RANGE,
@@ -22,6 +23,9 @@ import { PRESETS } from "../engine/presets.ts"
 import { deaeratorLowTrips, LIMITS } from "../engine/protection/limits.ts"
 import { TURBINE_TRIP_SCRAM } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "../engine/rhr.ts"
+import { createGlandSteam } from "../engine/glandSteam.ts"
+import { createTurbineOil } from "../engine/turbineOil.ts"
+import { GEAR_SPEED } from "../engine/turningGear.ts"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "../engine/steamValves.ts"
 import { createVacuum, STANDBY_START, VACUUM_PUMP_COUNT } from "../engine/vacuum.ts"
 import { GUIDE, guideId } from "./guide.ts"
@@ -280,6 +284,32 @@ describe("the figures of the plant guide", () => {
     ])
   })
 
+  it("has those of the support systems of the turbine", () => {
+    const rpm = Array.from({ length: 31 }, (_, index) => index * 100)
+    // The pressures with both switches on or both off, at this speed of the rotor
+    const oil = (on: boolean, speed: number) =>
+      createTurbineOil({ lubeOilSwitch: on ? "on" : "off", jackingOilPump: on }, undefined, speed).readout()
+    const shaftPumpFrom = first(rpm, (speed) => oil(false, speed).lubeOilPressure > 0)
+    const jackingUpTo = first(rpm, (speed) => !oil(true, speed + 1).jackingOilPumpRunning)
+    const gland = createGlandSteam({ glandSteam: true })
+    contains([
+      `From ${shaftPumpFrom} rpm the shaft oil pump`,
+      `at ${oil(true, 0).jackingOilPressure} bar, and lifts it`,
+      `Above ${jackingUpTo} rpm it stops by itself`,
+      `turns the rotor slowly, at ${GEAR_SPEED} rpm`,
+      `${first(PERCENTS, gland.sealed)} bar in the steam generators`,
+    ])
+  })
+
+  it("has the output at full load, about a third of the heat", () => {
+    const { electricalOutput } = createEngine("power-100").snapshot()
+    expect(electricalOutput / FULL_POWER_MW).toBeCloseTo(1 / 3, 1)
+    contains([
+      `with the reheater steam on, about ${electricalOutput.toFixed(0)}`,
+      "about a third at full power",
+    ])
+  })
+
   // Seconds for all vacuum pumps to take a condenser full of air down to where the bypass may open
   const pullDown = () => {
     const side = { temperature: 12, steam: 14 }
@@ -317,9 +347,9 @@ describe("the figures of the plant guide", () => {
     contains([
       `${capital(createEngine().snapshot().condensatePumps.length)} pumps send water from the hotwell`,
       `${word(needed)} are needed at full load`,
-      `holds ${deaeratorTarget(0)} °C at low load`,
+      `holds ${OUTSIDE_TEMPERATURE} °C at low load`,
       `Below ${trip.toFixed(0)} percent level, the feed pumps stop`,
-      `up to ${feedwaterTemperature(FULL_LOAD_STEAM).toFixed(0)} °C`,
+      `up to ${saturationAt(HIGH_PRESSURE_EXTRACTION).toFixed(0)} °C`,
       `${capital(createEngine().snapshot().feedPumps.length)} large pumps`,
       "about two thirds of the full power flow",
       `at most ${START_UP_FEED_MOST} kg/s`,

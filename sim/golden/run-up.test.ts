@@ -39,7 +39,7 @@ describe("golden: run the turbine up to 3000 rpm and hold it", () => {
 
     // The steam generators give the same steam, part of it now to the turbine and that much less to the bypass
     expect(Math.abs(final.steamFlow - start.steamFlow)).toBeLessThan(1)
-    expect(final.turbineSteamFlow).toBeCloseTo(21.5, 0)
+    expect(final.turbineSteamFlow).toBeCloseTo(19.8, 0)
     const givenUp = ((start.bypassOpening - final.bypassOpening) / 100) * BYPASS_FLOW
     expect(Math.abs(givenUp - final.turbineSteamFlow)).toBeLessThan(1)
     // 6 GJ in the rotor at 3000 rpm

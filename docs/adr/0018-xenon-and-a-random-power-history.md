@@ -38,6 +38,8 @@ The layout of both pages ([#168](https://github.com/NarubyRiverlione/pwr-simulat
 - **Nothing moves or changes size with a choice.** What does not apply keeps its room, hidden and out of reach.
 - **"Start" sits under a clear cover** in a hazard frame, which lifts for the pointer and the focus and never takes a click itself.
 - **The guide fills the window** beside its list of chapters, in two columns, or three from 1600 px. The list is a table of contents that stays in view; chapter 3 folds its components in and out. "To the diagram" stands beside "Back".
+- **Where the pages differ from the prototype they stay as built** (owner, 1 January 2027): the header on one line at the left, the chapter titles of the guide centred, a blue bar beside the chapter in view, and the frames of the preset and the history stretched at 1920 px. Only the text for a start of your own gets the sentence "Choose an exercise to get one." ([#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211)).
+- **The privacy notice** opens from the header. It names who is responsible for the site (#211). To opt out it points to "Do Not Track" and to a content blocker, without a switch of its own: that would have to store something on the device, which the notice says is not done (owner, 1 January 2027).
 
 ## Board
 

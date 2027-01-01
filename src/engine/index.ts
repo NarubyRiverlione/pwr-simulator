@@ -1,6 +1,6 @@
 export type { InjectionKind } from "./boron.ts"
 export { BYPASS_SETPOINT_RANGE } from "./bypass.ts"
-export type { BypassMode } from "./bypass.ts"
+export type { BypassMode, BypassSignal } from "./bypass.ts"
 export { createClock } from "./clock.ts"
 export { createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "./engine.ts"
 export type { Command, CommandResult, Engine, LogEntry, PlaybackSpeed, Snapshot } from "./engine.ts"
@@ -24,11 +24,12 @@ export type {
   CondensateZone,
   CondenserPressureZone,
   SteamGeneratorZone,
+  ExhaustMoistureZone,
   TurbineOilZone,
   Gauge,
   Limit,
 } from "./protection/limits.ts"
-export { STARTUP_BLOCKS } from "./protection/scrams.ts"
+export { FEEDWATER_LOW_SCRAM, STARTUP_BLOCKS } from "./protection/scrams.ts"
 export type { ScramId } from "./protection/scrams.ts"
 export { CLUSTERS, CONTROL_BANKS, ROD_GROUPS, SHUTDOWN_BANKS } from "./rods/banks.ts"
 export type { RodSelection } from "./rods/drive.ts"

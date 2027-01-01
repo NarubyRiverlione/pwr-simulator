@@ -49,12 +49,16 @@ const calmReadings = {
   steamSafetyValveOpen: false,
   steamGeneratorLevel: 40,
   deaeratorLevel: 50,
+  steamFlow: 400,
+  mainFeedwaterFlow: 400,
   feedPumpsTripped: null,
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
   turbineHeat: 0,
   bypassLimit: 40,
+  bypassMode: "automatic" as const,
+  bypassSignal: "pressure" as const,
   bypassOpening: 50,
   bypassMaxOpening: 100,
   steamPressure: 76.3,
@@ -69,6 +73,7 @@ const calmReadings = {
   rotorSpeed: 0,
   turningGearTripped: false,
   glandSealLost: false,
+  exhaustMoisture: null,
   turbineTrip: null,
   breakerClosed: false,
   referenceTemperature: 291.7,
@@ -315,8 +320,8 @@ describe("scrams and alarm on power", () => {
 
   it("lets power pass 25 % with both blocked, and brings the blocks back when power falls", () => {
     const engine = createEngine("critical")
-    raise(engine, 50, BOTH, () => engine.snapshot().power > 45)
-    // More than the 44 % the bypass takes: the pressure rises and the steam relief valve opens. Raised this fast, the
+    raise(engine, 70, BOTH, () => engine.snapshot().power > 52)
+    // More than the 52 % the bypass takes: the pressure rises and the steam relief valve opens. Raised this fast, the
     // controller lags and the valve is not yet fully open, so only "near its limit" is on besides
     expect(engine.snapshot()).toMatchObject({
       scram: null,
@@ -339,10 +344,8 @@ describe("scrams and alarm on power", () => {
   })
 
   it("alarms above 103 % and scrams at 109 % as rods keep coming out at power", () => {
-    // From the full power preset, as the bypass takes only 40 % and power cannot be raised there (ADR 0012)
-    // Fast rods, as the warming coolant holds back slow ones
+    // From the full power preset, where the turbine holds its load while the rods come out
     const engine = createEngine("power-100")
-    engine.send({ type: "setRodSpeed", fast: true })
     engine.send({ type: "selectRods", selection: "sequence" })
     engine.send({ type: "moveRods", direction: "out" })
     until(engine, () => alarm(engine, "power-high") === "new")

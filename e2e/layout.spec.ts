@@ -1,7 +1,7 @@
 /**
  * The header and the pages hold their places: nothing runs off the window or wraps.
  */
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 import { box, open, overlaps } from "./board.ts"
 
 const PAGES = [
@@ -276,7 +276,12 @@ for (const [role, name] of [
   ["group", "Bypass valve"],
   ["group", "Electrical output"],
   ["group", "Turbine load"],
-  ["status", "Generator breaker lamp"],
+  ["group", "Difference to reference temperature"],
+  ["group", "Steam flow"],
+  ["group", "Steam pressure"],
+  ["group", "Reactor power"],
+  ["group", "Feedwater flow"],
+  ["status", "Turbine trip lamp"],
 ] as const) {
   test(`the ${name.toLowerCase()} on the secondary overview lies over no name, value or pipe`, async ({
     page,
@@ -295,16 +300,51 @@ for (const [role, name] of [
         })
         .map((part) => part.textContent || part.tagName)
       // A pipe is a line, so its own box says little: walk along it
-      const pipes = [...svg.querySelectorAll<SVGPathElement>("path.pipe")].filter((pipe) => {
-        const to = pipe.getScreenCTM() as DOMMatrix
-        const length = pipe.getTotalLength()
-        for (let at = 0; at <= length; at += 2) {
-          const point = pipe.getPointAtLength(at).matrixTransform(to)
-          if (over(point.x, point.y)) return true
-        }
-        return false
-      })
+      const pipes = [...svg.querySelectorAll<SVGPathElement>("path.pipe, path.flow, path.pylon")].filter(
+        (pipe) => {
+          const to = pipe.getScreenCTM() as DOMMatrix
+          const length = pipe.getTotalLength()
+          for (let at = 0; at <= length; at += 2) {
+            const point = pipe.getPointAtLength(at).matrixTransform(to)
+            if (over(point.x, point.y)) return true
+          }
+          return false
+        },
+      )
       return [...texts, ...pipes.map((pipe) => pipe.getAttribute("d"))]
+    })
+    expect(hits).toEqual([])
+  })
+}
+
+for (const address of ["primary-overview", "secondary-overview"]) {
+  test(`no name, value, lamp or key on the ${address} lies over another`, async ({ page }) => {
+    await open(page, address, "100 % power")
+    const hits = await page.locator("svg.mimic").evaluate((svg) => {
+      const parts = [
+        ...svg.querySelectorAll(
+          "text:not(.readout, .part-key text), .part-key rect, .screen, .part-lamp, .pump circle, .valve, .strip .edge",
+        ),
+      ]
+      const boxes = parts.map((part) => part.getBoundingClientRect())
+      const name = (part: Element | undefined) =>
+        part?.textContent || part?.closest("[aria-label]")?.getAttribute("aria-label")
+      return boxes.flatMap((a, i) =>
+        boxes
+          .map((b, j) => ({ b, j }))
+          // A pixel of rounding is no overlap
+          .filter(
+            ({ b, j }) =>
+              j > i &&
+              a.right > b.left + 1 &&
+              b.right > a.left + 1 &&
+              a.bottom > b.top + 1 &&
+              b.bottom > a.top + 1,
+          )
+          // The lines of one name
+          .filter(({ j }) => parts[i]?.nextElementSibling !== parts[j] || parts[i]?.tagName !== "text")
+          .map(({ j }) => `${name(parts[i])} / ${name(parts[j])}`),
+      )
     })
     expect(hits).toEqual([])
   })
@@ -318,9 +358,16 @@ test("the turbine warnings are whole in the window", async ({ page }) => {
 
 test("the hotwell is below the condenser on the secondary overview", async ({ page }) => {
   await open(page, "secondary-overview")
-  const condenser = await box(page.getByRole("link", { name: "Condenser", exact: true }))
-  const hotwell = await box(page.getByRole("link", { name: "Hotwell", exact: true }))
-  expect(hotwell.y).toBeGreaterThanOrEqual(condenser.y + condenser.height - 1)
+  // Without the width of its line, as the one ends where the other starts
+  const shape = (name: string) =>
+    page
+      .getByRole("link", { name, exact: true })
+      .locator(".body.outline")
+      .evaluate((body) => {
+        const { y, height } = (body as SVGPathElement).getBBox()
+        return { top: y, bottom: y + height }
+      })
+  expect((await shape("Hotwell")).top).toBeGreaterThanOrEqual((await shape("Condenser")).bottom)
 })
 
 test("opening the warnings moves nothing on the page", async ({ page }) => {
@@ -425,3 +472,18 @@ for (const name of ["reactor", "primary"]) {
     expect(await sticksOut(page)).toEqual([])
   })
 }
+
+// Parts side by side have the same top, give or take the shadow of a pressed button
+const tops = async (parts: Locator) => {
+  const boxes = await Promise.all((await parts.all()).map(box))
+  return Math.max(...boxes.map(({ y }) => y)) - Math.min(...boxes.map(({ y }) => y))
+}
+
+test("the lower plates of the turbine page keep their buttons and readings on one line", async ({ page }) => {
+  await open(page, "turbine", "Critical")
+  const plate = (name: string) => page.getByRole("region", { name, exact: true })
+  expect(await tops(plate("Turbine speed").getByRole("button"))).toBeLessThanOrEqual(3)
+  expect(await tops(plate("Turbine valve").locator(".lcd"))).toBeLessThanOrEqual(1)
+  expect(await tops(plate("Reheater").locator(".lcd"))).toBeLessThanOrEqual(1)
+  expect(await tops(plate("Reheater").getByRole("button"))).toBeLessThanOrEqual(3)
+})

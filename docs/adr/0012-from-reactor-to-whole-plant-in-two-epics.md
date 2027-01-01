@@ -55,17 +55,35 @@ Run-up, synchronising, load and trips, with the bypass taking over when the turb
 - **M3.3, generator and load** ([ADR 0022](0022-generator-and-load.md)): synchronising to a grid with a fixed frequency, load up and down, and the electrical output. The reference temperature that follows turbine load is on the board, with a warning when the coolant is too far from it; the operator follows it with rods and boron. A turbine trip above about 50 % power scrams the reactor. The stand-in heater stays, and the turbine load stops at 60 % until M3.4.
   _Done when_ the operator has moved the steam from the bypass to the turbine until the bypass is shut; a trip at low load keeps the reactor running, and one above 50 % scrams it. _Done_ on 30 December 2026; the scenarios `load-up`, `trip-low-load` and `trip-high-load` show it.
 - **M3.4, extraction steam and full power** ([ADR 0023](0023-extraction-steam-and-full-power.md)): the moisture separator and reheater, and feedwater heaters on extraction steam instead of the stand-in. The average temperature modes of the bypass, and the scram on steam flow above feedwater flow. The limit of the bypass on low steam generator level moved to "Nice to have" on 31 December 2026. A check whether the start-up feed pump is enough after a scram from full power ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
-  _Done when_ 100 % power holds steady with the heat and water balances closed, `hold-power-100` runs again, and the bypass catches a large load drop without a scram.
+  _Done when_ 100 % power holds steady with the heat and water balances closed, `hold-power-100` runs again, and the bypass catches a large load drop without a scram. _Done_ on 31 December 2026; the scenarios `hold-power-100`, `raise-to-100` and `load-drop-50` show it.
 - **M3.5, electrical supply:** the plant's own use of power, and its switch between the grid and the generator.
   _Done when_ the net output is right, and a generator trip moves the pumps to the grid without losing them.
 - **M3.6, complete run:** cold shutdown to 100 % and back as a golden scenario, with the presets, overview, documents and procedure brought up to date.
+  To look at again here (1 January 2027): chapter 8 of the procedure ends with the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump running, while the preset "Cold shutdown" has them off.
   _Done when_ the owner has done that run on the board.
 
 As in epic 2, only the next milestone gets detailed tickets, after its research.
 
+### Epic 4: release ready
+
+Added by the owner on 31 December 2026, after the two epics of this plan. It adds nothing to the plant: it makes the simulator fit to release. It follows M3.6.
+
+- **M4.1, save and resume:** a session is kept across a reload or restart.
+- **M4.2, exercises with goals:** the simulator says when an exercise is done, and there are turbine and generator exercises.
+- **M4.3, first-time player:** the manual complete, the credits in the app, and what the feedback on the announcement video brings up. Its first ticket is the itch.io page ([#212](https://github.com/NarubyRiverlione/pwr-simulator/issues/212)), marked "in development", as soon as M3.6 is closed.
+- **M4.4, publish:** the official release, 1.0.0, then the decision on Steam; if yes, a desktop build and a store page.
+
+Decided by the owner on 1 January 2027:
+
+- **Channels:** the own domain stays the home. itch.io is added early, because feedback is worth more before the release than after it. Steam is decided on that feedback.
+- **Price:** free, with optional donations on itch.io.
+- **License:** AGPL-3.0. Anyone may use, change and sell the code, but has to share the source under the same license. MIT was rejected, as it allows closed copies, and no license, as nobody could then reuse the code.
+- **Version:** closing M4.4 makes it 1.0.0 ([ADR 0017](0017-version-number-follows-the-milestones.md)).
+- **Faults** come after the release, as its first large update.
+
 ### After the epics
 
-- **Faults:** pumps that fail, valves that stick, loss of the grid with the emergency diesels, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.
+- **Faults**, first after the release: pumps that fail, valves that stick, loss of the grid with the emergency diesels, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.
 - **Nice to have:** everything that adds realism but no real step or decision to the plant run. That includes #55, #56, #57, #62 and #68. Boron recovery (#62, #68) is among them because the supplies are large enough to do without it. Following the load that the grid asks for is there too: most nuclear plants, Sizewell B included, run at full power all the time.
 
 ## What comes from steamboiler
@@ -96,8 +114,8 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 
 ## Consequences
 
-- **Presets:** 100 % power is hidden during epic 2. It may return in epic 3 for testing; some presets are test aids and go away in the final version. The 1 % and 10 % presets fit within the bypass, but need a new balanced state.
-- **Scenarios:** `hold-power-100` is parked. `raise-power`, `scram-restart` and `start-up` get a target of about 30 % until epic 3. The full power targets of the spec are untested in the meantime. Other recorded runs may change with the new steam generator; each is recorded anew only with the owner's approval.
+- **Presets:** 100 % power is hidden during epic 2. It returned in M3.4 ([#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202)), on the turbine at full load; some presets are test aids and go away in the final version. The 1 % and 10 % presets fit within the bypass, but need a new balanced state.
+- **Scenarios:** `hold-power-100` was parked until M3.4 and runs again since [#202](https://github.com/NarubyRiverlione/pwr-simulator/issues/202). `raise-power`, `scram-restart` and `start-up` get a target of about 30 % until epic 3. The full power targets of the spec are untested in the meantime. Other recorded runs may change with the new steam generator; each is recorded anew only with the owner's approval.
 - **Electrical output:** without a turbine there is none, so the estimate of #53 leaves the overview in M2.1.
 - **Releases:** not tied to a milestone or epic; the owner merges to `main` when it suits. The live site may be without full power for a while.
 - **ADRs:** M2.1 replaces the steam generator parts of ADR 0003 and ADR 0006 with ADR 0013. M2.4 rewrites ADR 0007, which leaves the level scrams out because the levels are automatic. ADR 0002 stays as the record of the MVP.

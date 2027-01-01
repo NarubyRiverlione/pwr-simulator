@@ -3,9 +3,9 @@ import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { bypassFlow } from "../engine/bypass.ts"
 import { countRateAt, FULL_POWER_MW } from "../engine/core/core.ts"
-import { feedwaterEnthalpy } from "../engine/feedwater.ts"
+import { tabledFeedwaterEnthalpy } from "../engine/feedwater.ts"
 import { createEngine } from "../engine/index.ts"
-import { LIMITS } from "../engine/protection/limits.ts"
+import { FEEDWATER_LOW_SETPOINTS, LIMITS } from "../engine/protection/limits.ts"
 import type { Arming, Gauge, Limit } from "../engine/protection/limits.ts"
 import { SCRAMS, TURBINE_TRIP_SCRAM } from "../engine/protection/scrams.ts"
 import type { Scram } from "../engine/protection/scrams.ts"
@@ -26,7 +26,7 @@ const SCRAM_LIMITS = "Reference card: scram and block limits"
 // % of full power the bypass takes at this opening, 0 to 1, and steam pressure in bar
 const takes = (opening: number, pressure: number) => {
   const flow = bypassFlow(opening, pressure)
-  return (flow * (atPressure(pressure).steamEnthalpy - feedwaterEnthalpy(flow))) / (FULL_POWER_MW * 10)
+  return (flow * (atPressure(pressure).steamEnthalpy - tabledFeedwaterEnthalpy(105))) / (FULL_POWER_MW * 10)
 }
 const PRESSURES = [76.3, 60, 40, 20, 10]
 
@@ -49,6 +49,8 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 // The power in percent above which the engine watches the limit, found by halving; 0 is always
 const armedAbove = ({ limit }: Scram) => {
+  // Without a setpoint on a gauge it is always watched
+  if (limit === undefined) return 0
   const watched: { armed?: (arming: Arming) => boolean } = LIMITS[limit]
   const armed = (power: number) =>
     watched.armed?.({ power, blockedScrams: new Set(), atWorkingPressure: false }) ?? true
@@ -63,6 +65,11 @@ const armedAbove = ({ limit }: Scram) => {
 }
 
 const limitText = ({ limit }: Scram) => {
+  // The one scram without a setpoint on a gauge needs two readings together
+  if (limit === undefined) {
+    const { mismatch, level } = FEEDWATER_LOW_SETPOINTS
+    return `over ${mismatch} kg/s short, level below ${level} %`
+  }
   const { gauge, side, at, inclusive }: Limit & { inclusive?: boolean } = LIMITS[limit]
   // The intermediate range setpoint is in amps, with the power beside it
   const value =
@@ -80,7 +87,7 @@ const activeText = (scram: Scram) => {
 
 // A block point under 1 % is written as a power of ten
 const blockText = ({ limit, blockAbovePower: power }: Scram) => {
-  if (power === undefined) return "no"
+  if (power === undefined || limit === undefined) return "no"
   if (power >= 1) return `above ${power} % power`
   const [digit, exponent] = power.toExponential().split("e-") as [string, string]
   const superscript = exponent
@@ -149,6 +156,14 @@ describe("Reference cards", () => {
     ])
   })
 
+  it("says where the warning before each startup scram comes on, as in the engine", () => {
+    fireEvent.click(button(SCRAM_LIMITS))
+    const { sourceRangeNear: source, intermediateRangeNear: inter, powerRangeLowNear: low } = LIMITS
+    expect(card(SCRAM_LIMITS)?.textContent).toContain(
+      `Startup scram near: from ${figure(source.at)} counts/s, ${formatIntermediateRange(inter.at)} (${inter.at} % power) and ${low.at} % power, until blocked.`,
+    )
+  })
+
   it("shows the withdrawal blocks with the setpoints of the engine, and the reset rule", () => {
     fireEvent.click(button(SCRAM_LIMITS))
     expect(tableRows(SCRAM_LIMITS, 1)).toEqual([
@@ -204,7 +219,7 @@ describe("Reference cards", () => {
       "most heat the bypass valve can take fully open, in % of full power",
       "Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks",
       "coolant below 289.4 °C: the limit is nothing",
-      "opens a quarter. That takes a little more than a quarter of the heat",
+      "opens a quarter. That takes a quarter of the heat",
       `${takes(0.25, 40).toFixed(1)} % at 40 bar`,
     ])
       expect(text).toContain(figure)
@@ -226,8 +241,8 @@ describe("Reference cards", () => {
     expect(takes(1, 76.3).toFixed(1)).toBe(createEngine("power-10").snapshot().bypassLimit.toFixed(1))
   })
 
-  it("takes more than a quarter of the heat with a quarter of the bypass opening", () => {
-    expect(takes(0.25, 40)).toBeGreaterThan(takes(1, 40) / 4)
+  it("takes a quarter of the heat with a quarter of the bypass opening, the feedwater being as warm", () => {
+    expect(takes(0.25, 40)).toBeCloseTo(takes(1, 40) / 4, 9)
   })
 
   it("closes with the second click on its button", () => {

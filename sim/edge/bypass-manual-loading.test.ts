@@ -14,8 +14,8 @@ describe("edge: the bypass left in manual while loading", () => {
     expect(final).toMatchObject({ bypassMode: "manual", breakerClosed: true, scram: null })
     expect(final.bypassOpening).toBeCloseTo((before as Snapshot).bypassOpening, 0)
     expect(final.turbineLoad).toBeCloseTo(20, 6)
-    // Measured: 31.1 % reactor power, against 23.6 % with the bypass in automatic
-    expect(final.power).toBeCloseTo(31, 0)
+    // Measured: 29.5 % reactor power, against 21.5 % with the bypass in automatic
+    expect(final.power).toBeCloseTo(29.5, 0)
     expect(final.coolantAverage).toBeCloseTo(291.7 + 0.173 * 20, 0)
   }, 120_000)
 })

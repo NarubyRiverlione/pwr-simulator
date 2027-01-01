@@ -24,7 +24,10 @@ const actions = (engine: Engine) => engine.snapshot().log.map((entry) => entry.t
 
 describe("the oil of the turbine", () => {
   it.each(Object.keys(PRESETS) as PresetId[])("has the pumps of the preset %s", (preset) => {
-    expect(oil(createEngine(preset))).toEqual(PUMPS_OFF.includes(preset) ? STOPPED : RUNNING)
+    // On load the shaft oil pump gives the pressure, and the speed stops the jacking oil pump
+    const atSpeed = { ...STOPPED, jackingOilPump: true, lubeOilPressure: 1.1 }
+    const expected = preset === "power-100" ? atSpeed : RUNNING
+    expect(oil(createEngine(preset))).toEqual(PUMPS_OFF.includes(preset) ? STOPPED : expected)
   })
 
   it("comes and goes with each pump, and logs what was switched once", () => {

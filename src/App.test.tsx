@@ -238,6 +238,7 @@ describe("Landing page", () => {
       "Critical",
       "1 % power",
       "10 % power",
+      "100 % power",
       "Surprise me",
       "Choose",
       "No xenon",

@@ -8,7 +8,7 @@
  * electrical output is what the shaft has left after the losses of the rotor, less the losses of the generator.
  */
 import { approach } from "./approach.ts"
-import { FULL_LOAD_STEAM } from "./feedwater.ts"
+import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
 import { createKnobLog } from "./knobLog.ts"
 import { RATED_SPEED, rotorLossesAt } from "./rotor.ts"
 
@@ -24,8 +24,8 @@ const SCOPE_RANGE = 10 // (A)
 const SCOPE_REST = 0.5 // (A)
 // Percent turbine load that the breaker picks up at once
 const MINIMUM_LOAD = 5 // (A)
-// The highest setpoint: a choice of the owner (ADR 0022), which M3.4 takes away
-const MOST_LOAD = 60 // (A)
+// Percent: full load, the highest setpoint (ADR 0023)
+const MOST_LOAD = 100
 export const LOAD_SETPOINT_RANGE = [MINIMUM_LOAD, MOST_LOAD] as const
 // Percent turbine load each minute, up and down
 export const LOAD_RATES = [1, 3, 5] as const // (A)
@@ -35,7 +35,7 @@ const OPEN_UP_TO = 10 // (A)
 // So that rounding in the valve does not refuse OPEN at that load itself
 const ROUNDING = 1e-6
 
-export const turbineLoadOf = (steamFlow: number) => (steamFlow / FULL_LOAD_STEAM) * 100
+export const turbineLoadOf = (steamFlow: number) => (steamFlow / FULL_LOAD_TURBINE_STEAM) * 100
 
 // Why ARM is refused or, while it waits, cancelled; or null
 function closeRefusal(tripped: boolean, speed: number): string | null {
@@ -88,16 +88,18 @@ export function createGenerator(
   turbine: GeneratorTurbine,
   rotor: GeneratorRotor,
   record: (text: string) => void = () => undefined,
+  // Percent turbine load it starts with on the grid; 0 with the breaker open
+  onLoad = 0,
 ) {
-  let closed = false
+  let closed = onLoad > 0
   let waiting = false
   let refusal: string | null = null
   // A cancel that the next step still has to report
   let cancelled: string | null = null
-  let phase = SCOPE_REST
+  let phase = closed ? 0 : SCOPE_REST
   // Percent the load control asks for, on its way to the setpoint
-  let demand = 0
-  let setpoint: number = MINIMUM_LOAD
+  let demand = onLoad
+  let setpoint: number = closed ? onLoad : MINIMUM_LOAD
   let rate: LoadRate = LOAD_RATES[0]
   const log = createKnobLog(record)
 
@@ -205,6 +207,18 @@ export function createGenerator(
       return null
     },
     release: log.release,
+    // For scenarios only and never sent by the board (ADR 0023): the load steps down at once, as when the grid takes far
+    // less. The setpoint goes with it, so that load control does not undo the step
+    scenarioLoadDrop: (percent: number): string | null => {
+      if (!closed) return "Load drop refused: breaker open"
+      if (!(percent >= MINIMUM_LOAD && percent < load()))
+        return `Load drop refused: not from ${MINIMUM_LOAD} % to below the load`
+      log.release()
+      setpoint = Math.round(percent)
+      demand = setpoint
+      record(`Turbine load dropped to ${setpoint} % by a scenario`)
+      return null
+    },
     // The setpoint becomes the load there is; with the breaker open there is none to hold
     hold: (): void => {
       if (!closed) return
@@ -226,7 +240,7 @@ export function createGenerator(
     step: (dt: number): number | null => {
       if (!closed) return null
       demand = approach(demand, setpoint, (rate / 60) * dt)
-      return (demand / 100) * FULL_LOAD_STEAM
+      return (demand / 100) * FULL_LOAD_TURBINE_STEAM
     },
     // Takes the MW on the shaft
     readout: (shaft: number): GeneratorReadout => ({

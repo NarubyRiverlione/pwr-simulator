@@ -35,9 +35,19 @@ describe("the plant diagram", () => {
     expect(loose.map((name) => name.textContent)).toEqual([])
   })
 
-  it("has one turbine, no separator and reheater, and as valves only makeup and reject", () => {
+  it("has one turbine, the separator, reheater and heaters as built, and as valves only makeup and reject", () => {
     const container = draw()
-    for (const gone of ["pressure turbine", "Separator", "not installed", "relief", "safety", "Isolation"])
+    for (const name of ["Moisture separator", "Reheater", "Low pressure heater", "High pressure heater"])
+      expect(screen.getByRole("button", { name })).toBeTruthy()
+    expect(screen.getByText("Extraction steam")).toBeTruthy()
+    for (const gone of [
+      "pressure turbine",
+      "not installed",
+      "Not installed",
+      "relief",
+      "safety",
+      "Isolation",
+    ])
       expect(container.textContent).not.toContain(gone)
     expect(screen.getByRole("button", { name: "Turbine" }).textContent).toBe("Turbine")
     const valves = [...container.querySelectorAll(".valve")].map((valve) =>
@@ -83,6 +93,19 @@ describe("the plant diagram", () => {
     for (const part of focusable) expect(part.getAttribute("aria-label")).toBeTruthy()
   })
 
+  it("has the support systems of the turbine, each with its own text", () => {
+    const onOpen = vi.fn()
+    draw(onOpen)
+    for (const name of ["Lube oil pump", "Jacking oil pump", "Turning gear", "Gland steam"])
+      fireEvent.click(screen.getByRole("button", { name }))
+    expect(onOpen.mock.calls).toEqual([
+      ["lube-oil-pump"],
+      ["jacking-oil-pump"],
+      ["turning-gear"],
+      ["gland-steam"],
+    ])
+  })
+
   it("draws the generator and the grid as one part", () => {
     const onOpen = vi.fn()
     draw(onOpen)
@@ -90,5 +113,43 @@ describe("the plant diagram", () => {
     expect(generator.textContent).toContain("Grid")
     fireEvent.click(screen.getByText("Grid"))
     expect(onOpen.mock.calls).toEqual([["generator"]])
+  })
+
+  it("has every arrow on a straight stretch of a pipe, clear of its ends and pointing along the flow", () => {
+    const container = draw()
+    // The level and upright stretches of the pipes, each in the direction it is drawn
+    const stretches = [...container.querySelectorAll(".flow, .extraction")].flatMap((pipe) => {
+      let [x, y] = [0, 0]
+      return [...(pipe.getAttribute("d") ?? "").matchAll(/([MHVh])([\d\s.]+)/g)].flatMap(
+        ([, command, values]) => {
+          const [first = 0, second = 0] = (values ?? "").trim().split(" ").map(Number)
+          const from = { x, y }
+          if (command === "M") [x, y] = [first, second]
+          else if (command === "V") y = first
+          else x = command === "h" ? x + first : first
+          return command === "M" ? [] : [{ from, to: { x, y } }]
+        },
+      )
+    })
+    const lies = (arrow: Element) => {
+      const [x = 0, y = 0, turn = 0] = (arrow.getAttribute("transform")?.match(/-?[\d.]+/g) ?? []).map(Number)
+      const way = {
+        x: Math.round(Math.cos((turn * Math.PI) / 180)),
+        y: Math.round(Math.sin((turn * Math.PI) / 180)),
+      }
+      return stretches.some(({ from, to }) => {
+        const length = Math.hypot(to.x - from.x, to.y - from.y)
+        const along = (x - from.x) * way.x + (y - from.y) * way.y
+        return (
+          (to.x - from.x) / length === way.x &&
+          (to.y - from.y) / length === way.y &&
+          (x - from.x) * way.y === (y - from.y) * way.x &&
+          along >= 10 &&
+          along <= length - 10
+        )
+      })
+    }
+    const off = [...container.querySelectorAll(".arrow")].filter((arrow) => !lies(arrow))
+    expect(off.map((arrow) => arrow.getAttribute("transform"))).toEqual([])
   })
 })

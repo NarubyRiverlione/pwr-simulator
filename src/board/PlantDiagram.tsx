@@ -1,8 +1,10 @@
 /**
  * The plant diagram (#123, ADR 0015): the complete plant without readings, on the landing page and in chapter 3 of the
  * plant guide. One primary loop stands for the four, pumps are drawn once with their number, the pipes have the colour
- * of what flows in them. It is an overview at a high level: one turbine, and of the valves only makeup and reject. It
- * takes no snapshot of the plant.
+ * of what flows in them. It is an overview at a high level: one turbine, and of the valves only makeup and reject. The
+ * extraction lines from the turbine to the heaters and the deaerator are dashed; the drains are left out. The support
+ * systems of the turbine stand small around it: gland steam at its inlet, the turning gear on the shaft, and one oil line
+ * from the two oil pumps to the bearings. It takes no snapshot of the plant.
  *
  * What can be chosen gives the name of its text in chapter 3, or that of the reactor in chapter 2. Makeup and reject
  * have their text under the hotwell, and the bypass pipe under the bypass valve.
@@ -10,7 +12,7 @@
 import { createContext, useContext } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
 import { guideId } from "./guide.ts"
-import { Name, Pump, Valve } from "./overviewParts.tsx"
+import { Flow, Name, Pump, Steam, Valve } from "./overviewParts.tsx"
 import "./board.css"
 
 type Choosing = { onOpen: (id: string) => void; marked: string | undefined }
@@ -57,16 +59,6 @@ function Part({
   )
 }
 
-const Flow = ({ of, d }: { of: string; d: string }) => <path className={`flow ${of}`} d={d} />
-
-// Near-white, so it has a dark edge: the pipe drawn twice
-const Steam = ({ d }: { d: string }) => (
-  <>
-    <Flow of="edge" d={d} />
-    <Flow of="steam" d={d} />
-  </>
-)
-
 const TURNS = { right: 0, down: 90, left: 180, up: 270 }
 
 // Which way a pipe flows; dark on the light of steam
@@ -102,6 +94,60 @@ function TurbineSide() {
   )
 }
 
+// A wheel with eight square teeth, from the line that two neighbours share
+const TEETH = Array.from({ length: 8 }, (_, tooth) =>
+  [
+    [-11, 10],
+    [-11, 15],
+    [11, 15],
+    [11, 10],
+  ]
+    .map(([turn = 0, radius = 0]) => {
+      const angle = ((tooth * 45 + turn) * Math.PI) / 180
+      return `${(radius * Math.cos(angle)).toFixed(1)} ${(radius * Math.sin(angle)).toFixed(1)}`
+    })
+    .join(" L"),
+).join(" L")
+
+// From the main steam to both ends of the turbine, where its rotor comes out; the turbine hides the ends of the pipe
+function GlandSteam() {
+  return (
+    <>
+      <Part name="Gland steam">
+        {/* Wider than the pipe, to be hit */}
+        <path className="hit gland-hit" d="M1014 54 V14 H1160 V30" />
+        <g className="gland">
+          <Steam d="M1014 70 V14 H1160 V46 M1056 14 V60" />
+        </g>
+        <Label x={948} y={38} lines={["Gland steam"]} />
+      </Part>
+      {/* As at the bypass: no edge across the steam line */}
+      <Flow of="steam" d="M1000 70 H1028" />
+    </>
+  )
+}
+
+// The turning gear on the shaft, so after it, and the two oil pumps
+function TurbineSupport() {
+  return (
+    <>
+      <Part name="Turning gear">
+        <rect className="hit" x={1196} y={50} width={38} height={40} />
+        <path className="body" transform="translate(1215 70)" d={`M${TEETH} Z`} />
+        <Label x={1228} y={28} lines={["Turning gear"]} />
+      </Part>
+      <Part name="Lube oil pump">
+        <Pump x={1262} y={150} r={19} running={false} to="left" />
+        <Label x={1352} y={156} lines={["Lube oil pump"]} />
+      </Part>
+      <Part name="Jacking oil pump">
+        <Pump x={1262} y={203} r={19} running={false} to="left" />
+        <Label x={1364} y={209} lines={["Jacking oil pump"]} />
+      </Part>
+    </>
+  )
+}
+
 // Past the turbine. Its end in the steam line is covered again, so that no edge runs across that line
 function Bypass() {
   return (
@@ -118,6 +164,30 @@ function Bypass() {
   )
 }
 
+// The turbine's steam past its sections: through the separator and the reheater, which takes main steam
+function ReheatSide() {
+  return (
+    <>
+      <Steam d="M1060 90 V122 H915 V150" />
+      <Steam d="M970 175 H1006" />
+      <Steam d="M1122 175 H1134 V98" />
+      <Steam d="M840 70 V222 H1055 V200" />
+      {/* As at the bypass: no edge across the steam line */}
+      <Flow of="steam" d="M826 70 H854" />
+      <Arrow x={985} y={122} to="left" dark />
+      <Arrow x={950} y={222} to="right" dark />
+      <Part name="Moisture separator">
+        <rect className="body" x={848} y={148} width={124} height={58} rx={8} />
+        <Label x={908} y={177} lines={["Moisture", "separator"]} />
+      </Part>
+      <Part name="Reheater">
+        <rect className="body" x={1004} y={148} width={116} height={58} rx={8} />
+        <Label x={1062} y={183} lines={["Reheater"]} />
+      </Part>
+    </>
+  )
+}
+
 // Under the parts, so that a part hides the end of its pipe
 function Pipes() {
   return (
@@ -128,6 +198,14 @@ function Pipes() {
       {/* Steam: to the turbine, and from it to the condenser */}
       <Steam d="M390 160 V70 H1045" />
       <Steam d="M1165 98 V246" />
+      {/* Extraction steam from the turbine to the two heaters and the deaerator */}
+      <path className="extraction" d="M1148 102 V238 H975 V342 H600 V406 M819 342 V386 M924 342 V406" />
+      <Arrow x={600} y={376} to="down" dark />
+      <Arrow x={819} y={368} to="down" dark />
+      <Arrow x={924} y={376} to="down" dark />
+      {/* Oil to the bearings of the turbine, on the shaft */}
+      <Flow of="oil thin" d="M1262 150 H1191" />
+      <Flow of="oil thin" d="M1262 203 H1191 V72" />
       {/* Condensate and feedwater, and the water of the storage tank */}
       <Flow of="feed" d="M1140 400 V412" />
       <Flow of="feed" d="M1090 430 H450" />
@@ -146,7 +224,7 @@ function Pipes() {
       <Arrow x={470} y={70} to="right" dark />
       <Arrow x={930} y={70} to="right" dark />
       <Arrow x={1165} y={175} to="down" dark />
-      <Arrow x={965} y={430} to="left" />
+      <Arrow x={983} y={430} to="left" />
       <Arrow x={484} y={430} to="left" />
       <Arrow x={1325} y={433} to="right" />
       <Arrow x={1222} y={464} to="left" />
@@ -255,8 +333,8 @@ function FeedwaterSide() {
   return (
     <>
       <Part name="Condensate pumps">
-        <Pump x={1013} y={430} r={19} running={false} to="left" />
-        <Label x={1013} y={468} lines={["Condensate", "pumps ×3"]} />
+        <Pump x={1025} y={430} r={19} running={false} to="left" />
+        <Label x={1025} y={468} lines={["Condensate", "pumps ×3"]} />
       </Part>
       <Part name="Deaerator">
         <rect className="body" x={756} y={384} width={126} height={94} rx={44} />
@@ -267,10 +345,15 @@ function FeedwaterSide() {
         <Pump x={701} y={430} r={19} running={false} to="left" />
         <Label x={701} y={468} lines={["Feed", "pumps ×2"]} />
       </Part>
+      <Part name="Low pressure heater">
+        <rect className="body" x={890} y={406} width={68} height={48} rx={8} />
+        <path className="detail" d="M898 430 l8 -12 l11 24 l11 -24 l11 24 l11 -12" />
+        <Label x={924} y={474} lines={["Low", "pressure", "heater"]} />
+      </Part>
       <Part name="High pressure heater">
-        <rect className="body" x={598} y={406} width={76} height={48} rx={8} />
-        <path className="detail" d="M608 430 l9 -12 l12 24 l12 -24 l12 24 l11 -12" />
-        <Label x={636} y={375} lines={["High pressure", "heater"]} />
+        <rect className="body" x={562} y={406} width={76} height={48} rx={8} />
+        <path className="detail" d="M572 430 l9 -12 l12 24 l12 -24 l12 24 l11 -12" />
+        <Label x={600} y={474} lines={["High", "pressure", "heater"]} />
       </Part>
       <Part name="Start-up feed pump">
         <Pump x={860} y={560} r={19} running={false} to="left" />
@@ -286,20 +369,25 @@ const LEGEND = [
   ["steam", "Steam"],
   ["feed", "Feedwater and condensate"],
   ["sea", "Cooling water"],
+  ["oil", "Oil"],
 ] as const
 
 function Legend() {
   return (
     <g className="legend">
-      <rect className="key" x={478} y={118} width={300} height={162} rx={8} />
+      <rect className="key" x={478} y={96} width={300} height={220} rx={8} />
+      <path className="extraction" d="M492 293 h34" />
+      <text x={536} y={299}>
+        Extraction steam
+      </text>
       {LEGEND.map(([of, text], index) => (
         <g key={of}>
           {of === "steam" ? (
-            <Steam d={`M492 ${141 + index * 29} h34`} />
+            <Steam d={`M492 ${119 + index * 29} h34`} />
           ) : (
-            <Flow of={of} d={`M492 ${141 + index * 29} h34`} />
+            <Flow of={of} d={`M492 ${119 + index * 29} h34`} />
           )}
-          <text x={536} y={147 + index * 29}>
+          <text x={536} y={125 + index * 29}>
             {text}
           </text>
         </g>
@@ -316,9 +404,12 @@ export function PlantDiagram({ onOpen, marked }: Props) {
       <svg className="mimic plant" viewBox="0 -14 1440 626" role="group" aria-label="Plant diagram">
         <Pipes />
         <Bypass />
+        <ReheatSide />
         <PrimaryLoop />
+        <GlandSteam />
         <TurbineSide />
         <GeneratorSide />
+        <TurbineSupport />
         <CondenserSide />
         <FeedwaterSide />
         <Legend />

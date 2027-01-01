@@ -23,7 +23,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 
 - **Three condensate pumps**, each 50 % of full-load flow (A).
 - **Two electric feed pumps**, each 67 % of full-load flow, the size at Sequoyah. There they are driven by steam turbines.
-- **One start-up feed pump**, electric, 30 kg/s (A), on or off, with a knob for its flow from 0 to 30 kg/s in steps of 0.1. Hot standby boils off about 5 kg/s and 1 % power about 18 kg/s.
+- **One start-up feed pump**, electric, 60 kg/s (A), on or off, with a knob for its flow from 0 to 60 kg/s in steps of 0.1. It was 30 kg/s until M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md), #201). Hot standby boils off about 5 kg/s and 1 % power about 18 kg/s.
 - All run at a fixed speed, start and stop at once and can always be switched on. Without water in front of it a pump passes nothing, and takes no damage. **Changed in M2.4** ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)): a feed pump or the start-up feed pump cannot be switched on while its trip stands.
 - **Reject needs a running condensate pump.** It shares the capacity of the pumps with the deaerator, which goes first.
 
@@ -39,7 +39,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 - **Its valve has a switch: AUTO, OPEN, SHUT**, like makeup and reject. Only the level of the steam generators is held by hand.
 - Fully open the valve passes 120 % of full-load flow (A), never more than the condensate pumps give. In AUTO it passes what the feedwater draws, and opens by that whole flow more for each 10 % the level is under 50 %, less for each 10 % over (A). A rule on the level alone, as for makeup and reject, could not be in balance at 50 % at every load.
 - A full deaerator takes no more condensate; an empty one gives the feed pumps nothing.
-- **Deaerator heating is switched on or off.** At low load it holds 105 °C with at most 100 MW (A), which warms a half-full tank from 12 °C in about 16 minutes. Above about 17 % load the temperature follows an extraction pressure in proportion to the load (A): 122 °C at 30 %, 165 °C (7 bar) at full load, with the heat that takes.
+- **Deaerator heating is switched on or off.** At low load it holds 105 °C from outside with at most 100 MW (A), which warms a half-full tank from 12 °C in about 16 minutes. Since M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md)), with the turbine loaded it also takes the exhaust of the high pressure turbine and the drains, and from about 17 % turbine load the extraction pressure gives more than 105 °C: 122 °C at 30 %, 165 °C (7 bar) at full load. The changeover needs no action; a band of 5 K (A) keeps it from flickering.
 - The load is that of the steam generator level, with its lag. Above about 17 % load the heating gives what the condensate coming in takes, and at most 100 MW on top for the tank (A). It never cools.
 - **The pressure is a result**: that at which the water boils, and atmospheric while it is below 100 °C (A).
 - The heat comes from outside, as no steam is drawn from the steam generators for it.
@@ -47,8 +47,8 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 ## High pressure heater
 
 - Automatic, without controls. It brings the water to the curve of ADR 0013 with a lag of 1 minute (A), also from a cold deaerator.
-- It never cools: water from a deaerator warmer than the curve stays as warm. With a warm deaerator the main feedwater is thus **never below 105 °C**, where the curve gives 67 °C at 1 % power.
-- **Feedwater heating** on the board is the heat of the deaerator and this heater together, and both count in the energy balance.
+- It never cools: water from a deaerator warmer than the heater's steam stays as warm. Since M3.4 the heater is on extraction steam ([ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md)), so with a warm deaerator the main feedwater is **never below 105 °C**.
+- **Outside heating** on the board is the heat from outside into the deaerator. The heat of the extraction steam comes out of the turbine and is no term of its own in the energy balance.
 
 ## Warnings
 
@@ -120,7 +120,9 @@ The single overview becomes two diagrams: it had no room for the whole path of t
 
 Beside the two stands the **plant diagram** ([#123](https://github.com/NarubyRiverlione/pwr-simulator/issues/123)): the complete plant **without readings**, on the landing page and at the top of chapter 3 of the plant guide, to show a new player how the parts fit together. It is no third overview: it has no values, lamps or colours of state and is not a page of the board, so nothing is shown twice. One primary loop stands for the four, pumps are drawn once with their number, and the pipes have the colour of what flows in them.
 
-Since [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) it is an overview at a high level: **one turbine** for the high and low pressure turbine, no separator and reheater, and as **only valves makeup and reject**, which both open the text of the hotwell. The other valves are left out; the bypass stays as a pipe named "Bypass", which opens the text of the bypass valve. Steam is near-white with a dark edge and dark arrows. What is left out keeps its text in the guide.
+Since [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) it is an overview at a high level: **one turbine** for the high and low pressure turbine, and as **only valves makeup and reject**, which both open the text of the hotwell. The other valves are left out; the bypass stays as a pipe named "Bypass", which opens the text of the bypass valve. Steam is near-white with a dark edge and dark arrows. What is left out keeps its text in the guide. The separator and reheater, left out at first, came in with M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md)). Two simplifications are kept as on the overviews (owner, 1 January 2027): both lines of residual heat removal go to the reactor, and reject is drawn straight from the hotwell, though it needs a condensate pump.
+
+Since [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) it also shows the **support systems of the turbine** ([ADR 0020](0020-turbine-support-systems.md)), small and close to it: the gland steam as a thin pipe from the main steam to both ends of the turbine, the turning gear as a wheel on the shaft, and the lube oil pump and the jacking oil pump with one line to the bearings. Oil has a colour of its own. The gland steam has no valve, the shaft oil pump is left out, and that the jacking oil needs the lube oil is only in the text. The secondary overview still leaves these systems out ([ADR 0021](0021-turbine-run-up.md)).
 
 **Primary overview**
 
@@ -135,15 +137,22 @@ Since [#168](https://github.com/NarubyRiverlione/pwr-simulator/issues/168) it is
 
 **Secondary overview**
 
-- The four steam generators are one vessel, with steam pressure, steam flow and level. The reactor power is beside it, so that the main value of the other half is in sight.
+Redrawn in [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208), chosen by the owner on 31 December 2026 from a prototype. **The overview shows where to act or look, the panel of the component has the details.** With a readout in every part it was too busy, and the readouts left no room for shapes other than boxes.
+
+- **A readout stays only when the plant is steered on it:** steam pressure, reactor power, steam flow, feedwater flow, bypass valve, turbine valve, turbine speed, turbine load, electrical output, and "Off reference": how far the coolant average is off the reference temperature. That last one is yellow while the warning "Coolant off programme" stands, so not with the breaker open or the bypass open, when it says nothing (owner, 31 December 2026).
+- **The levels are strips with a pointer** in the steam generators, deaerator, hotwell and storage tank, and the condenser pressure is a lying bar: yellow from the warning, red from the trip or scram, by the zones of the panels. The water in the vessels stands at the real level.
+- **Each component has a shape of its own**, and the pipes have the colours of the plant diagram. The steam relief and safety valves vent straight up, with a plume while they are open. The generator breaker is a switch symbol in the line to the grid.
+- **Left out:** the separator, the steam to the reheater with its valve, the extraction steam and the drains, and the temperatures of the heaters, deaerator, separator and reheater. The heaters work by themselves, so there is nothing to act on. The separator outlet temperature is on no other page either, for the same reason (owner, 31 December 2026).
+- The four steam generators are one vessel. The reactor power is beside it, so that the main value of the other half is in sight.
 - **The steam line runs from there to the turbine.** The steam relief and safety valves branch off upwards, and the bypass goes round the turbine into the condenser.
-- **What epic 3 brings is greyed out with "Not installed yet":** the isolation valve, the turbine valve, the high and low pressure turbine with the separator and reheater between them, the generator and the grid. The diagram keeps its shape and shows why all steam takes the bypass. The isolation valves, the turbine valve and both turbines have since come in ([ADR 0021](0021-turbine-run-up.md)), here and in the diagram of the complete plant. The generator and the grid came in with M3.3 ([ADR 0022](0022-generator-and-load.md)); the separator and reheater are still to come.
+- **What epic 3 brings is greyed out with "Not installed yet":** the isolation valve, the turbine valve, the high and low pressure turbine with the separator and reheater between them, the generator and the grid. The diagram keeps its shape and shows why all steam takes the bypass. The isolation valves, the turbine valve and both turbines have since come in ([ADR 0021](0021-turbine-run-up.md)), here and in the diagram of the complete plant. The generator and the grid came in with M3.3 ([ADR 0022](0022-generator-and-load.md)), the reheater with M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md)).
 - **The whole path of the water is on it:** condenser, hotwell, condensate pumps, deaerator valve, deaerator, feed pumps, high pressure heater and feedwater valve, and the start-up feed pump on its own line from the storage tank. Also the storage tank with makeup and reject, the cooling water pumps and the vacuum pumps.
 - The deaerator gets a lamp for its warnings; those of the steam generator level use the lamp of the steam generators. The lamps of the bypass valve, condenser, hotwell and deaerator are on this overview only; from the start page their alarms show in the header.
 
 **On both**
 
-- **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves have no LCD; the bypass valve and the feedwater valve keep their opening.
+- **A component with a shape of its own has the digit of its page on its upper left corner**, as a small key cap, so that the shortcut can be read where it is needed ([#209](https://github.com/NarubyRiverlione/pwr-simulator/issues/209)). Single pumps and valves are too small for it, and the plant diagram has none, as a click there opens a text.
+- **Valves show their state by colour**, green when open and grey when shut, as the pumps do. The steam relief and safety valves and the feedwater valve have no LCD; the bypass valve and the turbine valve have their opening.
 - **All LCDs have one width**, but for that of residual heat removal, which needs more.
 
 ## Names
@@ -184,6 +193,7 @@ The scenarios that exist need a scripted operator for the level. Many recorded r
 - **Other ways to do without the page "Feedwater"**, tried in the prototype of #125. All feedwater on the page with the steam: rejected, as it leaves no room for the turbine and the card "Bypass limit" runs off a 720 px high screen. A page "Steam generators" instead, with the steam relief valve: not chosen, as it saves no page and takes the relief valve away from the bypass.
 - **One overview for the whole plant**, first accepted here: replaced. It had to leave out the condensate pumps, the heater, the storage tank and the pumps of the condenser.
 - **The single overview as start page, with the two diagrams as detail:** rejected. It would draw everything twice.
+- **All readouts of the secondary overview in one strip under the drawing:** tried in the prototype of #208 and rejected.
 - **The primary overview with diagonal loops, or with all readings outside the vessels:** tried in the prototype and rejected.
 - **1 % power on the feed pumps:** rejected. The feedwater valve would stand at about 1 %, too coarse to hold a level.
 

@@ -1,6 +1,6 @@
 /**
  * The setpoints of the protections that a gauge can show, each written once (ADR 0007). The alarms, the scrams and the
- * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The yellow zone
+ * coloured bands on the gauges all read this table, so a band cannot differ from what it warns of. The blue zone
  * where a startup scram can be blocked is not in it: it comes from the block point on the scram, in scrams.ts.
  * An alarm on a measured value also has a clearing point, a little back past its setpoint; only the alarm reads it.
  * The warning on the lube oil pressure is not either: it is watched only while the rotor turns. Nor is that on the gland
@@ -9,9 +9,11 @@
  * another one, so they are not in the
  * table either, and no gauge shows the cold shutdown margin. The warnings of the condenser pressure, the steam generator level, the hotwell, the storage tank and the deaerator are not: their gauges watch no
  * protection, and that of the condenser pressure shows its bands also while it is not watched. The low level scram of the steam generators is in it.
+ * The scram on feedwater below steam flow is not: it needs two readings together, and no gauge shows the difference in flow.
  * The trips of the feed pumps are here too, with where they end, for feedTrips.ts and the red bands on the level gauges.
  */
 import { CONDENSER_SHUT_OFF } from "../bypass.ts"
+import type { BypassMode, BypassSignal } from "../bypass.ts"
 import { TANK_VOLUME } from "../hotwell.ts"
 import type { Readings, ScramId } from "./scrams.ts"
 
@@ -71,7 +73,7 @@ const AT_POWER = 10
 export const WORKING_PRESSURE = 154
 
 // K, hot leg less cold leg at full power and full flow: what the engine has at the start of the 100 % preset
-const FULL_POWER_DELTA_T = 32.7
+const FULL_POWER_DELTA_T = 33.8 // (A)
 
 const atPower = ({ power }: Arming) => power > AT_POWER
 const unblocked = (id: ScramId) => {
@@ -106,6 +108,22 @@ export const LIMITS = {
   powerRangeLow: scram("power", "above", 25, { inclusive: true, armed: unblocked("power-range-low") }),
   powerRangeHigh: scram("power", "above", 109, { inclusive: true }),
   powerHigh: alarm("power", "above", 103, { clearsAt: 102 }), // (A)
+  // The warnings ahead of the three startup scrams, one alarm; counts/s, and percent of full power for the two others
+  sourceRangeNear: alarm("countRate", "above", 5e4, {
+    inclusive: true,
+    clearsAt: 4.5e4, // (A)
+    armed: unblocked("source-range"),
+  }), // (A)
+  intermediateRangeNear: alarm("intermediateRange", "above", 20, {
+    inclusive: true,
+    clearsAt: 19, // (A)
+    armed: unblocked("intermediate-range"),
+  }), // (A)
+  powerRangeLowNear: alarm("power", "above", 20, {
+    inclusive: true,
+    clearsAt: 19, // (A)
+    armed: unblocked("power-range-low"),
+  }), // (A)
   // bar
   pressureLowScram: scram("pressure", "below", 129.6, { armed: atPower }),
   pressureHighScram: scram("pressure", "above", 165.5),
@@ -135,6 +153,13 @@ export const LIMITS = {
 } satisfies Record<string, Watched>
 
 export type LimitId = keyof typeof LIMITS
+
+// The limits behind the one warning "Startup scram near"
+export const STARTUP_SCRAM_WARNINGS: readonly LimitId[] = [
+  "sourceRangeNear",
+  "intermediateRangeNear",
+  "powerRangeLowNear",
+]
 
 // The count rate as a multiple of its lowest with all rods in; no gauge shows it, so it is not in LIMITS
 const COUNT_RATE_RISEN: Setpoint = { side: "above", at: 2, inclusive: true, clearsAt: 1.8 } // (A)
@@ -189,6 +214,15 @@ export const CONDENSER_PRESSURE_ZONES: readonly CondenserPressureZone[] = [
   { gauge: "condenserPressure", level: "alarm", side: "above", at: CONDENSER_HIGH.at },
   { gauge: "condenserPressure", level: "scram", side: "above", at: CONDENSER_SHUT_OFF },
 ]
+
+// The scram on feedwater below steam flow: kg/s the steam is above the feedwater, and percent of the narrow range
+export const FEEDWATER_LOW_SETPOINTS = { mismatch: 756, level: 25.5 } as const
+const FEED_MISMATCH: Setpoint = { side: "above", at: FEEDWATER_LOW_SETPOINTS.mismatch }
+const FEED_MISMATCH_LEVEL: Setpoint = { side: "below", at: FEEDWATER_LOW_SETPOINTS.level }
+
+// Both together; either one alone does nothing
+export const feedwaterBelowSteam = (steamFlow: number, feedwaterFlow: number, level: number) =>
+  past(FEED_MISMATCH, steamFlow - feedwaterFlow) && past(FEED_MISMATCH_LEVEL, level)
 
 // Percent of the narrow range
 const STEAM_GENERATOR_LOW: Setpoint = { side: "below", at: 25, clearsAt: 27 } // (A)
@@ -305,6 +339,25 @@ export const TURBINE_OIL_ZONES: readonly TurbineOilZone[] = [
   { gauge: "jackingOilPressure", level: "alarm", side: GEAR_JACKING_OIL.side, at: GEAR_JACKING_OIL.at },
 ]
 
+// Percent of water in the exhaust of the low pressure turbine
+const EXHAUST_MOISTURE_HIGH: Setpoint = { side: "above", at: 13, inclusive: true, clearsAt: 12 } // (A)
+
+// Watched only while steam flows through the turbine: without it there is no exhaust, and the moisture is null
+export const exhaustMoistureHigh = (moisture: number | null, on: boolean) =>
+  moisture !== null && holds(EXHAUST_MOISTURE_HIGH, moisture, on)
+
+export type ExhaustMoistureZone = {
+  readonly gauge: "exhaustMoisture"
+  readonly level: "alarm"
+  readonly side: "above"
+  // Percent
+  readonly at: number
+}
+
+export const EXHAUST_MOISTURE_ZONES: readonly ExhaustMoistureZone[] = [
+  { gauge: "exhaustMoisture", level: "alarm", side: "above", at: EXHAUST_MOISTURE_HIGH.at },
+]
+
 // K the coolant average is off the reference temperature, either way (ADR 0022)
 const COOLANT_OFF: Setpoint = { side: "above", at: 2.8, clearsAt: 2 } // (A)
 export const COOLANT_OFF_BAND = COOLANT_OFF.at
@@ -328,6 +381,8 @@ export function bypassNearLimit(heat: number, limit: number, on: boolean): boole
 }
 
 type BypassValve = {
+  readonly bypassMode: BypassMode
+  readonly bypassSignal: BypassSignal
   // Percent, both
   readonly bypassOpening: number
   readonly bypassMaxOpening: number
@@ -338,12 +393,15 @@ type BypassValve = {
   readonly bypassSetpoint: number
 }
 
-// Whether the fully open valve leaves the pressure above the setpoint. Watched only with the full range allowed: not
+// Whether the valve is fully open and that is not enough: on the pressure when it leaves the pressure above the setpoint,
+// and in automatic on the coolant temperature, which has no use for that setpoint, as soon as it is fully open. Watched only with the full range allowed: not
 // shut off, and not held by the override to a part of it, where this is how a cooldown goes
 export function bypassAtItsLimit(valve: BypassValve, on: boolean): boolean {
   const { bypassOpening, bypassMaxOpening, bypassLimit, steamPressure, bypassSetpoint } = valve
   // A limit of 0 with the full range allowed: the isolation valves are not open
-  if (bypassMaxOpening < 100 || bypassLimit <= 0 || steamPressure <= bypassSetpoint) return false
+  if (bypassMaxOpening < 100 || bypassLimit <= 0) return false
+  const onTemperature = valve.bypassMode === "automatic" && valve.bypassSignal === "temperature"
+  if (!onTemperature && steamPressure <= bypassSetpoint) return false
   return holds(BYPASS_AT, (bypassOpening / bypassMaxOpening) * 100, on)
 }
 

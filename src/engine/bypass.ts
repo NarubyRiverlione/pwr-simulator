@@ -1,13 +1,15 @@
 /**
- * The bypass valve to the condenser, its automatic controller and its operation by hand (ADR 0013). The controller is
- * proportional plus integral on the steam pressure; its mode, setpoint, integral, the opening asked for by hand and the
- * opening are state. A switch of mode does not move the valve. The steam through the valve is its opening times its
+ * The bypass valve to the condenser, its automatic controller and its operation by hand (ADR 0013). On PRESSURE the
+ * controller is proportional plus integral on the steam pressure; on TEMPERATURE the opening follows from the coolant
+ * temperature alone (ADR 0023, temperatureControl.ts). Mode, signal, setpoint, integral, the opening asked for by hand
+ * and the opening are state. A switch to manual or to PRESSURE does not move the valve. The steam through the valve is its opening times its
  * rated flow, in proportion to the absolute steam pressure. A cold coolant shuts the valve off; the override then allows
  * a quarter of its capacity. A condenser without cooling water or without a vacuum shuts it off too, which the override
  * does not lift (ADR 0014). Each sets the most it may open, which holds the controller and the opening by hand alike.
  * Behind shut main steam isolation valves the controller holds the opening it has (ADR 0021).
  */
 import { createKnobLog } from "./knobLog.ts"
+import { createTemperatureControl } from "./temperatureControl.ts"
 
 // bar: the setpoint at the start, and the pressure at which the flow is rated (A)
 export const BYPASS_SETPOINT = 76.3
@@ -37,11 +39,15 @@ export const bypassFlow = (opening: number, pressure: number) =>
 
 export type BypassMode = "automatic" | "manual"
 
+// What automatic works on
+export type BypassSignal = "pressure" | "temperature"
+
 // Why the condenser shut-off applies
 export type CondenserCause = "cooling water" | "vacuum"
 
 export type Bypass = {
   readonly mode: () => BypassMode
+  readonly signal: () => BypassSignal
   // bar
   readonly setpoint: () => number
   // 0 shut to 1 fully open
@@ -50,6 +56,7 @@ export type Bypass = {
   readonly demand: () => number | null
   // Takes the steam pressure in bar, from which the controller starts
   readonly setMode: (mode: BypassMode, pressure: number) => void
+  readonly setSignal: (signal: BypassSignal, pressure: number) => void
   // Commands answer with a refusal reason, or null when accepted. Held means a knob is still turning: the log then
   // waits for the release and takes the value where it ended
   readonly setSetpoint: (bar: number, held?: boolean) => string | null
@@ -61,6 +68,8 @@ export type Bypass = {
   readonly maxOpening: () => number
   // Takes the coolant average in °C, which decides the low temperature shut-off
   readonly sense: (coolant: number) => void
+  // Takes how far the coolant average is above the reference temperature in K, and whether the turbine is tripped
+  readonly senseDifference: (difference: number, turbineTripped: boolean) => void
   // Whether the low temperature shut-off leaves the valve free to open, fully or in part
   readonly warmEnough: () => boolean
   // Why the condenser shut-off applies, the cooling water first, or null: it shuts the valve, override or not
@@ -86,9 +95,17 @@ const outside = (value: number, [low, high]: readonly [number, number]) => !(val
 const windsUp = (asked: number, error: number, most: number) =>
   (asked <= 0 && error < 0) || (asked >= most && error > 0)
 
-// Starts in automatic, balanced at its setpoint: the integral holds the opening
-export function createBypass(start: number, record: (text: string) => void = () => undefined): Bypass {
+// Starts in automatic, balanced at its setpoint: the integral holds the opening. On load it starts on the temperature
+export function createBypass(
+  start: number,
+  record: (text: string) => void = () => undefined,
+  from: BypassSignal = "pressure",
+): Bypass {
   let mode: BypassMode = "automatic"
+  let signal = from
+  const temperature = createTemperatureControl()
+  // The opening the temperature asks for, by the last sense
+  let onTemperature = 0
   let setpoint: number = BYPASS_SETPOINT
   let opening = within(start)
   let integral = opening
@@ -142,8 +159,15 @@ export function createBypass(start: number, record: (text: string) => void = () 
     return Math.min(within(asked), most)
   }
 
-  const askedByController = (pressure: number, dt: number, isolated: boolean) =>
-    isolated ? Math.min(opening, most) : control(pressure, dt)
+  const automatic = (pressure: number, dt: number, isolated: boolean) => {
+    if (isolated) return Math.min(opening, most)
+    return signal === "pressure" ? control(pressure, dt) : Math.min(onTemperature, most)
+  }
+
+  // The integral that asks for the present opening, so that the valve does not jump
+  const takeOver = (pressure: number) => {
+    integral = opening - GAIN * (pressure - setpoint)
+  }
 
   return {
     mode: () => mode,
@@ -155,9 +179,16 @@ export function createBypass(start: number, record: (text: string) => void = () 
       log.release()
       mode = next
       if (mode === "manual") demand = Math.min(opening, most)
-      // The integral that asks for the present opening, so that the valve does not jump
-      else integral = opening - GAIN * (pressure - setpoint)
+      else takeOver(pressure)
       record(`Bypass valve ${mode}`)
+    },
+    signal: () => signal,
+    setSignal: (next, pressure) => {
+      if (next === signal) return
+      log.release()
+      signal = next
+      if (signal === "pressure") takeOver(pressure)
+      record(`Bypass valve on ${signal}`)
     },
     setSetpoint: (bar, held = false) => {
       const [low, high] = BYPASS_SETPOINT_RANGE
@@ -198,6 +229,11 @@ export function createBypass(start: number, record: (text: string) => void = () 
       shut = cold || (shut && coolant < OPENS_AGAIN)
       limit()
     },
+    senseDifference: (difference, turbineTripped) => {
+      // A trip lasts only while the valve works on the temperature
+      if (mode === "manual" || signal === "pressure") temperature.reset()
+      onTemperature = temperature.asked(difference, turbineTripped)
+    },
     warmEnough: () => override || !shut,
     condenserCause,
     senseCondenser: (cooled, pressure) => {
@@ -206,7 +242,7 @@ export function createBypass(start: number, record: (text: string) => void = () 
       limit()
     },
     step: (pressure, dt, isolated = false) => {
-      const asked = mode === "automatic" ? askedByController(pressure, dt, isolated) : demand
+      const asked = mode === "automatic" ? automatic(pressure, dt, isolated) : demand
       const travel = dt / TRAVEL_TIME
       opening += Math.min(Math.max(asked - opening, -travel), travel)
     },

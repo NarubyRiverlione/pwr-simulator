@@ -1,4 +1,4 @@
-import { feedwaterEnthalpy } from "./feedwater.ts"
+import { tabledFeedwaterEnthalpy } from "./feedwater.ts"
 import { describe, expect, it } from "vitest"
 import { runHolding } from "../../sim/operators.ts"
 import { createEngine } from "./engine.ts"
@@ -51,7 +51,7 @@ describe("pumps and flow", () => {
     expect(energy.added).toBeLessThan(14 * 3600 + 1500)
     expect(heaters).toBeGreaterThan(0)
     // Less what the feedwater brings in as it makes up for the water that turns to steam
-    const brought = (steamWater.fed * feedwaterEnthalpy(0)) / 1000
+    const brought = (steamWater.fed * tabledFeedwaterEnthalpy(30)) / 1000
     expect(energy.removed + brought).toBeCloseTo(0.2277 * 3600, 0)
     expect(energy.added - energy.removed).toBeCloseTo(energy.stored, 3)
   })

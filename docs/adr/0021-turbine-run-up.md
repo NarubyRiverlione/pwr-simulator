@@ -17,15 +17,15 @@ M3.2 takes the turbine from the turning gear to 3000 rpm on steam from the react
 - **No turbine valve by hand**, the one system without a manual mode. Holding 3000 rpm takes about 1.1 % of valve opening, and 0.4 % more ends in the overspeed trip. "By hand" in ADR 0012 means here that the operator resets, picks the speeds and decides when.
 - **The stops at 500 and 1500 rpm are optional and do nothing to the plant.** They are there because real controls have them, and give the procedure a place for its checks.
 - **No metal temperature and no critical speeds.** Thermal stress can come with the faults.
-- **One turbine valve** stands for the stop, throttle and governor valves: flow = opening × 1908 kg/s × pressure / 70 bar (A).
-- **Overspeed test:** accepted only from 3000 rpm. It ramps on until the trip, which cannot be seen otherwise before there is load to lose.
-- **Run-up without reactor power is allowed.** From hot standby the turbine takes 51 MW against about 14 MW of pump heat: the coolant cools, the bypass shuts and rod withdrawal is blocked. The procedure runs up from about 10 % power.
+- **One turbine valve** stands for the stop, throttle and governor valves: flow = opening × 1743 kg/s × pressure / 70 bar (A).
+- **Overspeed test:** accepted only from 3000 rpm. It ramps on until the trip, which cannot be seen otherwise before there is load to lose. "From 3000 rpm" is within 5 rpm (A), also for a moment while the rotor coasts down through it after a RESET. Trimmed 5 rpm in the direction of its speed offset ([ADR 0022](0022-generator-and-load.md)) the turbine is up to 5.4 rpm off and the test is refused; nobody needs that trim for it (owner, 1 January 2027).
+- **Run-up without reactor power is allowed.** From hot standby the turbine takes 51 MW against about 14 MW of pump heat: the coolant cools, the bypass shuts, rod withdrawal is blocked and "Pressurizer pressure low" comes on, as the plant really cools down (owner, 1 January 2027). The procedure runs up from about 10 % power.
 
 ## Turbine
 
-- **Two sections**, each with an efficiency on the drop at constant entropy: 0.77 for the high pressure and 0.73 for the low pressure turbine (A), which reproduce a published heat balance. The pressure between them is 12.5 bar × flow / 1908 kg/s, never below the condenser. Without the separator of M3.4 the exhaust is about 24 % water, which does no harm at these flows.
+- **Two sections**, each with an efficiency on the drop at constant entropy: 0.77 for the high pressure and 0.73 for the low pressure turbine (A), which reproduce a published heat balance. The pressure between them is 12.5 bar × flow / 1743 kg/s, never below the condenser. Since M3.4 ([ADR 0023](0023-extraction-steam-and-full-power.md), [#197](https://github.com/NarubyRiverlione/pwr-simulator/issues/197)) steam is extracted at 26.5, 7 and 4 bar (A), a moisture separator takes 95 % of the water between the turbines, and the low pressure turbine drains 7 % of its inlet to the condenser (A), with an efficiency that falls with the moisture (A). The reheater is not built yet.
 - **Rotor:** 6 GJ at 3000 rpm (A).
-- **Losses:** 18 MW at 3000 rpm (A), of which 17.3 MW is windage, as the cube of the speed, and the rest a bearing friction of 1/6 rpm each second. So holding 3000 rpm takes about 22 kg/s, 1.5 % of full power.
+- **Losses:** 18 MW at 3000 rpm (A), of which 17.3 MW is windage, as the cube of the speed, and the rest a bearing friction of 1/6 rpm each second. So holding 3000 rpm takes about 20 kg/s.
 - **Coast-down: about 80 minutes.** The friction alone gives the 30 s from 5 rpm that is built. The operator can reset and run up again on the way down.
 
 ## Trips
@@ -44,7 +44,7 @@ A trip shuts the turbine valve at once, clears the chosen speed, opens the gener
 
 - **The last two are there for the model.** It does not raise the condenser pressure when steam arrives without cooling water, so the vacuum trip would not see it; this trip can go once it does. No real plant was found that trips on shut isolation valves, but the speed control would open the valve wide behind them, and opening them again would throw full steam on the rotor. The valves count as shut for it from the moment their switch is at SHUT, and as open again once it is at OPEN.
 - **The scram trips the turbine already now.** Without load the operator could do it, but with load it is needed within seconds, and M3.3 should not take away a habit.
-- **RESET is refused**, with the reason, while the cause of a trip stands, and with the rotor below 5 rpm: "rotor not on turning gear". Without that rule the turbine could roll from standstill without jacking oil in the 40 minutes or so that the vacuum outlives the seals.
+- **RESET is refused**, with the reason, while the cause of a trip stands, and with the rotor below 5 rpm: "rotor not on turning gear". Without that rule the turbine could roll from standstill without jacking oil in the 40 minutes or so that the vacuum outlives the seals. With several causes it names one, the next once that is solved (owner, 1 January 2027): rotor not on turning gear, overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut.
 - **Every preset starts tripped**, so RESET is the first step of a run-up.
 - **"Turbine trip" is a red alarm** with the first cause, as the turbine is critical to the working of the plant (owner). It comes on only when a protection trips a turbine that was reset, the overspeed test included, and its condition ends on RESET. A trip by hand gives the lamp and a line in the event log. The tripped lamp shows the state, also at the start, so that no alarm is lit from the start ([ADR 0007](0007-protections-alarms-and-session-limits.md)).
 
@@ -65,7 +65,7 @@ A trip shuts the turbine valve at once, clears the chosen speed, opens the gener
 - **Layout: two rows**, chosen by the owner on 30 December 2026 from three tried in [#175](https://github.com/NarubyRiverlione/pwr-simulator/issues/175). The support systems of ADR 0020 move into one row at the top, a plate each: "Lube oil pump", "Jacking oil pump", "Turning gear", "Gland steam" and "Condenser". Below it the run-up from left to right: "Turbine trip" with the lamp, TRIP, RESET and the first cause; "Turbine speed" with the choice of speed; "Turbine valve" with its opening and the steam flow. It fits at 1920 and 1280 px without scrolling. Not chosen: four plates in the column Shaft, which fits too, and a drawing of the steam path across the lower half.
 - **The speed buttons** read 500, 1500 and 3000, without the unit, and OVERSPEED TEST. The reading is named "Turbine speed" on every page, no longer "Rotor speed".
 - **The shaft oil pump** has no lamp or reading of its own: the lube oil pressure shows it. The overviews show only the major components, not the support systems (owner).
-- The procedure gets the isolation valves in chapters 1 and 7, and chapter 6 "Turbine run-up" from the 10 % preset; the cool down is chapter 7 since. Chapter 5 stays; M3.3 decides on it. Since M3.3 it is gone and "Turbine run-up" is chapter 5 ([ADR 0022](0022-generator-and-load.md)).
+- The procedure gets the isolation valves in chapters 1 and 7, and chapter 6 "Turbine run-up" from the 10 % preset; the cool down is chapter 7 since. Chapter 5 stays; M3.3 decides on it. Since M3.3 it is gone and "Turbine run-up" is chapter 5 ([ADR 0022](0022-generator-and-load.md)). Since M3.4 the cool down is chapter 8, after "To 100 %".
 - The secondary overview has a lamp by the low pressure turbine that reads "Tripped" or "Reset", as on the page "Turbine".
 
 ## Considered options

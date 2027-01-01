@@ -54,6 +54,27 @@ const REGION2_IDEAL: readonly (readonly [j: number, n: number])[] = [
   [3, 0.21268463753307e-1],
 ]
 
+// The highest exponents of the region 2 residual part, table 11
+const MOST_I = Math.max(...REGION2_RESIDUAL.map(([i]) => i))
+const MOST_J = Math.max(...REGION2_RESIDUAL.map(([, j]) => j))
+// Lowest exponent of tau that the ideal part and its derivatives need: J of -5, derived twice
+const LEAST_IDEAL = -7
+
+// Room for the powers of one call of region 2, filled anew by each call; not allocated each time, as that costs more
+const TAUS = new Float64Array(3 - LEAST_IDEAL + 1)
+const PS = new Float64Array(MOST_I + 1)
+// From b to the -2, for the second derivative of a term without b
+const BS = new Float64Array(MOST_J + 3)
+
+// Fills in x to the powers from the lowest up, by repeated multiplication: far quicker than ** for each term
+function fillPowers(of: Float64Array, x: number, lowest: number): void {
+  const zero = -lowest
+  of[zero] = 1
+  for (let k = zero + 1; k < of.length; k++) of[k] = (of[k - 1] as number) * x
+  const inverse = 1 / x
+  for (let k = zero - 1; k >= 0; k--) of[k] = (of[k + 1] as number) * inverse
+}
+
 // Region 2, eq. 15 to 17 with tables 12 to 14
 export function region2(t: number, p: number): Properties {
   const tau = 540 / t
@@ -62,16 +83,21 @@ export function region2(t: number, p: number): Properties {
   let gp = 1 / p
   let gt = 0
   let gtt = 0
+  fillPowers(TAUS, tau, LEAST_IDEAL)
   for (const [j, n] of REGION2_IDEAL) {
-    g += n * tau ** j
-    gt += n * j * tau ** (j - 1)
-    gtt += n * j * (j - 1) * tau ** (j - 2)
+    const at = j - LEAST_IDEAL
+    g += n * (TAUS[at] as number)
+    gt += n * j * (TAUS[at - 1] as number)
+    gtt += n * j * (j - 1) * (TAUS[at - 2] as number)
   }
+  fillPowers(PS, p, 0)
+  fillPowers(BS, b, -2)
   for (const [i, j, n] of REGION2_RESIDUAL) {
-    g += n * p ** i * b ** j
-    gp += n * i * p ** (i - 1) * b ** j
-    gt += n * p ** i * j * b ** (j - 1)
-    gtt += n * p ** i * j * (j - 1) * b ** (j - 2)
+    const pi = PS[i] as number
+    g += n * pi * (BS[j + 2] as number)
+    gp += n * i * (PS[i - 1] as number) * (BS[j + 2] as number)
+    gt += n * pi * j * (BS[j + 1] as number)
+    gtt += n * pi * j * (j - 1) * (BS[j] as number)
   }
   return {
     volume: (p * gp * R * t) / (p * 1000),

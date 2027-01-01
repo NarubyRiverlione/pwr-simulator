@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createEngine, STEP_SECONDS } from "./engine.ts"
 import type { Command, Engine } from "./engine.ts"
-import { FULL_LOAD_STEAM } from "./feedwater.ts"
+import { FULL_LOAD_TURBINE_STEAM } from "./feedwater.ts"
 import { createGenerator } from "./generator.ts"
 import { PRESETS } from "./presets.ts"
 import type { PresetId } from "./presets.ts"
@@ -66,8 +66,16 @@ const OFF_THE_GRID = {
 } as const
 
 describe("the breaker", () => {
-  it.each(Object.keys(PRESETS) as PresetId[])("is open in the preset %s, with 5 % at 1 %%/min", (preset) => {
-    expect(createEngine(preset).snapshot()).toMatchObject(OFF_THE_GRID)
+  it.each((Object.keys(PRESETS) as PresetId[]).filter((id) => id !== "power-100"))(
+    "is open in the preset %s, with 5 % at 1 %%/min",
+    (preset) => {
+      expect(createEngine(preset).snapshot()).toMatchObject(OFF_THE_GRID)
+    },
+  )
+
+  it("is closed in the preset power-100, with 100 % at 1 %/min", () => {
+    const closed = { breakerClosed: true, loadSetpoint: 100, loadRate: 1, slip: 0 }
+    expect(createEngine("power-100").snapshot()).toMatchObject(closed)
   })
 
   it("is refused with the turbine tripped, and off 3001 to 3003 rpm", () => {
@@ -175,7 +183,7 @@ describe("the breaker", () => {
     send(engine, open)
     run(engine, 120)
     expect(engine.snapshot().rotorSpeed).toBeCloseTo(3000, 0)
-    expect(engine.snapshot().turbineSteamFlow).toBeCloseTo(21.5, 0)
+    expect(engine.snapshot().turbineSteamFlow).toBeCloseTo(19.8, 0)
   })
 
   it("is refused above 10 % turbine load, with unload first", () => {
@@ -269,26 +277,26 @@ describe("the turbine load", () => {
     expect(engine.snapshot().turbineLoad).toBeCloseTo(6.5, 1)
   })
 
-  it("is the steam flow in percent of 1908 kg/s, whatever the steam pressure", () => {
+  it("is the steam flow in percent of 1743 kg/s, whatever the steam pressure", () => {
     const engine = onGrid(rate(5), setpoint(20))
     run(engine, 240)
     const before = engine.snapshot()
-    expect(before.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_STEAM, 6)
+    expect(before.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_TURBINE_STEAM, 6)
     run(engine, 300)
     const now = engine.snapshot()
     expect(before.steamPressure - now.steamPressure).toBeGreaterThan(0.1)
-    expect(now.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_STEAM, 6)
+    expect(now.turbineSteamFlow).toBeCloseTo(0.2 * FULL_LOAD_TURBINE_STEAM, 6)
     expect(now.turbineValveOpening).toBeGreaterThan(before.turbineValveOpening)
   })
 
-  it("takes setpoints from 5 to 60 % in whole steps, and the rates 1, 3 and 5", () => {
+  it("takes setpoints from 5 to 100 % in whole steps, and the rates 1, 3 and 5", () => {
     const engine = createEngine("power-10")
-    for (const percent of [4, 61, Number.NaN])
-      expect(engine.send(setpoint(percent))).toEqual(refused("Load setpoint refused: not from 5 to 60 %"))
+    for (const percent of [4, 101, Number.NaN])
+      expect(engine.send(setpoint(percent))).toEqual(refused("Load setpoint refused: not from 5 to 100 %"))
     expect(engine.send(rate(2 as 1))).toEqual(refused("No load rate 2 %/min"))
-    send(engine, setpoint(59.6), rate(3), rate(3))
-    expect(engine.snapshot()).toMatchObject({ loadSetpoint: 60, loadRate: 3 })
-    expect(texts(engine)).toContain("Turbine load setpoint 60 %")
+    send(engine, setpoint(99.6), rate(3), rate(3))
+    expect(engine.snapshot()).toMatchObject({ loadSetpoint: 100, loadRate: 3 })
+    expect(texts(engine)).toContain("Turbine load setpoint 100 %")
     expect(texts(engine).filter((text) => text === "Turbine load rate 3 %/min")).toHaveLength(1)
   })
 
@@ -369,5 +377,27 @@ describe("the room on the bypass", () => {
     expect(rising.turbineHeat).toBeGreaterThan(rising.steamGeneratorHeat)
     expect(rising.bypassRoom).toBeCloseTo(rising.bypassLimit, 9)
     expect(now.bypassHeatZones[0]?.at).toBeCloseTo(now.turbineHeat + 0.8 * now.bypassLimit, 9)
+  })
+})
+
+describe("the load drop for scenarios", () => {
+  const drop = (percent: number) => ({ type: "scenarioLoadDrop", percent }) as const
+
+  it("steps the turbine load down at once, and load control keeps it there", () => {
+    const engine = createEngine("power-100")
+    send(engine, drop(50))
+    run(engine, 1)
+    expect(engine.snapshot().turbineLoad).toBeCloseTo(50, 0)
+    run(engine, 120)
+    expect(engine.snapshot()).toMatchObject({ loadSetpoint: 50, breakerClosed: true })
+    expect(engine.snapshot().turbineLoad).toBeCloseTo(50, 0)
+    expect(texts(engine)).toContain("Turbine load dropped to 50 % by a scenario")
+  })
+
+  it("is refused upwards, below the minimum load and with the breaker open", () => {
+    const engine = createEngine("power-100")
+    for (const percent of [100, 4, Number.NaN])
+      expect(engine.send(drop(percent))).toEqual(refused("Load drop refused: not from 5 % to below the load"))
+    expect(createEngine("power-10").send(drop(5))).toEqual(refused("Load drop refused: breaker open"))
   })
 })

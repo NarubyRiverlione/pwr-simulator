@@ -4,7 +4,7 @@ import { bypassFlow } from "./bypass.ts"
 import { FULL_POWER_MW } from "./core/core.ts"
 import { createEngine } from "./engine.ts"
 import type { Engine } from "./engine.ts"
-import { feedwaterTemperature, tabledFeedwaterEnthalpy } from "./feedwater.ts"
+import { tabledFeedwaterEnthalpy } from "./feedwater.ts"
 import { atPressure } from "./saturation.ts"
 
 const run = (engine: Engine, seconds: number) => {
@@ -125,7 +125,7 @@ describe("bypass shut-off and override commands", () => {
     const takes =
       (flow *
         (atPressure(limited.steamPressure).steamEnthalpy -
-          tabledFeedwaterEnthalpy(feedwaterTemperature(flow)))) /
+          tabledFeedwaterEnthalpy(limited.feedwaterTemperature))) /
       1000
     expect(limited.bypassLimit).toBeCloseTo((takes / FULL_POWER_MW) * 100, 9)
     expect(limited.bypassRoom).toBeCloseTo(limited.bypassLimit - limited.steamGeneratorHeat, 9)
@@ -151,5 +151,29 @@ describe("bypass shut-off and override commands", () => {
     expect(engine.snapshot().bypassOpening).toBeGreaterThan(0)
     expect(peak).toBeLessThan(78.6)
     expect(engine.snapshot().steamPressure).toBeCloseTo(76.3, 0)
+  })
+
+  it("takes the selector, and works on the difference from the reference temperature", () => {
+    const engine = createEngine("hot-standby")
+    const { coolantAverage, referenceTemperature, bypassSignal } = engine.snapshot()
+    expect(bypassSignal).toBe("pressure")
+
+    expect(engine.send({ type: "setBypassSignal", signal: "temperature" })).toEqual({ ok: true })
+    run(engine, 10)
+    const after = engine.snapshot()
+    expect(after).toMatchObject({ bypassSignal: "temperature", turbineTripped: true })
+    expect(after.log.map(({ text }) => text)).toContain("Bypass valve on temperature")
+    // Turbine tripped: 3.2 % per K above the no-load temperature, without a dead band
+    expect(referenceTemperature).toBeCloseTo(291.7, 9)
+    expect(coolantAverage).toBeGreaterThan(referenceTemperature)
+    expect(after.bypassOpening).toBeCloseTo(3.2 * (after.coolantAverage - after.referenceTemperature), 1)
+
+    // A reset turbine counts as not tripped: the dead band of the load rejection shuts the valve
+    engine.send({ type: "resetTurbine" })
+    run(engine, 10)
+    expect(engine.snapshot()).toMatchObject({ turbineTripped: false, bypassOpening: 0 })
+
+    engine.send({ type: "loadPreset", preset: "hot-standby" })
+    expect(engine.snapshot().bypassSignal).toBe("pressure")
   })
 })

@@ -64,21 +64,21 @@ const BYPASS_LIMIT = (
     <CardTable
       head={["Steam pressure", "Flow, fully open", "Bypass limit"]}
       rows={[
-        ["76.3 bar", "760 kg/s", "44.3 %"],
-        ["60 bar", "598 kg/s", "36.0 %"],
-        ["40 bar", "398 kg/s", "25.0 %"],
-        ["20 bar", "199 kg/s", "13.1 %"],
+        ["76.3 bar", "760 kg/s", "51.7 %"],
+        ["60 bar", "598 kg/s", "41.0 %"],
+        ["40 bar", "398 kg/s", "27.5 %"],
+        ["20 bar", "199 kg/s", "13.7 %"],
         ["10 bar", "100 kg/s", "6.8 %"],
       ]}
     />
     <p>
       Room left = bypass limit − (heat to steam generators − heat that the turbine takes). It shrinks when the
-      pressure falls, even at constant power.
+      pressure falls, even at constant power. At its limit: fully open (PRESSURE: and above the setpoint).
     </p>
     <p>Low temperature shut-off, coolant below 289.4 °C: the limit is nothing.</p>
     <p>
-      With the low temperature override the valve opens a quarter. That takes a little more than a quarter of
-      the heat, as the feedwater is then colder: 6.8 % at 40 bar.
+      With the low temperature override the valve opens a quarter. That takes a quarter of the heat: 6.9 % at
+      40 bar.
     </p>
   </>
 )
@@ -103,12 +103,15 @@ const SCRAM_LIMITS = (
         ["Pressurizer pressure high", "above 165.5 bar", "always", "no"],
         ["Coolant flow low", "below 90 %", "above 10 % power", "no"],
         ["Margin to boiling low", "below 8 K", "always", "no"],
-        ["Overpower delta T", "above 35.6 K", "always", "no"],
+        ["Overpower delta T", "above 36.8 K", "always", "no"],
         ["Steam generator level low", "below 11.5 %", "always", "no"],
+        ["Feedwater below steam flow", "over 756 kg/s short, level below 25.5 %", "always", "no"],
         ["Turbine trip", "above 50 % power", "at a trip", "no"],
       ]}
     />
     <p>A scram block comes off by itself when power falls back to its block point.</p>
+    <p>No source shows whether Sizewell B has the scram on feedwater below steam flow.</p>
+    <p>Startup scram near: from 50 000 counts/s, 2.0e-4 A (20 % power) and 20 % power, until blocked.</p>
     <CardTable
       caption="Withdrawal blocks: rods can still be inserted"
       head={["Block", "Applies to"]}

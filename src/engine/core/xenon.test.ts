@@ -90,7 +90,9 @@ describe("presets and xenon", () => {
   ] as const)("%s has its steady xenon and about %f less boron to balance it", (preset, level, less) => {
     const poisoned = loaded(preset).snapshot()
     const clean = loaded(preset, true).snapshot()
-    expect(poisoned).toMatchObject(steadyIodineXenon(level))
+    // On the turbine the reactor makes what its full load takes, a few hundredths under 100 %
+    expect(poisoned.power / 100).toBeCloseTo(level, 3)
+    expect(poisoned).toMatchObject(steadyIodineXenon(poisoned.power / 100))
     expect(clean).toMatchObject(CLEAN)
     expect(Math.abs(clean.boron - 825)).toBeLessThan(1)
     expect(Math.abs(clean.boron - poisoned.boron - less)).toBeLessThanOrEqual(less * 0.05 + 1)
@@ -98,8 +100,7 @@ describe("presets and xenon", () => {
     expect(Math.abs(clean.reactivity)).toBeLessThan(1e-6)
   })
 
-  // Not full power, which the plant cannot hold until the turbine (ADR 0012)
-  it.each(["power-1", "power-10"] as const)("%s holds its power with its xenon", (preset) => {
+  it.each(["power-1", "power-10", "power-100"] as const)("%s holds its power with its xenon", (preset) => {
     const engine = loaded(preset)
     const start = engine.snapshot()
     for (let i = 0; i < 600 / STEP_SECONDS; i++) engine.step()

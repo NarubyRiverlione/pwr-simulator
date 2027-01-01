@@ -1,4 +1,4 @@
-/* The plant diagram: on the landing page and in chapter 3 of the plant guide. Drawn on the classes of the overviews. */
+/* The plant diagram: on the landing page and in chapter 3 of the plant guide. Drawn on the classes of the overviews, with their pipes. */
 
 .mimic.plant {
   display: block;
@@ -28,53 +28,6 @@
   stroke: #8a8a8a;
 }
 
-.plant .flow,
-.plant .tube {
-  fill: none;
-  stroke-width: 12;
-  stroke-linejoin: round;
-}
-
-.plant .tube {
-  stroke-width: 8;
-}
-
-.plant .flow.hot,
-.plant .tube.hot {
-  stroke: #cc4125;
-}
-
-.plant .flow.cold,
-.plant .tube.cold {
-  stroke: #2f62b5;
-}
-
-.plant .flow.edge {
-  stroke: #333;
-  stroke-width: 15;
-}
-
-.plant .flow.steam {
-  stroke: #f4f6f8;
-  stroke-width: 10;
-}
-
-.plant .flow.feed {
-  stroke: #12a19a;
-}
-
-.plant .flow.sea,
-.plant .tube.sea {
-  stroke: #6f8f1f;
-}
-
-.plant .air {
-  fill: none;
-  stroke: #555;
-  stroke-width: 3;
-  stroke-dasharray: 8 4;
-}
-
 .plant .arrow {
   fill: none;
   stroke: #fff;
@@ -91,15 +44,25 @@
   stroke-width: 3;
 }
 
-/* Not seen: a larger area to hit than a small part has */
-.plant .hit {
-  fill: transparent;
-}
-
-.plant .pipe-hit {
+.plant .pipe-hit,
+.plant .gland-hit {
   fill: none;
   stroke: transparent;
   stroke-width: 32;
+}
+
+/* Thinner than the main steam it comes from */
+.mimic.plant .gland .flow.edge {
+  stroke-width: 9;
+}
+
+.mimic.plant .gland .flow.steam {
+  stroke-width: 5;
+}
+
+/* Oil, on this drawing only */
+.mimic.plant .flow.oil {
+  stroke: #8a5a14;
 }
 
 /* Neutral: no colour for running or open */
@@ -107,16 +70,6 @@
 .mimic.plant .valve {
   fill: #e8e8e8;
   stroke: #333;
-}
-
-.plant .detail {
-  fill: none;
-  stroke: #666;
-  stroke-width: 3;
-}
-
-.plant .water {
-  fill: #9fb4c8;
 }
 
 .plant .shaft {
@@ -158,8 +111,21 @@
   stroke-width: 20;
 }
 
+.mimic.plant .part:hover .gland .flow.edge,
+.mimic.plant .part:focus-visible .gland .flow.edge {
+  stroke-width: 13;
+}
+
 .mimic.plant .part:hover .name,
 .mimic.plant .part:focus-visible .name,
 .mimic.plant .part.marked .name {
   text-decoration: underline;
+}
+
+/* Extraction steam: thinner and dashed, so that it is not read as main steam */
+.plant .extraction {
+  fill: none;
+  stroke: #777;
+  stroke-width: 6;
+  stroke-dasharray: 12 5;
 }

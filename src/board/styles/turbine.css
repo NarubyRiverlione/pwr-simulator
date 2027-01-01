@@ -13,8 +13,47 @@
   margin-bottom: 8px;
 }
 
+/* In proportion to what each plate needs on one line at 1280 px */
 .turbine-run-up {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 204fr) minmax(0, 376fr) minmax(0, 319fr) minmax(0, 318fr);
+}
+
+.turbine-run-up .readings {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.turbine-run-up .readings .lcd {
+  min-width: 7.2rem;
+}
+
+.turbine-run-up .scale {
+  min-width: 135px;
+}
+
+/* So the buttons stay put, whether the lamp reads Steam or Off */
+.turbine-run-up [aria-label="Reheater"] .lamp {
+  min-width: 5em;
+}
+
+/* Less air and smaller names, so that the four plates keep to one line each at 1280 px */
+@media (width < 1600px) {
+  .turbine-run-up {
+    font-size: 0.875rem;
+  }
+
+  .turbine-run-up .plate {
+    padding-inline: 6px;
+  }
+
+  .turbine-run-up .controls {
+    gap: 4px;
+  }
+
+  /* The longest first cause in the narrow trip plate */
+  .turbine-run-up [aria-label="First cause"] {
+    font-size: 0.8rem;
+  }
 }
 
 /* Narrower LCDs and closer buttons, so that five plates stand side by side at 1280 px */
@@ -45,5 +84,12 @@
 @media (700px <= width < 1100px) {
   .turbine-support {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Narrower than a laptop: two of the lower plates in a row */
+@media (700px <= width < 1250px) {
+  .turbine-run-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

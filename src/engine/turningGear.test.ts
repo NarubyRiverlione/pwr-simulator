@@ -38,7 +38,9 @@ describe("the turning gear", () => {
     "is as the preset %s has it, from the first moment",
     (preset) => {
       const engine = createEngine(preset)
-      const expected = preset === "cold-shutdown" ? STANDING : TURNING
+      const atRest = preset === "cold-shutdown" ? STANDING : TURNING
+      // On load the gear is on and has let go
+      const expected = preset === "power-100" ? { turningGear: true, rotorSpeed: 3000 } : atRest
       expect(shaft(engine)).toEqual(expected)
       run(engine, 60)
       expect(shaft(engine)).toEqual(expected)

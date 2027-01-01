@@ -33,12 +33,16 @@ const calm: Readings = {
   steamSafetyValveOpen: false,
   steamGeneratorLevel: 40,
   deaeratorLevel: 50,
+  steamFlow: 400,
+  mainFeedwaterFlow: 400,
   feedPumpsTripped: null,
   hotwellLevel: 50,
   tankContent: 1700,
   steamGeneratorHeat: 20,
   turbineHeat: 0,
   bypassLimit: 40,
+  bypassMode: "automatic",
+  bypassSignal: "pressure",
   bypassOpening: 50,
   bypassMaxOpening: 100,
   steamPressure: 76.3,
@@ -53,6 +57,7 @@ const calm: Readings = {
   rotorSpeed: 0,
   turningGearTripped: false,
   glandSealLost: false,
+  exhaustMoisture: null,
   turbineTrip: null,
   breakerClosed: false,
   referenceTemperature: 291.7,
@@ -87,10 +92,10 @@ describe("pressure, flow and margin setpoints", () => {
     [{ marginToBoiling: 14.9 }, null, ["margin-low"]],
     [{ marginToBoiling: 8 }, null, ["margin-low"]],
     [{ marginToBoiling: 7.9 }, "margin to boiling low", ["margin-low"]],
-    [{ deltaT: 33.6 }, null, []],
-    [{ deltaT: 33.7 }, null, ["delta-t-high"]],
-    [{ deltaT: 35.6 }, null, ["delta-t-high"]],
-    [{ deltaT: 35.7 }, "overpower delta T", ["delta-t-high"]],
+    [{ deltaT: 34.8 }, null, []],
+    [{ deltaT: 34.9 }, null, ["delta-t-high"]],
+    [{ deltaT: 36.8 }, null, ["delta-t-high"]],
+    [{ deltaT: 36.9 }, "overpower delta T", ["delta-t-high"]],
   ])("at %j", (changes, scram, alarms) => {
     expect(seen(changes)).toMatchObject({ scram, alarms })
   })
@@ -108,12 +113,12 @@ describe("pressure, flow and margin setpoints", () => {
 
   it("watches delta T at any power, with no startup block", () => {
     for (const blocked of [BLOCKED, []])
-      expect(seen({ deltaT: 36, power: 0 }, blocked).scram).toBe("overpower delta T")
+      expect(seen({ deltaT: 37, power: 0 }, blocked).scram).toBe("overpower delta T")
   })
 
   it("has the delta T setpoints at 103 %, 102 % and 109 % of the engine's at full power and full flow", () => {
     const { power, flow, deltaT } = createEngine("power-100").snapshot()
-    expect(power).toBe(100)
+    expect(power).toBeCloseTo(100, 1)
     expect(flow).toBe(100)
     expect(LIMITS.deltaTAlarm.at / deltaT).toBeCloseTo(1.03, 3)
     expect((LIMITS.deltaTAlarm.clearsAt as number) / deltaT).toBeCloseTo(1.02, 3)
@@ -143,7 +148,7 @@ describe("clearing points", () => {
     ["margin-low", "marginToBoiling", 14.9, 15.9, 16],
     ["flow-low", "flow", 94.9, 95.9, 96],
     ["power-high", "power", 103.1, 102.1, 102],
-    ["delta-t-high", "deltaT", 33.7, 33.4, 33.35],
+    ["delta-t-high", "deltaT", 34.9, 34.5, 34.47],
     // The lowest count rate is 100, with all rods in
     ["count-rate-rising", "countRate", 200, 181, 180],
     ["cold-margin-low", "coldShutdownMargin", 999, 1099, 1100],
@@ -220,16 +225,104 @@ describe("setpoints that trip on the value itself", () => {
   })
 })
 
+describe("startup scram near", () => {
+  const WARNING: AlarmId = "startup-scram-near"
+  const except = (id: ScramId) => BLOCKED.filter((other) => other !== id)
+
+  // Below the warning point, on it, between it and the clearing point, and the clearing point
+  const CASES: [ScramId, "countRate" | "power", number, number, number, number][] = [
+    ["source-range", "countRate", 49_999, 5e4, 45_001, 4.5e4],
+    ["intermediate-range", "power", 19.99, 20, 19.01, 19],
+    ["power-range-low", "power", 19.99, 20, 19.01, 19],
+  ]
+
+  // Only this startup scram is watched unless other blocks are given
+  const start = (blocked: readonly ScramId[]) => {
+    const protection = createProtection(blocked, () => undefined)
+    let readings: Readings = { ...calm, power: 15 }
+    const step = (changes: Partial<Readings> = {}) => {
+      readings = { ...readings, ...changes }
+      const came = protection.update(readings, false)
+      return { came, lit: protection.snapshot(readings).alarms.map(({ id, state }) => `${id} ${state}`) }
+    }
+    const block = (id: ScramId) => {
+      protection.block(id, true, readings)
+      return step()
+    }
+    step()
+    return { protection, step, block }
+  }
+
+  it.each(CASES)(
+    "%s warns on its point and holds to its clearing point",
+    (id, value, below, on, between, clears) => {
+      const { step } = start(except(id))
+      expect(step({ [value]: below })).toEqual({ came: false, lit: [] })
+      expect(step({ [value]: on })).toEqual({ came: true, lit: [`${WARNING} new`] })
+      expect(step({ [value]: between })).toEqual({ came: false, lit: [`${WARNING} new`] })
+      expect(step({ [value]: clears }).lit).toEqual([`${WARNING} cleared`])
+      expect(step({ [value]: between })).toEqual({ came: false, lit: [`${WARNING} cleared`] })
+    },
+  )
+
+  it.each(CASES)("%s warning ends when that scram is blocked", (id, value, _, on) => {
+    const { protection, step, block } = start(except(id))
+    step({ [value]: on })
+    protection.acknowledge()
+    expect(block(id).lit).toEqual([])
+  })
+
+  it.each(CASES)("%s warning stays when only another scram is blocked", (id, value, _, on) => {
+    const other: ScramId = id === "source-range" ? "intermediate-range" : "source-range"
+    const { step, block } = start(except(id).filter((blocked) => blocked !== other))
+    step({ [value]: on })
+    expect(block(other).lit).toEqual([`${WARNING} new`])
+  })
+
+  it("is one alarm when two are past their point, until both are blocked", () => {
+    const { protection, step, block } = start(["source-range"])
+    expect(step({ power: 20 })).toEqual({ came: true, lit: [`${WARNING} new`] })
+    protection.acknowledge()
+    expect(block("intermediate-range").lit).toEqual([`${WARNING} acknowledged`])
+    expect(block("power-range-low").lit).toEqual([])
+  })
+
+  it("does not count one that is between its clearing and warning points as on, after another one", () => {
+    const { step } = start([])
+    step({ countRate: 5e4 })
+    expect(step({ power: 19.5 }).lit).toEqual([`${WARNING} new`])
+    // Only the source range was on: the two on power stay off
+    expect(step({ countRate: 4.5e4 }).lit).toEqual([`${WARNING} cleared`])
+  })
+
+  it("has a zone on each gauge at the value it warns from, until that scram is blocked", () => {
+    const points = (blocked: readonly ScramId[]) =>
+      seen({}, blocked, { power: 15 })
+        .limits.filter(({ gauge, level, at }) => level === "alarm" && (gauge === "power" ? at < 100 : true))
+        .filter(({ gauge }) => gauge === "countRate" || gauge === "intermediateRange" || gauge === "power")
+        .map(({ gauge, side, at }) => `${gauge} ${side} ${at}`)
+    expect(points([])).toEqual(["countRate above 50000", "intermediateRange above 20", "power above 20"])
+    expect(points(BLOCKED)).toEqual([])
+    expect(points(["intermediate-range"])).toEqual(["countRate above 50000", "power above 20"])
+  })
+})
+
 // The alarm or scram each gauge limit stands for
 const WARNS: Readonly<
   Record<Gauge, Partial<Record<Limit["level"], (result: ReturnType<typeof seen>) => boolean>>>
 > = {
   power: {
-    alarm: ({ alarms }) => alarms.includes("power-high"),
+    alarm: ({ alarms }) => alarms.includes("power-high") || alarms.includes("startup-scram-near"),
     scram: ({ scram }) => scram !== null,
   },
-  intermediateRange: { scram: ({ scram }) => scram === "intermediate range high" },
-  countRate: { scram: ({ scram }) => scram === "source range high" },
+  intermediateRange: {
+    alarm: ({ alarms }) => alarms.includes("startup-scram-near"),
+    scram: ({ scram }) => scram === "intermediate range high",
+  },
+  countRate: {
+    alarm: ({ alarms }) => alarms.includes("startup-scram-near"),
+    scram: ({ scram }) => scram === "source range high",
+  },
   coolantAverage: {},
   pressure: {
     alarm: ({ alarms }) => alarms.some((id) => id.startsWith("pressure")),
@@ -310,7 +403,7 @@ describe("block zones", () => {
   })
 
   it("trip nothing and bring no alarm", () => {
-    const result = seen({ countRate: 5e4, power: 20 }, [])
+    const result = seen({ countRate: 4e4, power: 19 }, [], { power: 19 })
     expect(result).toMatchObject({ scram: null, alarms: [] })
   })
 })

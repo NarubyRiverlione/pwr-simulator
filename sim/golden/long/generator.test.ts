@@ -52,7 +52,7 @@ describe("the electrical output", () => {
   // The research has about 64 and 878 MWe, with less back pressure in the condenser than the plant has here
   it.each([
     [5, 61],
-    [60, 866],
+    [60, 715],
   ])("at %i %% turbine load is the shaft power less the losses, %i MWe", (load, measured) => {
     const engine = onGrid(setpoint(load), { type: "switchCondensatePump", pump: 1, on: true })
     send(engine, { type: "selectRods", selection: "sequence" })

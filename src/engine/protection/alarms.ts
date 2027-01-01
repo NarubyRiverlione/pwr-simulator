@@ -32,11 +32,13 @@ export const ALARMS = [
   { id: "delta-t-high", name: "Delta T high" },
   { id: "rhr-on", name: "RHR on, no heat-up" },
   { id: "power-high", name: "Power high" },
+  { id: "startup-scram-near", name: "Startup scram near" },
   { id: "count-rate-rising", name: "Neutron level rising while shut down" },
   { id: "cold-margin-low", name: "Cold shutdown margin low" },
   { id: "lube-oil-low", name: "Lube oil pressure low" },
   { id: "turning-gear-tripped", name: "Turning gear tripped" },
   { id: "gland-seal-lost", name: "Gland seal lost" },
+  { id: "exhaust-moisture-high", name: "Exhaust moisture high" },
 ] as const
 
 export type AlarmId = (typeof ALARMS)[number]["id"]
