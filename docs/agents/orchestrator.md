@@ -4,7 +4,7 @@ How a coordinator session sends tickets to the devboxes and lands their work. Lo
 
 ## Setup
 
-- The coordinator runs on the laptop, in Orca. The workers run Claude on two paired Orca servers: `DevBox` and `devbox-02`. Use the servers (`--on`), not the SSH targets with nearly the same names.
+- The coordinator runs on the laptop, in Orca. The workers run Claude on three paired Orca servers: `DevBox`, `devbox-02` and `t3os-01`. Use the servers (`--on`), not the SSH targets with nearly the same names.
 - Look up the server and repo ids with `orca host list --json` and `orca project setups --environment <id> --json`. The repo id differs per server.
 - One ticket per box at a time.
 - The laptop's checkout belongs to the owner. The coordinator never switches branches, pulls or commits there. It works in its own worktree with a detached head (`git worktree add --detach <path> origin/dev`) and pushes with `git push origin HEAD:dev`: a worktree on `dev` itself would stop the owner from switching to it.
@@ -38,4 +38,4 @@ A worker sees only the brief and the repo. It contains:
 
 - The workers use the devboxes' default model unless the owner names one (`--model`).
 - Running all suites at once has caused timeouts on DevBox; run `pnpm test` and `pnpm test:sim:golden` one after another.
-- The boxes have no display. Both have a headless Chromium for a look at the board, installed by Playwright in `~/.cache/ms-playwright`.
+- The boxes have no display. All have a headless Chromium for a look at the board, installed by Playwright in `~/.cache/ms-playwright`.
