@@ -311,6 +311,11 @@
   stroke-width: 1.5;
 }
 
+.strip .target {
+  stroke: #0a8a2a;
+  stroke-width: 4;
+}
+
 .strip .pointer {
   fill: #111;
   stroke: #fff;

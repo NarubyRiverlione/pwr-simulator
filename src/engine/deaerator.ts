@@ -19,7 +19,7 @@ import { DEAERATOR_EXTRACTION, extractionPressure } from "./turbine.ts"
 // m³ at 100 % (A)
 export const DEAERATOR_VOLUME = 500 // (A)
 // Percent the tank starts at, and the valve holds in automatic
-const NORMAL_LEVEL = 50
+export const DEAERATOR_NORMAL_LEVEL = 50
 // kg/s of the valve fully open: a fifth more than full load, so that a low tank fills again also there (A)
 export const DEAERATOR_VALVE_FLOW = 1.2 * FULL_LOAD_STEAM // (A)
 // Percent of level for the whole flow of the valve: narrow, so that the level stays close, and slow enough to be steady (A)
@@ -87,7 +87,7 @@ type Start = {
 // Takes the °C of the water at the start, its kg where that is not the normal level, whether the heating is on, and the
 // flows of a turbine on load
 export function createDeaerator(temperature: number, start: Start = {}) {
-  let mass = start.mass ?? (NORMAL_LEVEL / 100) * CAPACITY
+  let mass = start.mass ?? (DEAERATOR_NORMAL_LEVEL / 100) * CAPACITY
   let heating = start.heating ?? false
   let water = temperature
   let flow = start.flow ?? 0
@@ -99,7 +99,10 @@ export function createDeaerator(temperature: number, start: Start = {}) {
   // Part open, 0 to 1, while this many kg/s are drawn that the drains do not bring
   const opening = (drawn: number) => {
     if (position !== "auto") return position === "open" ? 1 : 0
-    return Math.min(Math.max(drawn / DEAERATOR_VALVE_FLOW + (NORMAL_LEVEL - level()) / VALVE_BAND, 0), 1)
+    return Math.min(
+      Math.max(drawn / DEAERATOR_VALVE_FLOW + (DEAERATOR_NORMAL_LEVEL - level()) / VALVE_BAND, 0),
+      1,
+    )
   }
 
   // Warms this mass for dt seconds from outside, with these kg/s of condensate at this °C coming in; returns the MW

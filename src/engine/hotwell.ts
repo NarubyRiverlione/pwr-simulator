@@ -15,7 +15,7 @@ export const WATER_HEAT = 4.19
 export const HOTWELL_VOLUME = 602 // (A)
 export const TANK_VOLUME = 1700
 // Percent of the hotwell at the start
-const NORMAL_LEVEL = 50
+export const HOTWELL_NORMAL_LEVEL = 50
 // Percent at which each valve starts to open in automatic, and at which it is fully open
 const MAKEUP = { starts: 44, full: 17 }
 const REJECT = { starts: 58, full: 83 }
@@ -52,7 +52,7 @@ export type Start = { readonly hotwell?: number; readonly tank?: number }
 
 // Takes the °C of the water at the start
 export function createHotwell(temperature: number, start: Start = {}) {
-  let mass = start.hotwell ?? (NORMAL_LEVEL / 100) * HOTWELL_CAPACITY
+  let mass = start.hotwell ?? (HOTWELL_NORMAL_LEVEL / 100) * HOTWELL_CAPACITY
   let tank = start.tank ?? TANK_CAPACITY
   let water = temperature
   let lost = 0

@@ -206,6 +206,29 @@ describe("secondary overview", () => {
     for (const top of tops) expect(top - 3).toBeGreaterThan(water)
   })
 
+  it.each([
+    [/^Steam generator level/, 60],
+    [/^Deaerator level/, 50],
+    [/^Hotwell level/, 50],
+  ])("has the green line of %s at %i %%", (name, target) => {
+    show(SECONDARY, { programmedLevel: 60 })
+    const strip = screen.getByRole("img", { name })
+    const bar = strip.querySelector(".scale-bar")
+    const [top, height] = ["y", "height"].map((side) => Number(bar?.getAttribute(side))) as [number, number]
+    const line = Number(strip.querySelector(".target")?.getAttribute("d")?.split(" ")[1])
+    expect(line).toBeCloseTo(top + (1 - target / 100) * height, 6)
+  })
+
+  it("has the green line of the condenser pressure at its design value, and none on the storage tank", () => {
+    show(SECONDARY)
+    const bar = screen.getByRole("img", { name: /^Condenser pressure/ })
+    const scale = bar.querySelector(".scale-bar")
+    const [left, width] = ["x", "width"].map((side) => Number(scale?.getAttribute(side))) as [number, number]
+    const line = Number(bar.querySelector(".target")?.getAttribute("d")?.slice(1).split(" ")[0])
+    expect(line).toBeCloseTo(left + (Math.log10(4.3) / 2) * width, 6)
+    expect(screen.getByRole("img", { name: /tank/i }).querySelector(".target")).toBeNull()
+  })
+
   it("marks on the strips from where a level warns, trips or scrams, red over yellow", () => {
     show(SECONDARY)
     const zones = (name: RegExp) => {
