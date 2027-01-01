@@ -6,9 +6,9 @@ A browser simulator of a pressurised water reactor. It simulates the reactor wit
 
 ## Status
 
-**Live** is version 0.3.2, up to milestone M3.2, the turbine run-up. The plant runs from cold shutdown to what the bypass can take, about 44 % of full power, and the turbine from standstill to 3000 rpm. Full power comes with the next release. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)).
+**Live** is version 0.3.4, up to milestone M3.4, extraction steam and full power. The plant runs from cold shutdown to 100 % power, with the turbine and the generator on the grid. The version number follows the milestones ([ADR 0017](docs/adr/0017-version-number-follows-the-milestones.md)).
 
-On the `dev` branch M3.3, the generator and load, and M3.4, extraction steam and full power, are built: epic 3 now runs to 100 % power. What the plant has besides the reactor, the bypass and the condenser:
+What the plant has besides the reactor, the bypass and the condenser:
 
 - **The whole path of the water:** condensate pumps, a deaerator with its heating, two feed pumps, a low and a high pressure heater on extraction steam and a feedwater valve. A small start-up feed pump draws from the storage tank.
 - **A real steam generator level**, with swell and shrink.
