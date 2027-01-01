@@ -59,6 +59,7 @@ Run-up, synchronising, load and trips, with the bypass taking over when the turb
 - **M3.5, electrical supply:** the plant's own use of power, and its switch between the grid and the generator.
   _Done when_ the net output is right, and a generator trip moves the pumps to the grid without losing them.
 - **M3.6, complete run:** cold shutdown to 100 % and back as a golden scenario, with the presets, overview, documents and procedure brought up to date.
+  To look at again here (1 January 2027): chapter 8 of the procedure ends with the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump running, while the preset "Cold shutdown" has them off.
   _Done when_ the owner has done that run on the board.
 
 As in epic 2, only the next milestone gets detailed tickets, after its research.
@@ -69,14 +70,20 @@ Added by the owner on 31 December 2026, after the two epics of this plan. It add
 
 - **M4.1, save and resume:** a session is kept across a reload or restart.
 - **M4.2, exercises with goals:** the simulator says when an exercise is done, and there are turbine and generator exercises.
-- **M4.3, first-time player:** the manual complete, the credits in the app, and what the feedback on the announcement video brings up.
-- **M4.4, publish:** an itch.io page, then the decision on Steam; if yes, a desktop build and a store page.
+- **M4.3, first-time player:** the manual complete, the credits in the app, and what the feedback on the announcement video brings up. Its first ticket is the itch.io page ([#212](https://github.com/NarubyRiverlione/pwr-simulator/issues/212)), marked "in development", as soon as M3.6 is closed.
+- **M4.4, publish:** the official release, 1.0.0, then the decision on Steam; if yes, a desktop build and a store page.
 
-Where it is published, its price and license, its version number and the place of Faults are still open ([questions](../raise_questions.md)).
+Decided by the owner on 1 January 2027:
+
+- **Channels:** the own domain stays the home. itch.io is added early, because feedback is worth more before the release than after it. Steam is decided on that feedback.
+- **Price:** free, with optional donations on itch.io.
+- **License:** AGPL-3.0. Anyone may use, change and sell the code, but has to share the source under the same license. MIT was rejected, as it allows closed copies, and no license, as nobody could then reuse the code.
+- **Version:** closing M4.4 makes it 1.0.0 ([ADR 0017](0017-version-number-follows-the-milestones.md)).
+- **Faults** come after the release, as its first large update.
 
 ### After the epics
 
-- **Faults:** pumps that fail, valves that stick, loss of the grid with the emergency diesels, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.
+- **Faults**, first after the release: pumps that fail, valves that stick, loss of the grid with the emergency diesels, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.
 - **Nice to have:** everything that adds realism but no real step or decision to the plant run. That includes #55, #56, #57, #62 and #68. Boron recovery (#62, #68) is among them because the supplies are large enough to do without it. Following the load that the grid asks for is there too: most nuclear plants, Sizewell B included, run at full power all the time.
 
 ## What comes from steamboiler

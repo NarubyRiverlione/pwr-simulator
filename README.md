@@ -78,14 +78,18 @@ Epic 4, release ready, comes after the plant is complete:
 
 - **M4.1 Save and resume:** keep a session across a reload or restart.
 - **M4.2 Exercises with goals:** the simulator says when an exercise is done, with turbine and generator exercises.
-- **M4.3 First-time player:** the manual complete, the credits in the app, and feedback from players.
-- **M4.4 Publish:** itch.io, then the decision on Steam.
+- **M4.3 First-time player:** the manual complete, the credits in the app, an itch.io page, and feedback from players.
+- **M4.4 Publish:** the official release, 1.0.0, then the decision on Steam.
 
 After the epics: **Faults**, equipment that fails, and **Nice to have**, which adds realism but no real step to the plant run.
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms
 - [docs/adr/](docs/adr/): decisions
 - [docs/raise_questions.md](docs/raise_questions.md): what the owner still has to decide
+
+## License
+
+Copyright © 2026-2027 Naruby Riverlione. The code is under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). The icon under Credits has its own license.
 
 ## Credits
 

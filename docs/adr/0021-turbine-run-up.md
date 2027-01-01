@@ -18,8 +18,8 @@ M3.2 takes the turbine from the turning gear to 3000 rpm on steam from the react
 - **The stops at 500 and 1500 rpm are optional and do nothing to the plant.** They are there because real controls have them, and give the procedure a place for its checks.
 - **No metal temperature and no critical speeds.** Thermal stress can come with the faults.
 - **One turbine valve** stands for the stop, throttle and governor valves: flow = opening × 1743 kg/s × pressure / 70 bar (A).
-- **Overspeed test:** accepted only from 3000 rpm. It ramps on until the trip, which cannot be seen otherwise before there is load to lose.
-- **Run-up without reactor power is allowed.** From hot standby the turbine takes 51 MW against about 14 MW of pump heat: the coolant cools, the bypass shuts and rod withdrawal is blocked. The procedure runs up from about 10 % power.
+- **Overspeed test:** accepted only from 3000 rpm. It ramps on until the trip, which cannot be seen otherwise before there is load to lose. "From 3000 rpm" is within 5 rpm (A), also for a moment while the rotor coasts down through it after a RESET. Trimmed 5 rpm in the direction of its speed offset ([ADR 0022](0022-generator-and-load.md)) the turbine is up to 5.4 rpm off and the test is refused; nobody needs that trim for it (owner, 1 January 2027).
+- **Run-up without reactor power is allowed.** From hot standby the turbine takes 51 MW against about 14 MW of pump heat: the coolant cools, the bypass shuts, rod withdrawal is blocked and "Pressurizer pressure low" comes on, as the plant really cools down (owner, 1 January 2027). The procedure runs up from about 10 % power.
 
 ## Turbine
 
@@ -44,7 +44,7 @@ A trip shuts the turbine valve at once, clears the chosen speed, opens the gener
 
 - **The last two are there for the model.** It does not raise the condenser pressure when steam arrives without cooling water, so the vacuum trip would not see it; this trip can go once it does. No real plant was found that trips on shut isolation valves, but the speed control would open the valve wide behind them, and opening them again would throw full steam on the rotor. The valves count as shut for it from the moment their switch is at SHUT, and as open again once it is at OPEN.
 - **The scram trips the turbine already now.** Without load the operator could do it, but with load it is needed within seconds, and M3.3 should not take away a habit.
-- **RESET is refused**, with the reason, while the cause of a trip stands, and with the rotor below 5 rpm: "rotor not on turning gear". Without that rule the turbine could roll from standstill without jacking oil in the 40 minutes or so that the vacuum outlives the seals.
+- **RESET is refused**, with the reason, while the cause of a trip stands, and with the rotor below 5 rpm: "rotor not on turning gear". Without that rule the turbine could roll from standstill without jacking oil in the 40 minutes or so that the vacuum outlives the seals. With several causes it names one, the next once that is solved (owner, 1 January 2027): rotor not on turning gear, overspeed, condenser pressure, lube oil pressure, scram, no cooling water pump, isolation valves shut.
 - **Every preset starts tripped**, so RESET is the first step of a run-up.
 - **"Turbine trip" is a red alarm** with the first cause, as the turbine is critical to the working of the plant (owner). It comes on only when a protection trips a turbine that was reset, the overspeed test included, and its condition ends on RESET. A trip by hand gives the lamp and a line in the event log. The tripped lamp shows the state, also at the start, so that no alarm is lit from the start ([ADR 0007](0007-protections-alarms-and-session-limits.md)).
 
