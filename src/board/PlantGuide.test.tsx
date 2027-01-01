@@ -23,6 +23,9 @@ import { PRESETS } from "../engine/presets.ts"
 import { deaeratorLowTrips, LIMITS } from "../engine/protection/limits.ts"
 import { TURBINE_TRIP_SCRAM } from "../engine/protection/scrams.ts"
 import { residualHeatRemovalBlock, residualHeatRemovalPower } from "../engine/rhr.ts"
+import { createGlandSteam } from "../engine/glandSteam.ts"
+import { createTurbineOil } from "../engine/turbineOil.ts"
+import { GEAR_SPEED } from "../engine/turningGear.ts"
 import { createSteamValves, STEAM_PRESSURE_ZONES } from "../engine/steamValves.ts"
 import { createVacuum, STANDBY_START, VACUUM_PUMP_COUNT } from "../engine/vacuum.ts"
 import { GUIDE, guideId } from "./guide.ts"
@@ -278,6 +281,32 @@ describe("the figures of the plant guide", () => {
       `at ${Math.max(...TURBINE_SPEEDS)} rpm`,
       `from ${low} to ${high} percent`,
       `above ${TURBINE_TRIP_SCRAM.abovePower} percent reactor power it scrams`,
+    ])
+  })
+
+  it("has those of the support systems of the turbine", () => {
+    const rpm = Array.from({ length: 31 }, (_, index) => index * 100)
+    // The pressures with both switches on or both off, at this speed of the rotor
+    const oil = (on: boolean, speed: number) =>
+      createTurbineOil({ lubeOilSwitch: on ? "on" : "off", jackingOilPump: on }, undefined, speed).readout()
+    const shaftPumpFrom = first(rpm, (speed) => oil(false, speed).lubeOilPressure > 0)
+    const jackingUpTo = first(rpm, (speed) => !oil(true, speed + 1).jackingOilPumpRunning)
+    const gland = createGlandSteam({ glandSteam: true })
+    contains([
+      `From ${shaftPumpFrom} rpm the shaft oil pump`,
+      `at ${oil(true, 0).jackingOilPressure} bar, and lifts it`,
+      `Above ${jackingUpTo} rpm it stops by itself`,
+      `turns the rotor slowly, at ${GEAR_SPEED} rpm`,
+      `${first(PERCENTS, gland.sealed)} bar in the steam generators`,
+    ])
+  })
+
+  it("has the output at full load, about a third of the heat", () => {
+    const { electricalOutput } = createEngine("power-100").snapshot()
+    expect(electricalOutput / FULL_POWER_MW).toBeCloseTo(1 / 3, 1)
+    contains([
+      `with the reheater steam on, about ${electricalOutput.toFixed(0)}`,
+      "about a third at full power",
     ])
   })
 

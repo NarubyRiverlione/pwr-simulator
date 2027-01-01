@@ -93,6 +93,19 @@ describe("the plant diagram", () => {
     for (const part of focusable) expect(part.getAttribute("aria-label")).toBeTruthy()
   })
 
+  it("has the support systems of the turbine, each with its own text", () => {
+    const onOpen = vi.fn()
+    draw(onOpen)
+    for (const name of ["Lube oil pump", "Jacking oil pump", "Turning gear", "Gland steam"])
+      fireEvent.click(screen.getByRole("button", { name }))
+    expect(onOpen.mock.calls).toEqual([
+      ["lube-oil-pump"],
+      ["jacking-oil-pump"],
+      ["turning-gear"],
+      ["gland-steam"],
+    ])
+  })
+
   it("draws the generator and the grid as one part", () => {
     const onOpen = vi.fn()
     draw(onOpen)

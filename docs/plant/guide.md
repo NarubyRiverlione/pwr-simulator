@@ -14,9 +14,9 @@ The **secondary side** is the second loop. In the steam generators, the hot cool
 
 The two loops are kept apart. Only heat goes through the walls of the tubes, not water. The coolant passes through the core and becomes radioactive. Because the loops do not mix, that stays in the primary loop, and the steam and the machines of the secondary side stay clean.
 
-In a full power plant, the steam drives a **turbine**, a large wheel with blades that turns a **generator** to make electricity. In this simulator the turbine takes up to 100 percent of the steam it takes at full load. Steam that the turbine does not take goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
+The steam drives a **turbine**, a shaft with blades that turns a **generator** to make electricity. Steam that the turbine does not take goes through the **bypass valve** to the **condenser**. The bypass valve is a **valve**, a tap that opens and shuts. The condenser is a large cooler that turns the steam back into water.
 
-So the heat goes one way: from the fuel to the coolant, from the coolant to the steam, and from the steam to the sea water that cools the condenser. Your work is to keep that chain whole. The heat that the core makes must always have somewhere to go.
+So the heat goes one way: from the fuel to the coolant, and from the coolant to the steam. The turbine and the generator make a part of it into electricity, about a third at full power. The rest goes to the sea water that cools the condenser. Your work is to keep that chain whole. The heat that the core makes must always have somewhere to go.
 
 ## 2. The reactor
 
@@ -62,7 +62,7 @@ This system, **RHR** for short, cools a shut-down reactor at low pressure. It ho
 
 #### Bypass valve
 
-This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic on **PRESSURE** it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. In automatic on **TEMPERATURE** it opens when the coolant is warmer than it should be for the turbine, so that it catches a turbine that suddenly takes less steam: pick it once the turbine takes more than 15 percent of its full load, and go back to PRESSURE before a cool down. It can take about 52 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Without it, steam escapes to the air.
+This valve lets steam go from the steam generators to the condenser, past the turbine. In automatic on **PRESSURE** it holds the steam pressure at its **setpoint**, the value it aims for: 76.3 bar. In automatic on **TEMPERATURE** it opens when the coolant is warmer than it should be for the turbine, so that it catches a turbine that suddenly takes less steam: pick it once the turbine takes more than 15 percent of its full load, and go back to PRESSURE before a cool down. It can take about 52 percent of full power. It shuts by itself when the coolant is below 289.4 °C, unless you use the **low temperature override**, or when the condenser is not ready. Its steam comes through the **main steam isolation valves**, the four valves in the steam lines, with one switch on the page Steam generation. In a cold plant they are shut. Without the bypass valve, steam escapes to the air.
 
 #### Steam relief valves
 
@@ -78,7 +78,7 @@ These are spring valves, the last protection of the steam side against too much 
 
 The **turbine valve** lets steam into the turbine. You do not work it: you press RESET on the page Turbine and pick a speed, and the **speed control** moves the valve. With the generator on the grid the **load control** moves it. Without the valve, the steam would have no way to the turbine.
 
-The **turbine** is a shaft with blades that the steam turns, first in the high pressure and then in the low pressure part, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 20 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast or its oil is lost. It then needs about 80 minutes to come to rest. A trip also opens the generator breaker, and above 50 percent reactor power it scrams the reactor. That goes for TRIP by hand too.
+The steam turns the **rotor**, the shaft with its blades, first in the high pressure and then in the low pressure part of the turbine, up to 3000 rpm (turns each minute). The used steam goes to the condenser. Without a load it needs little steam, about 20 kg/s. A protection **trips** it, shutting the valve at once, for example when it turns too fast. From 3000 rpm the rotor then needs about 80 minutes to come to rest. A trip also opens the generator breaker, and above 50 percent reactor power it scrams the reactor. That goes for TRIP by hand too.
 
 #### Moisture separator
 
@@ -92,15 +92,31 @@ Behind the moisture separator the reheater heats the steam again, before it goes
 
 The **generator** sits on the shaft of the turbine and makes electricity. The **generator breaker** connects it to the **grid**, the network that takes the electricity. The grid then holds the shaft at 3000 rpm. Without the generator the plant makes heat and no electricity.
 
-To **synchronise**, on the page Generator, you trim the speed to 3001 to 3003 rpm and press ARM. A check relay closes the breaker when the **synchroscope** passes 12 o'clock, so that generator and grid are in step. You cannot close it out of step.
+To **synchronise**, on the page Generator, you trim the speed to 3001 to 3003 rpm and press ARM. The **synchroscope** is a ring of lights that shows how far generator and grid are out of step. The **check relay**, a switch that guards the breaker, closes it when the light passes 12 o'clock, where the two are in step. You cannot close it out of step.
 
-The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 100 percent, and how fast it moves. At 60 percent the generator gives about 715 **MWe**, megawatts of electricity, and at 100 percent about 1216. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
+The **turbine load** is the steam the turbine takes, in percent of its steam at full load. You set it from 5 to 100 percent, and how fast it moves. At 60 percent the generator gives about 715 **MWe**, megawatts of electricity, and at 100 percent, with the reheater steam on, about 1216. More load cools the coolant, so keep it on the **reference temperature**, which rises with the load, with rods and boron. Above 10 percent load the breaker does not open by hand: unload first.
+
+#### Lube oil pump
+
+The rotor turns in **bearings**, the supports that carry it. The **lube oil pump** sends oil to them, and the turbine valve works on the same oil. From 2700 rpm the **shaft oil pump**, on the rotor itself, gives the oil. Then switch the lube oil pump to STANDBY: it starts by itself when the oil pressure falls, as it does after a trip. Without lube oil the turbine trips, and you cannot reset it.
+
+#### Jacking oil pump
+
+At low speed the **jacking oil pump** presses oil under the rotor, at 90 bar, and lifts it off its bearings. It needs lube oil: without it the pump does not start, and a running pump stops. Above 600 rpm it stops by itself, and when the rotor slows down it starts again, so leave its switch ON. Without jacking oil the turning gear cannot turn the rotor.
+
+#### Turning gear
+
+The **turning gear** is a motor that turns the rotor slowly, at 5 rpm, so that it does not sag while it is warm or waits for steam. It needs lube oil and jacking oil, and stops when it loses one of them. It lets go when steam turns the rotor faster and engages again when the rotor comes to rest, so leave its switch ON. Without it the rotor stands still, and you cannot reset the turbine.
+
+#### Gland steam
+
+The **glands** are the places where the rotor comes out of the turbine. **Gland steam**, main steam let in by a valve on the page Turbine, seals them. It needs open main steam isolation valves and 8 bar in the steam generators. The valve opens only with the rotor turning and a condensate pump running, and shuts by itself when the rotor stops. Without gland steam so much air leaks into the condenser that the bypass valve shuts and the turbine trips.
 
 ### Condenser
 
 #### Condenser
 
-In the condenser, steam from the bypass valve flows over cold tubes and turns into water, called **condensate**. Sea water flows inside the tubes. The **condenser pressure** is far below the pressure of the air, so we call this a **vacuum**. It is measured in **mbar**, a thousandth of a bar. From 169 mbar the bypass valve shuts. Without the condenser, the steam and its water would be lost.
+In the condenser, steam from the turbine and the bypass valve flows over cold tubes and turns into water, called **condensate**. Sea water flows inside the tubes. The **condenser pressure** is far below the pressure of the air, so we call this a **vacuum**. It is measured in **mbar**, a thousandth of a bar. From 169 mbar the bypass valve shuts. Without the condenser, the steam and its water would be lost.
 
 #### Cooling water pumps
 
@@ -108,7 +124,7 @@ Four pumps send sea water through the tubes of the condenser. The sea water take
 
 #### Vacuum pumps
 
-A little air always leaks into the condenser. Three electric pumps take it out. Without them the condenser fills with air, its pressure rises and the bypass valve shuts. The shaft of the turbine must also be sealed with **gland steam**, on the page Turbine, or so much air leaks in that they cannot make a good vacuum. With sealed glands and from a condenser full of air, they need about an hour to make a good vacuum. The gland steam and the bypass valve get their steam only with the **main steam isolation valves** open, on the page Steam generation; in a cold plant they are shut. A pump switched to STANDBY waits, and starts by itself when the condenser pressure reaches 133 mbar.
+A little air always leaks into the condenser. Three electric pumps take it out. Without them the condenser fills with air, its pressure rises and the bypass valve shuts. With gland steam on the turbine and from a condenser full of air, they need about an hour to make a good vacuum. Open the gland steam first: without it they cannot make one. A pump switched to STANDBY waits, and starts by itself when the condenser pressure reaches 133 mbar.
 
 #### Hotwell
 

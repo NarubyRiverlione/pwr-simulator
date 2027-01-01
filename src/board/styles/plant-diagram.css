@@ -44,10 +44,25 @@
   stroke-width: 3;
 }
 
-.plant .pipe-hit {
+.plant .pipe-hit,
+.plant .gland-hit {
   fill: none;
   stroke: transparent;
   stroke-width: 32;
+}
+
+/* Thinner than the main steam it comes from */
+.mimic.plant .gland .flow.edge {
+  stroke-width: 9;
+}
+
+.mimic.plant .gland .flow.steam {
+  stroke-width: 5;
+}
+
+/* Oil, on this drawing only */
+.mimic.plant .flow.oil {
+  stroke: #8a5a14;
 }
 
 /* Neutral: no colour for running or open */
@@ -94,6 +109,11 @@
 .plant .part:focus-visible .flow.edge {
   stroke: #b35c00;
   stroke-width: 20;
+}
+
+.mimic.plant .part:hover .gland .flow.edge,
+.mimic.plant .part:focus-visible .gland .flow.edge {
+  stroke-width: 13;
 }
 
 .mimic.plant .part:hover .name,

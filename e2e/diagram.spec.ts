@@ -102,6 +102,10 @@ for (const [name, heading] of [
   ["Makeup", "Hotwell"],
   ["Reject", "Hotwell"],
   ["Bypass", "Bypass valve"],
+  ["Lube oil pump", "Lube oil pump"],
+  ["Jacking oil pump", "Jacking oil pump"],
+  ["Turning gear", "Turning gear"],
+  ["Gland steam", "Gland steam"],
 ] as const) {
   test(`${name} in the diagram opens the text of ${heading}`, async ({ page }) => {
     await page.goto("")
