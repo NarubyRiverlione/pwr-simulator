@@ -217,6 +217,8 @@ describe("secondary overview", () => {
     const [top, height] = ["y", "height"].map((side) => Number(bar?.getAttribute(side))) as [number, number]
     const line = Number(strip.querySelector(".target")?.getAttribute("d")?.split(" ")[1])
     expect(line).toBeCloseTo(top + (1 - target / 100) * height, 6)
+    const [left, width] = ["x", "width"].map((side) => bar?.getAttribute(side))
+    expect(strip.querySelector(".target")?.getAttribute("d")).toMatch(new RegExp(`^M${left} .* h${width}$`))
   })
 
   it("has the green line of the condenser pressure at its design value, and none on the storage tank", () => {
@@ -226,6 +228,8 @@ describe("secondary overview", () => {
     const [left, width] = ["x", "width"].map((side) => Number(scale?.getAttribute(side))) as [number, number]
     const line = Number(bar.querySelector(".target")?.getAttribute("d")?.slice(1).split(" ")[0])
     expect(line).toBeCloseTo(left + (Math.log10(4.3) / 2) * width, 6)
+    const [top, height] = ["y", "height"].map((side) => scale?.getAttribute(side))
+    expect(bar.querySelector(".target")?.getAttribute("d")).toMatch(new RegExp(` ${top} v${height}$`))
     expect(screen.getByRole("img", { name: /tank/i }).querySelector(".target")).toBeNull()
   })
 

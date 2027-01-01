@@ -46,7 +46,7 @@ export function LevelStrip({ name, x, span, value, zones, most = 100, unit = "%"
         )
       })}
       <rect className="edge" x={x} y={span.full} width={THICK} height={span.empty - span.full} />
-      {target !== undefined && <path className="target" d={`M${x - 8} ${at(target)} h${THICK + 12}`} />}
+      {target !== undefined && <path className="target" d={`M${x} ${at(target)} h${THICK}`} />}
       <path className="pointer" d={`M${x + 4} ${at(value)} l12 -7 v14 Z`} />
     </g>
   )
@@ -78,7 +78,7 @@ export function CondenserPressureBar({ x, y, width, value, zones, target }: Pres
         />
       ))}
       <rect className="edge" x={x} y={y} width={width} height={THICK} />
-      <path className="target" d={`M${at(target)} ${y - 4} v${THICK + 12}`} />
+      <path className="target" d={`M${at(target)} ${y} v${THICK}`} />
       <path className="pointer" d={`M${at(value)} ${y + 5} l-7 -12 h14 Z`} />
     </g>
   )
