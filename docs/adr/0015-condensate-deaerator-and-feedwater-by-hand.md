@@ -139,6 +139,7 @@ Since [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) it al
 **Decided on 2 January 2027, not built yet** ([#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216)): the secondary overview shows where to act, the primary one where the primary is heading.
 
 - **Primary pressure and steam pressure get a trend** over the last 10 plant minutes, at every playback speed. It is information only, without a warning of its own. More trends would make the page too busy.
+- **Each trend is one large screen with a scale in bar and the change as a number**, chosen by the owner from a prototype. Primary pressure is at the left of the pressurizer. A plain line beside the LCD, and a small line without a number under it, were tried and not chosen.
 - **The steam generator level and steam pressure show once**, at the left between steam generators 1 and 2, as the four always read the same. That makes room for the trend. The four vessels stay, without readings. The reactor and the pressurizer keep theirs inside, so this is not the layout with all readings outside the vessels that was rejected.
 
 **Secondary overview**
