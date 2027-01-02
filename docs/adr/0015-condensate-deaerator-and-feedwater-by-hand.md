@@ -136,6 +136,11 @@ Since [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) it al
   - The pressurizer is drawn on the reactor, where the real one is on the hot leg of one loop.
   - Both lines of residual heat removal are drawn on the reactor, where the real ones run from the hot legs and to the cold legs.
 
+**Decided on 2 January 2027, not built yet** ([#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216)): the secondary overview shows where to act, the primary one where the primary is heading.
+
+- **Primary pressure and steam pressure get a trend** over the last 10 plant minutes, at every playback speed. It is information only, without a warning of its own. More trends would make the page too busy.
+- **The steam generator level and steam pressure show once**, at the left between steam generators 1 and 2, as the four always read the same. That makes room for the trend. The four vessels stay, without readings. The reactor and the pressurizer keep theirs inside, so this is not the layout with all readings outside the vessels that was rejected.
+
 **Secondary overview**
 
 Redrawn in [#208](https://github.com/NarubyRiverlione/pwr-simulator/issues/208), chosen by the owner on 31 December 2026 from a prototype. **The overview shows where to act or look, the panel of the component has the details.** With a readout in every part it was too busy, and the readouts left no room for shapes other than boxes.
