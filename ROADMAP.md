@@ -65,7 +65,7 @@ Next: [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) Landi
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
 | 1 | [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) Landing page: text for a start of your own; privacy notice: name who is responsible | ready-for-agent |  |  |  |
-| 2 | [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218) Cold shutdown starts with low steam generators, filled by the start-up feed pump | ready-for-agent |  |  |  |
+| 2 | [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218) Cold shutdown starts with low steam generators, filled by the start-up feed pump | ready-for-agent | NarubyRiverlione |  |  |
 
 ### Nice to have
 
