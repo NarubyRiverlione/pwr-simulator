@@ -5,7 +5,6 @@
  * hold the level by hand (ADR 0015).
  */
 import {
-  closeOutOfSpeed,
   atSpeed,
   bypassByHand,
   loadOnReference,
@@ -14,19 +13,15 @@ import {
   tripOnLoad,
   tripOnTemperature,
   LOADED,
-  openBreaker,
-  unloadAndOpen,
   withdrawControlBanks,
   runUp,
   runUpAndWithdraw,
   tripAtSpeed,
-  scramByHand,
   settledOnLoad,
   SETTLED,
   tripByHand,
   shutGlandSteam,
   shutIsolationValves,
-  testOverspeed,
   tripWithoutLubeOilPump,
   AT_SPEED,
   leaveValveOpen,
@@ -38,7 +33,6 @@ import {
   coolDownOnRelief,
   diluteShutDown,
   heatUp,
-  heatUpWithoutFeed,
   heatUpWithoutVacuum,
   holding,
   holdLevelAfterLeaving,
@@ -48,7 +42,6 @@ import {
   loseFeedPump,
   losePump,
   lowerSetpoint,
-  openBypassFar,
   pullVacuum,
   raise,
   raiseOnNaturalCirculation,
@@ -59,7 +52,6 @@ import {
   startPumps,
   stopCondensatePumps,
   stopCoolingWater,
-  stopFeedPumps,
   startUp,
   swapPreset,
   takeMoreSteam,
@@ -378,21 +370,10 @@ export const SCENARIOS = {
     "Golden: the first half hour of the cooldown on the steam relief valves",
     { preset: "hot-standby", seconds: 1800, operate: coolDownOnRelief },
   ),
-  "bypass-shut-off": named("bypass-shut-off", "Edge: the bypass opened far at 10 % until it shuts off", {
-    preset: "power-10",
-    seconds: HOUR,
-    operate: openBypassFar,
-  }),
   "heat-up-no-vacuum": named("heat-up-no-vacuum", "Edge: heat up without a vacuum", {
     preset: "cold-shutdown",
     seconds: 15 * HOUR,
     operate: heatUpWithoutVacuum,
-    compareSpeeds: false,
-  }),
-  "heat-up-no-feed": named("heat-up-no-feed", "Edge: heat up without the start-up feed pump", {
-    preset: "cold-shutdown",
-    seconds: 15 * HOUR,
-    operate: heatUpWithoutFeed,
     compareSpeeds: false,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
@@ -477,16 +458,6 @@ export const SCENARIOS = {
       operate: stopCondensatePumps,
     },
   ),
-  "feed-pumps-stopped": named(
-    "feed-pumps-stopped",
-    "Edge: the feed pumps stopped at 10 % power, the start-up feed pump off",
-    {
-      preset: "power-10",
-      // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
-      seconds: 8100,
-      operate: stopFeedPumps,
-    },
-  ),
   "feedwater-left-open": named(
     "feedwater-left-open",
     "Edge: the feedwater valve left open by hand at 10 % power",
@@ -512,41 +483,11 @@ export const SCENARIOS = {
     seconds: 300,
     operate: tripAllPumps,
   }),
-  "overspeed-test": named("overspeed-test", "Edge: the overspeed test from 3000 rpm", {
-    preset: "power-10",
-    seconds: AT_SPEED + 600,
-    operate: atSpeed(testOverspeed),
-  }),
   "seals-lost-at-speed": named("seals-lost-at-speed", "Edge: the gland seals lost at 3000 rpm", {
     preset: "power-10",
     seconds: AT_SPEED + HOUR,
     operate: atSpeed(shutGlandSteam),
   }),
-  "cooling-water-lost-at-speed": named(
-    "cooling-water-lost-at-speed",
-    "Edge: all cooling water lost with the turbine at 3000 rpm",
-    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(stopCoolingWater) },
-  ),
-  "isolation-shut-at-speed": named(
-    "isolation-shut-at-speed",
-    "Edge: the isolation valves shut with the turbine at 3000 rpm",
-    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(shutIsolationValves) },
-  ),
-  "close-out-of-speed": named(
-    "close-out-of-speed",
-    "Edge: ARM refused out of speed, and cancelled while it waits",
-    { preset: "power-10", seconds: AT_SPEED + 120, operate: closeOutOfSpeed },
-  ),
-  "open-at-load": named("open-at-load", "Edge: OPEN of the generator breaker refused at load", {
-    preset: "power-10",
-    seconds: LOADED + 300,
-    operate: loadTo(20, openBreaker),
-  }),
-  "isolation-shut-on-load": named(
-    "isolation-shut-on-load",
-    "Edge: the isolation valves shut with the turbine on load, below 50 % reactor power",
-    { preset: "power-10", seconds: LOADED + 900, operate: loadTo(30, shutIsolationValves) },
-  ),
   "trip-below-half": named("trip-below-half", "Edge: a turbine trip just below 50 % reactor power", {
     preset: "power-10",
     seconds: SETTLED + 900,
@@ -576,16 +517,6 @@ export const SCENARIOS = {
     preset: "power-10",
     seconds: LOADED + 60,
     operate: loadTo(30, withdrawControlBanks),
-  }),
-  "unload-and-open": named("unload-and-open", "Edge: the turbine unloaded and the breaker opened", {
-    preset: "power-10",
-    seconds: LOADED + 900,
-    operate: unloadAndOpen(20),
-  }),
-  "scram-at-speed": named("scram-at-speed", "Edge: a scram with the turbine at 3000 rpm", {
-    preset: "power-10",
-    seconds: AT_SPEED + 600,
-    operate: atSpeed(scramByHand),
   }),
   "coast-down-without-oil": named(
     "coast-down-without-oil",

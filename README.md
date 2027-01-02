@@ -40,7 +40,7 @@ The golden and edge scenarios run without a screen and draw their curves:
 - `pnpm sim:serve [report.html]` serves the newest report, or the one named, on port 4174 (`PORT` to change it), to this machine only.
 - `pnpm sim:view [name]` runs a scenario and serves its report. Without a name it runs `approach-to-critical`.
 
-The turbine run-up is in the golden runs `run-up` and `turbine-trip` and the edge scenarios such as `run-up-without-power` and `overspeed-test`. Synchronising and load are in the golden runs `load-up`, `trip-low-load` and `trip-high-load`. Full power is in the golden runs `hold-power-100`, `raise-to-100` and `load-drop-50`, and the edge scenarios `load-drop-40`, `feed-pumps-lost-full`, `feed-pump-lost-full`, `reheater-off-on` and `cooling-water-lost-full`.
+The turbine run-up is in the golden runs `run-up` and `turbine-trip` and the edge scenarios such as `run-up-without-power` and `seals-lost-at-speed`; the overspeed test is in `turbineTrips.test.ts` and chapter 5 of `procedure.test.ts`. Synchronising and load are in the golden runs `load-up`, `trip-low-load` and `trip-high-load`. Full power is in the golden runs `hold-power-100`, `raise-to-100` and `load-drop-50`, and the edge scenarios `load-drop-40`, `feed-pumps-lost-full`, `feed-pump-lost-full`, `reheater-off-on` and `cooling-water-lost-full`.
 
 On the page, hover to read all graphs at one time, drag to zoom in and double-click to zoom out.
 
