@@ -53,5 +53,5 @@ describe("edge: the cooling water pumps lost one by one at about 30 %", () => {
       // The valves lose more steam than the makeup valve can replace
       "Alarm: Hotwell level low",
     ])
-  }, 120_000) // An hour of raising power, replayed, comes first
+  }, 120_000) // An hour of raising power comes first
 })

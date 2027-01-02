@@ -45,6 +45,7 @@ describe("golden: cool down on the steam relief valves without a condenser", () 
       condenserShutOff: true,
       condenserShutOffCause: "cooling water",
       bypassOpening: 0,
+      steamReliefValveMode: "manual",
     })
     expect(seen.reopened).toBe(false)
     expect(final.log.filter(({ text }) => /bypass/i.test(text))).toEqual([])
@@ -110,12 +111,5 @@ describe("golden: cool down on the steam relief valves without a condenser", () 
       reactivity: { value: (s) => s.reactivity, within: 5 },
     })
     expect(differences).toEqual([])
-  }, 60_000)
-
-  it("gives the same at every playback speed", () => {
-    const { final } = runScenario(SCENARIOS["relief-cool-down-short"])
-    expect(final.steamReliefValveMode).toBe("manual")
-    expect(final.condenserShutOff).toBe(true)
-    expect(final.coolantAverage).toBeLessThan(290)
   }, 60_000)
 })

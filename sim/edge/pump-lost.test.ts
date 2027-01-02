@@ -3,7 +3,7 @@ import type { Snapshot } from "../../src/engine/index.ts"
 import { runScenario } from "../scenario.ts"
 import { PUMP_LOST_AT as LOST, SCENARIOS } from "../scenarios.ts"
 
-// What has been seen; reset at the start, as the runner replays the scenario
+// What has been seen
 type Seen = { before?: Snapshot; alarmed?: Snapshot; scrammed?: Snapshot; margin: number }
 
 // The scenario's operator, watched over the shoulder
@@ -11,8 +11,6 @@ function watched(seen: Seen) {
   const { operate } = SCENARIOS["pump-lost"]
   return (snapshot: Snapshot, send: Parameters<NonNullable<typeof operate>>[1]) => {
     const time = snapshot.plantTime
-    if (time === 0)
-      Object.assign(seen, { before: undefined, alarmed: undefined, scrammed: undefined, margin: Infinity })
     seen.margin = Math.min(seen.margin, snapshot.marginToBoiling)
     if (time === LOST) seen.before = snapshot
     if (time >= LOST) {
@@ -43,6 +41,6 @@ describe("edge: a pump lost at power", () => {
     expect(events.indexOf("SCRAM: coolant flow low")).toBeGreaterThan(
       events.indexOf("Alarm: Coolant flow low"),
     )
-    // Over an hour of plant time and its replay, under coverage too
+    // Over an hour of plant time, under coverage too
   }, 180_000)
 })

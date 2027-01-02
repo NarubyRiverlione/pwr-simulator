@@ -1,6 +1,6 @@
 /**
  * The scripted operators of the named scenarios. They keep nothing of their own and go by the snapshot alone, as the
- * runner replays a scenario at changing playback speeds.
+ * runner replays some scenarios at changing playback speeds.
  */
 import {
   BYPASS_SETPOINT_RANGE,

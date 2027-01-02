@@ -20,7 +20,6 @@ function reheaterRun() {
     {
       ...base,
       seconds: END,
-      compareSpeeds: false,
       operate: (s, send) => {
         const second = Math.round(s.plantTime)
         if (second < TRIP_AT) base.operate?.(s, send)

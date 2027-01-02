@@ -27,7 +27,7 @@ export function writeReport(scenario: NamedScenario, options: Options = {}): Rep
   let failure: string | undefined
   try {
     // A report needs one direct run; the tests compare the playback speeds
-    runScenario({ ...scenario, compareSpeeds: false }, makeEngine, recorder.observe)
+    runScenario({ ...scenario, compareSpeeds: undefined }, makeEngine, recorder.observe)
   } catch (error) {
     failure = error instanceof Error ? error.message : String(error)
   }

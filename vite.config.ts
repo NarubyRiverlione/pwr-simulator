@@ -6,7 +6,7 @@ import packageJson from "./package.json" with { type: "json" }
 const UI_TESTS: string[] = ["src/App.test.tsx", "src/board/**/*.test.tsx"]
 
 // The scenarios that come too close to their time limit beside the others, so they run after them
-const GOLDEN_ALONE: string[] = ["sim/golden/pull-vacuum.test.ts", "sim/golden/long/xenon.test.ts"]
+const GOLDEN_ALONE: string[] = ["sim/golden/long/xenon.test.ts"]
 
 // The short commit, with a + when a tracked file has uncommitted changes. A copy without git still builds
 function commit(): string {

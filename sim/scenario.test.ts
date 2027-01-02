@@ -18,6 +18,7 @@ function broken(bend: (snapshot: Snapshot) => Partial<Snapshot>): () => Engine {
 }
 
 const scenario = { preset: "hot-standby", seconds: 5 } as const
+const replayed = { ...scenario, compareSpeeds: true } as const
 
 describe("scenario runner", () => {
   it("lets the scripted operator read snapshots and send commands", () => {
@@ -61,21 +62,20 @@ describe("scenario runner", () => {
     ],
     ["a speed-dependent plant", (s: Snapshot) => ({ power: s.speed }), /Different result at 10×/],
   ])("fails on %s", (_name, bend, message) => {
-    expect(() => runScenario(scenario, broken(bend))).toThrow(message)
+    expect(() => runScenario(replayed, broken(bend))).toThrow(message)
   })
 
   it.each([10, 60, 300])("replays a scenario at %i× as well", (speed) => {
     const bent = broken((s) => (s.speed === speed ? { power: s.power + 1 } : {}))
-    expect(() => runScenario(scenario, bent)).toThrow(`Different result at ${speed}×`)
+    expect(() => runScenario(replayed, bent)).toThrow(`Different result at ${speed}×`)
   })
 
-  it("compares no playback speeds when the scenario says so, and still checks the run", () => {
-    const direct = { ...scenario, compareSpeeds: false as const }
+  it("compares no playback speeds unless the scenario asks for it, and still checks the run", () => {
     const speedDependent = broken((s) => ({ power: s.speed }))
-    expect(runScenario(direct, speedDependent).final.plantTime).toBeCloseTo(5, 9)
+    expect(runScenario(scenario, speedDependent).final.plantTime).toBeCloseTo(5, 9)
     expect(() =>
       runScenario(
-        direct,
+        scenario,
         broken(() => ({ power: -1 })),
       ),
     ).toThrow(/Negative power/)

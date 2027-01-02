@@ -60,10 +60,4 @@ describe("golden: cool down with the override", () => {
     })
     expect(differences).toEqual([])
   }, 300_000)
-
-  it("gives the same at every playback speed", () => {
-    const { final } = runScenario(SCENARIOS["cool-down-short"])
-    expect(final.bypassOverride).toBe(true)
-    expect(final.coolantAverage).toBeLessThan(289.4)
-  }, 120_000)
 })

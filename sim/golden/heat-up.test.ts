@@ -7,7 +7,7 @@ import { SCENARIOS } from "../scenarios.ts"
 
 const HOUR = 3600
 
-// What has been seen on the way; reset at the start, as the runner replays the scenario
+// What has been seen on the way
 type Seen = {
   reached: number | null
   margin: number
@@ -21,8 +21,6 @@ type Seen = {
 function watched(seen: Seen) {
   const { operate } = SCENARIOS["heat-up"]
   return (snapshot: Snapshot, send: Parameters<NonNullable<typeof operate>>[1]) => {
-    if (snapshot.plantTime === 0)
-      Object.assign(seen, { reached: null, margin: Infinity, valveOpened: false, opened: null, most: 0 })
     seen.most = Math.max(seen.most, snapshot.steamPressure)
     if (snapshot.bypassOpening > 0) seen.opened ??= snapshot.steamPressure
     seen.margin = Math.min(seen.margin, saturationTemperature(snapshot.pressure) - snapshot.hotLeg)
@@ -79,6 +77,6 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
       reactivity: { value: (s) => s.reactivity, within: 5 },
     })
     expect(differences).toEqual([])
-    // Fifteen plant hours and their replay
+    // Fifteen plant hours
   }, 1_800_000)
 })

@@ -33,7 +33,7 @@ describe("edge: pressure control switched off", () => {
     expectRefusedAndRecovered(SCENARIOS["pressure-control-off"], RESTORE_AT)
   })
 
-  // The runner itself throws when a playback speed gives another result
+  // The shorter run: the runner throws when a playback speed gives another result
   it("runs the same at every playback speed", () => {
     expectRefusedAndRecovered(SCENARIOS["pressure-control-off-short"], SHORT_RESTORE_AT)
   })

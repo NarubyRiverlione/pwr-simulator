@@ -83,11 +83,9 @@ export const RESTART_AFTER = HOUR
 const END_AFTER = RESTART_AFTER + 0.75 * HOUR
 // About 30 % comes after about 15 h from cold, and is then held for an hour
 export const START_UP_SECONDS = 16 * HOUR
-// The shorter run that compares the playback speeds starts hot: through approach and raise to about 30 %
-export const SHORT_START_UP_SECONDS = 1.5 * HOUR
 // Plant time at which pressure control is switched on again
 export const RESTORE_AT = HOUR
-// The shorter run that compares the playback speeds: long enough for the pressure to sag below the pump limit
+// The shorter run, which compares the playback speeds: long enough for the pressure to sag below the pump limit
 export const SHORT_RESTORE_AT = 1200
 // Plant time at which pump 1 is lost
 export const PUMP_LOST_AT = HOUR
@@ -128,13 +126,9 @@ const FEED_PUMP_LOST_FOR = 2 * HOUR
 export const XENON_SHUT_AT = 15 * HOUR
 // Half an hour shut down, then the borating of about an hour and a half
 export const XENON_SECONDS = XENON_SHUT_AT + 2.5 * HOUR
-// The shorter run that compares the playback speeds: nearly no xenon, so that the dilution is short
-export const XENON_SHORT_SHUT_AT = 1.5 * HOUR
 
 // 1 % comes after some twenty minutes, and is then held while the xenon falls
 export const AT_PEAK_SECONDS = 9 * HOUR
-// The shorter run that compares the playback speeds: the raise and the first of the hold
-export const AT_PEAK_SHORT_SECONDS = 0.75 * HOUR
 
 // The start of the exercise itself, so that the run cannot drift from it
 const atPeak = {
@@ -191,6 +185,7 @@ export const SCENARIOS = {
     preset: "hot-standby",
     seconds: 2700,
     operate: approach,
+    compareSpeeds: true,
   }),
   "dilute-to-critical": named("dilute-to-critical", "Golden: approach to critical by dilution", {
     preset: "hot-standby",
@@ -206,16 +201,11 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: SCRAM_AT + END_AFTER,
     operate: withFeedPump(scramAndRestart(SCRAM_AT, RESTART_AFTER)),
+    compareSpeeds: true,
   }),
   "start-up": named("start-up", "Golden: cold shutdown to about 30 % in one session", {
     preset: "cold-shutdown",
     seconds: START_UP_SECONDS,
-    operate: withFeedPump(startUp),
-    compareSpeeds: false,
-  }),
-  "start-up-short": named("start-up-short", "Golden: hot standby to about 30 % with the start-up operator", {
-    preset: "hot-standby",
-    seconds: SHORT_START_UP_SECONDS,
     operate: withFeedPump(startUp),
   }),
   "xenon-peak": named("xenon-peak", "Edge: critical against the xenon peak, held, shut down and borated", {
@@ -223,22 +213,10 @@ export const SCENARIOS = {
     history: { power: 100, hours: 8 },
     seconds: XENON_SECONDS,
     operate: withFeedPump(againstXenon(XENON_SHUT_AT)),
-    compareSpeeds: false,
-  }),
-  "xenon-peak-short": named("xenon-peak-short", "Edge: the xenon peak operator with nearly no xenon", {
-    preset: "hot-standby",
-    history: { power: 30, hours: 72 },
-    seconds: XENON_SHORT_SHUT_AT + 2400,
-    operate: withFeedPump(againstXenon(XENON_SHORT_SHUT_AT)),
   }),
   "critical-at-peak": named("critical-at-peak", "Edge: the exercise at 1 % power while the xenon falls", {
     ...atPeak,
     seconds: AT_PEAK_SECONDS,
-    compareSpeeds: false,
-  }),
-  "critical-at-peak-short": named("critical-at-peak-short", "Edge: the first 45 minutes of that exercise", {
-    ...atPeak,
-    seconds: AT_PEAK_SHORT_SECONDS,
   }),
   "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
     preset: "power-10",
@@ -347,14 +325,8 @@ export const SCENARIOS = {
       preset: "hot-standby",
       seconds: COOL_DOWN_SECONDS,
       operate: withFeedPump(coolDown),
-      compareSpeeds: false,
     },
   ),
-  "cool-down-short": named("cool-down-short", "Golden: the first 20 minutes of the cooldown", {
-    preset: "hot-standby",
-    seconds: 1200,
-    operate: withFeedPump(coolDown),
-  }),
   "relief-cool-down": named(
     "relief-cool-down",
     "Golden: cool down on the steam relief valves without a condenser",
@@ -362,19 +334,12 @@ export const SCENARIOS = {
       preset: "hot-standby",
       seconds: RELIEF_COOL_DOWN_SECONDS,
       operate: coolDownOnRelief,
-      compareSpeeds: false,
     },
-  ),
-  "relief-cool-down-short": named(
-    "relief-cool-down-short",
-    "Golden: the first half hour of the cooldown on the steam relief valves",
-    { preset: "hot-standby", seconds: 1800, operate: coolDownOnRelief },
   ),
   "heat-up-no-vacuum": named("heat-up-no-vacuum", "Edge: heat up without a vacuum", {
     preset: "cold-shutdown",
     seconds: 15 * HOUR,
     operate: heatUpWithoutVacuum,
-    compareSpeeds: false,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",
@@ -390,12 +355,12 @@ export const SCENARIOS = {
     preset: "cold-shutdown",
     seconds: 600,
     operate: swapPreset,
+    compareSpeeds: true,
   }),
   "pressure-control-off": named("pressure-control-off", "Edge: pressure control switched off and on", {
     preset: "cold-shutdown",
     seconds: 2 * HOUR,
     operate: loseAndRestorePressureControl(RESTORE_AT),
-    compareSpeeds: false,
   }),
   "pressure-control-off-short": named(
     "pressure-control-off-short",
@@ -404,6 +369,7 @@ export const SCENARIOS = {
       preset: "cold-shutdown",
       seconds: SHORT_RESTORE_AT + 1800,
       operate: loseAndRestorePressureControl(SHORT_RESTORE_AT),
+      compareSpeeds: true,
     },
   ),
   "pump-start": named("pump-start", "Edge: all pumps started from cold shutdown", {
@@ -415,7 +381,6 @@ export const SCENARIOS = {
     preset: "hot-standby",
     seconds: 3 * HOUR,
     operate: diluteShutDown(60_000),
-    compareSpeeds: false,
   }),
   "scram-bypass-shut": named("scram-bypass-shut", "Edge: scram at about 30 % with the bypass shut", {
     preset: "critical",

@@ -12,7 +12,6 @@ describe("edge: continuous rod withdrawal", () => {
     const { final } = runScenario({
       ...scenario,
       operate: (snapshot, send) => {
-        if (snapshot.plantTime === 0) seen.blocked = seen.tripped = undefined
         if (snapshot.scram !== null) seen.tripped ??= snapshot
         else if (seen.tripped === undefined && snapshot.status.includes(BLOCKED)) seen.blocked ??= snapshot
         scenario.operate?.(snapshot, send)

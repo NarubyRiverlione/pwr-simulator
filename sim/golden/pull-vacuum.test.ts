@@ -6,10 +6,9 @@ import { SCENARIOS } from "../scenarios.ts"
 
 describe("golden: pull the vacuum from cold", () => {
   it("lets the condenser shut-off go below 150 mbar, after about 55 minutes on three pumps", () => {
-    // The last second shut off and the first one free; the replay writes over them with the same
+    // The last second shut off and the first one free
     const seen: { shut?: Snapshot; free?: Snapshot; sealed?: number } = {}
     const { final, samples } = runScenario(SCENARIOS["pull-vacuum"], undefined, (s) => {
-      if (s.plantTime === 0) Object.assign(seen, { shut: undefined, free: undefined, sealed: undefined })
       // The vacuum pumps start once the glands are sealed, after the heat-up to 8 bar of steam
       if (s.glandSteam) seen.sealed ??= s.plantTime
       if (s.condenserShutOffCause === "vacuum") seen.shut = s

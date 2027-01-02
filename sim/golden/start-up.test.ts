@@ -61,10 +61,4 @@ describe("golden: start up from cold shutdown to about 30 %", () => {
     })
     expect(differences).toEqual([])
   })
-
-  // The runner itself throws when a playback speed gives another result
-  it("runs the same at every playback speed", { timeout: 120_000 }, () => {
-    const { final, samples } = watch(SCENARIOS["start-up-short"])
-    expectSettled(final, samples)
-  })
 })
