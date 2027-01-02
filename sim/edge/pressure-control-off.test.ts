@@ -24,7 +24,11 @@ function expectRefusedAndRecovered(scenario: NamedScenario, restoreAt: number) {
   expect(seen.result).toEqual({ ok: false, reason: REASON })
   expect(final.pumps[0]).toBe(false)
   expect(final.pressure).toBeCloseTo(26, 0)
-  expect(final.alarms).toEqual([])
+  // Only the two it starts with: cold shutdown is tripped on the low steam generator level
+  expect(final.alarms.map(({ id, state }) => [id, state])).toEqual([
+    ["scram", "acknowledged"],
+    ["steam-generator-low", "acknowledged"],
+  ])
 }
 
 describe("edge: pressure control switched off", () => {
@@ -33,7 +37,7 @@ describe("edge: pressure control switched off", () => {
     expectRefusedAndRecovered(SCENARIOS["pressure-control-off"], RESTORE_AT)
   })
 
-  // The runner itself throws when a playback speed gives another result
+  // The shorter run: the runner throws when a playback speed gives another result
   it("runs the same at every playback speed", () => {
     expectRefusedAndRecovered(SCENARIOS["pressure-control-off-short"], SHORT_RESTORE_AT)
   })

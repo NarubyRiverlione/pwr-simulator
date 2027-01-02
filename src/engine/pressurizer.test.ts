@@ -217,6 +217,7 @@ describe("pressurizer in the plant", () => {
     const engine = createEngine()
     for (const on of [true, false, false, true]) engine.send({ type: "switchPressureControl", on })
     expect(engine.snapshot().log.map((entry) => entry.text)).toEqual([
+      "Reactor tripped at start: steam generator level low",
       "Pressure control off",
       "Pressure control on",
     ])

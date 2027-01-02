@@ -328,6 +328,7 @@ describe("deaerator heating in the engine", () => {
     expect(later.secondaryEnergy.feedwaterHeating).toBeCloseTo(60_000, 3)
     expect(later.secondaryEnergy.stored).toBeCloseTo(60_000, -1)
     expect(start.log.map(({ text }) => text)).toEqual([
+      "Reactor tripped at start: steam generator level low",
       "Deaerator heating switched on",
       "Deaerator heating switched off",
       "Deaerator heating switched on",

@@ -62,7 +62,8 @@ describe("power history", () => {
   it.each(DRAWN)("is not there in %s without one", (preset) => {
     const snapshot = createEngine(preset).snapshot()
     expect(snapshot).toMatchObject({ history: null, iodine: 0, xenon: 0, decayHeat: 0 })
-    expect(loaded(preset).snapshot().log).toHaveLength(1)
+    // Cold shutdown also logs that it starts tripped
+    expect(loaded(preset).snapshot().log).toHaveLength(preset === "cold-shutdown" ? 2 : 1)
   })
 
   it.each(["power-1", "power-10", "power-100"] as const)("is not taken by %s", (preset) => {

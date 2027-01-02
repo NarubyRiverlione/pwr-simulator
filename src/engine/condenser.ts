@@ -23,6 +23,8 @@ const CAPACITY_FLOW = 211
 // MW/K at full flow, with the square root of the flow below that
 const CONDUCTANCE = 239
 const MBAR_PER_BAR = 1000
+// mbar at full load with the cooling water and vacuum pumps as they start there, the air included
+export const CONDENSER_DESIGN_PRESSURE = 43
 
 export type CondenserReadout = {
   // mbar absolute and °C

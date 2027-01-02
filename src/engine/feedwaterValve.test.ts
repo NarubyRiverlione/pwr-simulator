@@ -46,6 +46,7 @@ describe("feedwater valve", () => {
       engine.send({ type: "setFeedwaterValveOpening", percent, held: true })
     engine.send({ type: "releaseFeedwaterKnob" })
     expect(engine.snapshot().log.map(({ text }) => text)).toEqual([
+      "Reactor tripped at start: steam generator level low",
       "Feedwater valve manual",
       "Feedwater valve set to 5.3 %",
     ])

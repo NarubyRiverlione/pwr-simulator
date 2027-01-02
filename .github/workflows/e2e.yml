@@ -4,9 +4,16 @@ name: Layout
 on:
   push:
     branches: ["dev"]
+    # Documents alone do not change the layout
+    paths-ignore: ["**/*.md"]
 
 permissions:
   contents: read
+
+# A newer push covers the older one
+concurrency:
+  group: "layout"
+  cancel-in-progress: true
 
 jobs:
   e2e:

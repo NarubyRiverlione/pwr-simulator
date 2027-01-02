@@ -203,7 +203,9 @@ export function LandingPage({ choice, onChoice, onStart, onGuide, onPrivacy, onB
               Back to session
             </button>
           )}
-          <CoveredButton onClick={onStart}>Start</CoveredButton>
+          <CoveredButton className="start" hazard onClick={onStart}>
+            Start
+          </CoveredButton>
         </div>
       </div>
     </main>

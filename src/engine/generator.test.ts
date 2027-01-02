@@ -151,6 +151,17 @@ describe("the breaker", () => {
     expect(engine.snapshot().breakerClosed).toBe(false)
   })
 
+  it("takes ARM again after a cancel, and closes once the speed is back in the band", () => {
+    const engine = trimmed(atSpeed(), 2)
+    send(engine, close, trim(-1), trim(-1))
+    run(engine, 30)
+    trimmed(engine, 2)
+    send(engine, close)
+    expect(engine.snapshot()).toMatchObject({ closeWaiting: true, breakerClosed: false })
+    untilClosed(engine)
+    expect(engine.snapshot()).toMatchObject({ slip: 0, synchroscopePhase: 0, scram: null })
+  })
+
   it("gives up a waiting ARM at OPEN", () => {
     const engine = trimmed(atSpeed(), 2)
     send(engine, close, open)
@@ -181,16 +192,59 @@ describe("the breaker", () => {
     expect(engine.snapshot()).toMatchObject({ ...OFF_THE_GRID, turbineSpeedSetting: 3000 })
     expect(texts(engine)).toContain("Generator breaker opened")
     send(engine, open)
-    run(engine, 120)
-    expect(engine.snapshot().rotorSpeed).toBeCloseTo(3000, 0)
-    expect(engine.snapshot().turbineSteamFlow).toBeCloseTo(19.8, 0)
+    let fastest = 0
+    for (let second = 0; second < 300; second++) {
+      run(engine, 1)
+      fastest = Math.max(fastest, Math.abs(engine.snapshot().rotorSpeed - 3000))
+    }
+    expect(fastest).toBeLessThan(5)
+    const now = engine.snapshot()
+    expect(now).toMatchObject({ turbineTripped: false, scram: null })
+    expect(now.rotorSpeed).toBeCloseTo(3000, 0)
+    expect(now.turbineSteamFlow).toBeCloseTo(19.8, 0)
+    // The bypass takes the steam that the turbine leaves
+    expect(now.bypassOpening).toBeGreaterThan(10)
+    expect(now.steamPressure).toBeCloseTo(76.3, 0)
   })
 
   it("is refused above 10 % turbine load, with unload first", () => {
     const engine = onGrid(rate(5), setpoint(11))
     run(engine, 90)
     expect(engine.send(open)).toEqual(refused("Breaker open refused: unload first"))
-    expect(engine.snapshot()).toMatchObject({ breakerClosed: true, loadSetpoint: 11, loadRate: 5 })
+    expect(engine.snapshot().status).toContain("Breaker open refused: unload first")
+    run(engine, 60)
+    const now = engine.snapshot()
+    expect(now).toMatchObject({ breakerClosed: true, loadSetpoint: 11, loadRate: 5, rotorSpeed: 3000 })
+    expect(now.turbineLoad).toBeCloseTo(11, 6)
+    expect(texts(engine)).not.toContain("Generator breaker opened")
+  })
+
+  it("leaves the steam to the relief valve alone when the isolation valves shut at 30 % load", () => {
+    const engine = onGrid(rate(5), setpoint(30))
+    for (let second = 0; second < 600; second++) {
+      const { blockableScrams, blockedScrams } = engine.snapshot()
+      for (const scram of blockableScrams)
+        if (scram !== "source-range" && !blockedScrams.includes(scram))
+          send(engine, { type: "blockScram", scram, on: true })
+      run(engine, 1)
+    }
+    expect(engine.snapshot().turbineLoad).toBeCloseTo(30, 6)
+    // Measured: 31.9 % reactor power
+    expect(engine.snapshot().power).toBeCloseTo(31.9, 0)
+
+    send(engine, { type: "switchIsolationValves", open: false })
+    let relief = 0
+    let peak = 0
+    for (let second = 0; second < 900; second++) {
+      run(engine, 1)
+      relief = Math.max(relief, engine.snapshot().steamReliefValveOpening)
+      peak = Math.max(peak, engine.snapshot().steamPressure)
+    }
+    // Measured: the relief valve 53 % open at most, 79.7 bar, no safety valve
+    expect(relief).toBeGreaterThan(30)
+    expect(peak).toBeLessThan(82.7)
+    expect(engine.snapshot().scram).toBeNull()
+    expect(texts(engine)).toContain("Alarm: Steam relief valve open")
   })
 
   it.each([

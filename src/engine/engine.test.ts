@@ -3,13 +3,17 @@ import { createEngine, STEP_SECONDS } from "./engine.ts"
 import type { Command } from "./engine.ts"
 
 describe("engine", () => {
-  it("opens at 1× in cold shutdown with an empty log", () => {
+  it("opens at 1× in cold shutdown, quietly tripped on the low steam generator level", () => {
     expect(createEngine().snapshot()).toMatchObject({
       preset: "cold-shutdown",
       speed: 1,
       plantTime: 0,
-      log: [],
-      alarms: [],
+      log: [{ time: 0, kind: "action", text: "Reactor tripped at start: steam generator level low" }],
+      scram: "steam generator level low",
+      alarms: [
+        { id: "scram", state: "acknowledged", cause: "steam generator level low" },
+        { id: "steam-generator-low", state: "acknowledged" },
+      ],
       coolantAverage: 50,
       pressure: 26,
       pumps: [false, false, false, false],
@@ -56,16 +60,20 @@ describe("engine", () => {
     engine.send({ type: "setSpeed", speed: 10 })
     for (let i = 0; i < 50; i++) engine.step()
     engine.send({ type: "setRodSpeed", fast: true })
-    expect(engine.snapshot().log.map(({ time, text }) => [time, text])).toEqual([[5, "Rod speed fast, 10×"]])
+    expect(engine.snapshot().log.map(({ time, text }) => [time, text])).toEqual([
+      [0, "Reactor tripped at start: steam generator level low"],
+      [5, "Rod speed fast, 10×"],
+    ])
   })
 
   it("logs no pause or playback speed change", () => {
     const engine = createEngine()
+    const { log } = engine.snapshot()
     for (const speed of [10, 0, 300, 1] as const) {
       expect(engine.send({ type: "setSpeed", speed })).toEqual({ ok: true })
       expect(engine.snapshot().speed).toBe(speed)
     }
-    expect(engine.snapshot().log).toEqual([])
+    expect(engine.snapshot().log).toEqual(log)
   })
 
   it.each([

@@ -17,6 +17,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 - The load is the steam flow against that of full load, with a lag of 10 s (A).
 - This gives **swell and shrink**: from 0 to 10 % load the level rises about 7.5 % before any water is added, and a scram from 30 % drops it from 44 to about 27 %.
 - The scale is the narrow range, and the reading stops at 0 and 100 %. Below 0 % there is still water: 38.5 t each without load, while the session ends at 13.75 t ("Steam generators dry").
+- **Cold shutdown starts at 5 %** (A) instead of 33 %, decided on 1 January 2027 and built ([#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)): the operator fills the steam generators with the start-up feed pump, about 56 t in 16 minutes, before the reactor coolant pumps start. Not empty, as that would end the session and the heat transfer does not know uncovered tubes. No source was found for the level in a cold plant.
 - **No feedwater enters at 100 %**, from either path (A). The trip on high level comes well before that ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
 
 ## Pumps
@@ -134,6 +135,12 @@ Since [#152](https://github.com/NarubyRiverlione/pwr-simulator/issues/152) it al
   - The engine calculates the four loops as one. The four steam generators show the same values and light their lamps together; only the pumps differ.
   - The pressurizer is drawn on the reactor, where the real one is on the hot leg of one loop.
   - Both lines of residual heat removal are drawn on the reactor, where the real ones run from the hot legs and to the cold legs.
+
+**Decided on 2 January 2027, not built yet** ([#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216)): the secondary overview shows where to act, the primary one where the primary is heading.
+
+- **Primary pressure and steam pressure get a trend** over the last 10 plant minutes, at every playback speed. It is information only, without a warning of its own. More trends would make the page too busy.
+- **Each trend is one large screen with a scale in bar and the change as a number**, chosen by the owner from a prototype. Primary pressure is at the left of the pressurizer. A plain line beside the LCD, and a small line without a number under it, were tried and not chosen.
+- **The steam generator level and steam pressure show once**, at the left between steam generators 1 and 2, as the four always read the same. That makes room for the trend. The four vessels stay, without readings. The reactor and the pressurizer keep theirs inside, so this is not the layout with all readings outside the vessels that was rejected.
 
 **Secondary overview**
 

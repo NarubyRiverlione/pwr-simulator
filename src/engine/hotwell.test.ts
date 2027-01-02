@@ -28,12 +28,19 @@ const total = ({ steamWater, condensate, deaeratorWater }: Snapshot) =>
   steamWater.held + deaeratorWater + condensate.hotwell + condensate.tank + condensate.lost
 
 describe("hotwell and condensate storage tank", () => {
-  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
-    "starts %s with the hotwell at 50 % and the tank full, both valves in automatic",
-    (preset) => {
+  it.each([
+    ["cold-shutdown", 1700],
+    ["hot-standby", 1445],
+    ["critical", 1445],
+    ["power-1", 1445],
+    ["power-10", 1445],
+    ["power-100", 1445],
+  ] as const)(
+    "starts %s with the hotwell at 50 %% and %i m³ in the tank, both valves in automatic",
+    (preset, tankContent) => {
       expect(createEngine(preset).snapshot()).toMatchObject({
         hotwellLevel: 50,
-        tankContent: 1700,
+        tankContent,
         makeupSwitch: "auto",
         rejectSwitch: "auto",
         makeupFlow: 0,

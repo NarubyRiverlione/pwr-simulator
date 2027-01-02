@@ -1,8 +1,9 @@
 /**
  * The headless scenario runner: drives the engine through commands and snapshots only (ADR 0009).
  * Every scenario is checked for invalid numbers, physical ranges, the energy balance of
- * the plant and of the secondary side, water and steam balance and, unless it
- * says otherwise, the same result in a replay that changes playback speed every second.
+ * the plant and of the secondary side, and the water and steam balance. A scenario that asks for it is also
+ * compared with a replay that changes playback speed every second: one engine steps both, so the replay tests
+ * the clock and not the plant, and a few scenarios are enough.
  */
 import { isDeepStrictEqual } from "node:util"
 import { createClock, createEngine, PLAYBACK_SPEEDS, STEP_SECONDS } from "../src/engine/index.ts"
@@ -24,8 +25,8 @@ export type Scenario = {
   readonly seconds: number
   // The scripted operator: reads a snapshot once every plant second and may send commands
   readonly operate?: (snapshot: Snapshot, send: (command: Command) => CommandResult) => void
-  // False steps the engine directly only: for a very long run whose playback speeds a shorter one compares
-  readonly compareSpeeds?: false
+  // Also replays the run at changing playback speeds and compares the two; else the engine is stepped directly only
+  readonly compareSpeeds?: true
 }
 
 export type Run = {
@@ -155,7 +156,7 @@ function plantOf({ speed: _speed, ...plant }: Snapshot) {
 }
 
 // Sees each second of the direct run before it is checked, so that a failing one is seen too
-export type Observe = (snapshot: Snapshot, second: number) => void
+type Observe = (snapshot: Snapshot, second: number) => void
 
 // The speeds of the replay: each second of plant time runs at the next one, round and round
 const REPLAY_SPEEDS = PLAYBACK_SPEEDS.filter((speed) => speed !== 0)
@@ -221,7 +222,7 @@ export function runScenario(
   observe?: Observe,
 ): Run {
   const direct = play(scenario, makeEngine(), false, observe)
-  const replay = scenario.compareSpeeds === false ? undefined : play(scenario, makeEngine(), true)
+  const replay = scenario.compareSpeeds ? play(scenario, makeEngine(), true) : undefined
   const samples: Snapshot[] = []
   let final: Snapshot | undefined
   let second = 0

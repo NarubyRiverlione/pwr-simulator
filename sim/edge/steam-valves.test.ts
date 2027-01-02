@@ -5,15 +5,13 @@ import { runScenario } from "../scenario.ts"
 import type { NamedScenario } from "../scenarios.ts"
 import { BYPASS_SHUT_AT, SCENARIOS } from "../scenarios.ts"
 
-// The highest steam pressure of any step of the first run, and the snapshot before the bypass is shut
+// The highest steam pressure of any step of the run, and the snapshot before the bypass is shut
 function run(scenario: NamedScenario) {
   const seen = { peak: 0, safetySteps: 0, before: undefined as Snapshot | undefined }
-  let engines = 0
   const { final } = runScenario(
     scenario,
     () => {
       const engine = createEngine()
-      if (engines++ > 0) return engine
       let steps = 0
       return {
         ...engine,
@@ -37,7 +35,7 @@ function run(scenario: NamedScenario) {
 }
 
 // An alarm is logged each time it comes on, so each list also shows how often a valve alarm comes on
-// An hour of raising power, replayed, comes first
+// An hour of raising power comes first
 const LIMIT = 120_000
 
 describe("edge: scram at about 30 % with the bypass shut by hand", () => {

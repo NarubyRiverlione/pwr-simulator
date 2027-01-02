@@ -194,6 +194,7 @@ describe("vacuum pumps in the engine", () => {
     step(engine, 1)
     expect(engine.snapshot().vacuumPumps).toEqual([false, true, false])
     expect(engine.snapshot().log.map((entry) => entry.text)).toEqual([
+      "Reactor tripped at start: steam generator level low",
       "Vacuum pump 2 switched to STANDBY",
       "Vacuum pump 2 started from standby",
     ])

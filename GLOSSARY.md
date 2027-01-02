@@ -436,6 +436,10 @@ _Avoid_: Overview (without saying which)
 **Secondary overview**:
 The page with the diagram of the secondary side, from which its panels open. It shows where to act or look; the panels have the details.
 
+**Trend**:
+The line of a value over the last 10 plant minutes, with its change over that time.
+_Avoid_: Graph, history
+
 **Core display**:
 The part of the reactor panel that shows how far each rod group is withdrawn.
 

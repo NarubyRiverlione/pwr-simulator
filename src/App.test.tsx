@@ -145,6 +145,7 @@ describe("App", () => {
     expect(logged()).toEqual([
       "00:00:00 Loaded preset: Cold shutdown",
       "00:00:00 Power history: 50 % power, scram 10 h ago",
+      "00:00:00 Reactor tripped at start: steam generator level low",
     ])
     expect(screen.queryByText(/xenon/i)).toBeNull()
   })

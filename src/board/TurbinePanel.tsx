@@ -6,6 +6,7 @@
  */
 import { TURBINE_SPEEDS } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
+import { CoveredButton } from "./CoveredButton.tsx"
 import { formatFixed, formatTurbineSpeed } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
@@ -193,9 +194,7 @@ function RunUp({ snapshot, send }: PanelProps) {
           <Lamp name="Turbine trip lamp" lit={snapshot.turbineTripped} state={["Tripped", "Reset"]} />
         </div>
         <div className="controls">
-          <button type="button" onClick={() => send({ type: "tripTurbine" })}>
-            TRIP
-          </button>
+          <CoveredButton onClick={() => send({ type: "tripTurbine" })}>TRIP</CoveredButton>
           <button type="button" onClick={() => send({ type: "resetTurbine" })}>
             RESET
           </button>

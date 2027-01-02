@@ -106,7 +106,8 @@ describe("bypass shut-off and override commands", () => {
       engine.send({ type: "switchBypassOverride", on: true })
       expect(engine.snapshot().bypassOverride).toBe(true)
       const actions = engine.snapshot().log.filter((entry) => entry.kind === "action")
-      expect(actions.map((entry) => entry.text)).toEqual(["Bypass override on"])
+      const start = preset === "cold-shutdown" ? ["Reactor tripped at start: steam generator level low"] : []
+      expect(actions.map((entry) => entry.text)).toEqual([...start, "Bypass override on"])
       run(engine, 60)
       expect(engine.snapshot().bypassOverride).toBe(true)
       engine.send({ type: "loadPreset", preset })
@@ -151,6 +152,34 @@ describe("bypass shut-off and override commands", () => {
     expect(engine.snapshot().bypassOpening).toBeGreaterThan(0)
     expect(peak).toBeLessThan(78.6)
     expect(engine.snapshot().steamPressure).toBeCloseTo(76.3, 0)
+  })
+
+  it("shuts off when opened far by hand at 10 %, and stays shut once the coolant is warm again", () => {
+    const engine = createEngine("power-10")
+    engine.send({ type: "setBypassMode", mode: "manual" })
+    engine.send({ type: "setBypassOpening", percent: 60 })
+    let shut: number | null = null
+    let reopened = false
+    for (let second = 1; second <= 3600; second++) {
+      run(engine, 1)
+      const now = engine.snapshot()
+      if (now.bypassMaxOpening === 0) shut ??= second
+      // Past the 5 s the valve takes to close
+      if (shut !== null && second > shut + 5) reopened ||= now.bypassOpening > 0
+    }
+    const now = engine.snapshot()
+    // Measured: 34 s after the valve is opened
+    expect(shut).toBeLessThan(120)
+    expect(reopened).toBe(false)
+    expect(now.coolantAverage).toBeGreaterThan(290.4)
+    expect(now).toMatchObject({ bypassMaxOpening: 100, bypassDemand: 0, bypassOpening: 0, scram: null })
+    // The steam has only the relief valves left
+    expect(now.steamReliefValveOpening).toBeGreaterThan(0)
+    expect(now.log.filter(({ kind }) => kind === "alarm").map(({ text }) => text)).toEqual([
+      // The colder coolant shrinks before the valve is shut
+      "Alarm: Pressurizer pressure low",
+      "Alarm: Steam relief valve open",
+    ])
   })
 
   it("takes the selector, and works on the difference from the reference temperature", () => {

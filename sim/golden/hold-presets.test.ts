@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import type { Snapshot } from "../../src/engine/index.ts"
+import { PRESETS } from "../../src/engine/presets.ts"
 import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
@@ -22,17 +23,20 @@ function expectFullPowerPlant(snapshot: Snapshot) {
 
 describe("golden: hold each preset for 1 hour", () => {
   const holds = (preset: keyof typeof recorded) => {
-    // Percent the level is off its program at most, over every second
+    // Cold shutdown holds its low level, tripped on it; the others hold their programme
+    const low = PRESETS[preset].steamGeneratorLevel
+    // Percent the level is off that at most, over every second
     let off = 0
     const { final, samples } = runScenario(SCENARIOS[`hold-${preset}`], undefined, (s) => {
-      off = Math.max(off, Math.abs(s.steamGeneratorLevel - s.programmedLevel))
+      off = Math.max(off, Math.abs(s.steamGeneratorLevel - (low ?? s.programmedLevel)))
     })
     expect(off).toBeLessThan(1)
     if (preset === "power-100") expectFullPowerPlant(final)
     expect(final.plantTime).toBeCloseTo(3600, 6)
     // At full load the boron is so low that the cold core would be short of margin, which is true (ADR 0023)
     const expected = preset === "power-100" ? ["cold-margin-low"] : []
-    expect(final.alarms.map(({ id }) => id)).toEqual(expected)
+    const standing = preset === "cold-shutdown" ? ["scram", "steam-generator-low"] : expected
+    expect(final.alarms.map(({ id }) => id)).toEqual(standing)
     expect(samples).toHaveLength(61)
     const called = final.log.filter((entry) => entry.kind === "alarm" || entry.kind === "scram")
     expect(called.map(({ text }) => text)).toEqual(expected.map(() => "Alarm: Cold shutdown margin low"))

@@ -42,3 +42,37 @@ export function covered(card: Locator, within: string): Promise<string[]> {
       .map((part) => part.getAttribute("aria-label") ?? part.textContent ?? part.tagName)
   }, within)
 }
+
+// The covered controls: the page and the part of the board each is on, and where the plant at 100 % answers it
+export const CONTROLS = [
+  {
+    name: "SCRAM",
+    address: "turbine",
+    part: "header",
+    answer: { where: ".status-lcd", reads: "SCRAM NOT RESET" },
+  },
+  {
+    name: "TRIP",
+    address: "turbine",
+    part: '[aria-label="Turbine trip"]',
+    answer: { where: '[aria-label="Turbine trip lamp"]', reads: "Tripped" },
+  },
+  {
+    name: "OPEN",
+    address: "generator",
+    part: '[aria-label="Generator breaker"]',
+    answer: { where: ".status-lcd", reads: "Breaker open refused: unload first" },
+  },
+] as const
+
+type Covered = (typeof CONTROLS)[number]["name"]
+
+export function covering(page: Page, name: Covered) {
+  const part = page.locator(CONTROLS.find((control) => control.name === name)?.part ?? "")
+  const button = part.getByRole("button", { name, exact: true })
+  return { part, button, cover: button.locator("xpath=..").locator(".cover") }
+}
+
+// "none" while the cover is closed
+export const lift = (page: Page, name: Covered) =>
+  covering(page, name).cover.evaluate((cover) => getComputedStyle(cover).transform)

@@ -4,8 +4,9 @@
  * reference temperature. The runner checks the water and energy balances at every second.
  */
 import { describe, expect, it } from "vitest"
-import type { Snapshot } from "../../src/engine/index.ts"
-import { RAISE_AT } from "../operators.ts"
+import { createEngine } from "../../src/engine/index.ts"
+import type { Engine, Snapshot } from "../../src/engine/index.ts"
+import { RAISE_AT, runHolding } from "../operators.ts"
 import { compareRecorded } from "../recorded.ts"
 import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
@@ -16,7 +17,13 @@ const BAND = 2.8
 describe("golden: raise from 60 % to 100 %", () => {
   it("reaches full load without a scram, the coolant on its reference and the bypass shut", () => {
     const seen: Snapshot[] = []
-    const { final, samples } = runScenario(SCENARIOS["raise-to-100"], undefined, (s, second) => {
+    const engines: Engine[] = []
+    const kept = () => {
+      const engine = createEngine()
+      engines.push(engine)
+      return engine
+    }
+    const { final, samples } = runScenario(SCENARIOS["raise-to-100"], kept, (s, second) => {
       seen[second] = s
     })
     const start = seen[RAISE_AT] as Snapshot
@@ -57,5 +64,14 @@ describe("golden: raise from 60 % to 100 %", () => {
       boron: { value: (s) => s.boron, within: 2 },
     })
     expect(differences).toEqual([])
+
+    // The water from the steam generators is in the hotwell, and the tank has room to take it back (#217)
+    expect(final.hotwellLevel).toBeCloseTo(56, 0)
+    const engine = engines[0] as Engine
+    engine.send({ type: "switchHotwellValve", valve: "reject", position: "open" })
+    let after = final
+    while (after.hotwellLevel > 50 && after.plantTime < final.plantTime + 600) after = runHolding(engine, 1)
+    expect(after.hotwellLevel).toBeLessThanOrEqual(50)
+    expect(after.tankContent).toBeGreaterThan(final.tankContent + 30)
   }, 120_000)
 })

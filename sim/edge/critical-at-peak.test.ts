@@ -36,11 +36,4 @@ describe("edge: critical at the xenon peak, held at 1 %", () => {
     expect(final.boron - first.boron).toBeGreaterThan(50)
     expect(final.boron - first.boron).toBeLessThan(80)
   }, 300_000)
-
-  // The runner itself throws when a playback speed gives another result
-  it("runs the same at every playback speed", { timeout: 300_000 }, () => {
-    const { final } = runScenario(SCENARIOS["critical-at-peak-short"])
-    expect(final.scram).toBeNull()
-    expect(Math.abs(final.power - PEAK_POWER)).toBeLessThan(0.1)
-  })
 })

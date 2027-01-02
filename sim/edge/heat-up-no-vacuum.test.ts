@@ -3,7 +3,7 @@ import { runScenario } from "../scenario.ts"
 import { SCENARIOS } from "../scenarios.ts"
 
 describe("edge: heat up without a vacuum", () => {
-  // Fifteen plant hours, stepped once
+  // Sixteen plant hours, stepped once
   it("warns once the coolant is warm enough for the bypass, and ends on the steam relief valves", () => {
     const seen = { warnedAt: null as number | null, opened: false }
     const { final } = runScenario(SCENARIOS["heat-up-no-vacuum"], undefined, (s) => {

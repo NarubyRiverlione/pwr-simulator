@@ -239,6 +239,14 @@ export function createProtection(
     return came.length > 0
   }
 
+  // A plant that starts tripped: latched and its alarms seen, so no horn and no SCRAM entry in the log
+  const startTripped = (id: ScramId, readings: Readings) => {
+    cause = (SCRAMS.find((scram) => scram.id === id) as Scram).name
+    alarms.update(alarmConditions(readings, false))
+    alarms.acknowledge()
+    record("action", `Reactor tripped at start: ${cause}`)
+  }
+
   // Puts a startup block on or takes it off
   const setBlock = ({ id, name }: Scram, on: boolean) => {
     if (on) blocked.add(id)
@@ -248,6 +256,7 @@ export function createProtection(
 
   return {
     update,
+    startTripped,
     turbineTripped,
     followRhr,
     scrammed: () => cause !== null,

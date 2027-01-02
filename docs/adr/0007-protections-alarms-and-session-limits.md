@@ -70,7 +70,7 @@ While a startup scram is not blocked, its gauge has three zones: block available
 
 **The block point of the source range stays at 1 × 10⁻⁴ % power (A)**, which reads 1.0e-9 A and is 10 000 counts/s. The Westinghouse table has 1e-10 A for it, the permissive P-6 ([research](../research/reference-plant.md), section 9). Decided by the owner on 1 January 2027: at 1e-10 A it would be at 1000 counts/s and at the lowest current that the gauge reads, and the procedure would change. The conversion to amps is assumed too, so the difference says little.
 
-Blocking "source range high" also takes the high voltage off the source range detectors, as in a real plant, so the source range is off for as long as the block stands: the board reads OFF, not 0, which would read as no neutrons, and its scale is grey with no needle and no bands, as green would read as in order. The scale keeps its place so that the other readings do not move. The engine still calculates the count rate, for the protection, the scenario reports and the CSV.
+Blocking "source range high" also takes the high voltage off the source range detectors, as in a real plant, so the source range is off for as long as the block stands: the board reads OFF, not 0, which would read as no neutrons, and its scale is grey with no needle and no bands, as green would read as in order. The scale keeps its place so that the other readings do not move. The engine still calculates the count rate, for the protection.
 
 Besides the gauges with a setpoint in the protections table, the reactor period has a scale: logarithmic from 5 s to 1000 s, with an infinite or negative period at the long end, as only a short positive period is a warning. Hot leg, cold leg, fuel temperature and level have none.
 

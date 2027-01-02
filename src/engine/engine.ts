@@ -322,6 +322,7 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
       const { power, hours } = plant.history
       record("action", `Power history: ${power} % power, scram ${hours} h ago`)
     }
+    tripAtStart()
     return OK
   }
 
@@ -369,6 +370,10 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     breakerClosed: generator.closed(),
     referenceTemperature: referenceTemperature(generator.turbineLoad()),
   })
+
+  const tripAtStart = () => {
+    if (plant.trippedBy !== undefined) protection.startTripped(plant.trippedBy, readings())
+  }
 
   // Playback drops to 1× on a scram or a new alarm (ADR 0008)
   const protect = () => {
@@ -777,6 +782,8 @@ export function createEngine(initial: PresetId = "cold-shutdown"): Engine {
     }
     return refuse("Unknown command")
   }
+
+  tripAtStart()
 
   return {
     send: (command) =>

@@ -1,6 +1,6 @@
 /**
  * The scripted operators of the named scenarios. They keep nothing of their own and go by the snapshot alone, as the
- * runner replays a scenario at changing playback speeds.
+ * runner replays some scenarios at changing playback speeds.
  */
 import {
   BYPASS_SETPOINT_RANGE,
@@ -253,8 +253,32 @@ export const withFeedPump =
       send({ type: "switchFeedPump", pump: 0, on: true })
   }
 
+// Percent at which the steam generators count as filled: the 33 % of the board
+const FILLED = 32.5
+
+// Still filling from cold: nothing of the primary has been touched
+const filling = (snapshot: Snapshot) =>
+  snapshot.residualHeatRemoval && !snapshot.pumps.includes(true) && snapshot.steamGeneratorLevel < FILLED
+
+// A cold start stands tripped on the low level, and is reset once the steam generators are filled
+function resetStartScram(snapshot: Snapshot, send: Send) {
+  const cold = snapshot.residualHeatRemoval && !snapshot.pumps.includes(true)
+  if (cold && snapshot.scram !== null) send({ type: "resetScram" })
+}
+
+// Fills the steam generators of a cold start and resets its scram, for a run that goes on to the rods
+export function resetColdStart(engine: Engine) {
+  engine.send({ type: "switchStartUpFeedPump", position: "on" })
+  while (engine.snapshot().steamGeneratorLevel < FILLED)
+    for (let step = 0; step < 10 / STEP_SECONDS; step++) engine.step()
+  engine.send({ type: "resetScram" })
+  engine.send({ type: "switchStartUpFeedPump", position: "off" })
+}
+
 // Starts the reactor coolant pumps one by one, then takes residual heat removal out and lets pump heat do the rest
 const warmUp: Operate = (snapshot, send) => {
+  if (filling(snapshot)) return
+  resetStartScram(snapshot, send)
   const stopped = snapshot.pumps.indexOf(false)
   if (stopped >= 0) send({ type: "switchPump", pump: stopped, on: true })
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
@@ -313,17 +337,6 @@ export const heatUpWithoutVacuum: Operate = (snapshot, send) => {
   warmUp(snapshot, send)
 }
 
-// The operator who forgets the start-up feed pump
-export const heatUpWithoutFeed: Operate = (snapshot, send) => {
-  openIsolationValves(snapshot, send)
-  startCoolingWater(snapshot, send)
-  startVacuumPumps(snapshot, send)
-  startCondensatePump(snapshot, send)
-  sealGlands(snapshot, send)
-  startDeaeratorHeating(snapshot, send)
-  warmUp(snapshot, send)
-}
-
 // Makes the condenser ready from cold: heats up until the glands can be sealed, then starts the vacuum pumps. Residual
 // heat removal comes out before the reactor coolant pumps, so that nothing warns
 export const pullVacuum: Operate = (snapshot, send) => {
@@ -333,6 +346,8 @@ export const pullVacuum: Operate = (snapshot, send) => {
   startStartUpFeedPump(snapshot, send)
   sealGlands(snapshot, send)
   if (snapshot.glandSteam) startVacuumPumps(snapshot, send)
+  if (filling(snapshot)) return
+  resetStartScram(snapshot, send)
   if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
   else warmUp(snapshot, send)
 }
@@ -382,8 +397,12 @@ export const diluteShutDown =
   }
 
 export const withdrawCold: Operate = (snapshot, send) => {
-  if (snapshot.plantTime === 1) send({ type: "selectRods", selection: "SA" })
-  if (snapshot.plantTime === 2) send({ type: "moveRods", direction: "out" })
+  // Cold shutdown starts tripped, so the steam generators are filled and the scram is reset first
+  if (snapshot.startUpFeedSwitch === "off") send({ type: "switchStartUpFeedPump", position: "on" })
+  if (filling(snapshot)) return
+  if (snapshot.scram !== null) send({ type: "resetScram" })
+  else if (snapshot.rodSelection !== "SA") send({ type: "selectRods", selection: "SA" })
+  else if (snapshot.lever === null) send({ type: "moveRods", direction: "out" })
 }
 
 // Once scrammed, only resets
@@ -454,16 +473,6 @@ export const LOWERED_SETPOINT = 74
 
 export const lowerSetpoint: Operate = (snapshot, send) => {
   if (snapshot.plantTime === BY_HAND_AT) send({ type: "setBypassSetpoint", bar: LOWERED_SETPOINT })
-}
-
-// Percent open the operator sets at 10 %, far past what holds the coolant above the shut-off
-export const OPENED_FAR = 60
-
-// Opens the bypass far by hand and then only watches
-export const openBypassFar: Operate = (snapshot, send) => {
-  if (snapshot.plantTime !== BY_HAND_AT) return
-  send({ type: "setBypassMode", mode: "manual" })
-  send({ type: "setBypassOpening", percent: OPENED_FAR })
 }
 
 // K the saturation temperature of the setpoint is lowered by each time, and the seconds between: 48 K/h
@@ -607,16 +616,6 @@ export const raiseOnNaturalCirculation: Operate = (snapshot, send) => {
 export const tripAllPumps: Operate = (snapshot, send) => {
   if (snapshot.plantTime === 0) for (const pump of [0, 1, 2, 3]) send({ type: "switchPump", pump, on: false })
   else if (snapshot.scram !== null) send({ type: "resetScram" })
-}
-
-// Plant time at which the feed pumps are stopped
-export const FEED_STOPPED_AT = 60
-
-// With the start-up feed pump off, so that nothing takes over
-export const stopFeedPumps: Operate = (snapshot, send) => {
-  if (snapshot.plantTime !== FEED_STOPPED_AT) return
-  send({ type: "switchStartUpFeedPump", position: "off" })
-  for (const pump of snapshot.feedPumps.keys()) send({ type: "switchFeedPump", pump, on: false })
 }
 
 // Plant time at which the feedwater valve is opened too far by hand, and the percent it is left at
@@ -766,10 +765,6 @@ export const runUpAndWithdraw = atSpeed((_snapshot, send) => {
   send({ type: "moveRods", direction: "out" })
 })
 
-export const testOverspeed: Operate = (_snapshot, send) => {
-  send({ type: "setTurbineSpeed", speed: "overspeed" })
-}
-
 export const shutGlandSteam: Operate = (_snapshot, send) => {
   send({ type: "switchGlandSteam", open: false })
 }
@@ -781,10 +776,6 @@ export const shutIsolationValves: Operate = (_snapshot, send) => {
 export const tripWithoutLubeOilPump: Operate = (_snapshot, send) => {
   send({ type: "switchLubeOilPump", position: "off" })
   send({ type: "tripTurbine" })
-}
-
-export const scramByHand: Operate = (_snapshot, send) => {
-  send({ type: "scram" })
 }
 
 // Seconds at speed after which the loading has long reached its setpoint
@@ -829,29 +820,6 @@ export const loadOnReference =
     lever(snapshot, send, pull ? (off < 0 ? "out" : "in") : null)
   }
 
-// Seconds after AT_SPEED of each thing the operator does: ARM untrimmed, then twice ARM trimmed, the first time with
-// the speed lowered again while it waits (A)
-const SYNCHRONISE_AT = { early: 0, raise: 10, close: 20, lower: 25, again: 40, closeAgain: 50 } as const
-
-// Runs up and presses ARM out of speed, takes the speed out of the band while ARM waits, and then does it right
-export const closeOutOfSpeed: Operate = (snapshot, send) => {
-  const time = Math.round(snapshot.plantTime)
-  const after = time - AT_SPEED
-  const trim = (by: -1 | 1) => {
-    send({ type: "trimSpeed", by })
-    send({ type: "trimSpeed", by })
-  }
-  if (time === 0) stepIn(snapshot, send)
-  else if (after === SYNCHRONISE_AT.raise || after === SYNCHRONISE_AT.again) trim(1)
-  else if (after === SYNCHRONISE_AT.lower) trim(-1)
-  else if (
-    after === SYNCHRONISE_AT.early ||
-    after === SYNCHRONISE_AT.close ||
-    after === SYNCHRONISE_AT.closeAgain
-  )
-    send({ type: "closeBreaker" })
-}
-
 // Plant time at which the loading with the rods has long settled
 export const SETTLED = LOADED + 300
 
@@ -881,10 +849,6 @@ export const tripOnTemperature =
     settledOnLoad(percent, tripByHand)(snapshot, send)
   }
 
-export const openBreaker: Operate = (_snapshot, send) => {
-  send({ type: "openBreaker" })
-}
-
 export const bypassByHand: Operate = (_snapshot, send) => {
   send({ type: "setBypassMode", mode: "manual" })
 }
@@ -894,20 +858,6 @@ export const withdrawControlBanks: Operate = (_snapshot, send) => {
   send({ type: "selectRods", selection: "sequence" })
   send({ type: "moveRods", direction: "out" })
 }
-
-// Unloads at 5 %/min to the minimum and, once there, opens the breaker
-export const unloadAndOpen =
-  (percent: number): Operate =>
-  (snapshot, send) => {
-    loadTo(percent)(snapshot, send)
-    if (Math.round(snapshot.plantTime) < LOADED) return
-    if (snapshot.breakerClosed && snapshot.turbineLoad > 5.01) {
-      if (snapshot.loadSetpoint !== 5) {
-        send({ type: "setLoadRate", rate: 5 })
-        send({ type: "setLoadSetpoint", percent: 5 })
-      }
-    } else if (snapshot.breakerClosed) send({ type: "openBreaker" })
-  }
 
 // Percent turbine load at which the second condensate pump is started (A)
 const SECOND_PUMP_FROM = 40

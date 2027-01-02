@@ -4,6 +4,7 @@
 import { PLAYBACK_SPEEDS } from "../engine/index.ts"
 import type { Command, Snapshot } from "../engine/index.ts"
 import { Annunciator } from "./Annunciator.tsx"
+import { CoveredButton } from "./CoveredButton.tsx"
 import { formatPeriod, formatPlantTime, formatReactivityTenths } from "./format.ts"
 import { goTo, PAGE_NAMES } from "./pages.ts"
 import type { Page } from "./pages.ts"
@@ -110,9 +111,9 @@ export function Header(props: Props) {
           Event log
         </button>
       </div>
-      <button type="button" className="scram" onClick={() => send({ type: "scram" })}>
+      <CoveredButton className="scram" hazard onClick={() => send({ type: "scram" })}>
         SCRAM
-      </button>
+      </CoveredButton>
       <Annunciator alarms={snapshot.alarms} ended={snapshot.end !== null} send={send} />
     </header>
   )

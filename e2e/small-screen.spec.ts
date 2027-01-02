@@ -4,7 +4,7 @@
  */
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
-import { box, covered, open, overlaps } from "./board.ts"
+import { box, CONTROLS, covered, covering, lift, open, overlaps } from "./board.ts"
 
 const PAGES = [
   "primary-overview",
@@ -228,6 +228,16 @@ test("one tap on Start starts, through its cover", async ({ page, hasTouch }) =>
   await page.getByRole("button", { name: "Start", exact: true }).tap()
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reactor")
 })
+
+for (const { name, address, answer } of CONTROLS) {
+  test(`one tap on ${name} is enough, and its cover is closed after it`, async ({ page, hasTouch }) => {
+    test.skip(!hasTouch)
+    await open(page, address, "100 % power")
+    await covering(page, name).button.tap()
+    await expect(page.locator(answer.where)).toContainText(answer.reads)
+    await expect.poll(() => lift(page, name)).toBe("none")
+  })
+}
 
 // These look as small as their title line, and take a touch 44 px high
 test("a button in a title line is touched over 44 px", async ({ page, hasTouch }) => {

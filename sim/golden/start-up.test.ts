@@ -16,9 +16,13 @@ const HEAT_UP_LIT: Snapshot["alarms"] = [{ id: "rhr-on", state: "cleared" }]
 // Runs it, checking every second of plant time and not only the samples and the end
 function watch(scenario: NamedScenario, logged: readonly string[] = [], lit: Snapshot["alarms"] = []) {
   const troubles: string[] = []
+  // A cold start stands tripped until the operator resets it
+  let reset = false
   const run = runScenario(scenario, createEngine, (s: Snapshot, second) => {
+    reset ||= s.scram === null
+    const atStart = !reset && s.scram === "steam generator level low"
     const trouble = [
-      s.scram !== null && "scram",
+      s.scram !== null && !atStart && "scram",
       (s.marginToBoiling <= 0 || s.end !== null) && "boiling or session ended",
       (s.pressurizerReliefValvesOpen || s.pressurizerSafetyValvesOpen) && "valve open",
     ].filter((t) => t !== false)
@@ -60,11 +64,5 @@ describe("golden: start up from cold shutdown to about 30 %", () => {
       bankD: { value: (s) => s.rods.D[0] as number, within: 0.5 },
     })
     expect(differences).toEqual([])
-  })
-
-  // The runner itself throws when a playback speed gives another result
-  it("runs the same at every playback speed", { timeout: 120_000 }, () => {
-    const { final, samples } = watch(SCENARIOS["start-up-short"])
-    expectSettled(final, samples)
   })
 })

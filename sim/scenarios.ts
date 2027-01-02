@@ -1,11 +1,10 @@
 /**
- * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
- * `pnpm sim <name>` draws them (ADR 0009). Level control holds the level of the steam generators (ADR 0016), and as the
+ * The named golden and edge scenarios, each written once: the tests run them and check what happens
+ * (ADR 0009). Level control holds the level of the steam generators (ADR 0016), and as the
  * steam takes about 28 kg/s, far below what the start-up feed pump can give, the operator starts a feed pump. Only `level-by-hand` and `feed-hand-over`
  * hold the level by hand (ADR 0015).
  */
 import {
-  closeOutOfSpeed,
   atSpeed,
   bypassByHand,
   loadOnReference,
@@ -14,19 +13,15 @@ import {
   tripOnLoad,
   tripOnTemperature,
   LOADED,
-  openBreaker,
-  unloadAndOpen,
   withdrawControlBanks,
   runUp,
   runUpAndWithdraw,
   tripAtSpeed,
-  scramByHand,
   settledOnLoad,
   SETTLED,
   tripByHand,
   shutGlandSteam,
   shutIsolationValves,
-  testOverspeed,
   tripWithoutLubeOilPump,
   AT_SPEED,
   leaveValveOpen,
@@ -38,7 +33,6 @@ import {
   coolDownOnRelief,
   diluteShutDown,
   heatUp,
-  heatUpWithoutFeed,
   heatUpWithoutVacuum,
   holding,
   holdLevelAfterLeaving,
@@ -48,7 +42,6 @@ import {
   loseFeedPump,
   losePump,
   lowerSetpoint,
-  openBypassFar,
   pullVacuum,
   raise,
   raiseOnNaturalCirculation,
@@ -59,7 +52,6 @@ import {
   startPumps,
   stopCondensatePumps,
   stopCoolingWater,
-  stopFeedPumps,
   startUp,
   swapPreset,
   takeMoreSteam,
@@ -89,13 +81,11 @@ export const SCRAM_AT = 3 * HOUR
 // The operator resets as soon as the rods are in, and waits for the decay heat check before pulling again
 export const RESTART_AFTER = HOUR
 const END_AFTER = RESTART_AFTER + 0.75 * HOUR
-// About 30 % comes after about 15 h from cold, and is then held for an hour
-export const START_UP_SECONDS = 16 * HOUR
-// The shorter run that compares the playback speeds starts hot: through approach and raise to about 30 %
-export const SHORT_START_UP_SECONDS = 1.5 * HOUR
+// About 30 % comes after about 16 h from cold, the filling of the steam generators included, and is then held for an hour
+export const START_UP_SECONDS = 17 * HOUR
 // Plant time at which pressure control is switched on again
 export const RESTORE_AT = HOUR
-// The shorter run that compares the playback speeds: long enough for the pressure to sag below the pump limit
+// The shorter run, which compares the playback speeds: long enough for the pressure to sag below the pump limit
 export const SHORT_RESTORE_AT = 1200
 // Plant time at which pump 1 is lost
 export const PUMP_LOST_AT = HOUR
@@ -136,13 +126,9 @@ const FEED_PUMP_LOST_FOR = 2 * HOUR
 export const XENON_SHUT_AT = 15 * HOUR
 // Half an hour shut down, then the borating of about an hour and a half
 export const XENON_SECONDS = XENON_SHUT_AT + 2.5 * HOUR
-// The shorter run that compares the playback speeds: nearly no xenon, so that the dilution is short
-export const XENON_SHORT_SHUT_AT = 1.5 * HOUR
 
 // 1 % comes after some twenty minutes, and is then held while the xenon falls
 export const AT_PEAK_SECONDS = 9 * HOUR
-// The shorter run that compares the playback speeds: the raise and the first of the hold
-export const AT_PEAK_SHORT_SECONDS = 0.75 * HOUR
 
 // The start of the exercise itself, so that the run cannot drift from it
 const atPeak = {
@@ -187,7 +173,8 @@ export const SCENARIOS = {
   }),
   "heat-up": named("heat-up", "Golden: heat up from cold shutdown to hot standby on pump heat", {
     preset: "cold-shutdown",
-    seconds: 15 * HOUR,
+    // With the filling of the steam generators first
+    seconds: 16 * HOUR,
     operate: heatUp,
   }),
   "pull-vacuum": named("pull-vacuum", "Golden: pull the vacuum from cold", {
@@ -199,6 +186,7 @@ export const SCENARIOS = {
     preset: "hot-standby",
     seconds: 2700,
     operate: approach,
+    compareSpeeds: true,
   }),
   "dilute-to-critical": named("dilute-to-critical", "Golden: approach to critical by dilution", {
     preset: "hot-standby",
@@ -214,16 +202,11 @@ export const SCENARIOS = {
     preset: "critical",
     seconds: SCRAM_AT + END_AFTER,
     operate: withFeedPump(scramAndRestart(SCRAM_AT, RESTART_AFTER)),
+    compareSpeeds: true,
   }),
   "start-up": named("start-up", "Golden: cold shutdown to about 30 % in one session", {
     preset: "cold-shutdown",
     seconds: START_UP_SECONDS,
-    operate: withFeedPump(startUp),
-    compareSpeeds: false,
-  }),
-  "start-up-short": named("start-up-short", "Golden: hot standby to about 30 % with the start-up operator", {
-    preset: "hot-standby",
-    seconds: SHORT_START_UP_SECONDS,
     operate: withFeedPump(startUp),
   }),
   "xenon-peak": named("xenon-peak", "Edge: critical against the xenon peak, held, shut down and borated", {
@@ -231,22 +214,10 @@ export const SCENARIOS = {
     history: { power: 100, hours: 8 },
     seconds: XENON_SECONDS,
     operate: withFeedPump(againstXenon(XENON_SHUT_AT)),
-    compareSpeeds: false,
-  }),
-  "xenon-peak-short": named("xenon-peak-short", "Edge: the xenon peak operator with nearly no xenon", {
-    preset: "hot-standby",
-    history: { power: 30, hours: 72 },
-    seconds: XENON_SHORT_SHUT_AT + 2400,
-    operate: withFeedPump(againstXenon(XENON_SHORT_SHUT_AT)),
   }),
   "critical-at-peak": named("critical-at-peak", "Edge: the exercise at 1 % power while the xenon falls", {
     ...atPeak,
     seconds: AT_PEAK_SECONDS,
-    compareSpeeds: false,
-  }),
-  "critical-at-peak-short": named("critical-at-peak-short", "Edge: the first 45 minutes of that exercise", {
-    ...atPeak,
-    seconds: AT_PEAK_SHORT_SECONDS,
   }),
   "steam-by-hand": named("steam-by-hand", "Golden: 3 % more steam taken by hand at 10 %", {
     preset: "power-10",
@@ -355,14 +326,8 @@ export const SCENARIOS = {
       preset: "hot-standby",
       seconds: COOL_DOWN_SECONDS,
       operate: withFeedPump(coolDown),
-      compareSpeeds: false,
     },
   ),
-  "cool-down-short": named("cool-down-short", "Golden: the first 20 minutes of the cooldown", {
-    preset: "hot-standby",
-    seconds: 1200,
-    operate: withFeedPump(coolDown),
-  }),
   "relief-cool-down": named(
     "relief-cool-down",
     "Golden: cool down on the steam relief valves without a condenser",
@@ -370,34 +335,18 @@ export const SCENARIOS = {
       preset: "hot-standby",
       seconds: RELIEF_COOL_DOWN_SECONDS,
       operate: coolDownOnRelief,
-      compareSpeeds: false,
     },
   ),
-  "relief-cool-down-short": named(
-    "relief-cool-down-short",
-    "Golden: the first half hour of the cooldown on the steam relief valves",
-    { preset: "hot-standby", seconds: 1800, operate: coolDownOnRelief },
-  ),
-  "bypass-shut-off": named("bypass-shut-off", "Edge: the bypass opened far at 10 % until it shuts off", {
-    preset: "power-10",
-    seconds: HOUR,
-    operate: openBypassFar,
-  }),
   "heat-up-no-vacuum": named("heat-up-no-vacuum", "Edge: heat up without a vacuum", {
     preset: "cold-shutdown",
-    seconds: 15 * HOUR,
+    // As long as the heat-up with a vacuum
+    seconds: 16 * HOUR,
     operate: heatUpWithoutVacuum,
-    compareSpeeds: false,
-  }),
-  "heat-up-no-feed": named("heat-up-no-feed", "Edge: heat up without the start-up feed pump", {
-    preset: "cold-shutdown",
-    seconds: 15 * HOUR,
-    operate: heatUpWithoutFeed,
-    compareSpeeds: false,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",
-    seconds: 60,
+    // 16 minutes of filling first
+    seconds: 1200,
     operate: withdrawCold,
   }),
   "continuous-withdrawal": named("continuous-withdrawal", "Edge: rods withdrawn until block and scram", {
@@ -409,12 +358,12 @@ export const SCENARIOS = {
     preset: "cold-shutdown",
     seconds: 600,
     operate: swapPreset,
+    compareSpeeds: true,
   }),
   "pressure-control-off": named("pressure-control-off", "Edge: pressure control switched off and on", {
     preset: "cold-shutdown",
     seconds: 2 * HOUR,
     operate: loseAndRestorePressureControl(RESTORE_AT),
-    compareSpeeds: false,
   }),
   "pressure-control-off-short": named(
     "pressure-control-off-short",
@@ -423,6 +372,7 @@ export const SCENARIOS = {
       preset: "cold-shutdown",
       seconds: SHORT_RESTORE_AT + 1800,
       operate: loseAndRestorePressureControl(SHORT_RESTORE_AT),
+      compareSpeeds: true,
     },
   ),
   "pump-start": named("pump-start", "Edge: all pumps started from cold shutdown", {
@@ -434,7 +384,6 @@ export const SCENARIOS = {
     preset: "hot-standby",
     seconds: 3 * HOUR,
     operate: diluteShutDown(60_000),
-    compareSpeeds: false,
   }),
   "scram-bypass-shut": named("scram-bypass-shut", "Edge: scram at about 30 % with the bypass shut", {
     preset: "critical",
@@ -462,7 +411,7 @@ export const SCENARIOS = {
   ),
   "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
     preset: "power-10",
-    // Hotwell and deaerator empty after about two hours and twenty minutes; the level then scrams the reactor, and the
+    // Hotwell and deaerator empty after about two hours; the level then scrams the reactor, and the
     // steam generators boil down on until the session ends, dry
     seconds: 9300,
     operate: drainCondensate,
@@ -475,16 +424,6 @@ export const SCENARIOS = {
       // The deaerator trips the feed pumps after about 20 minutes, and the level scrams the reactor after that
       seconds: 1800,
       operate: stopCondensatePumps,
-    },
-  ),
-  "feed-pumps-stopped": named(
-    "feed-pumps-stopped",
-    "Edge: the feed pumps stopped at 10 % power, the start-up feed pump off",
-    {
-      preset: "power-10",
-      // The level scrams the reactor after about 5 minutes, and decay heat takes two hours more to boil them dry
-      seconds: 8100,
-      operate: stopFeedPumps,
     },
   ),
   "feedwater-left-open": named(
@@ -512,41 +451,11 @@ export const SCENARIOS = {
     seconds: 300,
     operate: tripAllPumps,
   }),
-  "overspeed-test": named("overspeed-test", "Edge: the overspeed test from 3000 rpm", {
-    preset: "power-10",
-    seconds: AT_SPEED + 600,
-    operate: atSpeed(testOverspeed),
-  }),
   "seals-lost-at-speed": named("seals-lost-at-speed", "Edge: the gland seals lost at 3000 rpm", {
     preset: "power-10",
     seconds: AT_SPEED + HOUR,
     operate: atSpeed(shutGlandSteam),
   }),
-  "cooling-water-lost-at-speed": named(
-    "cooling-water-lost-at-speed",
-    "Edge: all cooling water lost with the turbine at 3000 rpm",
-    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(stopCoolingWater) },
-  ),
-  "isolation-shut-at-speed": named(
-    "isolation-shut-at-speed",
-    "Edge: the isolation valves shut with the turbine at 3000 rpm",
-    { preset: "power-10", seconds: AT_SPEED + 600, operate: atSpeed(shutIsolationValves) },
-  ),
-  "close-out-of-speed": named(
-    "close-out-of-speed",
-    "Edge: ARM refused out of speed, and cancelled while it waits",
-    { preset: "power-10", seconds: AT_SPEED + 120, operate: closeOutOfSpeed },
-  ),
-  "open-at-load": named("open-at-load", "Edge: OPEN of the generator breaker refused at load", {
-    preset: "power-10",
-    seconds: LOADED + 300,
-    operate: loadTo(20, openBreaker),
-  }),
-  "isolation-shut-on-load": named(
-    "isolation-shut-on-load",
-    "Edge: the isolation valves shut with the turbine on load, below 50 % reactor power",
-    { preset: "power-10", seconds: LOADED + 900, operate: loadTo(30, shutIsolationValves) },
-  ),
   "trip-below-half": named("trip-below-half", "Edge: a turbine trip just below 50 % reactor power", {
     preset: "power-10",
     seconds: SETTLED + 900,
@@ -577,29 +486,9 @@ export const SCENARIOS = {
     seconds: LOADED + 60,
     operate: loadTo(30, withdrawControlBanks),
   }),
-  "unload-and-open": named("unload-and-open", "Edge: the turbine unloaded and the breaker opened", {
-    preset: "power-10",
-    seconds: LOADED + 900,
-    operate: unloadAndOpen(20),
-  }),
-  "scram-at-speed": named("scram-at-speed", "Edge: a scram with the turbine at 3000 rpm", {
-    preset: "power-10",
-    seconds: AT_SPEED + 600,
-    operate: atSpeed(scramByHand),
-  }),
   "coast-down-without-oil": named(
     "coast-down-without-oil",
     "Edge: the lube oil pump off at 3000 rpm, then a trip",
     { preset: "power-10", seconds: AT_SPEED + 2 * HOUR, operate: atSpeed(tripWithoutLubeOilPump) },
   ),
 } satisfies Record<string, NamedScenario>
-
-export type ScenarioName = keyof typeof SCENARIOS
-
-export const findScenario = (name: string): NamedScenario | undefined =>
-  Object.hasOwn(SCENARIOS, name) ? SCENARIOS[name as ScenarioName] : undefined
-
-export const scenarioList = () =>
-  Object.values(SCENARIOS)
-    .map(({ name, description }) => `  ${name} — ${description}`)
-    .join("\n")

@@ -5,7 +5,12 @@
  * strips with their warning and trip zones.
  */
 import type { ReactNode } from "react"
-import { TANK_VOLUME } from "../engine/index.ts"
+import {
+  CONDENSER_DESIGN_PRESSURE,
+  DEAERATOR_NORMAL_LEVEL,
+  HOTWELL_NORMAL_LEVEL,
+  TANK_VOLUME,
+} from "../engine/index.ts"
 import type { CondensateZone, Snapshot } from "../engine/index.ts"
 import {
   Breaker,
@@ -133,6 +138,7 @@ function SteamSide({ snapshot }: Props) {
         span={STEAM_GENERATOR_LEVEL}
         value={snapshot.steamGeneratorLevel}
         zones={snapshot.steamGeneratorZones}
+        target={snapshot.programmedLevel}
       />
       <PartLamp part="steamGenerator" name="Steam generators" x={150} y={208} alarms={alarms} />
       <Value x={212.5} y={145} name="Steam flow">
@@ -255,6 +261,7 @@ function CondenserSide({ snapshot }: Props) {
         width={138}
         value={snapshot.condenserPressure}
         zones={snapshot.condenserPressureZones}
+        target={CONDENSER_DESIGN_PRESSURE}
       />
       <PartLamp part="condenser" name="Condenser" x={1190} y={302} alarms={alarms} />
       <PartLink page="secondary" name="Hotwell" keyAt={[1065, 434]}>
@@ -270,6 +277,7 @@ function CondenserSide({ snapshot }: Props) {
         span={HOTWELL_LEVEL}
         value={snapshot.hotwellLevel}
         zones={zonesOf(snapshot, "hotwellLevel")}
+        target={HOTWELL_NORMAL_LEVEL}
       />
       <PartLamp part="hotwell" name="Hotwell" x={1160} y={447} alarms={alarms} />
 
@@ -357,6 +365,7 @@ function FeedwaterSide({ snapshot }: Props) {
         span={DEAERATOR_LEVEL}
         value={snapshot.deaeratorLevel}
         zones={zonesOf(snapshot, "deaeratorLevel")}
+        target={DEAERATOR_NORMAL_LEVEL}
       />
       <PartLamp part="deaerator" name="Deaerator" x={672} y={414} alarms={alarms} />
       <PumpRow

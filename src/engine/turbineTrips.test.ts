@@ -28,6 +28,11 @@ function at10(...commands: Command[]): Engine {
   return engine
 }
 
+const alarmTexts = (engine: Engine) =>
+  engine
+    .snapshot()
+    .log.filter(({ kind }) => kind !== "action")
+    .map(({ text }) => text)
 const tripAlarm = (engine: Engine) => engine.snapshot().alarms.find(({ id }) => id === "turbine-trip")
 const refused = (reason: string) => ({ ok: false, reason: `Turbine reset refused: ${reason}` })
 
@@ -194,6 +199,27 @@ describe("the overspeed test", () => {
     expect(engine.snapshot().log.filter(({ text }) => text === "Overspeed test started")).toHaveLength(1)
   })
 
+  it("trips in about a minute, and leaves the rotor to coast and the steam to the bypass", () => {
+    const engine = at10(to(3000))
+    run(engine, 900)
+    const before = engine.snapshot()
+    expect(before.rotorSpeed).toBeCloseTo(3000, 0)
+    engine.send(test)
+    const at = untilTripped(engine, 90)
+    // 300 rpm at 300 rpm each minute
+    expect(at.plantTime - before.plantTime).toBeGreaterThan(55)
+    expect(at.plantTime - before.plantTime).toBeLessThan(70)
+    expect(at.turbineSteamFlow).toBe(0)
+    run(engine, 530)
+    const now = engine.snapshot()
+    expect(now.turbineSpeedSetting).toBeNull()
+    expect(now.rotorSpeed).toBeLessThan(2000)
+    expect(now.bypassOpening).toBeGreaterThan(before.bypassOpening)
+    expect(now.steamPressure).toBeCloseTo(before.steamPressure, 0)
+    expect(now.scram).toBeNull()
+    expect(alarmTexts(engine)).toEqual(["Alarm: Turbine trip: overspeed"])
+  })
+
   it("is left by picking 3000 rpm again", () => {
     const engine = at10(to(3000))
     run(engine, 660)
@@ -203,6 +229,65 @@ describe("the overspeed test", () => {
     run(engine, 300)
     expect(engine.snapshot().rotorSpeed).toBeCloseTo(3000, 0)
     expect(engine.snapshot().turbineTripped).toBe(false)
+  })
+})
+
+describe("a trip with the turbine at 3000 rpm", () => {
+  // Runs 15 minutes, sends this, and watches the ten minutes of the coast-down
+  function tripAtSpeed(...commands: Command[]) {
+    const engine = at10(to(3000))
+    run(engine, 900)
+    for (const command of commands) engine.send(command)
+    run(engine, 1)
+    const tripped = engine.snapshot()
+    let peak = tripped.steamPressure
+    for (let second = 1; second < 600; second++) {
+      run(engine, 1)
+      peak = Math.max(peak, engine.snapshot().steamPressure)
+    }
+    const now = engine.snapshot()
+    expect(tripped).toMatchObject({ turbineTripped: true, turbineSteamFlow: 0 })
+    expect(now.turbineSpeedSetting).toBeNull()
+    // Coasting down: about 1550 rpm ten minutes after the trip
+    expect(now.rotorSpeed).toBeLessThan(2000)
+    return { now, peak, alarms: alarmTexts(engine) }
+  }
+
+  it("by a scram keeps the steam pressure low", () => {
+    const { now, peak, alarms } = tripAtSpeed({ type: "scram" })
+    expect(now).toMatchObject({ turbineTripCause: "reactor scram", scram: "manual" })
+    expect(peak).toBeLessThan(77)
+    expect(alarms).toEqual(["SCRAM: manual", "Alarm: Turbine trip: reactor scram"])
+  })
+
+  it("by shut isolation valves loses the gland seals and leaves the steam to the relief valves", () => {
+    const { now, peak, alarms } = tripAtSpeed(isolation(false))
+    expect(now).toMatchObject({
+      turbineTripCause: "isolation valves shut",
+      isolationValveOpening: 0,
+      scram: null,
+    })
+    expect(now.steamReliefValveOpening).toBeGreaterThan(0)
+    expect(peak).toBeLessThan(80)
+    expect(alarms).toEqual([
+      "Alarm: Turbine trip: isolation valves shut",
+      // No steam behind the valves for the glands
+      "Alarm: Gland seal lost",
+      "Alarm: Steam relief valve open",
+    ])
+  })
+
+  it("by all cooling water lost shuts the bypass and leaves the steam to the relief valves", () => {
+    const { now, peak, alarms } = tripAtSpeed(...stopCooling)
+    expect(now).toMatchObject({
+      turbineTripCause: "no cooling water pump",
+      condenserShutOff: true,
+      bypassOpening: 0,
+      scram: null,
+    })
+    expect(now.steamReliefValveOpening).toBeGreaterThan(0)
+    expect(peak).toBeLessThan(80)
+    expect(alarms).toEqual(["Alarm: Turbine trip: no cooling water pump", "Alarm: Steam relief valve open"])
   })
 })
 

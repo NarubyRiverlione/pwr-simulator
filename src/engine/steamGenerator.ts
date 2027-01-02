@@ -114,12 +114,15 @@ type Feed = { readonly flow: number; readonly enthalpy: number }
 
 const NO_FEED: Feed = { flow: 0, enthalpy: 0 }
 
-// Starts at rest at a temperature, with the steam that then leaves in kg/s, replaced by the main path or the one beside it
-export function createSteamGenerator(start: number, leaving = 0, beside = false) {
+// Starts at rest at a temperature, with the steam that then leaves in kg/s, replaced by the main path or the one beside
+// it. Without a level in percent it starts on the programmed level of that load
+export function createSteamGenerator(start: number, leaving = 0, beside = false, startLevel?: number) {
   const saturated = atTemperature(start)
   let load = leaving / FULL_LOAD_STEAM
+  const off = (startLevel ?? programmedLevelAt(load)) - programmedLevelAt(load)
+  const water = waterAt(load) + off * MASS_PER_PERCENT * 1000 * COUNT
   // kg of water and steam together
-  let mass = waterAt(load) + (VOLUME - waterAt(load) / saturated.waterDensity) * saturated.steamDensity
+  let mass = water + (VOLUME - water / saturated.waterDensity) * saturated.steamDensity
   let vessel = at(start, mass)
   // kJ held: kept apart from what the solved temperature gives back, so that the solver's remainder cannot add up
   let energy = vessel.energy

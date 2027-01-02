@@ -21,6 +21,7 @@ import { LIMITS, steamGeneratorLevelHigh } from "../engine/protection/limits.ts"
 import { SCRAMS, TURBINE_TRIP_SCRAM } from "../engine/protection/scrams.ts"
 import { COOLANT_PROGRAMME } from "../engine/reference.ts"
 import { residualHeatRemovalPower } from "../engine/rhr.ts"
+import { START_UP_FEED_MOST } from "../engine/startUpFeedPump.ts"
 import { Board } from "./Board.tsx"
 import { loadOnBoard } from "./loadOnBoard.ts"
 import { formatIntermediateRange } from "./format.ts"
@@ -101,7 +102,9 @@ describe("the text of the procedure", () => {
       `below ${LIMITS.coolantCold.at} °C`,
       `about ${hot.coolantAverage.toFixed(0)} °C`,
       `Steam pressure ${BYPASS_SETPOINT.toFixed(0)} bar`,
-      `holds at ${hot.steamGeneratorLevel.toFixed(0)} %`,
+      `reaches ${hot.steamGeneratorLevel.toFixed(0)} % and holds there`,
+      `Steam generator level ${PRESETS["cold-shutdown"].steamGeneratorLevel} %`,
+      `at ${START_UP_FEED_MOST} kg/s`,
     ])
   })
 

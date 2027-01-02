@@ -32,7 +32,9 @@ describe("pressure low in the plant", () => {
   it("is not alarmed in cold shutdown with control off", () => {
     const engine = createEngine("cold-shutdown")
     engine.send({ type: "switchPressureControl", on: false })
-    expect(run(engine, 3600).alarms).toEqual([])
+    // Only the two it starts with, on the low steam generator level
+    const alarms = run(engine, 3600).alarms.map(({ id }) => id)
+    expect(alarms).toEqual(["scram", "steam-generator-low"])
   })
 })
 

@@ -44,6 +44,7 @@ describe("the oil of the turbine", () => {
     run(engine, 11)
     expect(oil(engine)).toEqual(STOPPED)
     expect(actions(engine)).toEqual([
+      "Reactor tripped at start: steam generator level low",
       "Lube oil pump switched to ON",
       "Started jacking oil pump",
       "Stopped jacking oil pump",
