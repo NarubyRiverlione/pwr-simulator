@@ -1,0 +1,422 @@
+/* PROTOTYPE: turn switches, pistol grips and the red, green, amber and white lamps. */
+
+.ts-bulb {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #3a3c3e;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff5, #0000 45%), var(--dark);
+}
+
+.ts-bulb.green {
+  --dark: #16401f;
+  --bright: #2fe05a;
+}
+
+.ts-bulb.red {
+  --dark: #4d1411;
+  --bright: #ff3b28;
+}
+
+.ts-bulb.amber {
+  --dark: #50390c;
+  --bright: #ffb01f;
+}
+
+.ts-bulb.white {
+  --dark: #77776f;
+  --bright: #fffdf0;
+  width: 11px;
+  height: 11px;
+}
+
+.ts-bulb.lit {
+  background: radial-gradient(circle at 40% 35%, #fff 0%, var(--bright) 45%);
+  box-shadow: 0 0 8px 2px var(--bright);
+}
+
+.ts-pair {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.ts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.ts-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+/* The positions beside the handle, and a middle one above it */
+.ts-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.ts-row .ts-switch {
+  grid-template-columns: auto 46px auto;
+  column-gap: 2px;
+  margin: 0;
+}
+
+.ts-switch .ts-handle {
+  grid-area: 2 / 2;
+}
+
+.ts-switch .at-0 {
+  grid-area: 2 / 1;
+  justify-self: end;
+}
+
+.ts-switch .at-1 {
+  grid-area: 2 / 3;
+  justify-self: start;
+}
+
+.ts-switch.of-3 .at-1 {
+  grid-area: 1 / 1 / auto / span 3;
+  justify-self: center;
+}
+
+.ts-switch.of-3 .at-2 {
+  grid-area: 2 / 3;
+  justify-self: start;
+}
+
+/* Engraved on the plate; still a button, so that a click on a position turns the handle to it */
+.ts-page .ts-label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #333;
+  font: bold 0.68rem sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.ts-page .ts-label:active:enabled {
+  translate: none;
+  box-shadow: none;
+}
+
+.ts-page .ts-handle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid #4b4e50;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f5f5f5, #a3a6a8 70%);
+  box-shadow: 0 2px 4px #0007;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ts-page .ts-handle:active:enabled {
+  translate: none;
+  box-shadow: 0 2px 4px #0007;
+}
+
+.ts-page .ts-handle:focus-visible,
+.ts-page .ts-label:focus-visible {
+  outline: 3px solid #1d4e89;
+}
+
+/* The black bar of a selector, with a white line at the end that points */
+.ts-grip {
+  grid-area: 1 / 1;
+  width: 13px;
+  height: 40px;
+  border-radius: 6px;
+  background: linear-gradient(#fff, #fff) top 3px center / 3px 13px no-repeat,
+    linear-gradient(90deg, #444, #111 40%, #000);
+  box-shadow: 1px 2px 3px #0008;
+  rotate: var(--angle);
+  transition: rotate 130ms cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+/* A pistol grip: round black plate, a thicker handle and the flag in a window above it */
+.ts-page .ts-switch.pistol {
+  grid-template-columns: auto 64px auto;
+}
+
+.ts-page .pistol .ts-handle {
+  grid-template-rows: 9px 1fr;
+  width: 64px;
+  height: 64px;
+  padding: 5px 0 6px;
+  border-color: #16181a;
+  background: radial-gradient(circle at 35% 25%, #5d6164, #26292b 70%);
+}
+
+.pistol .ts-grip {
+  grid-area: 2 / 1;
+  width: 17px;
+  height: 38px;
+  border-radius: 8px 8px 5px 5px;
+}
+
+.ts-flag {
+  grid-area: 1 / 1;
+  width: 22px;
+  height: 9px;
+  border: 1px solid #000;
+  box-shadow: inset 0 2px 2px #0006;
+}
+
+.ts-flag.red {
+  background: #e0301f;
+}
+
+.ts-flag.green {
+  background: #23a547;
+}
+
+.ts-flag.grey {
+  background: #a9acae;
+}
+
+/* The window is the readout: larger, lit, and above the plate between the two positions */
+.ts-pumps {
+  display: flex;
+  justify-content: space-around;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.ts-page .ts-switch.indicating {
+  grid-template-columns: 2.9rem 34px 2.9rem;
+  row-gap: 5px;
+  column-gap: 3px;
+  margin: 4px 0;
+}
+
+.indicating .ts-flag {
+  grid-area: 1 / 2;
+  box-sizing: border-box;
+  width: 34px;
+  height: 18px;
+  border: 2px solid #16181a;
+  border-radius: 2px;
+}
+
+.indicating .ts-flag.red {
+  background: radial-gradient(#ff6a55, #e0281a);
+  box-shadow: 0 0 7px #ff3b28;
+}
+
+.indicating .ts-flag.green {
+  background: radial-gradient(#4fe67a, #1ea546);
+  box-shadow: 0 0 7px #2fe05a;
+}
+
+.ts-switch.indicating .at-0 {
+  grid-area: 1 / 1;
+}
+
+.ts-switch.indicating .at-1 {
+  grid-area: 1 / 3;
+}
+
+.ts-page .ts-switch.indicating .ts-handle {
+  grid-area: 2 / 1 / auto / span 3;
+  grid-template-rows: 1fr;
+  justify-self: center;
+  padding: 0;
+}
+
+.indicating .ts-grip {
+  grid-area: 1 / 1;
+  height: 46px;
+}
+
+.ts-caption {
+  margin: 8px 0 -4px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.ts-page [aria-label="Bypass valve"] .ts-list {
+  align-items: center;
+}
+
+.ts-bar {
+  position: fixed;
+  z-index: 50;
+  bottom: 4px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #6a1fb0;
+  box-shadow: 0 2px 8px #000a;
+  color: #fff;
+  font-size: 0.8rem;
+  translate: -50% 0;
+}
+
+.ts-bar button {
+  border: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-grip {
+    transition: none;
+  }
+}
+
+/* ---- Panel looks */
+
+.ts-page .plate {
+  position: relative;
+}
+
+.ts-bar {
+  white-space: nowrap;
+}
+
+/* 2: one sheet of painted steel; lines and engraved name plates part it, not loose plates */
+[data-look="steel"] .ts-page {
+  align-items: stretch;
+  gap: 0;
+  min-height: calc(100vh - 170px);
+  padding: 8px;
+  border: 2px solid #4c5f57;
+  border-radius: 4px;
+  background: linear-gradient(#a3b8ab, #8ea598);
+  box-shadow:
+    inset 0 2px 0 #c9d8ce,
+    inset 0 -3px 6px #0004;
+}
+
+[data-look="steel"] .ts-page .plate-column {
+  gap: 0;
+  padding: 0 6px;
+}
+
+[data-look="steel"] .ts-page .plate-column + .plate-column {
+  border-left: 3px solid #e9e6d2;
+}
+
+[data-look="steel"] .ts-page .plate {
+  padding: 8px 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-look="steel"] .ts-page .plate + .plate {
+  border-top: 3px solid #e9e6d2;
+}
+
+/* Black laminate, engraved white, with a screw at each end */
+[data-look="steel"] .ts-page .plate h2 {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 20px;
+  border-radius: 2px;
+  background: radial-gradient(circle at 9px 50%, #b9bcbd 0 3px, #0000 3.5px),
+    radial-gradient(circle at calc(100% - 9px) 50%, #b9bcbd 0 3px, #0000 3.5px), #17191a;
+  box-shadow: 0 1px 2px #0007;
+  color: #f4f4ee;
+  font-size: 0.8rem;
+}
+
+/* 3: black instrument modules, bolted side by side into a rack */
+[data-look="modules"] .ts-page {
+  gap: 3px;
+}
+
+[data-look="modules"] .ts-page .plate-column {
+  gap: 3px;
+}
+
+[data-look="modules"] .ts-page .plate {
+  --screw: radial-gradient(circle, #4a4d4f 0 1px, #c3c6c8 1.5px 4px, #0000 4.5px);
+  border: 1px solid #000;
+  border-radius: 2px;
+  background: var(--screw) 5px 5px / 10px 10px no-repeat,
+    var(--screw) calc(100% - 5px) 5px / 10px 10px no-repeat,
+    var(--screw) 5px calc(100% - 5px) / 10px 10px no-repeat,
+    var(--screw) calc(100% - 5px) calc(100% - 5px) / 10px 10px no-repeat, linear-gradient(#3a3d40, #2a2d2f);
+  box-shadow: inset 0 1px 0 #5b5f62;
+  color: #ecebe2;
+}
+
+[data-look="modules"] .ts-page .plate h2 {
+  padding-bottom: 4px;
+  border-bottom: 1px solid #77797a;
+  margin-inline: 14px;
+}
+
+[data-look="modules"] .ts-page .ts-label,
+[data-look="modules"] .ts-page .note {
+  color: #ecebe2;
+}
+
+[data-look="modules"] .ts-page .pistol .ts-handle {
+  border-color: #8d9092;
+}
+
+[data-look="modules"] .ts-page .plate > .card-toggle {
+  right: 20px;
+}
+
+[data-look="modules"] .ts-page .scale .mark {
+  border-bottom-color: #7db4f0;
+}
+
+/* 4: a cream panel with a band per system at the side, which carries the title and saves its height */
+[data-look="zones"] .ts-page .plate {
+  --zone: #8a5638;
+  padding: 8px 8px 10px 34px;
+  border: 1px solid #8b8676;
+  border-radius: 3px;
+  background: #e6e1d0;
+  box-shadow: 0 1px 3px #0008;
+}
+
+[data-look="zones"] .ts-page .plate:is([aria-label*="eed"], [aria-label="Steam generators"]) {
+  --zone: #2b5f8c;
+}
+
+[data-look="zones"] .ts-page .plate h2 {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 26px;
+  margin: 0;
+  background: var(--zone);
+  color: #fff;
+  font-size: 0.76rem;
+  line-height: 26px;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
