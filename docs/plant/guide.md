@@ -158,7 +158,7 @@ Two large pumps send water from the deaerator to the steam generators. One pump 
 
 #### Start-up feed pump
 
-This small electric pump feeds the steam generators from the storage tank, with at most 60 kg/s (kilograms of water each second). You use it at very low power. Its switch is OFF, STANDBY or ON. On STANDBY it starts by itself when the feedwater is lost. Without it, the level falls during a heat-up. It is too small for high power.
+This small electric pump feeds the steam generators from the storage tank, with at most 60 kg/s (kilograms of water each second). You use it at very low power. Its switch is OFF, STANDBY or ON. On STANDBY it starts by itself when the feedwater is lost. In cold shutdown the steam generators are low, and it fills them before the heat-up. Without it, the level falls during a heat-up. It is too small for high power.
 
 #### Feedwater valve
 

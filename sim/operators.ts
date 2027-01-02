@@ -253,8 +253,32 @@ export const withFeedPump =
       send({ type: "switchFeedPump", pump: 0, on: true })
   }
 
+// Percent at which the steam generators count as filled: the 33 % of the board
+const FILLED = 32.5
+
+// Still filling from cold: nothing of the primary has been touched
+const filling = (snapshot: Snapshot) =>
+  snapshot.residualHeatRemoval && !snapshot.pumps.includes(true) && snapshot.steamGeneratorLevel < FILLED
+
+// A cold start stands tripped on the low level, and is reset once the steam generators are filled
+function resetStartScram(snapshot: Snapshot, send: Send) {
+  const cold = snapshot.residualHeatRemoval && !snapshot.pumps.includes(true)
+  if (cold && snapshot.scram !== null) send({ type: "resetScram" })
+}
+
+// Fills the steam generators of a cold start and resets its scram, for a run that goes on to the rods
+export function resetColdStart(engine: Engine) {
+  engine.send({ type: "switchStartUpFeedPump", position: "on" })
+  while (engine.snapshot().steamGeneratorLevel < FILLED)
+    for (let step = 0; step < 10 / STEP_SECONDS; step++) engine.step()
+  engine.send({ type: "resetScram" })
+  engine.send({ type: "switchStartUpFeedPump", position: "off" })
+}
+
 // Starts the reactor coolant pumps one by one, then takes residual heat removal out and lets pump heat do the rest
 const warmUp: Operate = (snapshot, send) => {
+  if (filling(snapshot)) return
+  resetStartScram(snapshot, send)
   const stopped = snapshot.pumps.indexOf(false)
   if (stopped >= 0) send({ type: "switchPump", pump: stopped, on: true })
   else if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
@@ -322,6 +346,8 @@ export const pullVacuum: Operate = (snapshot, send) => {
   startStartUpFeedPump(snapshot, send)
   sealGlands(snapshot, send)
   if (snapshot.glandSteam) startVacuumPumps(snapshot, send)
+  if (filling(snapshot)) return
+  resetStartScram(snapshot, send)
   if (snapshot.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
   else warmUp(snapshot, send)
 }
@@ -371,8 +397,12 @@ export const diluteShutDown =
   }
 
 export const withdrawCold: Operate = (snapshot, send) => {
-  if (snapshot.plantTime === 1) send({ type: "selectRods", selection: "SA" })
-  if (snapshot.plantTime === 2) send({ type: "moveRods", direction: "out" })
+  // Cold shutdown starts tripped, so the steam generators are filled and the scram is reset first
+  if (snapshot.startUpFeedSwitch === "off") send({ type: "switchStartUpFeedPump", position: "on" })
+  if (filling(snapshot)) return
+  if (snapshot.scram !== null) send({ type: "resetScram" })
+  else if (snapshot.rodSelection !== "SA") send({ type: "selectRods", selection: "SA" })
+  else if (snapshot.lever === null) send({ type: "moveRods", direction: "out" })
 }
 
 // Once scrammed, only resets

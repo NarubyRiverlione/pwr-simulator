@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { holdLevel } from "../../../sim/operators.ts"
+import { holdLevel, resetColdStart } from "../../../sim/operators.ts"
 import { VALVE_ALARM } from "./alarms.ts"
 import { createClock } from "../clock.ts"
 import { createEngine } from "../engine.ts"
@@ -25,6 +25,20 @@ const pull = (engine: Engine, selection: RodSelection) => {
 
 const alarm = (engine: Engine, id: string) => engine.snapshot().alarms.find((other) => other.id === id)?.state
 const texts = (engine: Engine) => engine.snapshot().log.map((entry) => entry.text)
+
+// What cold shutdown starts with: tripped on the low level, both tiles seen
+const AT_COLD_START = [
+  { id: "scram", state: "acknowledged", cause: "steam generator level low" },
+  { id: "steam-generator-low", state: "acknowledged" },
+]
+const AT_START = "Reactor tripped at start: steam generator level low"
+
+// Cold shutdown with the steam generators filled and the scram reset, where the rod lever works
+function resetCold() {
+  const engine = createEngine("cold-shutdown")
+  resetColdStart(engine)
+  return engine
+}
 
 // Steps until the condition holds
 function until(engine: Engine, condition: () => boolean) {
@@ -359,7 +373,7 @@ describe("scrams and alarm on power", () => {
 
 describe("coolant cold alarm", () => {
   it("comes on when withdrawal is tried, and clears when the lever is let go", () => {
-    const engine = createEngine("cold-shutdown")
+    const engine = resetCold()
     expect(run(engine, 60).alarms).toEqual([])
     expect(pull(engine, "SA")).toEqual({ ok: false, reason: COLD })
     expect(alarm(engine, "coolant-cold")).toBe("new")
@@ -373,7 +387,7 @@ describe("coolant cold alarm", () => {
   })
 
   it("stays acknowledged while tried, is new again when tried again", () => {
-    const engine = createEngine("cold-shutdown")
+    const engine = resetCold()
     pull(engine, "SA")
     engine.send({ type: "acknowledge" })
     expect(alarm(engine, "coolant-cold")).toBe("acknowledged")
@@ -388,7 +402,7 @@ describe("coolant cold alarm", () => {
   it("logs nothing when there is nothing to acknowledge", () => {
     const engine = createEngine()
     expect(engine.send({ type: "acknowledge" })).toEqual({ ok: true })
-    expect(texts(engine)).toEqual([])
+    expect(texts(engine)).toEqual([AT_START])
   })
 })
 
@@ -483,8 +497,8 @@ describe("RHR on, no heat-up", () => {
 
   it("is not raised by the cold shutdown preset, nor by three pumps", () => {
     const engine = createEngine("cold-shutdown")
-    expect(run(engine, 60).alarms).toEqual([])
-    expect(startPumps(engine, [0, 1, 2]).alarms).toEqual([])
+    expect(run(engine, 60).alarms).toEqual(AT_COLD_START)
+    expect(startPumps(engine, [0, 1, 2]).alarms).toEqual(AT_COLD_START)
   })
 
   it("comes on with the fourth pump, is logged, drops the playback speed and ends with RHR off", () => {
@@ -527,7 +541,7 @@ describe("RHR on, no heat-up", () => {
   it("is not raised by RHR taken into service with four pumps running", () => {
     const engine = pumpsRunningRhrOut()
     expect(switchRhr(engine, true).residualHeatRemoval).toBe(true)
-    expect(run(engine, 60).alarms).toEqual([])
+    expect(run(engine, 60).alarms).toEqual(AT_COLD_START)
     expect(texts(engine)).not.toContain(WARNING)
   })
 
@@ -537,7 +551,7 @@ describe("RHR on, no heat-up", () => {
     engine.send({ type: "switchResidualHeatRemoval", on: false })
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on: true })
     engine.send({ type: "switchResidualHeatRemoval", on: true })
-    expect(run(engine, 0.1).alarms).toEqual([])
+    expect(run(engine, 0.1).alarms).toEqual(AT_COLD_START)
   })
 
   // Accepted in #113
@@ -545,7 +559,7 @@ describe("RHR on, no heat-up", () => {
     const engine = pumpsRunningRhrOut()
     switchRhr(engine, true)
     engine.send({ type: "switchPump", pump: 1, on: false })
-    expect(run(engine, 0.1).alarms).toEqual([])
+    expect(run(engine, 0.1).alarms).toEqual(AT_COLD_START)
     startPumps(engine, [1])
     expect(alarm(engine, "rhr-on")).toBe("new")
   })
@@ -554,7 +568,7 @@ describe("RHR on, no heat-up", () => {
     const engine = createEngine("cold-shutdown")
     startPumps(engine, [0, 1, 2, 3])
     engine.send({ type: "loadPreset", preset })
-    expect(run(engine, 1).alarms).toEqual([])
+    expect(run(engine, 1).alarms).toEqual(preset === "cold-shutdown" ? AT_COLD_START : [])
   })
 
   it("judges the order from the loaded preset, not from what was before", () => {

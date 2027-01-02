@@ -49,6 +49,7 @@ describe("condensate pumps", () => {
     for (const on of [true, true, false])
       expect(engine.send({ type: "switchCondensatePump", pump: 2, on })).toEqual({ ok: true })
     expect(engine.snapshot().log.map(({ text }) => text)).toEqual([
+      "Reactor tripped at start: steam generator level low",
       "Started condensate pump 3",
       "Stopped condensate pump 3",
     ])

@@ -106,7 +106,8 @@ describe("bypass shut-off and override commands", () => {
       engine.send({ type: "switchBypassOverride", on: true })
       expect(engine.snapshot().bypassOverride).toBe(true)
       const actions = engine.snapshot().log.filter((entry) => entry.kind === "action")
-      expect(actions.map((entry) => entry.text)).toEqual(["Bypass override on"])
+      const start = preset === "cold-shutdown" ? ["Reactor tripped at start: steam generator level low"] : []
+      expect(actions.map((entry) => entry.text)).toEqual([...start, "Bypass override on"])
       run(engine, 60)
       expect(engine.snapshot().bypassOverride).toBe(true)
       engine.send({ type: "loadPreset", preset })

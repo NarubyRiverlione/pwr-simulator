@@ -1,3 +1,4 @@
+import { resetColdStart } from "../../../sim/operators.ts"
 import { describe, expect, it } from "vitest"
 import { createEngine } from "../engine.ts"
 import type { Command, Engine } from "../engine.ts"
@@ -13,6 +14,8 @@ const SHUTDOWN_NAMES = ["SA", "SB", "SC", "SD", "SE"] as const
 function engineAt(preset: PresetId = "hot-standby") {
   const engine = createEngine()
   engine.send({ type: "loadPreset", preset })
+  // Cold shutdown starts tripped, and rods only move after a reset
+  if (preset === "cold-shutdown") resetColdStart(engine)
   return engine
 }
 

@@ -66,6 +66,8 @@ export type PlantState = {
   readonly vacuumSwitches: readonly VacuumSwitch[]
   // The pumps between the hotwell and the deaerator
   readonly condensatePumps: readonly boolean[]
+  // Percent of the narrow range in the steam generators; without it they start on the programmed level of the load
+  readonly steamGeneratorLevel?: number
   // m³ in the condensate storage tank
   readonly tankContent: number
   readonly deaeratorHeating: boolean
@@ -90,6 +92,8 @@ export type PlantState = {
   readonly alarms: readonly Alarm[]
   // Startup scrams blocked by hand
   readonly blockedScrams: readonly ScramId[]
+  // The scram the preset starts with, latched and seen
+  readonly trippedBy?: ScramId
 }
 
 function rods(shutdown: number, a: number, b: number, c: number, d: number): PlantState["rods"] {
@@ -203,6 +207,10 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     coolingWaterPumps: [false, false, false, false],
     vacuumSwitches: ["off", "off", "off"],
     condensatePumps: [false, false, false],
+    // Low: the operator fills them with the start-up feed pump
+    steamGeneratorLevel: 5, // (A)
+    // So it starts tripped on that level
+    trippedBy: "level-low",
     // Full: filling the steam generators makes the room
     tankContent: TANK_VOLUME,
     deaeratorHeating: false,

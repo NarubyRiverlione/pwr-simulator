@@ -177,7 +177,7 @@ describe("steam generator level", () => {
     expect(steamGeneratorLevel).toBeGreaterThan(36)
   })
 
-  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
+  it.each(["hot-standby", "critical", "power-1", "power-10", "power-100"] as const)(
     "starts %s with the level on its program and no warning",
     (preset) => {
       const { steamGeneratorLevel, programmedLevel, alarms } = createEngine(preset).snapshot()
@@ -186,8 +186,35 @@ describe("steam generator level", () => {
     },
   )
 
+  it("starts cold shutdown low, with the storage tank full, and the session goes on", () => {
+    const engine = createEngine("cold-shutdown")
+    expect(engine.snapshot()).toMatchObject({ tankContent: 1700, programmedLevel: 33 })
+    expect(engine.snapshot().steamGeneratorLevel).toBeCloseTo(5, 6)
+    // Four steam generators, 0.5 t for each percent under the 55 t of no load
+    expect(engine.snapshot().steamWater.held).toBeLessThan(170_000)
+    const after = run(engine, 3600)
+    expect(after.end).toBeNull()
+    expect(after.steamGeneratorLevel).toBeCloseTo(5, 1)
+  })
+
+  it("fills from 5 to 33 % with the start-up feed pump and takes the water out of the tank", () => {
+    const engine = createEngine("cold-shutdown")
+    const start = engine.snapshot()
+    expect(engine.send({ type: "switchStartUpFeedPump", position: "on" })).toEqual({ ok: true })
+    // Level control asks for all the pump gives
+    expect(run(engine, 60).feedwaterFlow).toBeCloseTo(60, 6)
+    const after = run(engine, 20 * 60)
+    expect(after.steamGeneratorLevel).toBeCloseTo(33, 0)
+    const filled = after.steamWater.held - start.steamWater.held
+    expect(filled / 1000).toBeCloseTo(56, 0)
+    // 1000 kg to the m³ of the cold water in the tank
+    const drawn = (start.tankContent - after.tankContent) * 1000
+    expect(drawn / filled).toBeCloseTo(1, 2)
+    expect(water(after, start)).toBeCloseTo(0, 3)
+  })
+
   // Not 100 %: the bypass cannot take that much, and the water runs out
-  it.each(["cold-shutdown", "hot-standby", "critical", "power-1", "power-10"] as const)(
+  it.each(["hot-standby", "critical", "power-1", "power-10"] as const)(
     "keeps %s on its program",
     (preset) => {
       const { steamGeneratorLevel, programmedLevel } = run(createEngine(preset), 600)

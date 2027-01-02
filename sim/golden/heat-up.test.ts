@@ -77,6 +77,6 @@ describe("golden: heat up from cold shutdown to hot standby", () => {
       reactivity: { value: (s) => s.reactivity, within: 5 },
     })
     expect(differences).toEqual([])
-    // Fifteen plant hours
+    // Sixteen plant hours
   }, 1_800_000)
 })

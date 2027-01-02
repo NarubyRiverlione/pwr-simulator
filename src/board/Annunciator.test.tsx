@@ -5,7 +5,8 @@ import type { Snapshot } from "../engine/index.ts"
 import { Board } from "./Board.tsx"
 import { loadOnBoard } from "./loadOnBoard.ts"
 
-const base = createEngine().snapshot()
+// Cold shutdown without the trip it starts with, so that each test lights its own tiles
+const base: Snapshot = { ...createEngine().snapshot(), scram: null, alarms: [] }
 const send = vi.fn()
 const sent = () => send.mock.calls.map(([command]) => command)
 const button = (name: string) => screen.getByRole("button", { name })

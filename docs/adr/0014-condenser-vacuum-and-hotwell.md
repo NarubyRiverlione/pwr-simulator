@@ -73,10 +73,10 @@ All yellow, in a new row "Condenser" of the warnings panel. All values are (A):
 - **All others:** four cooling water pumps on, two vacuum pumps on and one on standby, the vacuum steady.
 - All start with the hotwell at its normal level. The tank starts at 85 %, 1445 m³ (A), and full at cold shutdown.
 
-**Decided on 1 January 2027; the tank content is built, the level of the steam generators at cold shutdown not yet** ([#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126), [#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217), [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)). On the way to full power about 40 t of water moves from the steam generators to the hotwell, which rises to about 56 %. That is below the 58 % of automatic reject, and reject by hand passed nothing into the full tank. So:
+**Decided on 1 January 2027 and built** ([#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126), [#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217), [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)). On the way to full power about 40 t of water moves from the steam generators to the hotwell, which rises to about 56 %. That is below the 58 % of automatic reject, and reject by hand passed nothing into the full tank. So:
 
 - **Built** ([#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217)): **all presets but cold shutdown** start with the tank at 85 %, 1445 m³ (A).
-- **Cold shutdown** keeps the full tank (built), and **is to start** (not built, [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)) with the steam generators at 5 % level (A) ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). Filling them takes about 56 t out of the tank, which makes the room.
+- **Cold shutdown** keeps the full tank (built), and starts (built, [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)) with the steam generators at 5 % level (A) ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). Filling them takes about 56 t out of the tank, which makes the room.
 - Reject keeps going back to the tank. A drain on the tank was not chosen: no water enters the secondary side from outside, so it would have almost nothing to do.
 - The normal level of the tank in a real plant, and what happens to reject when it is full, were not found.
 

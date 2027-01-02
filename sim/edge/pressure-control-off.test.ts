@@ -24,7 +24,11 @@ function expectRefusedAndRecovered(scenario: NamedScenario, restoreAt: number) {
   expect(seen.result).toEqual({ ok: false, reason: REASON })
   expect(final.pumps[0]).toBe(false)
   expect(final.pressure).toBeCloseTo(26, 0)
-  expect(final.alarms).toEqual([])
+  // Only the two it starts with: cold shutdown is tripped on the low steam generator level
+  expect(final.alarms.map(({ id, state }) => [id, state])).toEqual([
+    ["scram", "acknowledged"],
+    ["steam-generator-low", "acknowledged"],
+  ])
 }
 
 describe("edge: pressure control switched off", () => {

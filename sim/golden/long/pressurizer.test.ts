@@ -2,12 +2,13 @@
  * The long whole-plant runs of src/engine/pressurizer.test.ts, here because coverage more than doubles their time.
  */
 import { describe, expect, it } from "vitest"
-import { runHolding } from "../../operators.ts"
+import { resetColdStart, runHolding } from "../../operators.ts"
 import { createEngine } from "../../../src/engine/engine.ts"
 import type { Engine } from "../../../src/engine/engine.ts"
 
 describe("pressurizer in the plant", () => {
   const heatUp = (engine: Engine) => {
+    resetColdStart(engine)
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchPump", pump, on: true })
     for (const pump of [0, 1, 2, 3]) engine.send({ type: "switchCoolingWaterPump", pump, on: true })
     for (const pump of [0, 1, 2]) engine.send({ type: "switchVacuumPump", pump, position: "on" })

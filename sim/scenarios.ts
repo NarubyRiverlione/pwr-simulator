@@ -81,8 +81,8 @@ export const SCRAM_AT = 3 * HOUR
 // The operator resets as soon as the rods are in, and waits for the decay heat check before pulling again
 export const RESTART_AFTER = HOUR
 const END_AFTER = RESTART_AFTER + 0.75 * HOUR
-// About 30 % comes after about 15 h from cold, and is then held for an hour
-export const START_UP_SECONDS = 16 * HOUR
+// About 30 % comes after about 16 h from cold, the filling of the steam generators included, and is then held for an hour
+export const START_UP_SECONDS = 17 * HOUR
 // Plant time at which pressure control is switched on again
 export const RESTORE_AT = HOUR
 // The shorter run, which compares the playback speeds: long enough for the pressure to sag below the pump limit
@@ -173,7 +173,8 @@ export const SCENARIOS = {
   }),
   "heat-up": named("heat-up", "Golden: heat up from cold shutdown to hot standby on pump heat", {
     preset: "cold-shutdown",
-    seconds: 15 * HOUR,
+    // With the filling of the steam generators first
+    seconds: 16 * HOUR,
     operate: heatUp,
   }),
   "pull-vacuum": named("pull-vacuum", "Golden: pull the vacuum from cold", {
@@ -338,12 +339,14 @@ export const SCENARIOS = {
   ),
   "heat-up-no-vacuum": named("heat-up-no-vacuum", "Edge: heat up without a vacuum", {
     preset: "cold-shutdown",
-    seconds: 15 * HOUR,
+    // As long as the heat-up with a vacuum
+    seconds: 16 * HOUR,
     operate: heatUpWithoutVacuum,
   }),
   "cold-withdrawal": named("cold-withdrawal", "Edge: rod withdrawal tried while cold", {
     preset: "cold-shutdown",
-    seconds: 60,
+    // 16 minutes of filling first
+    seconds: 1200,
     operate: withdrawCold,
   }),
   "continuous-withdrawal": named("continuous-withdrawal", "Edge: rods withdrawn until block and scram", {

@@ -17,7 +17,7 @@ Until now matching feedwater came by itself out of the hotwell. In M2.3 it goes 
 - The load is the steam flow against that of full load, with a lag of 10 s (A).
 - This gives **swell and shrink**: from 0 to 10 % load the level rises about 7.5 % before any water is added, and a scram from 30 % drops it from 44 to about 27 %.
 - The scale is the narrow range, and the reading stops at 0 and 100 %. Below 0 % there is still water: 38.5 t each without load, while the session ends at 13.75 t ("Steam generators dry").
-- **Cold shutdown is to start at 5 %** (A) instead of 33 %, decided on 1 January 2027 and not built yet ([#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)): the operator fills the steam generators with the start-up feed pump, about 56 t in 16 minutes, before the reactor coolant pumps start. Not empty, as that would end the session and the heat transfer does not know uncovered tubes. No source was found for the level in a cold plant.
+- **Cold shutdown starts at 5 %** (A) instead of 33 %, decided on 1 January 2027 and built ([#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)): the operator fills the steam generators with the start-up feed pump, about 56 t in 16 minutes, before the reactor coolant pumps start. Not empty, as that would end the session and the heat transfer does not know uncovered tubes. No source was found for the level in a cold plant.
 - **No feedwater enters at 100 %**, from either path (A). The trip on high level comes well before that ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
 
 ## Pumps

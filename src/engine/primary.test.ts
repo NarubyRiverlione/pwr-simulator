@@ -113,6 +113,7 @@ describe("pumps and flow", () => {
     engine.send({ type: "switchResidualHeatRemoval", on: false })
     engine.send({ type: "switchResidualHeatRemoval", on: false })
     expect(engine.snapshot().log.map((entry) => entry.text)).toEqual([
+      "Reactor tripped at start: steam generator level low",
       "Started reactor coolant pump 1",
       "Stopped reactor coolant pump 1",
       "Residual heat removal off",

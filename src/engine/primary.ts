@@ -349,7 +349,7 @@ export function createPrimaryLoop(
   // kg/s through the bypass: the isolation valves before it pass their part
   const bypassSteam = (pressure: number) => isolationValves.opening() * bypassFlow(bypass.opening(), pressure)
   const leaving = loaded ? loaded.steam : bypassSteam(atTemperature(boiling).pressure)
-  const steamGenerator = createSteamGenerator(boiling, leaving, smallPumpFeeds)
+  const steamGenerator = createSteamGenerator(boiling, leaving, smallPumpFeeds, start.steamGeneratorLevel)
   // The bypass valve takes no heat out of the steam; what comes from the turbine is mixed with it
   const toCondenser = (pressure: number, fromTurbine: readonly Stream[] = []) => {
     const bypassed = bypassSteam(pressure)

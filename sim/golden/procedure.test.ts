@@ -31,12 +31,16 @@ function follow(
     const result = engine.send(command)
     expect(result, JSON.stringify(command)).toEqual({ ok: true })
   }
+  // The scram a preset starts with, allowed until it is reset
+  const started = engine.snapshot().scram
+  let standing = started !== null
   // Plant time in seconds at which each step showed
   const shown: number[] = []
   let stood = 0
   for (let second = 0; second < most; second++) {
     const s = engine.snapshot()
-    if (!scrams) expect(s.scram, `scram at ${second} s`).toBeNull()
+    standing &&= s.scram === started
+    if (!scrams && !standing) expect(s.scram, `scram at ${second} s`).toBeNull()
     const step = steps[shown.length]
     step?.act?.(s, send)
     if (step?.shows(s)) shown.push(second)
@@ -559,6 +563,18 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       },
       {
         act: (s, send) => {
+          if (s.startUpFeedSwitch !== "on") send({ type: "switchStartUpFeedPump", position: "on" })
+        },
+        shows: (s) => s.startUpFeedPump && s.steamGeneratorLevel >= 32.5,
+      },
+      {
+        act: (s, send) => {
+          if (s.scram !== null) send({ type: "resetScram" })
+        },
+        shows: (s) => s.scram === null,
+      },
+      {
+        act: (s, send) => {
           if (s.residualHeatRemoval) send({ type: "switchResidualHeatRemoval", on: false })
         },
         shows: (s) => !s.residualHeatRemoval,
@@ -578,12 +594,6 @@ describe("golden: the procedure, chapter by chapter as written", () => {
           if (!s.deaeratorHeating) send({ type: "switchDeaeratorHeating", on: true })
         },
         shows: (s) => s.deaeratorTemperature >= 104.5,
-      },
-      {
-        act: (s, send) => {
-          if (s.startUpFeedSwitch !== "on") send({ type: "switchStartUpFeedPump", position: "on" })
-        },
-        shows: (s) => s.startUpFeedPump && Math.abs(s.steamGeneratorLevel - 33) < 1,
       },
       {
         act: (s, send) => {
@@ -626,9 +636,10 @@ describe("golden: the procedure, chapter by chapter as written", () => {
       (s) => s.pressure > 154.5 && Math.abs(s.steamPressure - 76.3) < 0.5,
       20 * HOUR,
     )
-    // The deaerator in about 16 minutes, the glands after about 7 hours, the vacuum in about an hour from there, and
-    // about 15 hours from the pumps to the end
-    const [, , pumps = 0, deaerator = 0, , , , , glands = 0, vacuum = 0, standby = 0] = shown
+    // The steam generators filled in about 16 minutes, the deaerator in about 16 minutes, the glands after
+    // about 7 hours, the vacuum in about an hour from there, and about 15 hours from the pumps to the end
+    const [, filled = 0, , , pumps = 0, deaerator = 0, , , , glands = 0, vacuum = 0, standby = 0] = shown
+    expect(Math.abs(filled / 60 - 16)).toBeLessThan(1)
     expect((deaerator - pumps) / 60).toBeLessThan(20)
     expect((glands - pumps) / HOUR).toBeGreaterThan(6.5)
     expect((glands - pumps) / HOUR).toBeLessThan(7.5)
