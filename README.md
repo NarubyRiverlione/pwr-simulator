@@ -26,7 +26,9 @@ What the plant has besides the reactor, the bypass and the condenser:
 - **The 1/M plot:** on the reactor page "Show plot" puts it in place of the core display. Points taken by hand, against rod steps or boron, predict where the core will be critical.
 - **The board:** a primary and a secondary overview instead of one, the pages "Steam generation" and "Secondary loop", and the version in the header.
 
-See [ROADMAP.md](ROADMAP.md) for what is left.
+**In development**, on the branch `dev`: the plant is complete up to full power, and epic 4, release ready, comes next. See [ROADMAP.md](ROADMAP.md) for what is left.
+
+**Other looks:** two prototypes show the same plant in another way, a computer console and turn switches on a steel desk. They are kept in [prototypes/](prototypes/README.md) to look back at and are not on the live site. The board stays as it is; a setting to choose between analog and modern is an idea for later ([#222](https://github.com/NarubyRiverlione/pwr-simulator/issues/222)).
 
 ## Setup
 
