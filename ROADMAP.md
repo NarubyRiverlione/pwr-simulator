@@ -65,7 +65,7 @@ Next: [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) Landi
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
 | 1 | [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) Landing page: text for a start of your own; privacy notice: name who is responsible | ready-for-agent |  |  | [#212](https://github.com/NarubyRiverlione/pwr-simulator/issues/212) |
-| 2 | [#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217) Storage tank starts at 85 % in every preset but cold shutdown | ready-for-agent |  |  | [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218) |
+| 2 | [#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217) Storage tank starts at 85 % in every preset but cold shutdown | ready-for-agent | NarubyRiverlione |  | [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218) |
 | 3 | [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218) Cold shutdown starts with low steam generators, filled by the start-up feed pump | ready-for-agent |  | [#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217) |  |
 
 ### M4.3 First-time player
@@ -96,4 +96,4 @@ Next: [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) Landi
 | 20 | [#215](https://github.com/NarubyRiverlione/pwr-simulator/issues/215) Paper recorder with pens, in place of the event log | needs-triage |  |  |  |
 | 21 | [#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216) Primary overview: small trends and the change over 10 minutes | needs-triage |  |  |  |
 | 22 | [#219](https://github.com/NarubyRiverlione/pwr-simulator/issues/219) Scenarios: replay at changing playback speeds only where asked for | ready-for-agent |  |  |  |
-| 23 | [#220](https://github.com/NarubyRiverlione/pwr-simulator/issues/220) Remove 11 edge scenarios that other tests already cover | ready-for-agent |  |  |  |
+| 23 | [#220](https://github.com/NarubyRiverlione/pwr-simulator/issues/220) Remove 11 edge scenarios that other tests already cover | ready-for-agent | NarubyRiverlione |  |  |
