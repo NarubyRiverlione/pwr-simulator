@@ -83,4 +83,4 @@ Next: [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) Landi
 | 12 | [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) Boron calculator: litres of acid or water for a target concentration | needs-triage |  |  |  |
 | 13 | [#194](https://github.com/NarubyRiverlione/pwr-simulator/issues/194) Safety cover on controls of the plant: SCRAM, generator breaker, turbine trip | ready-for-agent | NarubyRiverlione |  |  |
 | 14 | [#215](https://github.com/NarubyRiverlione/pwr-simulator/issues/215) Paper recorder with pens, in place of the event log | needs-triage |  |  | [#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216) |
-| 15 | [#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216) Primary overview: small trends and the change over 10 minutes | needs-triage |  | [#215](https://github.com/NarubyRiverlione/pwr-simulator/issues/215) |  |
+| 15 | [#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216) Primary overview: small trends and the change over 10 minutes | ready-for-agent |  | [#215](https://github.com/NarubyRiverlione/pwr-simulator/issues/215) |  |
