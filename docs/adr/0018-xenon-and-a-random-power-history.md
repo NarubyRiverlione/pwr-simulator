@@ -44,7 +44,7 @@ The layout of both pages ([#168](https://github.com/NarubyRiverlione/pwr-simulat
 ## Board
 
 - Two readouts on the reactor panel, "Power before scram" and "Hours since scram", fixed at their values from the start, and one line in the event log when the preset loads. Without a history they read "—".
-- **The board never shows the xenon**, as a control room has no meter for it. The engine gives iodine and xenon in its snapshot, for tests, scenario reports and the CSV.
+- **The board never shows the xenon**, as a control room has no meter for it. The engine gives iodine and xenon in its snapshot, for tests.
 
 ## Cold shutdown margin
 

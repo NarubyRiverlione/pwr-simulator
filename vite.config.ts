@@ -41,7 +41,7 @@ export default defineConfig({
         "**/*.d.ts",
         "src/main.tsx",
         "scripts/{roadmap,check-version}.ts",
-        "sim/{run,serve,view,operators}.ts",
+        "sim/operators.ts",
         "sim/golden/bands.ts",
       ],
       // Target 90 % (issue #17)

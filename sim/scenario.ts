@@ -156,7 +156,7 @@ function plantOf({ speed: _speed, ...plant }: Snapshot) {
 }
 
 // Sees each second of the direct run before it is checked, so that a failing one is seen too
-export type Observe = (snapshot: Snapshot, second: number) => void
+type Observe = (snapshot: Snapshot, second: number) => void
 
 // The speeds of the replay: each second of plant time runs at the next one, round and round
 const REPLAY_SPEEDS = PLAYBACK_SPEEDS.filter((speed) => speed !== 0)

@@ -1,6 +1,6 @@
 /**
- * The named golden and edge scenarios, each written once: the tests run them and check what happens, and
- * `pnpm sim <name>` draws them (ADR 0009). Level control holds the level of the steam generators (ADR 0016), and as the
+ * The named golden and edge scenarios, each written once: the tests run them and check what happens
+ * (ADR 0009). Level control holds the level of the steam generators (ADR 0016), and as the
  * steam takes about 28 kg/s, far below what the start-up feed pump can give, the operator starts a feed pump. Only `level-by-hand` and `feed-hand-over`
  * hold the level by hand (ADR 0015).
  */
@@ -489,13 +489,3 @@ export const SCENARIOS = {
     { preset: "power-10", seconds: AT_SPEED + 2 * HOUR, operate: atSpeed(tripWithoutLubeOilPump) },
   ),
 } satisfies Record<string, NamedScenario>
-
-export type ScenarioName = keyof typeof SCENARIOS
-
-export const findScenario = (name: string): NamedScenario | undefined =>
-  Object.hasOwn(SCENARIOS, name) ? SCENARIOS[name as ScenarioName] : undefined
-
-export const scenarioList = () =>
-  Object.values(SCENARIOS)
-    .map(({ name, description }) => `  ${name} — ${description}`)
-    .join("\n")

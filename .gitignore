@@ -9,8 +9,7 @@ pwr-itch.zip
 .vscode/*
 !.vscode/extensions.json
 
-# Headless runner output
-sim/reports/
+# Test output
 coverage
 test-results/
 playwright-report/
