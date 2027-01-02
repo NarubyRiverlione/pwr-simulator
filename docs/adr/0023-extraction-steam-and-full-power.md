@@ -47,7 +47,7 @@ M3.4 heats the feedwater with steam from the turbine, dries and reheats the stea
 - **The preset "100 % power" comes back** on the board, on turbine load with the bypass shut.
 - **Balanced** (#202): the coolant average is on its reference, 309.0 °C, and the steam pressure follows, 70.35 bar. The reactor then makes 99.98 %. With exactly 100 % the pressure would be 69.9 bar, below what the turbine valve needs to pass full load, as 1 MW is about 0.7 bar. 1216 MWe, delta T 33.79 K, fuel 850 °C, 578 ppm of boron.
 - **`hold-power-100` runs again** and expects the warning "Cold shutdown margin low", which is true at that boron. [#172](https://github.com/NarubyRiverlione/pwr-simulator/issues/172) looks at the warning itself.
-- **The procedure gets the chapter "To 100 %".** The way down stays with M3.6.
+- **The procedure gets the chapter "To 100 %".** The way down is not in it; the owner dropped it on 2 January 2027 ([ADR 0012](0012-from-reactor-to-whole-plant-in-two-epics.md)).
 - **A scenario makes a large load drop with a command of its own,** which steps the turbine load. It is for scenarios only and not on the board: the operator still has at most 5 %/min, and OPEN is refused above 10 %. Decided by the owner on 31 December 2026 (Q174.12).
 
 ## Layout on the board

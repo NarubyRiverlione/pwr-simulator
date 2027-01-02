@@ -56,11 +56,9 @@ Run-up, synchronising, load and trips, with the bypass taking over when the turb
   _Done when_ the operator has moved the steam from the bypass to the turbine until the bypass is shut; a trip at low load keeps the reactor running, and one above 50 % scrams it. _Done_ on 30 December 2026; the scenarios `load-up`, `trip-low-load` and `trip-high-load` show it.
 - **M3.4, extraction steam and full power** ([ADR 0023](0023-extraction-steam-and-full-power.md)): the moisture separator and reheater, and feedwater heaters on extraction steam instead of the stand-in. The average temperature modes of the bypass, and the scram on steam flow above feedwater flow. The limit of the bypass on low steam generator level moved to "Nice to have" on 31 December 2026. A check whether the start-up feed pump is enough after a scram from full power ([ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md)).
   _Done when_ 100 % power holds steady with the heat and water balances closed, `hold-power-100` runs again, and the bypass catches a large load drop without a scram. _Done_ on 31 December 2026; the scenarios `hold-power-100`, `raise-to-100` and `load-drop-50` show it.
-- **M3.5, electrical supply:** the plant's own use of power, and its switch between the grid and the generator.
-  _Done when_ the net output is right, and a generator trip moves the pumps to the grid without losing them.
-- **M3.6, complete run:** cold shutdown to 100 % and back as a golden scenario, with the presets, overview, documents and procedure brought up to date.
-  To look at again here (1 January 2027): chapter 8 of the procedure ends with the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump running, while the preset "Cold shutdown" has them off.
-  _Done when_ the owner has done that run on the board.
+- **M3.5** was the electrical supply. On 2 January 2027 the owner moved it to after the epics, without a number: it is not a priority now, and it goes well with the faults.
+- **M3.6, complete run:** cold shutdown to 100 %, with the presets, overview, documents and procedure brought up to date. _Done_ on 2 January 2027, after the owner's playthroughs; `sim/golden/long/coldToFull.test.ts` shows the run.
+  The way back down from 100 % was dropped by the owner that day: hardly anyone will play it, as it is slow and does not build on to a next level. Chapter 8 of the procedure still ends with the cooling water pumps, a condensate pump, the deaerator heating and the start-up feed pump running, while the preset "Cold shutdown" has them off; its End list says so.
 
 As in epic 2, only the next milestone gets detailed tickets, after its research.
 
@@ -83,7 +81,9 @@ Decided by the owner on 1 January 2027:
 
 ### After the epics
 
-- **Faults**, first after the release: pumps that fail, valves that stick, loss of the grid with the emergency diesels, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.
+- **Electrical supply**, which was M3.5: the plant's own use of power, and its switch between the grid and the generator, with the different buses and the backups, such as diesel generators and a UPS (owner, 2 January 2027). It goes together with Faults, where the grid can be lost.
+  _Done when_ the net output is right, and a generator trip moves the pumps to the grid without losing them. The rest of its scope is worked out when it is taken up.
+- **Faults**, first after the release: pumps that fail, valves that stick, loss of the grid, and a grid with its own frequency. Once the plant runs at a steady 100 %, as a real one does nearly always, this is what gives the operator something to do.
 - **Nice to have:** everything that adds realism but no real step or decision to the plant run. That includes #55, #56, #57, #62 and #68. Boron recovery (#62, #68) is among them because the supplies are large enough to do without it. Following the load that the grid asks for is there too: most nuclear plants, Sizewell B included, run at full power all the time.
 
 ## What comes from steamboiler
@@ -104,7 +104,7 @@ The ideas and equations of the condenser, hotwell, pumps and later the turbine a
 
 1. **Bypass capacity, relief valve setpoints and pressure setpoint (M2.1).** Answered in [ADR 0013](0013-free-steam-pressure-bypass-and-steam-valves.md).
 2. **Shrink and swell of the steam generator level (M2.3).** Answered in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md): it is in the model, so M2.4 needs steam flow and feedwater flow as well as level.
-3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. The plant's own use of power, and its switch between the grid and the generator, belongs here too. Decided by the owner on 28 December 2026: only the plant's own use and the switch, in M3.5. The diesels, loss of the grid and a grid with its own frequency go to Faults.
+3. **What the electrical milestone holds (epic 3).** Candidates are the plant's own power supply (buses), emergency diesels, and a grid with its own frequency. The plant's own use of power, and its switch between the grid and the generator, belongs here too. Decided by the owner on 28 December 2026: only the plant's own use and the switch, in M3.5. The diesels, loss of the grid and a grid with its own frequency go to Faults. Changed on 2 January 2027: the buses, the diesels and a UPS belong to Electrical supply, after the epics.
 4. **A deaerator (M2.3).** Decided by the owner on 27 December 2026: there is one, as at Sizewell B; its sister plants have none ([research](../research/condenser-and-hotwell.md)). It is a tank with a level and a pressure of its own, between the condensate and the feedwater pumps. It does not replace the feedwater heaters: it works far below the 227 °C of the feedwater. Its size, pressure and heating are in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md). Its trip is in [ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md).
 5. **Vacuum from cold (M2.2).** Answered in [ADR 0014](0014-condenser-vacuum-and-hotwell.md): electric vacuum pumps, which need no steam.
 6. **Auxiliary or startup feedwater (M2.3, M2.4).** After a lost feedwater pump and its scram, decay heat keeps boiling the steam generators dry, and the main pumps are large for the flow at low load. A small separate feedwater path would serve both. Answered in [ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md): a start-up feed pump, by hand in M2.3. When it starts by itself is in [ADR 0016](0016-level-control-low-level-scram-and-feed-pump-trips.md).

@@ -247,7 +247,7 @@ describe("the text of the procedure", () => {
     ])
     expect(full.turbineLoad).toBeCloseTo(high, 0)
     contains(6, ["leave this chapter after step 12", "follow chapter 7", "follow chapter 8"])
-    contains(7, ["The way down from 100 % is not in the procedure yet"])
+    contains(7, ["The way down from 100 % is not in the procedure."])
   })
 
   it("has the figures of the engine for synchronising and loading", () => {

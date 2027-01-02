@@ -310,7 +310,7 @@ From 60 % to 100 % turbine load.
 - Reactor power about 100 %, coolant average about 309 °C, steam pressure about 70 bar.
 - Two feed pumps and two condensate pumps running, "Reheater steam" ON, the bypass shut in automatic on TEMPERATURE.
 - About 25 minutes of plant time from step 1 to full load.
-- The way down from 100 % is not in the procedure yet. To go on with another chapter, load its preset: "Hot standby" for the cool down in chapter 8.
+- The way down from 100 % is not in the procedure. To go on with another chapter, load its preset: "Hot standby" for the cool down in chapter 8.
 
 ## 8. Cool down
 

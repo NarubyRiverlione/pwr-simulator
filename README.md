@@ -59,14 +59,13 @@ Then the rest of the plant, in two epics ([ADR 0012](docs/adr/0012-from-reactor-
 - **M2.6 Xenon:** xenon and iodine in the core, and a different history at every start ([what xenon does](docs/plant/xenon.md)).
 - **M2.7 Landing page and plant guide:** a page that starts a session, with exercises to try, and a plant guide for new players.
 
-Epic 3, the turbine and generator (M3.1 to M3.4 are built), now to full power:
+Epic 3, the turbine and generator (done), to full power:
 
 - **M3.1 Turbine support systems:** oil, turning gear and seals, until the turbine is ready to roll.
 - **M3.2 Turbine run-up:** from standstill to rated speed on steam from the reactor, with its trips.
 - **M3.3 Generator and load:** synchronising, load by hand, and the scram on a turbine trip.
 - **M3.4 Extraction steam and full power:** heaters on extraction steam, the reheater, and 100 % power.
-- **M3.5 Electrical supply:** the plant's own use of power, from the grid or the generator.
-- **M3.6 Complete run:** cold shutdown to 100 % and back.
+- **M3.6 Complete run:** cold shutdown to 100 %.
 
 Epic 4, release ready, comes after the plant is complete:
 
@@ -75,7 +74,7 @@ Epic 4, release ready, comes after the plant is complete:
 - **M4.3 First-time player:** the manual complete, the credits in the app, an itch.io page, and feedback from players.
 - **M4.4 Publish:** the official release, 1.0.0, then the decision on Steam.
 
-After the epics: **Faults**, equipment that fails, and **Nice to have**, which adds realism but no real step to the plant run.
+After the epics: **Electrical supply**, the plant's own use of power with its buses, diesel generators and UPS, **Faults**, equipment that fails, and **Nice to have**, which adds realism but no real step to the plant run.
 
 - [GLOSSARY.md](GLOSSARY.md): domain terms
 - [docs/adr/](docs/adr/): decisions
