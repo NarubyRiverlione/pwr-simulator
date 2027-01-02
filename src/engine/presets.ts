@@ -4,6 +4,7 @@
 
 import { FULL_POWER_MW } from "./core/core.ts"
 import { BYPASS_SETPOINT } from "./bypass.ts"
+import { TANK_VOLUME } from "./hotwell.ts"
 import { solveCritical, solveCriticalInSequence } from "./core/critical.ts"
 import { DECAY_SHARE } from "./core/decayHeat.ts"
 import { leftBy } from "./core/powerHistory.ts"
@@ -65,6 +66,8 @@ export type PlantState = {
   readonly vacuumSwitches: readonly VacuumSwitch[]
   // The pumps between the hotwell and the deaerator
   readonly condensatePumps: readonly boolean[]
+  // m³ in the condensate storage tank
+  readonly tankContent: number
   readonly deaeratorHeating: boolean
   // The pumps between the deaerator and the steam generators, and the switch of the one from the storage tank
   readonly feedPumps: readonly boolean[]
@@ -115,6 +118,8 @@ const COMMON = {
   history: null,
   speedOffset: 0,
   turbineLoad: 0,
+  // 85 % of the storage tank, so that it has room for what is rejected
+  tankContent: 1445, // (A)
   pressureControl: true,
   energy: { added: 0, removed: 0, stored: 0 },
   alarms: [],
@@ -198,6 +203,8 @@ export const PRESETS: Readonly<Record<PresetId, PlantState>> = {
     coolingWaterPumps: [false, false, false, false],
     vacuumSwitches: ["off", "off", "off"],
     condensatePumps: [false, false, false],
+    // Full: filling the steam generators makes the room
+    tankContent: TANK_VOLUME,
     deaeratorHeating: false,
     feedPumps: [false, false],
     startUpFeedSwitch: "off",

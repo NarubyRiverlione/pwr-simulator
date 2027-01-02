@@ -408,7 +408,7 @@ export const SCENARIOS = {
   ),
   "condensate-runs-out": named("condensate-runs-out", "Edge: the hotwell and the storage tank run empty", {
     preset: "power-10",
-    // Hotwell and deaerator empty after about two hours and twenty minutes; the level then scrams the reactor, and the
+    // Hotwell and deaerator empty after about two hours; the level then scrams the reactor, and the
     // steam generators boil down on until the session ends, dry
     seconds: 9300,
     operate: drainCondensate,

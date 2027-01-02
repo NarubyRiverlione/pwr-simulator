@@ -34,7 +34,7 @@ import { createReheater } from "./reheater.ts"
 import type { FeedPumpsReadout } from "./feedPumps.ts"
 import { createFeedwaterValve, FEEDWATER_VALVE_FLOW } from "./feedwaterValve.ts"
 import type { FeedwaterValveMode, FeedwaterValveReadout } from "./feedwaterValve.ts"
-import { createHotwell, TANK_TEMPERATURE, WATER_HEAT } from "./hotwell.ts"
+import { CONDENSATE_DENSITY, createHotwell, TANK_TEMPERATURE, WATER_HEAT } from "./hotwell.ts"
 import { createIsolationValves } from "./isolationValves.ts"
 import type { IsolationValvesReadout } from "./isolationValves.ts"
 import type { HotwellReadout, HotwellValve, ValveSwitch } from "./hotwell.ts"
@@ -370,7 +370,7 @@ export function createPrimaryLoop(
   const senseCondenser = () => bypass.senseCondenser(condenser.cooled(), condenser.pressure())
   senseCondenser()
   // The water at rest is as warm as what condenses
-  const hotwell = createHotwell(condenser.temperature())
+  const hotwell = createHotwell(condenser.temperature(), { tank: start.tankContent * CONDENSATE_DENSITY })
   const condensatePumps = createCondensatePumps(start.condensatePumps)
   // Unheated it starts as warm as the condensate that comes into it
   const { deaerator, highPressureHeater, lowPressureHeater } = deaeratorAndHeaters(

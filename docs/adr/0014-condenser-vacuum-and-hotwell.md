@@ -33,7 +33,7 @@ One control for the four. **Automatic** works as in ADR 0013, at a fixed 78.6 ba
 - Reject works without a condensate pump until M2.3 brings them; from then on it needs one ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
 - Makeup passes nothing into a full hotwell, and reject nothing into a full tank, also with the switch on OPEN (A): the hotwell cannot hold what is in the tank.
 - A full hotwell still takes the condensate, as with reject on SHUT the water has nowhere else to go, and then reads above 100 %. The warning at 70 % comes long before. A flooded hotwell has no further consequence ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)).
-- The **condensate storage tank** holds 1700 m³ and starts full. Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
+- The **condensate storage tank** holds 1700 m³. It starts at 85 %, 1445 m³ (A), and full at cold shutdown (see Presets). Steam let out to the atmosphere is lost, so a long cooldown without a condenser uses it up: in about 95 minutes at full relief flow, in about 36 hours at 1 % decay heat.
 - The feedwater draws from the hotwell and stops when that is empty.
 - The water has one density, 1000 kg/m³ (A). The hotwell water has one temperature, mixed from the condensate and the makeup, so that the heat balance closes; the tank is at 12 °C (A), as the sea. Real condensers reheat the condensate to saturation, which is left out.
 
@@ -71,12 +71,12 @@ All yellow, in a new row "Condenser" of the warnings panel. All values are (A):
 
 - **Cold shutdown:** the condenser is full of air, and all cooling water and vacuum pumps are off. Pulling the vacuum becomes a step of the start-up and of the heat-up card, now chapter 1 of the procedure ([ADR 0019](0019-operating-procedure-on-the-board.md)).
 - **All others:** four cooling water pumps on, two vacuum pumps on and one on standby, the vacuum steady.
-- All start with the hotwell at its normal level and the tank full.
+- All start with the hotwell at its normal level. The tank starts at 85 %, 1445 m³ (A), and full at cold shutdown.
 
-**Decided on 1 January 2027, not built yet** ([#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126), [#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217), [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)). On the way to full power about 40 t of water moves from the steam generators to the hotwell, which rises to about 56 %. That is below the 58 % of automatic reject, and reject by hand passed nothing into the full tank. So:
+**Decided on 1 January 2027; the tank content is built, the level of the steam generators at cold shutdown not yet** ([#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126), [#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217), [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)). On the way to full power about 40 t of water moves from the steam generators to the hotwell, which rises to about 56 %. That is below the 58 % of automatic reject, and reject by hand passed nothing into the full tank. So:
 
-- **All presets but cold shutdown** start with the tank at 85 %, 1445 m³ (A).
-- **Cold shutdown** keeps the full tank, and starts with the steam generators at 5 % level (A) ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). Filling them takes about 56 t out of the tank, which makes the room.
+- **Built** ([#217](https://github.com/NarubyRiverlione/pwr-simulator/issues/217)): **all presets but cold shutdown** start with the tank at 85 %, 1445 m³ (A).
+- **Cold shutdown** keeps the full tank (built), and **is to start** (not built, [#218](https://github.com/NarubyRiverlione/pwr-simulator/issues/218)) with the steam generators at 5 % level (A) ([ADR 0015](0015-condensate-deaerator-and-feedwater-by-hand.md)). Filling them takes about 56 t out of the tank, which makes the room.
 - Reject keeps going back to the tank. A drain on the tank was not chosen: no water enters the secondary side from outside, so it would have almost nothing to do.
 - The normal level of the tank in a real plant, and what happens to reject when it is full, were not found.
 
