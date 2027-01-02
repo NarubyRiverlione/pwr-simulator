@@ -35,16 +35,15 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | [M3.2 Turbine run-up](https://github.com/NarubyRiverlione/pwr-simulator/milestone/10) | ✔ done | 8/8 |  |
 | [M3.3 Generator and load](https://github.com/NarubyRiverlione/pwr-simulator/milestone/11) | ✔ done | 7/7 |  |
 | [M3.4 Extraction steam and full power](https://github.com/NarubyRiverlione/pwr-simulator/milestone/12) | ✔ done | 14/14 |  |
-| [M3.5 Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted ← next | 0/0 |  |
-| [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ◐ in progress | 3/4 | [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) |
+| [M3.6 Complete run](https://github.com/NarubyRiverlione/pwr-simulator/milestone/14) | ✔ done | 3/3 |  |
 
 ### Epic 4: Release ready
 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
-| [M4.1 Save and resume](https://github.com/NarubyRiverlione/pwr-simulator/milestone/18) | · not drafted | 0/0 |  |
+| [M4.1 Save and resume](https://github.com/NarubyRiverlione/pwr-simulator/milestone/18) | · not drafted ← next | 0/0 |  |
 | [M4.2 Exercises with goals](https://github.com/NarubyRiverlione/pwr-simulator/milestone/19) | · not drafted | 0/0 |  |
-| [M4.3 First-time player](https://github.com/NarubyRiverlione/pwr-simulator/milestone/20) | ◐ tickets closed: close the milestone or draft more | 1/1 |  |
+| [M4.3 First-time player](https://github.com/NarubyRiverlione/pwr-simulator/milestone/20) | ◐ in progress | 1/2 | [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) |
 | [M4.4 Publish](https://github.com/NarubyRiverlione/pwr-simulator/milestone/21) | · not drafted | 0/0 |  |
 
 ### After the epics
@@ -52,6 +51,7 @@ A milestone is done when it is closed on GitHub. The counts include a wayfinder 
 | Milestone | Status | Closed/total | Open tickets |
 | --------- | ------ | ------------ | ------------ |
 | [Nice to have](https://github.com/NarubyRiverlione/pwr-simulator/milestone/9) | ◐ in progress | 28/41 | [#55](https://github.com/NarubyRiverlione/pwr-simulator/issues/55) [#56](https://github.com/NarubyRiverlione/pwr-simulator/issues/56) [#57](https://github.com/NarubyRiverlione/pwr-simulator/issues/57) [#62](https://github.com/NarubyRiverlione/pwr-simulator/issues/62) [#68](https://github.com/NarubyRiverlione/pwr-simulator/issues/68) [#82](https://github.com/NarubyRiverlione/pwr-simulator/issues/82) [#126](https://github.com/NarubyRiverlione/pwr-simulator/issues/126) [#136](https://github.com/NarubyRiverlione/pwr-simulator/issues/136) [#153](https://github.com/NarubyRiverlione/pwr-simulator/issues/153) [#154](https://github.com/NarubyRiverlione/pwr-simulator/issues/154) [#215](https://github.com/NarubyRiverlione/pwr-simulator/issues/215) [#216](https://github.com/NarubyRiverlione/pwr-simulator/issues/216) [#222](https://github.com/NarubyRiverlione/pwr-simulator/issues/222) |
+| [Electrical supply](https://github.com/NarubyRiverlione/pwr-simulator/milestone/13) | · not drafted | 0/0 |  |
 | [Faults](https://github.com/NarubyRiverlione/pwr-simulator/milestone/15) | · not drafted | 0/0 |  |
 
 ## Tickets
@@ -60,7 +60,7 @@ A ticket comes after every open ticket blocking it; otherwise bugs (label `bug`)
 
 Next: [#211](https://github.com/NarubyRiverlione/pwr-simulator/issues/211) Landing page: text for a start of your own; privacy notice: name who is responsible
 
-### M3.6 Complete run
+### M4.3 First-time player
 
 | # | Ticket | Status | Assignee | Waiting on | Unblocks |
 | - | ------ | ------ | -------- | ---------- | -------- |
