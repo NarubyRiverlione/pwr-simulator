@@ -158,6 +158,16 @@ header h1 {
   }
 }
 
+/* A narrow frame, so that the first row keeps its height and the status LCD its messages */
+header .covered.hazard {
+  --frame: 6px;
+  --lip: 4px;
+  /* Inside the window above it */
+  --lifted: 98deg;
+
+  border-radius: 6px;
+}
+
 button.scram {
   padding: 8px 20px;
   border: 2px solid #5a0b0b;

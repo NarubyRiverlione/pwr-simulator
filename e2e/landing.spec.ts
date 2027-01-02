@@ -107,7 +107,7 @@ test("the choices are whole in their plate, Start on the right with Back to sess
     expect(inner.x + inner.width).toBeLessThanOrEqual(plate.x + plate.width)
     expect(inner.y + inner.height).toBeLessThanOrEqual(plate.y + plate.height)
   }
-  const start = await box(page.locator(".covered"))
+  const start = await box(page.locator(".landing .covered"))
   const back = await box(button(page, "Back to session"))
   expect(back.y + back.height).toBeLessThanOrEqual(start.y)
   for (const fieldset of await page.locator(".landing .picks fieldset").all()) {
@@ -147,7 +147,7 @@ test("the plant guide stands in the corner of the diagram, clear of it", async (
 })
 
 const transform = (page: Page) =>
-  page.locator(".cover").evaluate((cover) => getComputedStyle(cover).transform)
+  page.locator(".landing .cover").evaluate((cover) => getComputedStyle(cover).transform)
 
 test("the cover of Start lifts for the pointer, and one click starts", async ({ page }) => {
   await page.goto("#reactor")
@@ -175,7 +175,7 @@ test("the cover does not animate with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("")
   const duration = await page
-    .locator(".cover")
+    .locator(".landing .cover")
     .evaluate((cover) => getComputedStyle(cover).transitionDuration)
   expect(duration).toBe("0s")
 })

@@ -3,6 +3,7 @@
  * 12 o'clock. A refusal shows on the status LCD and on the plate of the speed trim.
  */
 import type { Command, Snapshot } from "../engine/index.ts"
+import { CoveredButton } from "./CoveredButton.tsx"
 import { formatFixed } from "./format.ts"
 import { Lamp } from "./Lamp.tsx"
 import { Reading } from "./Reading.tsx"
@@ -20,9 +21,7 @@ export function GeneratorBreakerPlate({ snapshot, send }: Props) {
         <button type="button" aria-pressed={closeWaiting} onClick={() => send({ type: "closeBreaker" })}>
           ARM
         </button>
-        <button type="button" onClick={() => send({ type: "openBreaker" })}>
-          OPEN
-        </button>
+        <CoveredButton onClick={() => send({ type: "openBreaker" })}>OPEN</CoveredButton>
       </div>
       <div className="readings">
         <Reading name="Electrical output" value={`${formatFixed(electricalOutput, 0)} MWe`}>
